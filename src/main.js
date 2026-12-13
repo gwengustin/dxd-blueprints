@@ -589,6 +589,25 @@ function resetPacer(now) {
   pacer.phase = "in";
   pacer.start = now;
 }
+/* Position of the guide sec seconds after now, without moving the pacer: the guide sound is computed
+ * a little ahead so that it is heard in sync with the ball. Past the end of the exhale the next cycle
+ * is not planned yet: the current inhale duration is used as an estimate (lungs nearly empty there). */
+function breathAhead(now, sec) {
+  let el = Math.max(0, (now - pacer.start) / 1000 + sec),
+    phase = pacer.phase;
+  if (phase === "in" && el >= pacer.dIn) {
+    phase = "out";
+    el -= pacer.dIn;
+  }
+  if (phase === "out" && el >= pacer.dOut) {
+    phase = "in";
+    el -= pacer.dOut;
+  }
+  return {
+    phase,
+    u: Math.min(1, el / (phase === "in" ? pacer.dIn : pacer.dOut)),
+  };
+}
 function breathAt(now) {
   let el = (now - pacer.start) / 1000;
   if (el < 0) el = 0;
@@ -761,7 +780,7 @@ function step(now) {
   $("guide").style.opacity = guideFade;
   $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
   $("cue").textContent = b.phase === "in" ? "Breathe in" : "Breathe out";
-  BreathVoice.update(b, guideFade);
+  BreathVoice.update(breathAhead(now, BreathVoice.lead()), guideFade);
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(

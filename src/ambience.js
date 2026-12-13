@@ -126,6 +126,9 @@ export const BreathVoice = (() => {
     voice = null,
     vol = 0.6;
   const FADE_IN = 5; // s: the guide sound enters gently at the start of a session
+  // s: smoothing of the breath-driven values (anti-zipper only: the targets are already smooth curves);
+  // longer values make the sound lag behind the ball
+  const SMOOTH = 0.05;
 
   /* ---------- raw material (built once) ---------- */
   const buffer = (sec, ch = 1) =>
@@ -315,6 +318,13 @@ export const BreathVoice = (() => {
       g.setValueAtTime(g.value, t);
       g.linearRampToValueAtTime(0, t + sec);
     },
+    // s: how far ahead of the ball the sound must be computed to be heard in sync:
+    // audio output latency (as reported by the browser; larger with Bluetooth) + smoothing lag
+    lead() {
+      if (!A) return SMOOTH;
+      const lat = (A.outputLatency || 0) + (A.baseLatency || 0);
+      return Math.min(0.5, lat) + SMOOTH;
+    },
     // b = { phase: 'in'|'out', u: 0..1 }; fade = guide visibility (0..1)
     update(b, fade) {
       if (!voice) return;
@@ -336,16 +346,16 @@ export const BreathVoice = (() => {
         // low, warm pad: swells gently on the inhale, relaxes on the exhale
         const [lo, hi] = p.pad.cutoff,
           [s0, s1] = p.pad.swell || [0.15, 0.6];
-        to(v.pad.gain, s0 + (s1 - s0) * fill, 0.25);
-        to(v.padFilter.frequency, lo + (hi - lo) * fill, 0.25);
+        to(v.pad.gain, s0 + (s1 - s0) * fill, SMOOTH);
+        to(v.padFilter.frequency, lo + (hi - lo) * fill, SMOOTH);
       }
       if (v.wind) {
         // the wind rises on the inhale and dies down on the exhale
-        to(v.wind.gain, p.wind.body * (0.35 + 0.65 * fill), 0.35);
+        to(v.wind.gain, p.wind.body * (0.35 + 0.65 * fill), SMOOTH);
         to(
           v.windFilter.frequency,
           p.wind.howl ? 380 + 420 * fill : 260 + 700 * fill,
-          0.35,
+          SMOOTH,
         );
       }
     },
