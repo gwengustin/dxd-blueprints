@@ -858,7 +858,8 @@ function step(now) {
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
-  $("guide").style.opacity = guideFade;
+  // once calm has fully come back, the breathing circle goes away completely (it returns if calm drops)
+  $("guide").style.opacity = guideFade * (1 - smooth(0.85, 0.95, calm));
   $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
   $("cue").textContent = b.phase === "in" ? "Breathe in" : "Breathe out";
   BreathVoice.update(
