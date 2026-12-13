@@ -5,12 +5,14 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
 
 ## How it works
 
-1. Choose a refuge: Hollow Knight (the knight resting on the bench), or any YouTube video, with a start and end
-   time and a framing of what sits at the centre of the circle.
+1. Choose a refuge on the tiles: Hollow Knight, Life is Strange, Minecraft, Outer Wilds, The Long Dark or Firewatch.
+   At the bottom, **Ta vidéo YouTube** takes any YouTube link, with a start and end time and a framing of what sits
+   at the centre of the circle.
 2. Press **Respirer**: the exercise starts straight away (the video is preloaded while you choose).
    **Terminer** brings you back to the refuge choice.
 3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
-   A soft breath sound follows it (in the Hollow Knight refuge, a cave-like pad). The guide adapts: it starts about 25 % slower than the person's breathing
+   A generated guide sound follows it, one per refuge (cave, warm pad, campfire, blizzard, pines…;
+   wind in the trees for your own video). The guide adapts: it starts about 25 % slower than the person's breathing
    (measured from SimData's respiration phase, or simulated at about 19 breaths/min), then slows down cycle
    after cycle, by at most 15 % per cycle, towards the target durations, with a longer exhale. The inhale arc
    is shorter than the exhale arc, in proportion to the target durations.
@@ -41,9 +43,10 @@ SimData must run alongside: in the `datastreamer` folder, `npm start` (WebSocket
 ## Files
 
 - `index.html`: the two screens (refuge choice, Breather)
-- `src/main.js`: logic (refuges, breathing, SimData, framing, breath sound)
-- `src/ambience.js`: breathing guide sound for the Hollow Knight refuge (original composition): a soft pad
-  that swells on the inhale and relaxes on the exhale
+- `src/main.js`: logic (refuges and tiles, breathing, SimData, framing)
+- `src/ambience.js`: breathing guide sounds, one preset per refuge (original compositions, no music from the games):
+  soft pads, wind, foliage and fire textures that swell on the inhale and relax on the exhale. Presets are balanced
+  to the same loudness so that they blend with the video's own sound.
 - `src/style.css`: styles
 
 ## Production build

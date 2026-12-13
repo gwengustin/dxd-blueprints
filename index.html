@@ -8,7 +8,7 @@
 <body>
 <div id="phone">
 
-  <!-- 1. Choix du refuge -->
+  <!-- 1. Refuge choice -->
   <section id="screen-choose" class="screen active">
     <h1>Ton refuge</h1>
     <p class="sub">Le lieu qui apparaît quand ton souffle se pose.</p>
@@ -23,8 +23,8 @@
       <div id="yt-wrap"><div id="yt"></div></div>
     </div>
     <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">
-      <path id="arc-in" class="arc" /><!-- inspiration : arc court, depuis le bas par la gauche -->
-      <path id="arc-out" class="arc" /><!-- expiration : arc long, redescend par la droite -->
+      <path id="arc-in" class="arc" /><!-- inhale: short arc, up from the bottom on the left -->
+      <path id="arc-out" class="arc" /><!-- exhale: long arc, back down on the right -->
       <circle id="ball" r="5" cx="150" cy="265" />
     </svg>
     <div id="cue">Inspire</div>
@@ -40,7 +40,7 @@
       <div class="row">Stabilisation <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0"></div>
       <div class="row">Objectif inspiration <input id="insp" type="range" min="2" max="8" step="0.5" value="4"> <span id="insp-v"></span></div>
       <div class="row">Objectif expiration <input id="exp" type="range" min="3" max="12" step="0.5" value="6"> <span id="exp-v"></span></div>
-      <div class="row">Souffle <input id="breath-vol" type="range" min="0" max="1" step="0.05" value="0.6"></div>
+      <div class="row">Son du guide <input id="breath-vol" type="range" min="0" max="1" step="0.05" value="0.6"></div>
       <div class="row"><b>Cadrage de la vidéo</b> <button id="frame-reset" class="link">réinitialiser</button></div>
       <div class="row">Horizontal <input id="fx" type="range" min="0" max="1" step="0.005"></div>
       <div class="row">Vertical <input id="fy" type="range" min="0" max="1" step="0.005"></div>

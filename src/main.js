@@ -1,13 +1,13 @@
 import './style.css';
 import { BreathVoice } from './ambience.js';
 
-/* Breather – prototype visuel
- * - Choix du refuge (Hollow Knight, ou une vidéo YouTube cadrée par l'utilisateur)
- * - Écran Breather : bille sur un cercle fin, inspiration (monte, ralentit en haut)
- *   puis expiration (redescend lentement) ; le rythme part de celui de la personne
- *   et ralentit peu à peu vers l'objectif
- * - Plus la crise se stabilise, plus le refuge apparaît, la musique monte
- *   et le guide de respiration s'efface.
+/* Breather – visual prototype
+ * - Refuge choice on tiles (video games, or a YouTube video framed by the user)
+ * - Breather screen: a ball on a thin circle, inhale (rises, slows down at the top)
+ *   then exhale (comes back down slowly); the pace starts from the person's own
+ *   and slows down little by little towards the target
+ * - The more the crisis settles, the more the refuge appears, the music rises
+ *   and the breathing guide fades out.
  */
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -16,19 +16,32 @@ const store = {
 };
 
 /* ---------- Refuges ---------- */
+// video: YouTube id; start / end: looped excerpt (s); focus: point of the video placed at the centre
+// of the circle (x = 0: aligned left); thumb: video frame shown on the tile; sound: guide sound (ambience.js)
 const WORLDS = [
-  { id: 'hk', name: 'Hollow Knight', hint: 'Le chevalier au repos sur le banc', kind: 'youtube', fixed: true,
-    url: 'https://www.youtube.com/watch?v=4BcsB4OTXP0', start: 60, end: 840, // passage 1:00 → 14:00 en boucle
-    focus: { x: 0.705, y: 0.55 }, zoom: 1, sound: 'voice' }, // son guide de respiration dans l'esprit de l'univers
-  { id: 'yt', name: 'Vidéo YouTube', hint: 'Colle un lien, puis cadre ce qui sera au centre du cercle', kind: 'youtube',
-    focus: { x: 0.5, y: 0.5 }, zoom: 1.1 },
+  { id: 'hk', name: 'Hollow Knight', video: '4BcsB4OTXP0', start: 60, end: 840, // the knight resting on the bench
+    focus: { x: 0.705, y: 0.55 }, zoom: 1, thumb: 'maxres1', sound: 'cave' },
+  { id: 'lis', name: 'Life is Strange', video: 'K0iax_t8hXo', start: 44,
+    focus: { x: 0, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
+  { id: 'mc', name: 'Minecraft', video: '_uPpHMM1RSE',
+    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'meadow' },
+  { id: 'ow', name: 'Outer Wilds', video: 'R-6XroUmtSE',
+    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres2', sound: 'campfire' },
+  { id: 'tld', name: 'The Long Dark', video: 'PnUW6MYG8vs', start: 1,
+    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'snow' },
+  { id: 'fw', name: 'Firewatch', video: 'du-C9cIhZcA', end: 608,
+    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'forest' },
+  // the person's own video: link, excerpt and framing set on the choice screen; default sound (wind)
+  { id: 'yt', name: 'Ta vidéo YouTube', hint: 'Colle un lien, puis cadre ce qui sera au centre du cercle', custom: true,
+    focus: { x: 0.5, y: 0.5 }, zoom: 1.1, sound: 'wind' },
 ];
+const CUSTOM = WORLDS.find((w) => w.custom);
 if (!WORLDS.some((w) => w.id === store.get('world'))) store.set('world', 'hk');
-// v2 : Hollow Knight dézoomé au maximum → on oublie un ancien cadrage enregistré
+// v2: Hollow Knight fully zoomed out → forget a previously saved framing
 if (store.get('v', 1) < 2) { localStorage.removeItem('breather.frame.hk'); store.set('v', 2); }
 let worldId = store.get('world', 'hk');
 
-// « 1:30 », « 90 » ou « 1:02:03 » → secondes
+// "1:30", "90" or "1:02:03" → seconds
 function parseTime(str) {
   if (!str || !str.trim()) return null;
   const parts = str.trim().split(':').map(Number);
@@ -37,7 +50,7 @@ function parseTime(str) {
 }
 const fmtTime = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
-/* Position de la vidéo 16:9 dans un cadre W×H pour que le point « focus » tombe en (cx, cy) */
+/* Position of the 16:9 video in a W×H frame so that the focus point lands on (cx, cy) */
 function frameRect(W, H, cx, cy, f) {
   const vh = H * f.z, vw = Math.max(vh * 16 / 9, W);
   return { width: vw, height: vh,
@@ -45,18 +58,18 @@ function frameRect(W, H, cx, cy, f) {
 }
 const px = (r) => ({ width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' });
 
-/* Aperçu du cadrage (vidéo YouTube personnalisée) */
+/* Framing preview (custom YouTube video) */
 let preview = null, previewTimer = null;
 function layoutPreview() {
   const box = document.querySelector('.preview'); if (!box) return;
-  const ph = $('phone'); box.style.aspectRatio = ph.clientWidth + ' / ' + ph.clientHeight; // même format que l'écran
+  const ph = $('phone'); box.style.aspectRatio = ph.clientWidth + ' / ' + ph.clientHeight; // same shape as the screen
   const ifr = box.querySelector('iframe'); if (!ifr) return;
   const W = box.clientWidth, H = box.clientHeight;
-  Object.assign(ifr.style, px(frameRect(W, H, W / 2, H / 2, framing(WORLDS[1]))));
+  Object.assign(ifr.style, px(frameRect(W, H, W / 2, H / 2, framing(CUSTOM))));
 }
 async function loadPreview(url) {
   const info = parseYouTube(url);
-  const sg = store.get('seg.' + WORLDS[1].id, {});
+  const sg = store.get('seg.' + CUSTOM.id, {});
   if (info && sg.start != null) info.start = sg.start;
   const box = document.querySelector('.preview');
   if (!box) return;
@@ -73,67 +86,91 @@ async function loadPreview(url) {
   });
 }
 
+// refuge tiles (preview framed as in the exercise), then the custom video at the very bottom
 function renderWorlds() {
   const box = $('worlds');
   box.innerHTML = '';
   if (preview) { try { preview.destroy(); } catch {} preview = null; }
   for (const w of WORLDS) {
     const el = document.createElement('div');
-    el.className = 'world' + (w.id === worldId ? ' selected' : '');
-    el.innerHTML = `<div class="name">${w.name}</div><div class="hint">${w.hint}</div>`;
-    if (w.kind === 'youtube' && !w.fixed) {
-      const ed = document.createElement('div');
-      ed.className = 'editor';
-      const f = framing(w);
-      ed.innerHTML = `
-        <input class="url" placeholder="https://www.youtube.com/watch?v=…">
-        <div class="seg">
-          <label>Début <input class="t" data-k="start" placeholder="0:00"></label>
-          <label>Fin <input class="t" data-k="end" placeholder="fin"></label>
-          <span class="hint">en boucle</span>
-        </div>
-        <div class="frame-edit">
-          <div class="preview empty"><div class="pv"></div>
-            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
-            <span class="pv-empty">aperçu</span></div>
-          <div class="sliders">
-            <label>Horizontal<input type="range" data-k="x" min="0" max="1" step="0.005" value="${f.x}"></label>
-            <label>Vertical<input type="range" data-k="y" min="0" max="1" step="0.005" value="${f.y}"></label>
-            <label>Zoom<input type="range" data-k="z" min="1" max="3" step="0.05" value="${f.z}"></label>
-            <span class="hint">Place ce qui doit être au centre du cercle.</span>
-          </div>
-        </div>`;
-      ed.addEventListener('click', (e) => e.stopPropagation());
-      const inp = ed.querySelector('.url');
-      inp.value = store.get('yt.' + w.id, '');
-      inp.addEventListener('input', () => {
-        store.set('yt.' + w.id, inp.value.trim());
-        clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 600);
-      });
-      const seg = store.get('seg.' + w.id, {});
-      ed.querySelectorAll('input.t').forEach((t) => {
-        t.value = seg[t.dataset.k] != null ? fmtTime(seg[t.dataset.k]) : '';
-        t.addEventListener('change', () => {
-          const cur = store.get('seg.' + w.id, {});
-          const v = parseTime(t.value);
-          if (v == null) delete cur[t.dataset.k]; else cur[t.dataset.k] = v;
-          t.value = v == null ? '' : fmtTime(v);
-          store.set('seg.' + w.id, cur);
-          clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 300);
-        });
-      });
-      ed.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
-        const cur = framing(w); cur[r.dataset.k] = +r.value;
-        store.set('frame.' + w.id, { x: cur.x, y: cur.y, z: cur.z });
-        layoutPreview();
-      }));
-      el.appendChild(ed);
-      requestAnimationFrame(layoutPreview);
-      if (w.id === worldId) setTimeout(() => loadPreview(inp.value.trim()), 0);
+    el.className = 'world ' + (w.custom ? 'custom' : 'tile') + (w.id === worldId ? ' selected' : '');
+    el.dataset.id = w.id;
+    if (w.custom) {
+      el.innerHTML = `<div class="name">＋ ${w.name}</div><div class="hint">${w.hint}</div>`;
+      el.appendChild(customEditor(w));
+    } else {
+      el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${w.video}/${w.thumb}.jpg"><span class="name">${w.name}</span>`;
     }
-    el.addEventListener('click', () => { if (worldId !== w.id) { worldId = w.id; store.set('world', w.id); renderWorlds(); preloadWorld(); } });
+    el.addEventListener('click', () => selectWorld(w.id));
     box.appendChild(el);
   }
+  requestAnimationFrame(() => { layoutTiles(); layoutPreview(); });
+  if (worldId === CUSTOM.id) setTimeout(() => loadPreview(store.get('yt.' + CUSTOM.id, '')), 0);
+}
+function layoutTiles() {
+  document.querySelectorAll('#worlds .tile').forEach((el) => {
+    const W = el.clientWidth, H = el.clientHeight, w = WORLDS.find((x) => x.id === el.dataset.id);
+    Object.assign(el.querySelector('img').style, px(frameRect(W, H, W / 2, H / 2, framing(w))));
+  });
+}
+function selectWorld(id) {
+  if (worldId === id) return;
+  worldId = id; store.set('world', id);
+  document.querySelectorAll('#worlds .world').forEach((el) => el.classList.toggle('selected', el.dataset.id === id));
+  if (id === CUSTOM.id) {
+    loadPreview(store.get('yt.' + id, ''));
+    requestAnimationFrame(() => { layoutPreview(); document.querySelector('.world.custom').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  } else if (preview) { try { preview.destroy(); } catch {} preview = null; }
+  preloadWorld();
+}
+// link, excerpt and framing of the custom video (visible when it is selected)
+function customEditor(w) {
+  const ed = document.createElement('div');
+  ed.className = 'editor';
+  const f = framing(w);
+  ed.innerHTML = `
+    <input class="url" placeholder="https://www.youtube.com/watch?v=…">
+    <div class="seg">
+      <label>Début <input class="t" data-k="start" placeholder="0:00"></label>
+      <label>Fin <input class="t" data-k="end" placeholder="fin"></label>
+      <span class="hint">en boucle</span>
+    </div>
+    <div class="frame-edit">
+      <div class="preview empty"><div class="pv"></div>
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
+        <span class="pv-empty">aperçu</span></div>
+      <div class="sliders">
+        <label>Horizontal<input type="range" data-k="x" min="0" max="1" step="0.005" value="${f.x}"></label>
+        <label>Vertical<input type="range" data-k="y" min="0" max="1" step="0.005" value="${f.y}"></label>
+        <label>Zoom<input type="range" data-k="z" min="1" max="3" step="0.05" value="${f.z}"></label>
+        <span class="hint">Place ce qui doit être au centre du cercle.</span>
+      </div>
+    </div>`;
+  ed.addEventListener('click', (e) => e.stopPropagation());
+  const inp = ed.querySelector('.url');
+  inp.value = store.get('yt.' + w.id, '');
+  inp.addEventListener('input', () => {
+    store.set('yt.' + w.id, inp.value.trim());
+    clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 600);
+  });
+  const seg = store.get('seg.' + w.id, {});
+  ed.querySelectorAll('input.t').forEach((t) => {
+    t.value = seg[t.dataset.k] != null ? fmtTime(seg[t.dataset.k]) : '';
+    t.addEventListener('change', () => {
+      const cur = store.get('seg.' + w.id, {});
+      const v = parseTime(t.value);
+      if (v == null) delete cur[t.dataset.k]; else cur[t.dataset.k] = v;
+      t.value = v == null ? '' : fmtTime(v);
+      store.set('seg.' + w.id, cur);
+      clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 300);
+    });
+  });
+  ed.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
+    const cur = framing(w); cur[r.dataset.k] = +r.value;
+    store.set('frame.' + w.id, { x: cur.x, y: cur.y, z: cur.z });
+    layoutPreview();
+  }));
+  return ed;
 }
 
 let show = function (screen) {
@@ -180,7 +217,7 @@ async function prepareYouTube(info) {
   });
 }
 
-/* Recadre la vidéo 16:9 pour que le point « focus » (le personnage) tombe au centre du cercle */
+/* Crops the 16:9 video so that the focus point (the character) lands at the centre of the circle */
 function circleCenter() {
   const ph = $('phone').getBoundingClientRect(), g = $('guide').getBoundingClientRect();
   const k = g.width / 300; // viewBox 300 x 300
@@ -197,13 +234,13 @@ function layoutWorld() {
   const ifr = document.querySelector('#yt-wrap iframe');
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
 }
-window.addEventListener('resize', () => { if (running) layoutWorld(); });
+window.addEventListener('resize', () => { if (running) layoutWorld(); else { layoutTiles(); layoutPreview(); } });
 
 /* ---------- Respiration ---------- */
 let inspS = store.get('insp', 4), expS = store.get('exp', 6);
 const ARC = { cx: 150, cy: 150, r: 115 };
-const GAP = 0.2; // demi-coupure en radians (~11°)
-// part du cercle pour l'inspiration (4 s / 6 s → 40 %) : l'arc d'inspiration est plus court
+const GAP = 0.2; // half-gap in radians (~11°)
+// share of the circle for the inhale (4 s / 6 s → 40 %): the inhale arc is shorter
 const inRatio = () => inspS / (inspS + expS);
 const arcPt = (phi) => [ARC.cx - ARC.r * Math.sin(phi), ARC.cy + ARC.r * Math.cos(phi)];
 function arcPath(a, b) {
@@ -215,17 +252,17 @@ function drawArcs() {
   $('arc-in').setAttribute('d', arcPath(GAP, m - GAP));
   $('arc-out').setAttribute('d', arcPath(m + GAP, 2 * Math.PI - GAP));
 }
-/* Guide adaptatif : la bille part du rythme mesuré de la personne, un peu plus lent,
- * puis ralentit cycle après cycle vers l'objectif (inspS / expS), en allongeant
- * l'expiration par rapport à l'inspiration. Les durées changent seulement à la fin d'un cycle. */
-const LEAD = 0.25;        // le guide est ~25 % plus lent que la respiration actuelle
-const MIN_CYCLE = 5.5;    // jamais plus rapide que ~11 respirations/min, même en pleine crise
-const MAX_STEP = 0.15;    // un cycle ne change pas de plus de 15 % d'un coup
+/* Adaptive guide: the ball starts from the person's measured pace, a little slower,
+ * then slows down cycle after cycle towards the target (inspS / expS), lengthening
+ * the exhale relative to the inhale. Durations only change at the end of a cycle. */
+const LEAD = 0.25;        // the guide is ~25 % slower than the current breathing
+const MIN_CYCLE = 5.5;    // never faster than ~11 breaths/min, even in the middle of a crisis
+const MAX_STEP = 0.15;    // a cycle never changes by more than 15 % at once
 const meas = { cycle: null, ratio: null, inStart: null, outStart: null, phase: null };
-const simUser = { cycle: 3.2, ratio: 0.45 }; // respiration simulée : crise ≈ 19/min, expiration courte
+const simUser = { cycle: 3.2, ratio: 0.45 }; // simulated breathing: crisis ≈ 19/min, short exhale
 const pacer = { phase: 'in', start: 0, dIn: 2, dOut: 2, cycle: 4 };
 
-// appelé à chaque message SimData : mesure les durées réelles inspiration / expiration
+// called on every SimData message: measures the real inhale / exhale durations
 function trackRespiration(phase) {
   const now = performance.now(), ph = phase === 'inhale' ? 'in' : phase === 'exhale' ? 'out' : null;
   if (!ph || ph === meas.phase) return;
@@ -249,10 +286,10 @@ function planCycle(first) {
   const tCycle = inspS + expS, tRatio = expS / (inspS + expS);
   let cyc = Math.min(tCycle, Math.max(user.cycle * (1 + LEAD), Math.min(tCycle, MIN_CYCLE)));
   if (!first) cyc = Math.min(pacer.cycle * (1 + MAX_STEP), Math.max(pacer.cycle * (1 - MAX_STEP), cyc));
-  if (user.cycle >= tCycle) cyc = tCycle; // déjà assez lent : on garde l'objectif
+  if (user.cycle >= tCycle) cyc = tCycle; // already slow enough: keep the target
   const ratio = Math.min(tRatio, Math.max(0.5, user.ratio || 0.5) + 0.05);
   pacer.cycle = cyc; pacer.dIn = cyc * (1 - ratio); pacer.dOut = cyc * ratio;
-  // sans SimData : la personne simulée suit le guide avec un temps de retard
+  // without SimData: the simulated person follows the guide with a lag
   if (!user.real) { simUser.cycle += (cyc - simUser.cycle) * 0.4; simUser.ratio += (ratio - simUser.ratio) * 0.4; }
 }
 function resetPacer(now) {
@@ -266,38 +303,13 @@ function breathAt(now) {
   if (pacer.phase === 'out' && el >= pacer.dOut) { pacer.start += pacer.dOut * 1000; el -= pacer.dOut; planCycle(false); pacer.phase = 'in'; }
   if (pacer.phase === 'in') {
     const u = Math.min(1, el / pacer.dIn);
-    return { phase: 'in', u, s: inRatio() * (1 - Math.cos(u * Math.PI)) / 2 }; // bas → gauche → haut, ralentit en haut
+    return { phase: 'in', u, s: inRatio() * (1 - Math.cos(u * Math.PI)) / 2 }; // bottom → left → top, slows down at the top
   }
   const u = Math.min(1, el / pacer.dOut);
-  return { phase: 'out', u, s: inRatio() + (1 - inRatio()) * (1 - Math.cos(u * Math.PI)) / 2 }; // haut → droite → bas, plus long
+  return { phase: 'out', u, s: inRatio() + (1 - inRatio()) * (1 - Math.cos(u * Math.PI)) / 2 }; // top → right → bottom, longer
 }
 
-/* ---------- Son du souffle (bruit filtré, synchronisé avec la bille) ---------- */
-const breathSnd = { ctx: null, gain: null, filter: null, vol: store.get('breathVol', 0.6) };
-function startBreathSound() {
-  if (breathSnd.ctx) { breathSnd.ctx.resume(); return; }
-  const A = new (window.AudioContext || window.webkitAudioContext)();
-  const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0);
-  let b = 0; // bruit « rose-brun » : plus doux qu'un bruit blanc
-  for (let i = 0; i < len; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 6; }
-  const src = A.createBufferSource(); src.buffer = buf; src.loop = true;
-  const filter = A.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 0.8; filter.frequency.value = 500;
-  const gain = A.createGain(); gain.gain.value = 0;
-  src.connect(filter); filter.connect(gain); gain.connect(A.destination); src.start();
-  Object.assign(breathSnd, { ctx: A, gain, filter });
-}
-function updateBreathSound(b, fade) {
-  if (!breathSnd.ctx) return;
-  const env = Math.pow(Math.max(0, Math.sin(Math.PI * b.u)), 0.7); // monte puis retombe à chaque phase
-  // inspiration : plus clair et montant ; expiration : plus grave et descendant
-  const f = b.phase === 'in' ? 450 + 900 * b.u : 1100 - 750 * b.u;
-  const t = breathSnd.ctx.currentTime;
-  breathSnd.filter.frequency.setTargetAtTime(f, t, 0.05);
-  breathSnd.gain.gain.setTargetAtTime(0.5 * env * fade * breathSnd.vol, t, 0.05);
-}
-function stopBreathSound() { if (breathSnd.ctx) { breathSnd.gain.gain.value = 0; breathSnd.ctx.suspend(); } }
-
-/* ---------- Biodonnées → stabilisation ---------- */
+/* ---------- Biodata → stabilisation ---------- */
 let src = 'simdata', stab = 0, target = 0, sessionStart = 0, ws = null, last = {}, validFor = 0;
 function connectSimData() {
   if (ws) { ws.close(); ws = null; }
@@ -326,11 +338,11 @@ function updateTarget(dt) {
   } else { st.className = ''; st.innerHTML = '<span class="dot"></span>' + (src === 'auto' ? 'simulation' : 'manuel'); }
   if (src === 'auto' || (src === 'simdata' && !simdataLive())) {
     const m = (performance.now() - sessionStart) / 1000;
-    target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s de crise puis ~2 min pour se poser
+    target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s of crisis, then ~2 min to settle
   } else if (src === 'manual') {
     target = parseFloat($('stab-slider').value);
   } else if (src === 'simdata') {
-    // donnée « validée » : pas d'artefact, et l'état doit tenir quelques secondes
+    // "validated" data: no artefact, and the state must hold for a few seconds
     if (last.artifact) { validFor = 0; return; }
     validFor += dt;
     const raw = 0.6 * norm(last.calm) + 0.4 * norm(last.coh);
@@ -340,7 +352,7 @@ function updateTarget(dt) {
 const norm = (v) => (v === undefined || v === null ? 0 : v > 1.5 ? Math.min(1, v / 100) : Math.max(0, Math.min(1, v)));
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/* ---------- Boucle ---------- */
+/* ---------- Loop ---------- */
 let running = false, lastFrame = 0;
 function frame(now) {
   if (!running) return;
@@ -348,22 +360,22 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function step(now) {
-  // au premier rendu, l'horodatage de requestAnimationFrame peut précéder le clic : on borne les durées à 0
+  // on the first frame, the requestAnimationFrame timestamp can precede the click: durations are clamped to 0
   const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000)); lastFrame = now;
   updateTarget(dt);
-  // monte lentement, redescend un peu plus vite (pas de faux « tout va bien »)
+  // rises slowly, falls a little faster (no false "all is well")
   const rate = target > stab ? 0.02 : 0.05;
   stab += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - stab))) * 0.5;
   if (src === 'manual') stab = target;
 
   const b = breathAt(now);
-  // cercle complet : part du milieu en bas, monte par la gauche (inspiration),
-  // redescend par la droite (expiration, plus longue)
+  // full circle: starts at the bottom middle, goes up the left (inhale),
+  // comes back down the right (exhale, longer)
   const phi = 2 * Math.PI * b.s;
   const [x, y] = arcPt(phi);
   const ball = $('ball');
   ball.setAttribute('cx', x.toFixed(2)); ball.setAttribute('cy', y.toFixed(2));
-  // la ligne est coupée en bas et entre inspiration et expiration : la bille s'efface en traversant ces coupures
+  // the line has gaps at the bottom and between inhale and exhale: the ball fades out while crossing them
   const toCut = Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio()));
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
@@ -373,8 +385,7 @@ function step(now) {
   $('guide').style.opacity = guideFade;
   $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
-  if (currentWorld().sound === 'voice') BreathVoice.update(b, guideFade);
-  else updateBreathSound(b, guideFade);
+  BreathVoice.update(b, guideFade);
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
   if (ytPlayer && ytReady) {
@@ -392,19 +403,20 @@ function step(now) {
 
 /* ---------- Navigation ---------- */
 function currentWorld() { return WORLDS.find((w) => w.id === worldId); }
-// lien + segment de la vidéo du refuge
+// link + excerpt of the refuge's video
 function ytInfoFor(w) {
-  const raw = store.get('yt.' + w.id, w.url || '');
-  const info = parseYouTube(raw);
+  if (!w.custom) return { id: w.video, start: w.start || 0, end: w.end };
+  const info = parseYouTube(store.get('yt.' + w.id, ''));
   if (!info) return null;
-  if (w.url && raw === w.url) { info.start = w.start; info.end = w.end; } // 1:00 → 14:00 pour Hollow Knight
-  if (!w.fixed) { const sg = store.get('seg.' + w.id, {}); if (sg.start != null) info.start = sg.start; if (sg.end != null) info.end = sg.end; }
+  const sg = store.get('seg.' + w.id, {});
+  if (sg.start != null) info.start = sg.start;
+  if (sg.end != null) info.end = sg.end;
   return info;
 }
-// prépare le lecteur à l'avance pour que la vidéo démarre tout de suite au clic sur « Respirer »
+// prepares the player in advance so that the video starts right away on "Respirer"
 let ytKey = null;
 function preloadWorld() {
-  const w = currentWorld(), info = w.kind === 'youtube' ? ytInfoFor(w) : null;
+  const info = ytInfoFor(currentWorld());
   if (!info) return;
   const key = info.id + ':' + info.start + ':' + info.end;
   if (key !== ytKey) { ytKey = key; prepareYouTube(info); }
@@ -414,41 +426,39 @@ function alertField() {
   if (el) { el.style.color = '#f88'; setTimeout(() => (el.style.color = ''), 1500); }
 }
 function playWorldVideo(fromGesture = true) {
-  if (!ytPlayer || !ytReady) return; // sinon onReady lancera la vidéo
+  if (!ytPlayer || !ytReady) return; // otherwise onReady will start the video
   ytPlayer.setVolume(0);
-  // hors d'un clic, le navigateur bloque une vidéo avec son (écran noir) : on démarre en muet
+  // outside a click, the browser blocks a video with sound (black screen): start muted
   if (!fromGesture) { ytPlayer.mute(); document.addEventListener('pointerdown', () => ytPlayer && ytPlayer.unMute(), { once: true }); }
   else ytPlayer.unMute();
   if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
   ytPlayer.playVideo();
 }
-// « Respirer » : directement dans l'exercice
+// "Respirer": straight into the exercise
 $('start-btn').addEventListener('click', () => {
   const w = currentWorld();
-  if (w.kind === 'youtube' && !ytInfoFor(w)) { alertField(); return; }
+  if (!ytInfoFor(w)) { alertField(); return; }
   preloadWorld();
   if (preview) { try { preview.destroy(); } catch {} preview = null; }
-  $('yt-wrap').style.display = w.kind === 'youtube' ? 'block' : 'none';
   show('screen-breathe');
   layoutWorld();
   const now = performance.now();
   stab = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
   resetPacer(now);
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
-  if (w.sound === 'voice') BreathVoice.start(); else startBreathSound();
+  BreathVoice.start(w.sound);
   running = true; requestAnimationFrame(frame);
-  if (w.kind === 'youtube') playWorldVideo();
+  playWorldVideo();
 });
 $('stop-btn').addEventListener('click', () => {
   running = false;
   if (ytPlayer && ytReady) ytPlayer.pauseVideo();
-  stopBreathSound();
   BreathVoice.stop();
   show('screen-choose');
   renderWorlds();
 });
 
-/* ---------- Réglages ---------- */
+/* ---------- Settings ---------- */
 const toggleDebug = () => $('debug').classList.toggle('show');
 $('gear').addEventListener('click', toggleDebug);
 document.addEventListener('keydown', (e) => { if (e.key === 'd' && e.target.tagName !== 'INPUT') toggleDebug(); });
@@ -457,7 +467,7 @@ document.querySelectorAll('input[name=src]').forEach((r) => r.addEventListener('
   if (src === 'simdata') connectSimData(); else if (ws) { ws.close(); ws = null; }
   if (src === 'auto') sessionStart = performance.now() - stab * 110000 - 8000;
 }));
-// même machine que la page : marche aussi depuis le téléphone (http://IP-du-PC:5180)
+// same machine as the page: also works from the phone (http://PC-IP:5180)
 $('ws-url').value = store.get('ws', `ws://${location.hostname || 'localhost'}:8081`);
 $('ws-url').addEventListener('change', () => { store.set('ws', $('ws-url').value); if (src === 'simdata') connectSimData(); });
 const bindBreath = (id, set) => {
@@ -469,7 +479,7 @@ bindBreath('insp', (x) => { inspS = x; drawArcs(); });
 bindBreath('exp', (x) => { expS = x; drawArcs(); });
 drawArcs();
 
-// cadrage réglable (enregistré par refuge)
+// adjustable framing (saved per refuge)
 function syncFrameSliders() {
   const f = framing(currentWorld());
   $('fx').value = f.x; $('fy').value = f.y; $('fz').value = f.z;
@@ -481,7 +491,7 @@ for (const id of ['fx', 'fy', 'fz']) $(id).addEventListener('input', () => {
 $('frame-reset').addEventListener('click', () => { localStorage.removeItem('breather.frame.' + worldId); syncFrameSliders(); layoutWorld(); });
 $('gear').addEventListener('click', syncFrameSliders);
 
-// vérifie au lancement (et à chaque retour au choix du refuge) que SimData envoie bien des données
+// checks at launch (and on every return to the refuge choice) that SimData is sending data
 function checkSimData() {
   const el = $('sim-check');
   if (src !== 'simdata') { el.textContent = ''; return; }
@@ -499,9 +509,9 @@ function checkSimData() {
 const _show = show;
 show = (screen) => { _show(screen); if (screen === 'screen-choose') checkSimData(); };
 
-$('breath-vol').value = breathSnd.vol;
-BreathVoice.setVolume(breathSnd.vol);
-$('breath-vol').addEventListener('input', () => { breathSnd.vol = +$('breath-vol').value; BreathVoice.setVolume(breathSnd.vol); store.set('breathVol', breathSnd.vol); });
+$('breath-vol').value = store.get('breathVol', 0.6);
+BreathVoice.setVolume(+$('breath-vol').value);
+$('breath-vol').addEventListener('input', () => { BreathVoice.setVolume(+$('breath-vol').value); store.set('breathVol', +$('breath-vol').value); });
 
 renderWorlds();
 checkSimData();

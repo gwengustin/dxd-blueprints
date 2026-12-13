@@ -12,11 +12,28 @@ body { display: flex; justify-content: center; align-items: center; }
 h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
 .sub { color: #888; font-size: 14px; text-align: center; }
 
-#worlds { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px; }
-.world { border: 1px solid #222; border-radius: 14px; padding: 14px 16px; cursor: pointer;
-  background: #0c0c0c; transition: border-color .2s; }
-.world.selected { border-color: #fff; }
-.world .name { font-size: 16px; }
+/* Refuge choice: scrolls when the custom video editor is open; auto margins centre it otherwise */
+#screen-choose { justify-content: flex-start; overflow-y: auto; }
+#screen-choose > :first-child { margin-top: auto; }
+#screen-choose > :last-child { margin-bottom: auto; }
+#start-btn { position: sticky; bottom: 16px; z-index: 2; flex: none; background: #050505;
+  box-shadow: 0 6px 24px 14px #050505; } /* dark halo over the content scrolling underneath */
+
+#worlds { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+.world { border: 1px solid #222; border-radius: 14px; cursor: pointer; background: #0c0c0c;
+  transition: border-color .2s, box-shadow .2s; }
+.world.selected { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+/* Game tiles: a frame of the video, cropped like the Breather screen (size and position set in main.js) */
+.tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; }
+.tile img { position: absolute; opacity: .6; transition: opacity .2s; }
+.tile.selected img, .tile:hover img { opacity: 1; }
+.tile::after { content: ''; position: absolute; inset: 45% 0 0; pointer-events: none;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
+.tile .name { position: absolute; left: 8px; right: 8px; bottom: 7px; z-index: 1; font-size: 12px;
+  line-height: 1.2; text-shadow: 0 1px 3px #000; }
+/* Custom video, full width under the tiles */
+.world.custom { grid-column: 1 / -1; padding: 14px 16px; }
+.world.custom .name { font-size: 15px; }
 .world .hint { color: #666; font-size: 12px; margin-top: 2px; }
 .world input.url { width: 100%; margin-top: 10px; background: #000; color: #ccc;
   border: 1px solid #333; border-radius: 8px; padding: 8px; font-size: 12px; }
@@ -29,8 +46,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 #screen-breathe { padding: 0; background: #000; }
 #world-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s linear; }
 #yt-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-/* iframe agrandi et centré : remplit l'écran vertical, cache l'interface YouTube */
-#yt-wrap iframe { position: absolute; border: 0; } /* taille et position calculées dans main.js */
+/* enlarged, centred iframe: fills the portrait screen, hides the YouTube interface */
+#yt-wrap iframe { position: absolute; border: 0; } /* size and position computed in main.js */
 #guide { position: absolute; width: 88%; max-width: 360px; left: 50%; top: 50%;
   transform: translate(-50%, -50%); overflow: visible; transition: opacity 1.5s linear; }
 .arc { fill: none; stroke: #fff; stroke-width: .7; opacity: .55; }
