@@ -24,8 +24,10 @@
 
 - Original generated sounds only: never music from the games.
 - No bells, no pitch changes, no sharp attacks (felt as an "alarm" / stressful in the 13.12 test).
-- Each refuge has its own preset that blends with its video's sound: low soft pad + wind / foliage / fire textures.
-- The default sound (custom video) is wind in the trees.
+- Each refuge has its own preset that blends with its video's sound: low soft pad + wind / fire textures.
+- No foliage / rustling textures (unpleasant) and no breath-noise or detuned "wave" swells (Hollow Knight, 13.12 test).
+- Sounds never arrive all at once: the guide sound fades in at the start, the video's music rises slowly.
+- The default sound (custom video) is a soft wind.
 - Keep presets at about the same loudness (K-weighted); adjust `level` when a preset changes.
 
 ## Refuges (`WORLDS` in `src/main.js`)

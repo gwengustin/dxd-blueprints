@@ -1,40 +1,40 @@
 /* Breathing guide sounds, one per refuge (original compositions: no music from the games).
  * Each one is a soft texture meant to blend with the sound of the refuge's video:
- * a low pad with no attack and no melody, breath or wind, a crackling fire, in a reverb.
+ * a low pad with no attack and no melody, wind, a crackling fire, in a reverb.
  * It follows the ball: it swells on the inhale and relaxes, more slowly, on the exhale.
+ * It fades in over a few seconds at the start of a session, so it never arrives all at once.
  * No bells and no pitch changes (felt as an "alarm" / stressful in the 13.12 test).
  * It fades out with the guide as the crisis settles, while the video's own sound rises.
  *
  * pad     : root = fundamental (Hz), notes = [ratio, gain, waveform], cutoff = low-pass, empty → full lungs (Hz),
- *           wobble = slight tape-like drift (cents)
- * air     : breath (filtered noise) rising and falling with each phase
- * wind    : body = rumble, leaves = rustling foliage, howl = whistling wind (blizzard)
+ *           swell = pad gain, empty → full lungs (default [0.15, 0.6]), wobble = slight tape-like drift (cents)
+ * wind    : body = rumble, howl = whistling wind (blizzard)
  * crackle : fire crackling (constant, does not follow the breath)
  * verb    : reverb [length (s), decay, level]
  * level   : overall gain, balanced so that every refuge has about the same loudness (K-weighted)
  */
 export const PRESETS = {
-  // Hollow Knight: cave; low D – D – A, plus a slightly detuned D (slow beating)
+  // Hollow Knight: soft low strings in a cave, to sit under the game's piano and strings;
+  // open D – D – A (no third, no detuning: no beating), a gentle swell
   cave: {
-    level: 1,
+    level: 1.57,
     verb: [4, 2.2, 0.5],
-    air: 0.12,
     pad: {
       root: 146.83,
       notes: [
-        [0.5, 0.35],
-        [1, 0.25],
-        [1.5, 0.12],
-        [1.004, 0.15],
+        [0.5, 0.3, "sawtooth"],
+        [1, 0.14, "sawtooth"],
+        [1.5, 0.07, "triangle"],
       ],
-      cutoff: [220, 670],
+      cutoff: [260, 560],
+      swell: [0.3, 0.6],
     },
   },
-  // Life is Strange: warm, slightly "tape" pad (G major), breeze in the foliage
+  // Life is Strange: warm, slightly "tape" pad (G major), light breeze
   dusk: {
-    level: 1.95,
+    level: 2.2,
     verb: [3, 2.5, 0.45],
-    wind: { body: 0.15, leaves: 0.04 },
+    wind: { body: 0.15 },
     pad: {
       root: 98,
       notes: [
@@ -47,11 +47,11 @@ export const PRESETS = {
       wobble: 3,
     },
   },
-  // Minecraft: wide, calm space (C), shivering grass
+  // Minecraft: wide, calm space (C), soft breeze
   meadow: {
-    level: 1.25,
+    level: 1.41,
     verb: [5, 2, 0.6],
-    wind: { body: 0.18, leaves: 0.085 },
+    wind: { body: 0.18 },
     pad: {
       root: 130.81,
       notes: [
@@ -96,11 +96,11 @@ export const PRESETS = {
       cutoff: [200, 600],
     },
   },
-  // Firewatch: warm analog synth (F major), wind in the pines
+  // Firewatch: warm analog synth (F major), wind
   forest: {
-    level: 1.78,
+    level: 1.97,
     verb: [3.5, 2.2, 0.45],
-    wind: { body: 0.2, leaves: 0.063 },
+    wind: { body: 0.2 },
     pad: {
       root: 87.31,
       notes: [
@@ -112,11 +112,11 @@ export const PRESETS = {
       cutoff: [250, 850],
     },
   },
-  // default (custom video): wind in the trees, no notes
+  // default (custom video): soft wind, no notes
   wind: {
-    level: 2.65,
+    level: 3.3,
     verb: [2.5, 2.5, 0.3],
-    wind: { body: 0.4, leaves: 0.08 },
+    wind: { body: 0.4 },
   },
 };
 
@@ -125,6 +125,7 @@ export const BreathVoice = (() => {
     B = null,
     voice = null,
     vol = 0.6;
+  const FADE_IN = 5; // s: the guide sound enters gently at the start of a session
 
   /* ---------- raw material (built once) ---------- */
   const buffer = (sec, ch = 1) =>
@@ -234,11 +235,6 @@ export const BreathVoice = (() => {
         v.sources.push(o);
       }
     }
-    if (p.air) {
-      v.airFilter = filter("bandpass", 700);
-      v.air = gain(0);
-      out(chain(loop(B.white), v.airFilter, v.air));
-    }
     if (p.wind) {
       const w = p.wind,
         gust = loop(B.gusts);
@@ -253,22 +249,6 @@ export const BreathVoice = (() => {
       chain(gust, gain(0.45), gustAmp.gain);
       v.wind = gain(0);
       out(chain(loop(B.white), v.windFilter, gustAmp, v.wind));
-      if (w.leaves) {
-        // foliage: high noise that flutters, more during gusts
-        const flutter = gain(1);
-        chain(loop(B.flutter), gain(0.6), flutter.gain);
-        chain(gust, gain(0.3), flutter.gain);
-        v.leaves = gain(0);
-        out(
-          chain(
-            loop(B.white),
-            filter("highpass", 1800),
-            filter("lowpass", 6500),
-            flutter,
-            v.leaves,
-          ),
-        );
-      }
     }
     if (p.crackle) {
       chain(
@@ -296,14 +276,13 @@ export const BreathVoice = (() => {
   }
 
   return {
-    // name: a PRESETS key (wind in the trees if unknown)
+    // name: a PRESETS key (soft wind if unknown)
     start(name) {
       if (!A) {
         A = new (window.AudioContext || window.webkitAudioContext)();
         B = {
           white: white(6),
           gusts: drift(40, 4),
-          flutter: drift(15, 0.12),
           wobble: drift(20, 2.5),
           crackles: crackles(12),
         };
@@ -313,6 +292,7 @@ export const BreathVoice = (() => {
         if (voice) release(voice);
         voice = build(name);
       }
+      voice.t0 = null; // the fade-in starts on the first update, once the context is running
       A.resume();
     },
     stop() {
@@ -348,21 +328,16 @@ export const BreathVoice = (() => {
         b.phase === "in"
           ? (1 - Math.cos(u * Math.PI)) / 2
           : (1 + Math.cos(u * Math.PI)) / 2;
-      to(v.master.gain, vol * fade, 0.3);
+      if (v.t0 == null) v.t0 = t;
+      const k = Math.min(1, (t - v.t0) / FADE_IN),
+        entry = k * k * (3 - 2 * k);
+      to(v.master.gain, vol * fade * entry, 0.3);
       if (v.pad) {
         // low, warm pad: swells gently on the inhale, relaxes on the exhale
-        const [lo, hi] = p.pad.cutoff;
-        to(v.pad.gain, 0.15 + 0.45 * fill, 0.25);
+        const [lo, hi] = p.pad.cutoff,
+          [s0, s1] = p.pad.swell || [0.15, 0.6];
+        to(v.pad.gain, s0 + (s1 - s0) * fill, 0.25);
         to(v.padFilter.frequency, lo + (hi - lo) * fill, 0.25);
-      }
-      if (v.air) {
-        // light breath, like calm breathing
-        to(v.air.gain, p.air * Math.sin(Math.PI * u), 0.2);
-        to(
-          v.airFilter.frequency,
-          b.phase === "in" ? 450 + 250 * u : 700 - 300 * u,
-          0.2,
-        );
       }
       if (v.wind) {
         // the wind rises on the inhale and dies down on the exhale
@@ -373,8 +348,6 @@ export const BreathVoice = (() => {
           0.35,
         );
       }
-      if (v.leaves)
-        to(v.leaves.gain, p.wind.leaves * (0.15 + 0.85 * fill), 0.35);
     },
   };
 })();

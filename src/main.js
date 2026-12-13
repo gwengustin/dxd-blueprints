@@ -718,6 +718,8 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
+let musicVol = 0;
 function step(now) {
   // on the first frame, the requestAnimationFrame timestamp can precede the click: durations are clamped to 0
   const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
@@ -757,7 +759,12 @@ function step(now) {
   $("cue").textContent = b.phase === "in" ? "Breathe in" : "Breathe out";
   BreathVoice.update(b, guideFade);
 
-  const vol = Math.round(100 * smooth(0.05, 0.9, stab));
+  // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
+  musicVol = Math.min(
+    100 * smooth(0.05, 0.9, stab),
+    musicVol + MUSIC_RISE * dt,
+  );
+  const vol = Math.round(musicVol);
   if (ytPlayer && ytReady) {
     ytPlayer.setVolume(muted ? 0 : vol);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end)
@@ -830,7 +837,6 @@ function alertField() {
 function playWorldVideo(fromGesture = true) {
   if (!ytPlayer || !ytReady) return; // otherwise onReady will start the video
   ytWarming = false; // started during the warm-up: keep playing
-  ytPlayer.setVolume(0);
   // outside a click, the browser blocks a video with sound (black screen): start muted
   if (!fromGesture) {
     ytPlayer.mute();
@@ -840,6 +846,7 @@ function playWorldVideo(fromGesture = true) {
       { once: true },
     );
   } else ytPlayer.unMute();
+  ytPlayer.setVolume(0); // after unMute, which may restore YouTube's remembered volume
   if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
   ytPlayer.playVideo();
 }
@@ -864,6 +871,7 @@ $("start-btn").addEventListener("click", () => {
   calm = 0;
   target = 0;
   validFor = 0;
+  musicVol = 0;
   sessionStart = lastFrame = now;
   resetPacer(now);
   if (src === "simdata" && (!ws || last.closed)) connectSimData();

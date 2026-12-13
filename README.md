@@ -8,9 +8,9 @@ crisis settles.
 1. **Choose a refuge**: a game video tile, or your own YouTube link (excerpt and framing adjustable).
 2. **Breathe** starts the exercise. The button waits for the video to buffer (loader, 10 s at most).
 3. **Follow the ball**: up the left side to inhale, down the right to exhale, with a generated guide sound
-   per refuge. The pace starts slightly slower than yours and slows down towards the target durations.
-4. **As you calm down**, the refuge fades in, its music rises and the guide fades out. Progress never goes back:
-   if calm drops, only the guide comes back.
+   per refuge that fades in gently. The pace starts slightly slower than yours and slows down towards the target durations.
+4. **As you calm down**, the refuge fades in, its music rises slowly (20 s at least)
+   and the guide fades out. Progress never goes back: if calm drops, only the guide comes back.
 
 SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
