@@ -17,12 +17,12 @@ const store = {
 
 /* ---------- Refuges ---------- */
 // video: YouTube id; start / end: looped excerpt (s); focus: point of the video placed at the centre
-// of the circle (x = 0: aligned left); thumb: video frame shown on the tile; sound: guide sound (ambience.js)
+// of the circle (x = 0: aligned left, 1: aligned right); thumb: video frame shown on the tile; sound: guide sound (ambience.js)
 const WORLDS = [
   { id: 'hk', name: 'Hollow Knight', video: '4BcsB4OTXP0', start: 60, end: 840, // the knight resting on the bench
     focus: { x: 0.705, y: 0.55 }, zoom: 1, thumb: 'maxres1', sound: 'cave' },
-  { id: 'lis', name: 'Life is Strange', video: 'K0iax_t8hXo', start: 44,
-    focus: { x: 0, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
+  { id: 'lis', name: 'Life is Strange', video: 'v3RXOl16eYM', // sitting on the bench
+    focus: { x: 1, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
   { id: 'mc', name: 'Minecraft', video: '_uPpHMM1RSE',
     focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'meadow' },
   { id: 'ow', name: 'Outer Wilds', video: 'R-6XroUmtSE',
@@ -242,12 +242,22 @@ function framing(w) {
   const d = { x: (w.focus || {}).x ?? 0.5, y: (w.focus || {}).y ?? 0.5, z: w.zoom || 1.1 };
   return Object.assign(d, store.get('frame.' + w.id, {}));
 }
+let reveal = { x: 0, y: 0, d: 1 }; // centre of the circle and distance to the farthest corner (px)
 function layoutWorld() {
   const w = currentWorld(), ph = $('phone').getBoundingClientRect(), c = circleCenter();
   const W = ph.width, H = ph.height;
   const f = framing(w);
   const ifr = document.querySelector('#yt-wrap iframe');
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
+  reveal = { x: c.x, y: c.y, d: Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) };
+}
+/* The refuge appears from the centre outwards: a black vignette, centred on the circle,
+ * opens up as edges goes from 0 (only a soft spot in the middle) to 1 (whole screen). */
+function drawVignette(edges) {
+  const { x, y, d } = reveal;
+  const outer = d * (0.3 + 0.9 * edges), inner = Math.max(0, outer - d * 0.35 * (1 - edges));
+  $('vignette').style.background =
+    `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(0, 0, 0, 0) ${inner.toFixed(1)}px, #000 ${outer.toFixed(1)}px)`;
 }
 window.addEventListener('resize', () => { layoutWorld(); if (!running) { layoutTiles(); layoutPreview(); } });
 
@@ -397,7 +407,9 @@ function step(now) {
   const toCut = Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio()));
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
-  const world = smooth(0.1, 0.85, stab);
+  // the centre shows up first, then the edges
+  const world = smooth(0.1, 0.5, stab);
+  drawVignette(smooth(0.15, 0.85, stab));
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $('world-layer').style.opacity = world;

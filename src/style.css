@@ -53,6 +53,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* Breather */
 #screen-breathe { padding: 0; background: #000; }
 #world-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s linear; }
+#vignette { position: absolute; inset: 0; pointer-events: none; background: #000; } /* gradient set in main.js */
 #yt-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 /* enlarged, centred iframe: fills the portrait screen, hides the YouTube interface */
 #yt-wrap iframe { position: absolute; border: 0; } /* size and position computed in main.js */
