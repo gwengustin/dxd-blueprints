@@ -21,7 +21,9 @@ SimData data used (WebSocket), with a ~2 min simulation as fallback:
 - `biometrics.respiration.phase`: inhale / exhale, to measure the person's breathing pace
 - `biometrics.hrv.bpm`, `states.state_name`: shown in the settings panel only
 
-Settings panel: ⚙ or the `D` key.
+Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
+**brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the **Glyph**
+lights of a Nothing phone glowing with the breathing (all off by default), framing.
 
 ## Local videos
 
@@ -58,13 +60,29 @@ On the phone, once: Settings → About phone → tap **Build number** 7 times, t
 In the app, SimData is looked for on the PC that built it (its local network address, chosen at build
 time; `SIMDATA_HOST=192.168.x.x` overrides it). The phone must be on the same network; the address
 can also be changed in the settings. On Android 17+, allow **local network access** when the app asks at first
-launch: without it, the app cannot reach the PC.
+launch: without it, the app cannot reach the PC. Brightness uses the real screen brightness (restored on Finish).
+
+### Glyph lights (Nothing phone)
+
+The **Glyph lights follow the breathing** option (settings, Android app only) makes every Glyph LED glow
+up on the inhale and fade on the exhale, and dims it with the guide as calm settles. It uses Nothing's
+[Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit) (`android/app/libs/`) with
+its test key, so Glyph debug mode must be on (it lasts 48 h, then run it again), phone plugged in:
+
+```
+adb shell settings put global nt_glyph_interface_debug_enable 1
+```
+
+On Windows, `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools\`. The lights only work while the app is on
+screen. On the Phone (3a) / (3a) Pro the glow uses every LED; on other models the C strip fills up instead.
 
 ## Files
 
 - `index.html`: the two screens (refuge choice, Breather)
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
+- `src/companion.js`: brightness, vibration and Glyph lights that accompany the guide
+- `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`)
 - `tools/fetch-videos.sh`: downloads the local video copies
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 - `src/style.css`: styles

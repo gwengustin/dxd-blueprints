@@ -249,6 +249,15 @@ button {
   opacity: 0;
   transition: opacity 0.8s ease-out;
 }
+/* brightness companion in a browser: a dark veil over the Breather (opacity set in main.js) */
+#dim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
 /* refuge video from a local file: same box as the YouTube iframe */
 #yt-wrap video {
   position: absolute;
@@ -355,6 +364,9 @@ button {
   display: flex;
   gap: 6px;
   align-items: center;
+}
+#debug label[hidden] {
+  display: none;
 }
 #debug .row {
   display: flex;

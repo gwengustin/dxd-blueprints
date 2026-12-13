@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- the Glyph SDK asks for Android 13+: GlyphPlugin checks the version itself -->
+    <uses-sdk tools:overrideLibrary="com.nothing.thirdparty" />
+
     <application android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -9,6 +12,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+
+        <!-- Nothing Glyph SDK: the test key is enough while Glyph debug mode is on (see README) -->
+        <meta-data android:name="NothingKey" android:value="test" />
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
@@ -39,6 +45,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Nothing Glyph lights (GlyphPlugin) -->
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
     <!-- Android 17+: needed to reach SimData on the PC over the Wi-Fi (asked at launch, see MainActivity) -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 </manifest>

@@ -1,4 +1,5 @@
 import { BreathVoice } from "./ambience.js";
+import { Companion, glyphSupported } from "./companion.js";
 import { Capacitor } from "@capacitor/core";
 import "./style.css";
 
@@ -845,6 +846,7 @@ function step(now) {
     breathAhead(now, BreathVoice.lead() + soundOffset),
     guideFade,
   );
+  Companion.update(b, guideFade, $("dim"));
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(
@@ -994,6 +996,7 @@ $("stop-btn").addEventListener("click", () => {
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
     BreathVoice.stop();
+    Companion.stop($("dim"));
     show("screen-choose");
     renderWorlds();
     black.style.transition = "none";
@@ -1121,6 +1124,23 @@ $("sound-offset").addEventListener("input", () => {
   store.set("soundOffset", soundOffset);
   showOffset();
 });
+
+// companions of the guide: brightness, vibration and Glyph (off by default, remembered)
+$("opt-glyph-row").hidden = !glyphSupported; // Glyph: Android app only
+for (const [id, key] of [
+  ["opt-bright", "brightness"],
+  ["opt-vibe", "vibration"],
+  ["opt-glyph", "glyph"],
+]) {
+  Companion[key] = store.get(key, false);
+  $(id).checked = Companion[key];
+  $(id).addEventListener("change", () => {
+    Companion[key] = $(id).checked;
+    store.set(key, Companion[key]);
+    if ((key === "brightness" || key === "glyph") && !Companion[key])
+      Companion.stop($("dim"));
+  });
+}
 
 // mute: silences the video and the guide sound (remembered between sessions)
 let muted = store.get("muted", false);

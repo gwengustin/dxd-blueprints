@@ -1,0 +1,98 @@
+/* Optional companions of the breathing guide (settings panel), part of the guide like the circle and
+ * its sound: they fade with it as calm settles, and come back with it if calm drops.
+ * - brightness: the screen brightens on the inhale and dims on the exhale
+ * - vibration: a soft pulse when the inhale starts, a lighter tick when the exhale starts
+ * - glyph: the Glyph lights on the back of a Nothing phone glow up on the inhale and fade on the
+ *   exhale (Android app only, android/…/GlyphPlugin.java)
+ * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
+ * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
+ * navigator.vibrate (Android browsers only). */
+import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Haptics, ImpactStyle } from "@capacitor/haptics";
+
+const native = Capacitor.isNativePlatform();
+// the app's own plugin (android/…/BrightnessPlugin.java): brightness of the app's window, -1 = the user's own
+const Brightness = registerPlugin("Brightness");
+// the app's own plugin (android/…/GlyphPlugin.java): Glyph lights of a Nothing phone, 0..1
+const Glyph = registerPlugin("Glyph");
+const HI = 0.8; // brightness at the top of the inhale, and once calm (native, 0..1)
+const LO = 0.3; // brightness at the end of the exhale, guide fully present
+const VEIL = 0.45; // browser: veil opacity at the end of the exhale, guide fully present
+const MIN_GAP = 80; // ms between two native brightness changes
+const MIN_PRESENCE = 0.3; // no vibration once the guide has mostly faded
+const GLYPH_GAP = 40; // ms between two Glyph frames (~25 per second, smooth in the first test)
+
+// the Glyph companion is offered in the Android app only
+export const glyphSupported = native;
+
+let lastLevel = null,
+  lastSet = 0,
+  lastPhase = null,
+  touched = false;
+let lastGlyph = null,
+  lastGlyphSet = 0,
+  glyphLit = false;
+
+function setLevel(level) {
+  const now = performance.now();
+  if (lastLevel !== null && Math.abs(level - lastLevel) < 0.01) return;
+  if (now - lastSet < MIN_GAP) return;
+  lastLevel = level;
+  lastSet = now;
+  touched = true;
+  Brightness.set({ level }).catch(() => {});
+}
+function setGlyph(level) {
+  const now = performance.now();
+  if (lastGlyph !== null && Math.abs(level - lastGlyph) < 0.005) return;
+  if (now - lastGlyphSet < GLYPH_GAP) return;
+  lastGlyph = level;
+  lastGlyphSet = now;
+  glyphLit = true;
+  Glyph.set({ level }).catch(() => {});
+}
+function glyphOff() {
+  lastGlyph = null;
+  if (!glyphLit) return;
+  glyphLit = false;
+  Glyph.off().catch(() => {});
+}
+function pulse(phase) {
+  if (phase === "in")
+    Haptics.vibrate({ duration: 70 }).catch(() => {}); // soft, longer: start of the inhale
+  else Haptics.impact({ style: ImpactStyle.Light }).catch(() => {}); // lighter tick: start of the exhale
+}
+
+export const Companion = {
+  brightness: false,
+  vibration: false,
+  glyph: false,
+  // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
+  update(b, presence, veil) {
+    const fill =
+      b.phase === "in"
+        ? (1 - Math.cos(b.u * Math.PI)) / 2
+        : (1 + Math.cos(b.u * Math.PI)) / 2;
+    const dim = (1 - fill) * presence; // 0 = full brightness, 1 = dimmest
+    if (this.brightness) {
+      if (native) setLevel(HI - (HI - LO) * dim);
+      else veil.style.opacity = (VEIL * dim).toFixed(3);
+    }
+    // the glow follows the breath and fades with the guide as calm settles
+    if (this.glyph && native) setGlyph(fill * presence);
+    if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
+      if (presence > MIN_PRESENCE) pulse(b.phase);
+    lastPhase = b.phase;
+  },
+  // end of the session or companion turned off: the user's own brightness comes back
+  stop(veil) {
+    lastPhase = null;
+    lastLevel = null;
+    if (veil) veil.style.opacity = 0;
+    if (native) glyphOff();
+    if (native && touched) {
+      touched = false;
+      Brightness.set({ level: -1 }).catch(() => {});
+    }
+  },
+};

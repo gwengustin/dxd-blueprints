@@ -38,6 +38,11 @@
 - Local copies of the game videos live in `public/videos/` (git-ignored, never committed: the videos belong
   to their authors). Changing an excerpt means updating `tools/fetch-videos.sh` too.
 
+## Guide companions (`src/companion.js`)
+
+- Brightness, vibration and the Glyph lights are part of the guide: they fade with it as calm settles and come back with it.
+- Off by default, switched on in the settings; no strong or sharp vibrations.
+
 ## Running
 
 - `npm run dev` → http://localhost:5180 (SimData WebSocket on port 8081, its interface uses 5173).
