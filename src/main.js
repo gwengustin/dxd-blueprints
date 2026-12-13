@@ -522,6 +522,10 @@ function framing(w) {
   return Object.assign(d, store.get("frame." + w.id, {}));
 }
 let reveal = { x: 0, y: 0, d: 1 }; // centre of the circle and distance to the farthest corner (px)
+/* Look around: dragging the Breather sideways moves the refuge a little to the left or right
+ * (a share of the screen width at most, never past the video's edges). Kept until the next session. */
+const PAN_MAX = 0.35; // × screen width, each way
+let pan = 0; // px, + = the video moves right (shows more of its left side)
 function layoutWorld() {
   const w = currentWorld(),
     ph = $("phone").getBoundingClientRect(),
@@ -529,8 +533,14 @@ function layoutWorld() {
   const W = ph.width,
     H = ph.height;
   const f = framing(w);
+  const r = frameRect(W, H, c.x, c.y, f);
+  pan = Math.min(
+    Math.min(-r.left, PAN_MAX * W),
+    Math.max(Math.max(W - r.width - r.left, -PAN_MAX * W), pan),
+  );
+  r.left += pan;
   const ifr = document.querySelector("#yt-wrap iframe, #yt-wrap video");
-  if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
+  if (ifr) Object.assign(ifr.style, px(r));
   reveal = {
     x: c.x,
     y: c.y,
@@ -551,6 +561,25 @@ function drawVignette(edges) {
     `rgba(0, 0, 0, 0) ${at(0)}, rgba(0, 0, 0, ${(dark * 0.12).toFixed(3)}) ${at(0.25)}, ` +
     `rgba(0, 0, 0, ${(dark * 0.4).toFixed(3)}) ${at(0.5)}, rgba(0, 0, 0, ${(dark * 0.75).toFixed(3)}) ${at(0.75)}, ` +
     `rgba(0, 0, 0, ${dark.toFixed(3)}) ${at(1)})`;
+}
+{
+  let from = null; // drag start: pointer x and pan
+  const screen = $("screen-breathe");
+  screen.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button, #debug")) return; // buttons and settings keep their own gestures
+    from = { x: e.clientX, pan, id: e.pointerId };
+    screen.setPointerCapture(e.pointerId); // keeps following the finger past the screen's edge
+  });
+  screen.addEventListener("pointermove", (e) => {
+    if (!from || e.pointerId !== from.id) return;
+    pan = from.pan + e.clientX - from.x;
+    layoutWorld();
+  });
+  const end = (e) => {
+    if (from && e.pointerId === from.id) from = null;
+  };
+  screen.addEventListener("pointerup", end);
+  screen.addEventListener("pointercancel", end);
 }
 window.addEventListener("resize", () => {
   layoutWorld();
@@ -951,6 +980,7 @@ $("start-btn").addEventListener("click", () => {
   void layer.offsetWidth;
   layer.style.transition = "";
   show("screen-breathe");
+  pan = 0;
   layoutWorld();
   const now = performance.now();
   stab = 0;

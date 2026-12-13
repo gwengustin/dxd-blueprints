@@ -218,6 +218,7 @@ button {
 #screen-breathe {
   padding: 0;
   background: #000;
+  touch-action: none; /* a sideways drag looks around the refuge (main.js) */
 }
 #world-layer {
   position: absolute;
@@ -348,6 +349,7 @@ button {
   top: calc(44px + var(--sat));
   max-height: calc(100% - 56px - var(--sat) - var(--sab));
   overflow-y: auto;
+  touch-action: pan-y;
   right: calc(12px + var(--sar));
   left: calc(12px + var(--sal));
   z-index: 5;
