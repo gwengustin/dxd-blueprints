@@ -749,17 +749,6 @@ const simdataLive = () =>
   last.calm !== undefined &&
   performance.now() - lastMsg < 2000;
 function updateTarget(dt) {
-  const st = $("status");
-  if (src === "simdata") {
-    st.className = simdataLive() ? "on" : "ko";
-    st.innerHTML =
-      '<span class="dot"></span>' +
-      (simdataLive() ? "SimData" : "No SimData: simulation");
-  } else {
-    st.className = "";
-    st.innerHTML =
-      '<span class="dot"></span>' + (src === "auto" ? "simulation" : "manual");
-  }
   if (src === "auto" || (src === "simdata" && !simdataLive())) {
     const m = (performance.now() - sessionStart) / 1000;
     target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s of crisis, then ~2 min to settle
@@ -1006,22 +995,60 @@ $("stop-btn").addEventListener("click", () => {
 });
 
 /* ---------- Settings ---------- */
-const toggleDebug = () => $("debug").classList.toggle("show");
+// opening the settings re-checks SimData
+const toggleDebug = () => {
+  if ($("debug").classList.toggle("show")) probeSimData();
+};
 $("gear").addEventListener("click", toggleDebug);
 document.addEventListener("keydown", (e) => {
   if (e.key === "d" && e.target.tagName !== "INPUT") toggleDebug();
 });
-document.querySelectorAll("input[name=src]").forEach((r) =>
-  r.addEventListener("change", () => {
-    src = r.value;
-    if (src === "simdata") connectSimData();
-    else if (ws) {
-      ws.close();
-      ws = null;
-    }
-    if (src === "auto") sessionStart = performance.now() - calm * 110000 - 8000;
-  }),
-);
+function setSource(value) {
+  src = value;
+  document.querySelector(`input[name=src][value=${value}]`).checked = true;
+  if (src === "simdata") connectSimData();
+  else if (ws) {
+    ws.close();
+    ws = null;
+  }
+  // the simulation carries on from the current calm
+  if (src === "auto") sessionStart = performance.now() - calm * 110000 - 8000;
+  $("calm-row").style.display = src === "manual" ? "" : "none"; // the Calm slider only drives manual mode
+}
+document
+  .querySelectorAll("input[name=src]")
+  .forEach((r) => r.addEventListener("change", () => setSource(r.value)));
+setSource(src);
+
+/* SimData availability: probed at launch, on every return to the refuge choice and each time the
+ * settings open. Not found: its option is disabled and the source falls back to the automatic simulation. */
+let probing = null;
+function probeSimData() {
+  if (probing) return probing;
+  const state = $("sim-state");
+  state.className = "";
+  state.textContent = "looking…";
+  if (!simdataLive() && (!ws || last.closed)) connectSimData();
+  probing = new Promise((resolve) =>
+    setTimeout(
+      () => {
+        probing = null;
+        const ok = simdataLive();
+        state.className = ok ? "on" : "ko";
+        state.textContent = ok ? "connected" : "not found";
+        $("src-simdata").disabled = !ok;
+        if (!ok && src === "simdata") setSource("auto");
+        else if (src !== "simdata" && ws) {
+          ws.close(); // only used for the check
+          ws = null;
+        }
+        resolve(ok);
+      },
+      simdataLive() ? 0 : 1500,
+    ),
+  );
+  return probing;
+}
 // SimData runs on the PC: in a browser, the machine that serves the page (also from the phone, via
 // http://PC-IP:5180); in the Android app, the PC that built it (__LAN_HOST__, see vite.config.js)
 const simHost = Capacitor.isNativePlatform()
@@ -1030,7 +1057,11 @@ const simHost = Capacitor.isNativePlatform()
 $("ws-url").value = store.get("ws", `ws://${simHost}:8081`);
 $("ws-url").addEventListener("change", () => {
   store.set("ws", $("ws-url").value);
-  if (src === "simdata") connectSimData();
+  if (ws) {
+    ws.close();
+    ws = null;
+  }
+  probeSimData(); // new address: check it (and switch to it if src is still SimData)
 });
 const bindBreath = (id, set) => {
   const i = $(id),
@@ -1079,15 +1110,10 @@ $("gear").addEventListener("click", syncFrameSliders);
 // checks at launch (and on every return to the refuge choice) that SimData is sending data
 function checkSimData() {
   const el = $("sim-check");
-  if (src !== "simdata") {
-    el.textContent = "";
-    return;
-  }
   el.className = "sub";
   el.textContent = "Looking for SimData…";
-  if (!ws || last.closed) connectSimData();
-  setTimeout(() => {
-    if (simdataLive()) {
+  probeSimData().then((ok) => {
+    if (ok) {
       el.className = "sub ok";
       el.textContent = "● SimData connected";
     } else {
@@ -1095,10 +1121,12 @@ function checkSimData() {
       el.innerHTML =
         "SimData is not running (" +
         $("ws-url").value +
-        ').<br>Start it, or the Breather will use the simulation.<br><button class="link" id="sim-retry">Retry</button>';
+        ")." +
+        (src === "auto" ? "<br>The Breather will use the simulation." : "") +
+        '<br><button class="link" id="sim-retry">Retry</button>';
       $("sim-retry").onclick = checkSimData;
     }
-  }, 1500);
+  });
 }
 const _show = show;
 show = (screen) => {

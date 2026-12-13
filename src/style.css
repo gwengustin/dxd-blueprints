@@ -391,36 +391,25 @@ button {
   color: #7c7;
   white-space: pre-wrap;
 }
-#status {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  font-size: 11px;
-  color: #444;
-  z-index: 5;
+/* SimData state, next to its option in the settings */
+#sim-state {
+  margin-left: 2px;
+  color: #666;
 }
-#status .dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-right: 5px;
-  background: #444;
+#sim-state.on {
+  color: #4c4;
 }
-#status.on .dot {
-  background: #4c4;
+#sim-state.ko {
+  color: #e9a23b;
+}
+#debug label:has(input:disabled) {
+  opacity: 0.45;
 }
 #sim-check.ok {
   color: #4c4;
 }
 #sim-check.ko {
   color: #e9a23b;
-}
-#status.ko {
-  color: #e9a23b;
-}
-#status.ko .dot {
-  background: #e9a23b;
 }
 .world .editor {
   display: none;
