@@ -840,7 +840,10 @@ function step(now) {
   $("guide").style.opacity = guideFade;
   $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
   $("cue").textContent = b.phase === "in" ? "Breathe in" : "Breathe out";
-  BreathVoice.update(breathAhead(now, BreathVoice.lead()), guideFade);
+  BreathVoice.update(
+    breathAhead(now, BreathVoice.lead() + soundOffset),
+    guideFade,
+  );
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(
@@ -857,6 +860,7 @@ function step(now) {
   if ($("debug").classList.contains("show")) {
     $("readout").textContent =
       `progress ${stab.toFixed(2)}  calm ${calm.toFixed(2)} (target ${target.toFixed(2)})\nrefuge ${(world * 100) | 0}%  music ${vol}%  guide ${(guideFade * 100) | 0}%` +
+      `\nguide sound ahead by ${((BreathVoice.lead() + soundOffset) * 1000) | 0} ms (audio latency + smoothing ${(BreathVoice.lead() * 1000) | 0} ms, offset ${(soundOffset * 1000) | 0} ms)` +
       `\nbreathing ${userBreath().real ? "measured" : "simulated"} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
       (src === "simdata"
         ? `\nSimData: ${last.closed ? "disconnected" : last.calm === undefined ? "waiting…" : `calm ${(+last.calm).toFixed(2)} coherence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ""}${last.artifact ? " ARTEFACT" : ""}`}`
@@ -1101,6 +1105,19 @@ $("breath-vol").value = store.get("breathVol", 0.6);
 $("breath-vol").addEventListener("input", () => {
   store.set("breathVol", +$("breath-vol").value);
   applyVolume();
+});
+
+// guide sound timing: added to the automatic latency compensation, tuned by ear (+ = sound earlier)
+let soundOffset = store.get("soundOffset", 0);
+$("sound-offset").value = soundOffset;
+const showOffset = () =>
+  ($("sound-offset-v").textContent =
+    (soundOffset > 0 ? "+" : "") + Math.round(soundOffset * 1000) + " ms");
+showOffset();
+$("sound-offset").addEventListener("input", () => {
+  soundOffset = +$("sound-offset").value;
+  store.set("soundOffset", soundOffset);
+  showOffset();
 });
 
 // mute: silences the video and the guide sound (remembered between sessions)
