@@ -11,7 +11,7 @@ crisis settles.
    per refuge that fades in gently. The pace starts slightly slower than yours and slows down towards the target durations.
 4. **As you calm down**, the refuge fades in (never in the first 3 s), its music rises slowly (20 s at least)
    and the guide fades out; once calm has fully come back, the circle disappears. Progress never goes back:
-   if calm drops, only the guide comes back.
+   if calm drops, only the guide comes back (but not the "Breathe in / out" text inside the circle, once calm has come back).
    Dragging sideways looks a little to the left or right of the refuge.
 5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
 

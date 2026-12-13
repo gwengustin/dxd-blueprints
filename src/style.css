@@ -302,10 +302,12 @@ button {
 #ball {
   fill: #fff;
 }
+/* "Breathe in / out", in the middle of the circle */
 #cue {
   position: absolute;
-  bottom: 17%;
+  top: 50%;
   width: 100%;
+  transform: translateY(-50%);
   text-align: center;
   font-weight: 300;
   letter-spacing: 2px;
@@ -520,7 +522,7 @@ button {
 }
 
 /* Landscape on a phone or tablet: the app fills the screen (the refuge's video is 16:9), the circle
- * fits the height, the breathing cue sits beside it and Finish in the corner; the tiles fit on one row. */
+ * fits the height and Finish goes to the corner; the tiles fit on one row. */
 @media (orientation: landscape) and (max-height: 600px),
   (orientation: landscape) and (pointer: coarse) {
   #phone {
@@ -557,14 +559,6 @@ button {
   }
   #guide {
     width: var(--g);
-  }
-  #cue {
-    bottom: auto;
-    top: 50%;
-    left: calc(50% + var(--g) * 0.42 + 20px);
-    width: auto;
-    transform: translateY(-50%);
-    text-align: left;
   }
   .stop {
     right: calc(24px + var(--sar));
