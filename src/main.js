@@ -823,6 +823,7 @@ function frame(now) {
 }
 const VIDEO_DELAY = 3; // s before the refuge may start to show
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
+const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 let sessionT0 = 0,
   musicVol = 0;
 function step(now) {
@@ -866,9 +867,10 @@ function step(now) {
   // the "Breathe in / out" text leaves for good once calm has come back (progress, not current calm)
   $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $("cue").dataset.phase = b.phase; // "in" / "out" cross-fade (style.css)
+  // the guide sound also steps back as the refuge's music rises, so that the music is heard
   BreathVoice.update(
     breathAhead(now, BreathVoice.lead() + soundOffset),
-    guideFade,
+    guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
   Companion.update(b, guideFade, $("dim"));
 

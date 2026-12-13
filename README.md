@@ -10,7 +10,7 @@ crisis settles.
 3. **Follow the ball**: up the left side to inhale, down the right to exhale, with a generated guide sound
    per refuge that fades in gently. The pace starts slightly slower than yours and slows down towards the target durations.
 4. **As you calm down**, the refuge fades in (never in the first 3 s), its music rises slowly (20 s at least)
-   and the guide fades out; once calm has fully come back, the circle disappears. Progress never goes back:
+   while the guide sound steps back under it, and the guide fades out; once calm has fully come back, the circle disappears. Progress never goes back:
    if calm drops, only the guide comes back (but not the "Breathe in / out" text inside the circle, once calm has come back).
    Dragging sideways looks a little to the left or right of the refuge.
 5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
@@ -35,6 +35,7 @@ lights of a Nothing phone glowing with the breathing (all off by default), frami
 The game refuges play `public/videos/<refuge id>.mp4` when it exists, YouTube otherwise. These copies
 are git-ignored (the videos belong to their authors): fetch them once with `bash tools/fetch-videos.sh`
 (needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
+Their sound is brought to the same loudness (-23 LUFS): the original videos differ by more than 20 dB.
 
 ## Running
 
