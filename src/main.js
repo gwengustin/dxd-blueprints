@@ -1,5 +1,5 @@
 import './style.css';
-import { Ambience } from './ambience.js';
+import { BreathVoice } from './ambience.js';
 
 /* Breather – prototype visuel
  * - Choix du refuge (Hollow Knight, ou une vidéo YouTube cadrée par l'utilisateur)
@@ -19,11 +19,13 @@ const store = {
 const WORLDS = [
   { id: 'hk', name: 'Hollow Knight', hint: 'Le chevalier au repos sur le banc', kind: 'youtube', fixed: true,
     url: 'https://www.youtube.com/watch?v=4BcsB4OTXP0', start: 60, end: 840, // passage 1:00 → 14:00 en boucle
-    focus: { x: 0.705, y: 0.55 }, zoom: 1.6, sound: 'ambience' }, // son généré à la place de celui de la vidéo
+    focus: { x: 0.705, y: 0.55 }, zoom: 1, sound: 'voice' }, // son guide de respiration dans l'esprit de l'univers
   { id: 'yt', name: 'Vidéo YouTube', hint: 'Colle un lien, puis cadre ce qui sera au centre du cercle', kind: 'youtube',
     focus: { x: 0.5, y: 0.5 }, zoom: 1.1 },
 ];
 if (!WORLDS.some((w) => w.id === store.get('world'))) store.set('world', 'hk');
+// v2 : Hollow Knight dézoomé au maximum → on oublie un ancien cadrage enregistré
+if (store.get('v', 1) < 2) { localStorage.removeItem('breather.frame.hk'); store.set('v', 2); }
 let worldId = store.get('world', 'hk');
 
 // « 1:30 », « 90 » ou « 1:02:03 » → secondes
@@ -371,12 +373,12 @@ function step(now) {
   $('guide').style.opacity = guideFade;
   $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
-  updateBreathSound(b, guideFade);
+  if (currentWorld().sound === 'voice') BreathVoice.update(b, guideFade);
+  else updateBreathSound(b, guideFade);
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
-  if (currentWorld().sound === 'ambience') Ambience.set(vol / 100, stab);
   if (ytPlayer && ytReady) {
-    ytPlayer.setVolume(currentWorld().sound === 'ambience' ? 0 : vol);
+    ytPlayer.setVolume(vol);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end) ytPlayer.seekTo(ytSeg.start, true);
   }
 
@@ -433,8 +435,7 @@ $('start-btn').addEventListener('click', () => {
   stab = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
   resetPacer(now);
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
-  startBreathSound();
-  if (w.sound === 'ambience') { Ambience.start(); Ambience.set(0, 0); }
+  if (w.sound === 'voice') BreathVoice.start(); else startBreathSound();
   running = true; requestAnimationFrame(frame);
   if (w.kind === 'youtube') playWorldVideo();
 });
@@ -442,7 +443,7 @@ $('stop-btn').addEventListener('click', () => {
   running = false;
   if (ytPlayer && ytReady) ytPlayer.pauseVideo();
   stopBreathSound();
-  Ambience.stop();
+  BreathVoice.stop();
   show('screen-choose');
   renderWorlds();
 });
@@ -499,7 +500,8 @@ const _show = show;
 show = (screen) => { _show(screen); if (screen === 'screen-choose') checkSimData(); };
 
 $('breath-vol').value = breathSnd.vol;
-$('breath-vol').addEventListener('input', () => { breathSnd.vol = +$('breath-vol').value; store.set('breathVol', breathSnd.vol); });
+BreathVoice.setVolume(breathSnd.vol);
+$('breath-vol').addEventListener('input', () => { breathSnd.vol = +$('breath-vol').value; BreathVoice.setVolume(breathSnd.vol); store.set('breathVol', breathSnd.vol); });
 
 renderWorlds();
 checkSimData();

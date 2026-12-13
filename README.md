@@ -10,12 +10,12 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
 2. Press **Respirer**: the exercise starts straight away (the video is preloaded while you choose).
    **Terminer** brings you back to the refuge choice.
 3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
-   A soft breath sound follows it. The guide adapts: it starts about 25 % slower than the person's breathing
+   A soft breath sound follows it (in the Hollow Knight refuge, a cave-like pad). The guide adapts: it starts about 25 % slower than the person's breathing
    (measured from SimData's respiration phase, or simulated at about 19 breaths/min), then slows down cycle
    after cycle, by at most 15 % per cycle, towards the target durations, with a longer exhale. The inhale arc
    is shorter than the exhale arc, in proportion to the target durations.
-4. As the crisis stabilises, the refuge fades in, its music rises (for Hollow Knight, a generated cave soundscape)
-   and the breathing guide fades out. Stabilisation comes from SimData (calm index and HRV coherence) or, without
+4. As the crisis stabilises, the refuge fades in, its music rises and the breathing guide
+   fades out. Stabilisation comes from SimData (calm index and HRV coherence) or, without
    it, from a simulation of about 2 minutes.
 
 The settings panel (⚙, or the `D` key) sets the biodata source, the target inhale and exhale durations, the breath volume
@@ -42,7 +42,8 @@ SimData must run alongside: in the `datastreamer` folder, `npm start` (WebSocket
 
 - `index.html`: the two screens (refuge choice, Breather)
 - `src/main.js`: logic (refuges, breathing, SimData, framing, breath sound)
-- `src/ambience.js`: generated soundscape for the Hollow Knight refuge (original composition)
+- `src/ambience.js`: breathing guide sound for the Hollow Knight refuge (original composition): a soft pad
+  that swells on the inhale and relaxes on the exhale
 - `src/style.css`: styles
 
 ## Production build
