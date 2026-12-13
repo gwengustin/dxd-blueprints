@@ -3,6 +3,9 @@
 :root {
   --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  /* landscape: the camera cutout and the navigation bar move to the sides */
+  --sal: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --sar: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
 }
 * {
   box-sizing: border-box;
@@ -52,7 +55,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: calc(32px + var(--sat)) 24px calc(32px + var(--sab));
+  padding: calc(32px + var(--sat)) calc(24px + var(--sar)) calc(32px + var(--sab))
+    calc(24px + var(--sal));
 }
 .screen.active {
   display: flex;
@@ -309,7 +313,7 @@ button {
 #gear {
   position: absolute;
   top: calc(12px + var(--sat));
-  right: 14px;
+  right: calc(14px + var(--sar));
   color: #333;
   font-size: 18px;
   z-index: 5;
@@ -317,7 +321,7 @@ button {
 #mute-btn {
   position: absolute;
   top: calc(13px + var(--sat));
-  right: 46px;
+  right: calc(46px + var(--sar));
   width: 22px;
   height: 22px;
   z-index: 5;
@@ -344,8 +348,8 @@ button {
   top: calc(44px + var(--sat));
   max-height: calc(100% - 56px - var(--sat) - var(--sab));
   overflow-y: auto;
-  right: 12px;
-  left: 12px;
+  right: calc(12px + var(--sar));
+  left: calc(12px + var(--sal));
   z-index: 5;
   font-size: 12px;
   color: #ccc;
@@ -505,4 +509,57 @@ button {
   border-radius: 6px;
   padding: 5px;
   font-size: 12px;
+}
+
+/* Landscape on a phone or tablet: the app fills the screen (the refuge's video is 16:9), the circle
+ * fits the height, the breathing cue sits beside it and Finish in the corner; the tiles fit on one row. */
+@media (orientation: landscape) and (max-height: 600px),
+  (orientation: landscape) and (pointer: coarse) {
+  #phone {
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #screen-choose {
+    gap: 10px;
+    padding-top: calc(16px + var(--sat));
+    padding-bottom: calc(12px + var(--sab));
+  }
+  h1 {
+    font-size: 22px;
+  }
+  #worlds {
+    max-width: 820px;
+    grid-template-columns: repeat(6, 1fr);
+    margin: 0;
+  }
+  .tile {
+    aspect-ratio: 4 / 3;
+  }
+  .world.custom {
+    padding: 10px 14px;
+  }
+  #start-btn {
+    bottom: calc(8px + var(--sab));
+    padding: 10px 36px;
+  }
+  #screen-breathe {
+    --g: min(100dvh - 40px - var(--sat) - var(--sab), 360px); /* circle size */
+  }
+  #guide {
+    width: var(--g);
+  }
+  #cue {
+    bottom: auto;
+    top: 50%;
+    left: calc(50% + var(--g) * 0.42 + 20px);
+    width: auto;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  .stop {
+    right: calc(24px + var(--sar));
+    bottom: calc(16px + var(--sab));
+  }
 }

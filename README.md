@@ -13,6 +13,8 @@ crisis settles.
    and the guide fades out. Progress never goes back: if calm drops, only the guide comes back.
 5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
 
+Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen and the tiles fit on one row.
+
 SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
 - `states.calm_index`: calm level (60 % of the stabilisation)

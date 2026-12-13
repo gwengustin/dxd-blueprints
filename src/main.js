@@ -119,10 +119,11 @@ function parseTime(str) {
 const fmtTime = (s) =>
   Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
-/* Position of the 16:9 video in a W×H frame so that the focus point lands on (cx, cy) */
+/* Position of the 16:9 video in a W×H frame so that the focus point lands on (cx, cy).
+ * The video always covers the frame, keeping its shape (portrait, square or landscape), zoomed by f.z. */
 function frameRect(W, H, cx, cy, f) {
-  const vh = H * f.z,
-    vw = Math.max((vh * 16) / 9, W);
+  const vh = Math.max(H, (W * 9) / 16) * f.z,
+    vw = (vh * 16) / 9;
   return {
     width: vw,
     height: vh,
