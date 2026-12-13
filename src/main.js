@@ -281,7 +281,7 @@ function startBreathSound() {
 }
 function updateBreathSound(b, fade) {
   if (!breathSnd.ctx) return;
-  const env = Math.pow(Math.sin(Math.PI * b.u), 0.7); // monte puis retombe à chaque phase
+  const env = Math.pow(Math.max(0, Math.sin(Math.PI * b.u)), 0.7); // monte puis retombe à chaque phase
   // inspiration : plus clair et montant ; expiration : plus grave et descendant
   const f = b.phase === 'in' ? 450 + 900 * b.u : 1100 - 750 * b.u;
   const t = breathSnd.ctx.currentTime;
@@ -336,14 +336,19 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 let running = false, t0 = 0, lastFrame = 0;
 function frame(now) {
   if (!running) return;
-  const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+  try { step(now); } catch (e) { console.error(e); }
+  requestAnimationFrame(frame);
+}
+function step(now) {
+  // au premier rendu, l'horodatage de requestAnimationFrame peut précéder le clic : on borne les durées à 0
+  const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000)); lastFrame = now;
   updateTarget(dt);
   // monte lentement, redescend un peu plus vite (pas de faux « tout va bien »)
   const rate = target > stab ? 0.02 : 0.05;
   stab += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - stab))) * 0.5;
   if (src === 'manual') stab = target;
 
-  const b = breathAt(now - t0);
+  const b = breathAt(Math.max(0, now - t0));
   // cercle complet : part du milieu en bas, monte par la gauche (inspiration),
   // redescend par la droite (expiration, plus longue)
   const phi = 2 * Math.PI * b.s;
@@ -362,9 +367,9 @@ function frame(now) {
   $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
   updateBreathSound(b, guideFade);
-  if (currentWorld().sound === 'ambience') Ambience.set(vol / 100, stab);
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
+  if (currentWorld().sound === 'ambience') Ambience.set(vol / 100, stab);
   if (ytPlayer && ytReady) {
     ytPlayer.setVolume(currentWorld().sound === 'ambience' ? 0 : vol);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end) ytPlayer.seekTo(ytSeg.start, true);
@@ -378,7 +383,6 @@ function frame(now) {
       `stabilisation ${stab.toFixed(2)} (cible ${target.toFixed(2)})\nunivers ${(world * 100) | 0}%  musique ${vol}%  guide ${(guideFade * 100) | 0}%` +
       (src === 'simdata' ? `\nSimData: ${last.closed ? 'déconnecté' : last.calm === undefined ? 'en attente…' : `calm ${(+last.calm).toFixed(2)} cohérence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
   }
-  requestAnimationFrame(frame);
 }
 
 /* ---------- Navigation ---------- */
