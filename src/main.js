@@ -3,7 +3,7 @@ import { Ambience } from './ambience.js';
 
 /* Breather – prototype visuel
  * - Choix du refuge (Hollow Knight, ou une vidéo YouTube cadrée par l'utilisateur)
- * - Écran Breather : bille sur un demi-cercle fin, inspiration (monte, ralentit en haut)
+ * - Écran Breather : bille sur un cercle fin, inspiration (monte, ralentit en haut)
  *   puis expiration (redescend lentement)
  * - Plus la crise se stabilise, plus le refuge apparaît, la musique monte
  *   et le guide de respiration s'efface.
@@ -24,7 +24,6 @@ const WORLDS = [
 ];
 if (!WORLDS.some((w) => w.id === store.get('world'))) store.set('world', 'hk');
 let worldId = store.get('world', 'hk');
-let localVideoUrl = null;
 
 // « 1:30 », « 90 » ou « 1:02:03 » → secondes
 function parseTime(str) {
@@ -178,7 +177,7 @@ async function prepareYouTube(info) {
   });
 }
 
-/* Recadre la vidéo 16:9 pour que le point « focus » (le personnage) tombe au centre du demi-cercle */
+/* Recadre la vidéo 16:9 pour que le point « focus » (le personnage) tombe au centre du cercle */
 function circleCenter() {
   const ph = $('phone').getBoundingClientRect(), g = $('guide').getBoundingClientRect();
   const k = g.width / 300; // viewBox 300 x 300
@@ -194,62 +193,8 @@ function layoutWorld() {
   const f = framing(w);
   const ifr = document.querySelector('#yt-wrap iframe');
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
-  // personnage de remplacement : seulement quand le refuge n'a pas déjà le sien
-  const own = w.kind === 'youtube';
-  for (const id of ['character', 'character-img']) {
-    const el = $(id);
-    el.style.visibility = own ? 'hidden' : 'visible';
-    if (own) el.style.display = 'none';
-    el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
-  }
 }
 window.addEventListener('resize', () => { if (running) layoutWorld(); });
-
-/* ---------- Grotte générée + son doux (hors-ligne) ---------- */
-const cave = { ctx: null, parts: [], audio: null, gain: null };
-function initCave() {
-  const c = $('cave');
-  c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio;
-  cave.ctx = c.getContext('2d');
-  cave.parts = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(),
-    r: 0.5 + Math.random() * 2, v: 0.004 + Math.random() * 0.012, p: Math.random() * 6.28 }));
-}
-function drawCave(t) {
-  const c = $('cave'), g = cave.ctx; if (!g) return;
-  const w = c.width, h = c.height;
-  const bg = g.createRadialGradient(w / 2, h * 0.48, 10, w / 2, h * 0.5, h * 0.75);
-  bg.addColorStop(0, '#1b2b3f'); bg.addColorStop(0.5, '#0b1320'); bg.addColorStop(1, '#020306');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  // silhouettes de stalactites / sol
-  g.fillStyle = '#010204';
-  g.beginPath(); g.moveTo(0, 0);
-  for (let i = 0; i <= 12; i++) g.lineTo((i / 12) * w, (i % 2 ? 0.12 : 0.05) * h + Math.sin(i * 1.7) * 0.03 * h);
-  g.lineTo(w, 0); g.fill();
-  g.beginPath(); g.moveTo(0, h);
-  for (let i = 0; i <= 10; i++) g.lineTo((i / 10) * w, h * (0.86 + Math.sin(i * 2.3) * 0.03));
-  g.lineTo(w, h); g.fill();
-  // lucioles qui montent lentement
-  for (const p of cave.parts) {
-    p.y -= p.v / 60; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-    const a = 0.35 + 0.35 * Math.sin(t / 900 + p.p);
-    g.fillStyle = `rgba(180,220,255,${a})`;
-    g.beginPath(); g.arc((p.x + Math.sin(t / 3000 + p.p) * 0.01) * w, p.y * h, p.r * devicePixelRatio, 0, 6.28); g.fill();
-  }
-}
-function startCaveAudio() {
-  const A = new (window.AudioContext || window.webkitAudioContext)();
-  const gain = A.createGain(); gain.gain.value = 0;
-  const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-  lp.connect(gain); gain.connect(A.destination);
-  [110, 164.8, 220, 277.2].forEach((f, i) => { // accord doux (La majeur ouvert)
-    const o = A.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-    const og = A.createGain(); og.gain.value = 0.12 / (i + 1);
-    const lfo = A.createOscillator(); lfo.frequency.value = 0.05 + i * 0.03;
-    const lg = A.createGain(); lg.gain.value = 0.04 / (i + 1);
-    lfo.connect(lg); lg.connect(og.gain); o.connect(og); og.connect(lp); o.start(); lfo.start();
-  });
-  cave.audio = A; cave.gain = gain;
-}
 
 /* ---------- Respiration ---------- */
 let inspS = store.get('insp', 4), expS = store.get('exp', 6);
@@ -362,7 +307,6 @@ function step(now) {
   const world = smooth(0.1, 0.85, stab);
   const guideFade = 1 - 0.85 * smooth(0.35, 1, stab);
   $('world-layer').style.opacity = world;
-  $('character').style.opacity = $('character-img').style.opacity = world; // rien quand l'écran est noir
   $('guide').style.opacity = guideFade;
   $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
@@ -374,9 +318,6 @@ function step(now) {
     ytPlayer.setVolume(currentWorld().sound === 'ambience' ? 0 : vol);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end) ytPlayer.seekTo(ytSeg.start, true);
   }
-  const lv = $('local-video'); if (lv.style.display === 'block') lv.volume = vol / 100;
-  if (cave.gain) cave.gain.gain.setTargetAtTime(0.6 * vol / 100, cave.audio.currentTime, 0.5);
-  if (worldId === 'cave') drawCave(now);
 
   if ($('debug').classList.contains('show')) {
     $('readout').textContent =
@@ -399,7 +340,6 @@ $('to-home').addEventListener('click', () => {
     if (!w.fixed) { const sg = store.get('seg.' + w.id, {}); if (sg.start != null) info.start = sg.start; if (sg.end != null) info.end = sg.end; }
     prepareYouTube(info);
   }
-  if (w.kind === 'file' && !localVideoUrl) { alertField(); return; }
   if (preview) { try { preview.destroy(); } catch {} preview = null; }
   show('screen-home');
 });
@@ -411,13 +351,9 @@ $('change-world').addEventListener('click', () => { show('screen-choose'); rende
 $('breather-btn').addEventListener('click', () => {
   const w = currentWorld();
   $('yt-wrap').style.display = w.kind === 'youtube' ? 'block' : 'none';
-  $('local-video').style.display = w.kind === 'file' ? 'block' : 'none';
-  $('cave').style.display = w.kind === 'generated' ? 'block' : 'none';
   show('screen-breathe');
   layoutWorld();
   if (w.kind === 'youtube' && ytPlayer && ytReady) { ytPlayer.setVolume(0); if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true); ytPlayer.playVideo(); }
-  if (w.kind === 'file') { const v = $('local-video'); v.src = localVideoUrl; v.volume = 0; v.play(); }
-  if (w.kind === 'generated') { initCave(); if (!cave.audio) startCaveAudio(); else cave.audio.resume(); }
   stab = 0; target = 0; validFor = 0; sessionStart = t0 = lastFrame = performance.now();
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
   startBreathSound();
@@ -427,8 +363,6 @@ $('breather-btn').addEventListener('click', () => {
 $('stop-btn').addEventListener('click', () => {
   running = false;
   if (ytPlayer && ytReady) ytPlayer.pauseVideo();
-  $('local-video').pause();
-  if (cave.audio) cave.audio.suspend();
   stopBreathSound();
   Ambience.stop();
   show('screen-home');
