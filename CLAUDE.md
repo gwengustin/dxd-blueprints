@@ -13,6 +13,10 @@
 - Conventional commit messages (`feat:`, `fix:`, `refactor:`, `chore:`…), small focused commits, each one working.
 - Ask before pushing.
 
+## Feedback
+- Positive feedback only: progress (refuge, music) never goes back down. If calm drops, only the guide
+  (circle, ball, cue, guide sound) becomes more present again; nothing is taken away.
+
 ## Sound design (`src/ambience.js`)
 - Original generated sounds only: never music from the games.
 - No bells, no pitch changes, no sharp attacks (felt as an "alarm" / stressful in the 13.12 test).

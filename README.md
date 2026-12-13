@@ -17,7 +17,8 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
    after cycle, by at most 15 % per cycle, towards the target durations, with a longer exhale. The inhale arc
    is shorter than the exhale arc, in proportion to the target durations.
 4. As the crisis stabilises, the refuge fades in, its music rises and the breathing guide
-   fades out. Stabilisation comes from SimData (calm index and HRV coherence) or, without
+   fades out. Feedback is positive only: a refuge once gained stays visible; if calm drops,
+   only the guide comes back to lead the breathing. Stabilisation comes from SimData (calm index and HRV coherence) or, without
    it, from a simulation of about 2 minutes.
 
 The settings panel (⚙, or the `D` key) sets the biodata source, the target inhale and exhale durations, the breath volume

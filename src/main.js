@@ -310,7 +310,9 @@ function breathAt(now) {
 }
 
 /* ---------- Biodata → stabilisation ---------- */
-let src = 'simdata', stab = 0, target = 0, sessionStart = 0, ws = null, last = {}, validFor = 0;
+// calm: current smoothed state (can drop) → presence of the guide
+// stab: progress, only ever rises → refuge and music: a refuge once gained stays visible (positive feedback only)
+let src = 'simdata', calm = 0, stab = 0, target = 0, sessionStart = 0, ws = null, last = {}, validFor = 0;
 function connectSimData() {
   if (ws) { ws.close(); ws = null; }
   try { ws = new WebSocket($('ws-url').value.trim()); } catch { return; }
@@ -364,9 +366,10 @@ function step(now) {
   const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000)); lastFrame = now;
   updateTarget(dt);
   // rises slowly, falls a little faster (no false "all is well")
-  const rate = target > stab ? 0.02 : 0.05;
-  stab += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - stab))) * 0.5;
-  if (src === 'manual') stab = target;
+  const rate = target > calm ? 0.02 : 0.05;
+  calm += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - calm))) * 0.5;
+  if (src === 'manual') calm = target;
+  stab = Math.max(stab, calm);
 
   const b = breathAt(now);
   // full circle: starts at the bottom middle, goes up the left (inhale),
@@ -380,10 +383,11 @@ function step(now) {
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
   const world = smooth(0.1, 0.85, stab);
-  const guideFade = 1 - 0.85 * smooth(0.35, 1, stab);
+  // if calm drops, only the guide comes back to lead again; nothing is taken away
+  const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $('world-layer').style.opacity = world;
   $('guide').style.opacity = guideFade;
-  $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
+  $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
   $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
   BreathVoice.update(b, guideFade);
 
@@ -395,7 +399,7 @@ function step(now) {
 
   if ($('debug').classList.contains('show')) {
     $('readout').textContent =
-      `stabilisation ${stab.toFixed(2)} (cible ${target.toFixed(2)})\nunivers ${(world * 100) | 0}%  musique ${vol}%  guide ${(guideFade * 100) | 0}%` +
+      `stabilisation ${stab.toFixed(2)}  calme ${calm.toFixed(2)} (cible ${target.toFixed(2)})\nunivers ${(world * 100) | 0}%  musique ${vol}%  guide ${(guideFade * 100) | 0}%` +
       `\nrespiration ${userBreath().real ? 'mesurée' : 'simulée'} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
       (src === 'simdata' ? `\nSimData: ${last.closed ? 'déconnecté' : last.calm === undefined ? 'en attente…' : `calm ${(+last.calm).toFixed(2)} cohérence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
   }
@@ -443,7 +447,7 @@ $('start-btn').addEventListener('click', () => {
   show('screen-breathe');
   layoutWorld();
   const now = performance.now();
-  stab = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
+  stab = 0; calm = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
   resetPacer(now);
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
   BreathVoice.start(w.sound);
@@ -465,7 +469,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'd' && e.target.tagN
 document.querySelectorAll('input[name=src]').forEach((r) => r.addEventListener('change', () => {
   src = r.value;
   if (src === 'simdata') connectSimData(); else if (ws) { ws.close(); ws = null; }
-  if (src === 'auto') sessionStart = performance.now() - stab * 110000 - 8000;
+  if (src === 'auto') sessionStart = performance.now() - calm * 110000 - 8000;
 }));
 // same machine as the page: also works from the phone (http://PC-IP:5180)
 $('ws-url').value = store.get('ws', `ws://${location.hostname || 'localhost'}:8081`);
