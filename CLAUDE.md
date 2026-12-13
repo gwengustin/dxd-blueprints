@@ -35,6 +35,8 @@
 - Each refuge is a YouTube video with an optional looped excerpt (`start` / `end`), a framing (`focus`, `zoom`),
   a tile image (`thumb`: an auto-generated frame such as `maxres1`, not the uploader's thumbnail) and a `sound` preset.
 - The custom YouTube video option stays at the bottom of the tile list.
+- Local copies of the game videos live in `public/videos/` (git-ignored, never committed: the videos belong
+  to their authors). Changing an excerpt means updating `tools/fetch-videos.sh` too.
 
 ## Running
 

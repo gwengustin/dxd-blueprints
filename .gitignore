@@ -1,2 +1,5 @@
 node_modules
 dist
+
+# refuge videos downloaded locally (not redistributed): see README
+public/videos/

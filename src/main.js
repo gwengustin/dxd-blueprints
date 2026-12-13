@@ -363,6 +363,58 @@ function loadYtApi() {
   });
   return ytApiLoaded;
 }
+/* Local copy of a game refuge's video (public/videos/<refuge id>.mp4, already cut to its excerpt, see README):
+ * a <video> element with the few YouTube player methods used here and the same state codes.
+ * If the file is missing, the refuge falls back to YouTube. */
+const PS = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 }; // same codes as YT.PlayerState
+class LocalPlayer {
+  constructor(id, src, events) {
+    const v = document.createElement("video");
+    Object.assign(v, { src, loop: true, muted: true, preload: "auto" });
+    v.setAttribute("playsinline", "");
+    document.getElementById(id).replaceWith(v);
+    this.v = v;
+    const state = (data) => () => events.onStateChange({ data });
+    v.addEventListener("playing", state(PS.PLAYING));
+    v.addEventListener("pause", state(PS.PAUSED));
+    v.addEventListener("waiting", state(PS.BUFFERING));
+    v.addEventListener("ended", state(PS.ENDED));
+    v.addEventListener("canplay", () => events.onReady(), { once: true });
+    v.addEventListener("error", () => events.onError(), { once: true });
+  }
+  playVideo() {
+    this.v.play().catch(() => {});
+  }
+  pauseVideo() {
+    this.v.pause();
+  }
+  seekTo(t) {
+    this.v.currentTime = t;
+  }
+  getCurrentTime() {
+    return this.v.currentTime;
+  }
+  setVolume(x) {
+    this.v.volume = Math.max(0, Math.min(1, x / 100));
+  }
+  getVolume() {
+    return Math.round(this.v.volume * 100);
+  }
+  mute() {
+    this.v.muted = true;
+  }
+  unMute() {
+    this.v.muted = false;
+  }
+  destroy() {
+    this.v.pause();
+    this.v.removeAttribute("src");
+    this.v.load();
+    this.v.remove();
+  }
+}
+const localVideo = (w) => (w.custom ? null : `videos/${w.id}.mp4`);
+
 /* YouTube draws its own play / pause icons over the video (paused, end screen, play bezel):
  * a black cover hides the player until it has really been playing for a moment.
  * Buffering keeps the cover as it is, so the seek at the end of a looped excerpt doesn't flash. */
@@ -370,17 +422,18 @@ const COVER_DELAY = 1000; // ms of playback before uncovering (the play bezel la
 function updateCover(cover, state) {
   if (!cover) return;
   clearTimeout(cover.timer);
-  if (state === YT.PlayerState.PLAYING)
+  if (state === PS.PLAYING)
     cover.timer = setTimeout(() => cover.classList.add("off"), COVER_DELAY);
-  else if (state !== YT.PlayerState.BUFFERING) cover.classList.remove("off");
+  else if (state !== PS.BUFFERING) cover.classList.remove("off");
 }
 function resetCover(cover) {
   if (!cover) return;
   clearTimeout(cover.timer);
   cover.classList.remove("off");
 }
-async function prepareYouTube(info, key) {
-  await loadYtApi();
+// local: URL of the local copy (tried first), or null for YouTube
+async function prepareVideo(info, key, local) {
+  if (!local) await loadYtApi();
   if (key !== ytKey) return; // another refuge was chosen meanwhile
   resetCover($("yt-cover"));
   if (ytPlayer) {
@@ -389,8 +442,48 @@ async function prepareYouTube(info, key) {
     ytReady = false;
     $("yt-wrap").innerHTML = '<div id="yt"></div>';
   }
-  ytSeg = info;
+  ytSeg = local ? { start: 0 } : info; // the local copy is already cut to the excerpt
   ytWarming = false;
+  const events = {
+    onReady: () => {
+      ytReady = true;
+      ytPlayer.setVolume(0);
+      layoutWorld();
+      if (running) playWorldVideo(false);
+      else {
+        ytWarming = true;
+        ytPlayer.mute();
+        ytPlayer.playVideo();
+      } // muted autoplay is allowed without a click
+    },
+    onError: () => {
+      // no local copy: YouTube instead
+      if (local && !ytReady) return prepareVideo(info, key, null);
+      // unplayable video (removed, embedding refused…): nothing to wait for
+      ytWarming = false;
+      setStartReady(key);
+    },
+    onStateChange: (e) => {
+      updateCover($("yt-cover"), e.data);
+      // warm-up: the first seconds are now buffered, wait at the start of the excerpt
+      if (ytWarming && e.data === PS.PLAYING) {
+        ytWarming = false;
+        ytPlayer.pauseVideo();
+        ytPlayer.seekTo(ytSeg.start || 0, true);
+        setStartReady(key);
+        return;
+      }
+      if (e.data === PS.ENDED) {
+        ytPlayer.seekTo(ytSeg.start || 0, true);
+        ytPlayer.playVideo();
+      }
+      if (e.data === PS.PAUSED && running) ytPlayer.playVideo();
+    },
+  };
+  if (local) {
+    ytPlayer = new LocalPlayer("yt", local, events);
+    return;
+  }
   ytPlayer = new YT.Player("yt", {
     videoId: info.id,
     playerVars: {
@@ -406,40 +499,7 @@ async function prepareYouTube(info, key) {
       iv_load_policy: 3,
       fs: 0,
     },
-    events: {
-      onReady: () => {
-        ytReady = true;
-        ytPlayer.setVolume(0);
-        layoutWorld();
-        if (running) playWorldVideo(false);
-        else {
-          ytWarming = true;
-          ytPlayer.mute();
-          ytPlayer.playVideo();
-        } // muted autoplay is allowed without a click
-      },
-      // unplayable video (removed, embedding refused…): nothing to wait for
-      onError: () => {
-        ytWarming = false;
-        setStartReady(key);
-      },
-      onStateChange: (e) => {
-        updateCover($("yt-cover"), e.data);
-        // warm-up: the first seconds are now buffered, wait at the start of the excerpt
-        if (ytWarming && e.data === YT.PlayerState.PLAYING) {
-          ytWarming = false;
-          ytPlayer.pauseVideo();
-          ytPlayer.seekTo(ytSeg.start || 0, true);
-          setStartReady(key);
-          return;
-        }
-        if (e.data === YT.PlayerState.ENDED) {
-          ytPlayer.seekTo(ytSeg.start || 0, true);
-          ytPlayer.playVideo();
-        }
-        if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo();
-      },
-    },
+    events,
   });
 }
 
@@ -466,7 +526,7 @@ function layoutWorld() {
   const W = ph.width,
     H = ph.height;
   const f = framing(w);
-  const ifr = document.querySelector("#yt-wrap iframe");
+  const ifr = document.querySelector("#yt-wrap iframe, #yt-wrap video");
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
   reveal = {
     x: c.x,
@@ -848,7 +908,7 @@ function preloadWorld() {
   setStartLoading(true);
   clearTimeout(startFallback);
   startFallback = setTimeout(() => setStartReady(key), START_WAIT_MAX);
-  prepareYouTube(info, key);
+  prepareVideo(info, key, localVideo(currentWorld()));
 }
 function alertField() {
   const el = document.querySelector(".world.selected .hint");

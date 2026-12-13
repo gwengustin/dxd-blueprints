@@ -23,6 +23,12 @@ SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
 Settings panel: ⚙ or the `D` key.
 
+## Local videos
+
+The game refuges play `public/videos/<refuge id>.mp4` when it exists, YouTube otherwise. These copies
+are git-ignored (the videos belong to their authors): fetch them once with `bash tools/fetch-videos.sh`
+(needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
+
 ## Running
 
 Node 20.19+ or 22.12+.
@@ -41,6 +47,7 @@ SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on p
 - `index.html`: the two screens (refuge choice, Breather)
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
+- `tools/fetch-videos.sh`: downloads the local video copies
 - `src/style.css`: styles
 
 ## Production build

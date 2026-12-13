@@ -243,6 +243,11 @@ button {
   opacity: 0;
   transition: opacity 0.8s ease-out;
 }
+/* refuge video from a local file: same box as the YouTube iframe */
+#yt-wrap video {
+  position: absolute;
+  object-fit: cover;
+}
 /* "Finish": the whole screen fades to black with the sound (transition set in main.js) */
 #fade-black {
   position: absolute;
