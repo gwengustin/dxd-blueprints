@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.breather.prototype"
+    namespace = "app.virtualrefuge.prototype"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.breather.prototype"
+        applicationId "app.virtualrefuge.prototype"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

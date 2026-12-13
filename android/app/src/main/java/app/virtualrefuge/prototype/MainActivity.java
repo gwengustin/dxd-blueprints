@@ -1,4 +1,4 @@
-package app.breather.prototype;
+package app.virtualrefuge.prototype;
 
 import android.content.pm.PackageManager;
 import android.os.Build;
