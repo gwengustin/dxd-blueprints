@@ -1,0 +1,29 @@
+# Breather – project instructions
+
+## Languages
+- UI text (what the user sees): **French**.
+- Code comments, README, CLAUDE.md and **commit messages: English**.
+
+## Documentation
+- Update the README in the same commit as the change it documents (no separate docs commits).
+
+## Git
+- `main` holds only the project init for now; all work goes on `dev`.
+- Remote: https://github.com/gwengustin/dxd-blueprints
+- Conventional commit messages (`feat:`, `fix:`, `refactor:`, `chore:`…), small focused commits, each one working.
+- Ask before pushing.
+
+## Sound design (`src/ambience.js`)
+- Original generated sounds only: never music from the games.
+- No bells, no pitch changes, no sharp attacks (felt as an "alarm" / stressful in the 13.12 test).
+- Each refuge has its own preset that blends with its video's sound: low soft pad + wind / foliage / fire textures.
+- The default sound (custom video) is wind in the trees.
+- Keep presets at about the same loudness (K-weighted); adjust `level` when a preset changes.
+
+## Refuges (`WORLDS` in `src/main.js`)
+- Each refuge is a YouTube video with an optional looped excerpt (`start` / `end`), a framing (`focus`, `zoom`),
+  a tile image (`thumb`: an auto-generated frame such as `maxres1`, not the uploader's thumbnail) and a `sound` preset.
+- The custom YouTube video option stays at the bottom of the tile list.
+
+## Running
+- `npm run dev` → http://localhost:5180 (SimData WebSocket on port 8081, its interface uses 5173).

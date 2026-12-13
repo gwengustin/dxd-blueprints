@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: './', // le build marche aussi dans un sous-dossier (GitHub Pages, serveur de l'école…)
+  base: './', // the build also works from a subfolder (GitHub Pages, school server…)
   server: {
-    port: 5180,  // 5173 est pris par l'interface SimData
-    host: true,  // accessible depuis le téléphone sur le même wifi
+    port: 5180,  // 5173 is taken by the SimData interface
+    host: true,  // reachable from the phone on the same Wi-Fi
     open: true,
   },
   preview: { port: 5180, host: true },
