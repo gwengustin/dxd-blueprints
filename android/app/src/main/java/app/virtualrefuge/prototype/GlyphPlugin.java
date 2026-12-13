@@ -14,10 +14,10 @@ import com.nothing.ketchum.GlyphManager;
 import java.util.Arrays;
 
 /**
- * Glyph lights on the back of a Nothing Phone, for the Glyph companion of the breathing guide
- * (src/companion.js). The same effects as the first test (nothing-breath-lab): a soft glow of every
- * LED through setFrameColors on the Phone (3a) / (3a) Pro (code 24111, 36 LEDs, 0-4000), or the C
- * strip filling up as a progress bar on other models. The SDK's own "animate" is not used: abrupt.
+ * Glyph lights on the back of a Nothing Phone, for the Glyph companions of the breathing guide
+ * (src/companion.js). The two effects of the first test (nothing-breath-lab): the C strip filling up
+ * as a progress bar (mode "strip"), or a soft glow of every LED through setFrameColors (mode "glow",
+ * Phone (3a) / (3a) Pro only: code 24111, 36 LEDs, 0-4000; the C strip is used on other models). The SDK's own "animate" is not used: abrupt.
  * The Glyph only works while the app is in the foreground; on other phones every call does nothing.
  */
 @CapacitorPlugin(name = "Glyph")
@@ -65,13 +65,14 @@ public class GlyphPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** { level: 0..1 }: how much the Glyph is lit. */
+    /** { level: 0..1, mode: "strip" | "glow" }: how much the Glyph is lit, and how. */
     @PluginMethod
     public void set(PluginCall call) {
         float level = Math.max(0f, Math.min(1f, call.getFloat("level", 0f)));
+        boolean glow = "glow".equals(call.getString("mode", "strip"));
         if (ready) {
             try {
-                if (glowWorks && Common.is24111()) {
+                if (glow && glowWorks && Common.is24111()) {
                     int[] colors = new int[LEDS_24111];
                     Arrays.fill(colors, Math.round(level * MAX_LIGHT));
                     gm.setFrameColors(colors);

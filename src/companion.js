@@ -2,8 +2,9 @@
  * its sound: they fade with it as calm settles, and come back with it if calm drops.
  * - brightness: the screen brightens on the inhale and dims on the exhale
  * - vibration: a soft pulse when the inhale starts, a lighter tick when the exhale starts
- * - glyph: the Glyph lights on the back of a Nothing phone glow up on the inhale and fade on the
- *   exhale (Android app only, android/…/GlyphPlugin.java)
+ * - glyph (Nothing phone, Android app only, android/…/GlyphPlugin.java), one of the two:
+ *   - glyphStrip: the C strip of the Glyph fills up on the inhale and empties on the exhale
+ *   - glyph: every Glyph LED glows up on the inhale and fades on the exhale
  * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
  * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
  * navigator.vibrate (Android browsers only). */
@@ -42,14 +43,14 @@ function setLevel(level) {
   touched = true;
   Brightness.set({ level }).catch(() => {});
 }
-function setGlyph(level) {
+function setGlyph(level, mode) {
   const now = performance.now();
   if (lastGlyph !== null && Math.abs(level - lastGlyph) < 0.005) return;
   if (now - lastGlyphSet < GLYPH_GAP) return;
   lastGlyph = level;
   lastGlyphSet = now;
   glyphLit = true;
-  Glyph.set({ level }).catch(() => {});
+  Glyph.set({ level, mode }).catch(() => {});
 }
 function glyphOff() {
   lastGlyph = null;
@@ -67,6 +68,7 @@ export const Companion = {
   brightness: false,
   vibration: false,
   glyph: false,
+  glyphStrip: false,
   // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
   update(b, presence, veil) {
     const fill =
@@ -78,8 +80,9 @@ export const Companion = {
       if (native) setLevel(HI - (HI - LO) * dim);
       else veil.style.opacity = (VEIL * dim).toFixed(3);
     }
-    // the glow follows the breath and fades with the guide as calm settles
-    if (this.glyph && native) setGlyph(fill * presence);
+    // the Glyph follows the breath and fades with the guide as calm settles
+    if (native && (this.glyphStrip || this.glyph))
+      setGlyph(fill * presence, this.glyphStrip ? "strip" : "glow");
     if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
       if (presence > MIN_PRESENCE) pulse(b.phase);
     lastPhase = b.phase;

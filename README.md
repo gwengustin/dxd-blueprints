@@ -28,7 +28,7 @@ SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
 Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
 **brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the **Glyph**
-lights of a Nothing phone glowing with the breathing (all off by default), framing.
+lights of a Nothing phone following the breathing (C strip or glow; all off by default), framing.
 
 ## Local videos
 
@@ -70,8 +70,12 @@ launch: without it, the app cannot reach the PC. Brightness uses the real screen
 
 ### Glyph lights (Nothing phone)
 
-The **Glyph lights follow the breathing** option (settings, Android app only) makes every Glyph LED glow
-up on the inhale and fade on the exhale, and dims it with the guide as calm settles. It uses Nothing's
+Two options in the settings (Android app only, one at a time), both fading with the guide as calm settles:
+
+- **Glyph C strip fills with the breathing**: the C strip (20 LEDs) fills up on the inhale and empties on the exhale
+- **Glyph lights glow with the breathing**: every Glyph LED glows up on the inhale and fades on the exhale
+
+They use Nothing's
 [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit) (`android/app/libs/`) with
 its test key, so Glyph debug mode must be on (it lasts 48 h, then run it again), phone plugged in:
 
@@ -80,7 +84,7 @@ adb shell settings put global nt_glyph_interface_debug_enable 1
 ```
 
 On Windows, `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools\`. The lights only work while the app is on
-screen. On the Phone (3a) / (3a) Pro the glow uses every LED; on other models the C strip fills up instead.
+screen. The glow needs a Phone (3a) / (3a) Pro; on other models it falls back to the C strip.
 
 ## Files
 
