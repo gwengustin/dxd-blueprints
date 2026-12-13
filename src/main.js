@@ -1,5 +1,5 @@
-import './style.css';
-import { BreathVoice } from './ambience.js';
+import { BreathVoice } from "./ambience.js";
+import "./style.css";
 
 /* Breather – visual prototype
  * - Refuge choice on tiles (video games, or a YouTube video framed by the user)
@@ -11,89 +11,204 @@ import { BreathVoice } from './ambience.js';
  */
 const $ = (id) => document.getElementById(id);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('breather.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { localStorage.setItem('breather.' + k, JSON.stringify(v)); },
+  get(k, d) {
+    try {
+      const v = localStorage.getItem("breather." + k);
+      return v === null ? d : JSON.parse(v);
+    } catch {
+      return d;
+    }
+  },
+  set(k, v) {
+    localStorage.setItem("breather." + k, JSON.stringify(v));
+  },
 };
 
 /* ---------- Refuges ---------- */
 // video: YouTube id; start / end: looped excerpt (s); focus: point of the video placed at the centre
 // of the circle (x = 0: aligned left, 1: aligned right); thumb: video frame shown on the tile; sound: guide sound (ambience.js)
 const WORLDS = [
-  { id: 'hk', name: 'Hollow Knight', video: '4BcsB4OTXP0', start: 60, end: 840, // the knight resting on the bench
-    focus: { x: 0.705, y: 0.55 }, zoom: 1, thumb: 'maxres1', sound: 'cave' },
-  { id: 'lis', name: 'Life is Strange', video: 'v3RXOl16eYM', // sitting on the bench
-    focus: { x: 0.75, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
-  { id: 'mc', name: 'Minecraft', video: '_uPpHMM1RSE',
-    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'meadow' },
-  { id: 'ow', name: 'Outer Wilds', video: 'R-6XroUmtSE',
-    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres2', sound: 'campfire' },
-  { id: 'tld', name: 'The Long Dark', video: 'PnUW6MYG8vs', start: 1,
-    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'snow' },
-  { id: 'fw', name: 'Firewatch', video: 'du-C9cIhZcA', end: 608,
-    focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'forest' },
+  {
+    id: "hk",
+    name: "Hollow Knight",
+    video: "4BcsB4OTXP0",
+    start: 0,
+    end: 840, // the knight resting on the bench
+    focus: { x: 0.705, y: 0.55 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "cave",
+  },
+  {
+    id: "lis",
+    name: "Life is Strange",
+    video: "v3RXOl16eYM", // sitting on the bench
+    focus: { x: 0.75, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "dusk",
+  },
+  {
+    id: "mc",
+    name: "Minecraft",
+    video: "_uPpHMM1RSE",
+    start: 8,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "meadow",
+  },
+  {
+    id: "ow",
+    name: "Outer Wilds",
+    video: "R-6XroUmtSE",
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres2",
+    sound: "campfire",
+  },
+  {
+    id: "tld",
+    name: "The Long Dark",
+    video: "PnUW6MYG8vs",
+    start: 1,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "snow",
+  },
+  {
+    id: "fw",
+    name: "Firewatch",
+    video: "du-C9cIhZcA",
+    end: 608,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "forest",
+  },
   // the person's own video: link, excerpt and framing set on the choice screen; default sound (wind)
-  { id: 'yt', name: 'YouTube link', hint: 'Paste a link, then frame what sits at the centre of the circle', custom: true,
-    focus: { x: 0.5, y: 0.5 }, zoom: 1.1, sound: 'wind' },
+  {
+    id: "yt",
+    name: "YouTube link",
+    hint: "Paste a link, then frame what sits at the centre of the circle",
+    custom: true,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1.1,
+    sound: "wind",
+  },
 ];
 const CUSTOM = WORLDS.find((w) => w.custom);
-if (!WORLDS.some((w) => w.id === store.get('world'))) store.set('world', 'hk');
+if (!WORLDS.some((w) => w.id === store.get("world"))) store.set("world", "hk");
 // v2: Hollow Knight fully zoomed out → forget a previously saved framing
-if (store.get('v', 1) < 2) { localStorage.removeItem('breather.frame.hk'); store.set('v', 2); }
-let worldId = store.get('world', 'hk');
+if (store.get("v", 1) < 2) {
+  localStorage.removeItem("breather.frame.hk");
+  store.set("v", 2);
+}
+let worldId = store.get("world", "hk");
 
 // "1:30", "90" or "1:02:03" → seconds
 function parseTime(str) {
   if (!str || !str.trim()) return null;
-  const parts = str.trim().split(':').map(Number);
+  const parts = str.trim().split(":").map(Number);
   if (parts.some(isNaN)) return null;
   return parts.reduce((a, x) => a * 60 + x, 0);
 }
-const fmtTime = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const fmtTime = (s) =>
+  Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
 /* Position of the 16:9 video in a W×H frame so that the focus point lands on (cx, cy) */
 function frameRect(W, H, cx, cy, f) {
-  const vh = H * f.z, vw = Math.max(vh * 16 / 9, W);
-  return { width: vw, height: vh,
-    left: Math.min(0, Math.max(W - vw, cx - f.x * vw)), top: Math.min(0, Math.max(H - vh, cy - f.y * vh)) };
+  const vh = H * f.z,
+    vw = Math.max((vh * 16) / 9, W);
+  return {
+    width: vw,
+    height: vh,
+    left: Math.min(0, Math.max(W - vw, cx - f.x * vw)),
+    top: Math.min(0, Math.max(H - vh, cy - f.y * vh)),
+  };
 }
-const px = (r) => ({ width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' });
+const px = (r) => ({
+  width: r.width + "px",
+  height: r.height + "px",
+  left: r.left + "px",
+  top: r.top + "px",
+});
 
 /* Framing preview (custom YouTube video) */
-let preview = null, previewTimer = null;
+let preview = null,
+  previewTimer = null;
 function layoutPreview() {
-  const box = document.querySelector('.preview'); if (!box) return;
-  const ph = $('phone'); box.style.aspectRatio = ph.clientWidth + ' / ' + ph.clientHeight; // same shape as the screen
-  const ifr = box.querySelector('iframe'); if (!ifr) return;
-  const W = box.clientWidth, H = box.clientHeight;
+  const box = document.querySelector(".preview");
+  if (!box) return;
+  const ph = $("phone");
+  box.style.aspectRatio = ph.clientWidth + " / " + ph.clientHeight; // same shape as the screen
+  const ifr = box.querySelector("iframe");
+  if (!ifr) return;
+  const W = box.clientWidth,
+    H = box.clientHeight;
   Object.assign(ifr.style, px(frameRect(W, H, W / 2, H / 2, framing(CUSTOM))));
 }
 async function loadPreview(url) {
   const info = parseYouTube(url);
-  const sg = store.get('seg.' + CUSTOM.id, {});
+  const sg = store.get("seg." + CUSTOM.id, {});
   if (info && sg.start != null) info.start = sg.start;
-  const box = document.querySelector('.preview');
+  const box = document.querySelector(".preview");
   if (!box) return;
-  if (preview) { try { preview.destroy(); } catch {} preview = null; }
-  box.querySelector('.pv').innerHTML = '<div id="yt-preview"></div>';
-  box.classList.toggle('empty', !info);
+  if (preview) {
+    try {
+      preview.destroy();
+    } catch {}
+    preview = null;
+  }
+  box.querySelector(".pv").innerHTML = '<div id="yt-preview"></div>';
+  resetCover(box.querySelector(".yt-cover"));
+  box.classList.toggle("empty", !info);
   if (!info) return;
   await loadYtApi();
-  preview = new YT.Player('yt-preview', {
+  preview = new YT.Player("yt-preview", {
     videoId: info.id,
-    playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1,
-      loop: 1, playlist: info.id, start: info.start, iv_load_policy: 3, fs: 0 },
-    events: { onReady: (e) => { e.target.mute(); e.target.playVideo(); layoutPreview(); } },
+    playerVars: {
+      autoplay: 1,
+      mute: 1,
+      controls: 0,
+      disablekb: 1,
+      modestbranding: 1,
+      rel: 0,
+      playsinline: 1,
+      loop: 1,
+      playlist: info.id,
+      start: info.start,
+      iv_load_policy: 3,
+      fs: 0,
+    },
+    events: {
+      onReady: (e) => {
+        e.target.mute();
+        e.target.playVideo();
+        layoutPreview();
+      },
+      onStateChange: (e) => updateCover(box.querySelector(".yt-cover"), e.data),
+    },
   });
 }
 
 // refuge tiles (preview framed as in the exercise), then the custom video at the very bottom
 function renderWorlds() {
-  const box = $('worlds');
-  box.innerHTML = '';
-  if (preview) { try { preview.destroy(); } catch {} preview = null; }
+  const box = $("worlds");
+  box.innerHTML = "";
+  if (preview) {
+    try {
+      preview.destroy();
+    } catch {}
+    preview = null;
+  }
   for (const w of WORLDS) {
-    const el = document.createElement('div');
-    el.className = 'world ' + (w.custom ? 'custom' : 'tile') + (w.id === worldId ? ' selected' : '');
+    const el = document.createElement("div");
+    el.className =
+      "world " +
+      (w.custom ? "custom" : "tile") +
+      (w.id === worldId ? " selected" : "");
     el.dataset.id = w.id;
     if (w.custom) {
       el.innerHTML = `<div class="name">${w.name}</div><div class="hint">${w.hint}</div>`;
@@ -101,32 +216,54 @@ function renderWorlds() {
     } else {
       el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${w.video}/${w.thumb}.jpg"><span class="name">${w.name}</span>`;
     }
-    el.addEventListener('click', () => selectWorld(w.id));
+    el.addEventListener("click", () => selectWorld(w.id));
     box.appendChild(el);
   }
-  requestAnimationFrame(() => { layoutTiles(); layoutPreview(); });
-  if (worldId === CUSTOM.id) setTimeout(() => loadPreview(store.get('yt.' + CUSTOM.id, '')), 0);
+  requestAnimationFrame(() => {
+    layoutTiles();
+    layoutPreview();
+  });
+  if (worldId === CUSTOM.id)
+    setTimeout(() => loadPreview(store.get("yt." + CUSTOM.id, "")), 0);
 }
 function layoutTiles() {
-  document.querySelectorAll('#worlds .tile').forEach((el) => {
-    const W = el.clientWidth, H = el.clientHeight, w = WORLDS.find((x) => x.id === el.dataset.id);
-    Object.assign(el.querySelector('img').style, px(frameRect(W, H, W / 2, H / 2, framing(w))));
+  document.querySelectorAll("#worlds .tile").forEach((el) => {
+    const W = el.clientWidth,
+      H = el.clientHeight,
+      w = WORLDS.find((x) => x.id === el.dataset.id);
+    Object.assign(
+      el.querySelector("img").style,
+      px(frameRect(W, H, W / 2, H / 2, framing(w))),
+    );
   });
 }
 function selectWorld(id) {
   if (worldId === id) return;
-  worldId = id; store.set('world', id);
-  document.querySelectorAll('#worlds .world').forEach((el) => el.classList.toggle('selected', el.dataset.id === id));
+  worldId = id;
+  store.set("world", id);
+  document
+    .querySelectorAll("#worlds .world")
+    .forEach((el) => el.classList.toggle("selected", el.dataset.id === id));
   if (id === CUSTOM.id) {
-    loadPreview(store.get('yt.' + id, ''));
-    requestAnimationFrame(() => { layoutPreview(); document.querySelector('.world.custom').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-  } else if (preview) { try { preview.destroy(); } catch {} preview = null; }
+    loadPreview(store.get("yt." + id, ""));
+    requestAnimationFrame(() => {
+      layoutPreview();
+      document
+        .querySelector(".world.custom")
+        .scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  } else if (preview) {
+    try {
+      preview.destroy();
+    } catch {}
+    preview = null;
+  }
   preloadWorld();
 }
 // link, excerpt and framing of the custom video (visible when it is selected)
 function customEditor(w) {
-  const ed = document.createElement('div');
-  ed.className = 'editor';
+  const ed = document.createElement("div");
+  ed.className = "editor";
   const f = framing(w);
   ed.innerHTML = `
     <input class="url" placeholder="https://www.youtube.com/watch?v=…">
@@ -136,7 +273,7 @@ function customEditor(w) {
       <span class="hint">looped</span>
     </div>
     <div class="frame-edit">
-      <div class="preview empty"><div class="pv"></div>
+      <div class="preview empty"><div class="pv"></div><div class="yt-cover"></div>
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
         <span class="pv-empty">preview</span></div>
       <div class="sliders">
@@ -146,37 +283,51 @@ function customEditor(w) {
         <span class="hint">Put what should be at the centre of the circle.</span>
       </div>
     </div>`;
-  ed.addEventListener('click', (e) => e.stopPropagation());
-  const inp = ed.querySelector('.url');
-  inp.value = store.get('yt.' + w.id, '');
-  inp.addEventListener('input', () => {
-    store.set('yt.' + w.id, inp.value.trim());
-    clearTimeout(previewTimer); previewTimer = setTimeout(() => { loadPreview(inp.value.trim()); preloadWorld(); }, 600);
+  ed.addEventListener("click", (e) => e.stopPropagation());
+  const inp = ed.querySelector(".url");
+  inp.value = store.get("yt." + w.id, "");
+  inp.addEventListener("input", () => {
+    store.set("yt." + w.id, inp.value.trim());
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => {
+      loadPreview(inp.value.trim());
+      preloadWorld();
+    }, 600);
   });
-  const seg = store.get('seg.' + w.id, {});
-  ed.querySelectorAll('input.t').forEach((t) => {
-    t.value = seg[t.dataset.k] != null ? fmtTime(seg[t.dataset.k]) : '';
-    t.addEventListener('change', () => {
-      const cur = store.get('seg.' + w.id, {});
+  const seg = store.get("seg." + w.id, {});
+  ed.querySelectorAll("input.t").forEach((t) => {
+    t.value = seg[t.dataset.k] != null ? fmtTime(seg[t.dataset.k]) : "";
+    t.addEventListener("change", () => {
+      const cur = store.get("seg." + w.id, {});
       const v = parseTime(t.value);
-      if (v == null) delete cur[t.dataset.k]; else cur[t.dataset.k] = v;
-      t.value = v == null ? '' : fmtTime(v);
-      store.set('seg.' + w.id, cur);
-      clearTimeout(previewTimer); previewTimer = setTimeout(() => { loadPreview(inp.value.trim()); preloadWorld(); }, 300);
+      if (v == null) delete cur[t.dataset.k];
+      else cur[t.dataset.k] = v;
+      t.value = v == null ? "" : fmtTime(v);
+      store.set("seg." + w.id, cur);
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => {
+        loadPreview(inp.value.trim());
+        preloadWorld();
+      }, 300);
     });
   });
-  ed.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
-    const cur = framing(w); cur[r.dataset.k] = +r.value;
-    store.set('frame.' + w.id, { x: cur.x, y: cur.y, z: cur.z });
-    layoutPreview();
-  }));
+  ed.querySelectorAll("input[type=range]").forEach((r) =>
+    r.addEventListener("input", () => {
+      const cur = framing(w);
+      cur[r.dataset.k] = +r.value;
+      store.set("frame." + w.id, { x: cur.x, y: cur.y, z: cur.z });
+      layoutPreview();
+    }),
+  );
   return ed;
 }
 
 let show = function (screen) {
-  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
-  $(screen).classList.add('active');
-}
+  document
+    .querySelectorAll(".screen")
+    .forEach((s) => s.classList.remove("active"));
+  $(screen).classList.add("active");
+};
 
 /* ---------- YouTube ---------- */
 function parseYouTube(s) {
@@ -184,120 +335,214 @@ function parseYouTube(s) {
   if (/^[\w-]{11}$/.test(s)) return { id: s, start: 0 };
   try {
     const u = new URL(s);
-    let id = u.searchParams.get('v');
-    if (!id && u.hostname.includes('youtu.be')) id = u.pathname.slice(1);
-    if (!id) { const m = u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/); if (m) id = m[2]; }
-    const t = u.searchParams.get('t') || u.searchParams.get('start') || '0';
+    let id = u.searchParams.get("v");
+    if (!id && u.hostname.includes("youtu.be")) id = u.pathname.slice(1);
+    if (!id) {
+      const m = u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);
+      if (m) id = m[2];
+    }
+    const t = u.searchParams.get("t") || u.searchParams.get("start") || "0";
     return id ? { id, start: parseInt(t, 10) || 0 } : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
-let ytPlayer = null, ytReady = false, ytApiLoaded = null, ytSeg = null;
+let ytPlayer = null,
+  ytReady = false,
+  ytApiLoaded = null,
+  ytSeg = null;
 // buffering the video while the refuge is chosen: played muted, paused as soon as it plays
 let ytWarming = false;
 function loadYtApi() {
   if (ytApiLoaded) return ytApiLoaded;
   ytApiLoaded = new Promise((res) => {
     window.onYouTubeIframeAPIReady = res;
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
   });
   return ytApiLoaded;
 }
+/* YouTube draws its own play / pause icons over the video (paused, end screen, play bezel):
+ * a black cover hides the player until it has really been playing for a moment.
+ * Buffering keeps the cover as it is, so the seek at the end of a looped excerpt doesn't flash. */
+const COVER_DELAY = 600; // ms of playback before uncovering (the play bezel lasts ~0.5 s)
+function updateCover(cover, state) {
+  if (!cover) return;
+  clearTimeout(cover.timer);
+  if (state === YT.PlayerState.PLAYING)
+    cover.timer = setTimeout(() => cover.classList.add("off"), COVER_DELAY);
+  else if (state !== YT.PlayerState.BUFFERING) cover.classList.remove("off");
+}
+function resetCover(cover) {
+  if (!cover) return;
+  clearTimeout(cover.timer);
+  cover.classList.remove("off");
+}
 async function prepareYouTube(info, key) {
   await loadYtApi();
   if (key !== ytKey) return; // another refuge was chosen meanwhile
-  if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; ytReady = false; $('yt-wrap').innerHTML = '<div id="yt"></div>'; }
-  ytSeg = info; ytWarming = false;
-  ytPlayer = new YT.Player('yt', {
+  resetCover($("yt-cover"));
+  if (ytPlayer) {
+    ytPlayer.destroy();
+    ytPlayer = null;
+    ytReady = false;
+    $("yt-wrap").innerHTML = '<div id="yt"></div>';
+  }
+  ytSeg = info;
+  ytWarming = false;
+  ytPlayer = new YT.Player("yt", {
     videoId: info.id,
-    playerVars: { autoplay: 0, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1,
-      loop: info.end ? 0 : 1, playlist: info.id, start: info.start, iv_load_policy: 3, fs: 0 },
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      modestbranding: 1,
+      rel: 0,
+      playsinline: 1,
+      loop: info.end ? 0 : 1,
+      playlist: info.id,
+      start: info.start,
+      iv_load_policy: 3,
+      fs: 0,
+    },
     events: {
       onReady: () => {
-        ytReady = true; ytPlayer.setVolume(0); layoutWorld();
+        ytReady = true;
+        ytPlayer.setVolume(0);
+        layoutWorld();
         if (running) playWorldVideo(false);
-        else { ytWarming = true; ytPlayer.mute(); ytPlayer.playVideo(); } // muted autoplay is allowed without a click
+        else {
+          ytWarming = true;
+          ytPlayer.mute();
+          ytPlayer.playVideo();
+        } // muted autoplay is allowed without a click
       },
       // unplayable video (removed, embedding refused…): nothing to wait for
-      onError: () => { ytWarming = false; setStartReady(key); },
+      onError: () => {
+        ytWarming = false;
+        setStartReady(key);
+      },
       onStateChange: (e) => {
+        updateCover($("yt-cover"), e.data);
         // warm-up: the first seconds are now buffered, wait at the start of the excerpt
         if (ytWarming && e.data === YT.PlayerState.PLAYING) {
-          ytWarming = false; ytPlayer.pauseVideo(); ytPlayer.seekTo(ytSeg.start || 0, true);
-          setStartReady(key); return;
+          ytWarming = false;
+          ytPlayer.pauseVideo();
+          ytPlayer.seekTo(ytSeg.start || 0, true);
+          setStartReady(key);
+          return;
         }
-        if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo(); },
+        if (e.data === YT.PlayerState.ENDED) {
+          ytPlayer.seekTo(ytSeg.start || 0, true);
+          ytPlayer.playVideo();
+        }
+        if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo();
+      },
     },
   });
 }
 
 /* Crops the 16:9 video so that the focus point (the character) lands at the centre of the circle */
 function circleCenter() {
-  const ph = $('phone').getBoundingClientRect(), g = $('guide').getBoundingClientRect();
+  const ph = $("phone").getBoundingClientRect(),
+    g = $("guide").getBoundingClientRect();
   const k = g.width / 300; // viewBox 300 x 300
   return { x: g.left - ph.left + ARC.cx * k, y: g.top - ph.top + ARC.cy * k };
 }
 function framing(w) {
-  const d = { x: (w.focus || {}).x ?? 0.5, y: (w.focus || {}).y ?? 0.5, z: w.zoom || 1.1 };
-  return Object.assign(d, store.get('frame.' + w.id, {}));
+  const d = {
+    x: (w.focus || {}).x ?? 0.5,
+    y: (w.focus || {}).y ?? 0.5,
+    z: w.zoom || 1.1,
+  };
+  return Object.assign(d, store.get("frame." + w.id, {}));
 }
 let reveal = { x: 0, y: 0, d: 1 }; // centre of the circle and distance to the farthest corner (px)
 function layoutWorld() {
-  const w = currentWorld(), ph = $('phone').getBoundingClientRect(), c = circleCenter();
-  const W = ph.width, H = ph.height;
+  const w = currentWorld(),
+    ph = $("phone").getBoundingClientRect(),
+    c = circleCenter();
+  const W = ph.width,
+    H = ph.height;
   const f = framing(w);
-  const ifr = document.querySelector('#yt-wrap iframe');
+  const ifr = document.querySelector("#yt-wrap iframe");
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
-  reveal = { x: c.x, y: c.y, d: Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) };
+  reveal = {
+    x: c.x,
+    y: c.y,
+    d: Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)),
+  };
 }
 /* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
  * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
  * Eased stops make a long, gradual falloff instead of a hard ring. */
 function drawVignette(edges) {
   const { x, y, d } = reveal;
-  const outer = d * (0.45 + 0.85 * edges), inner = outer * (0.1 + 0.7 * edges);
-  const dark = 0.95 - 0.35 * edges, at = (k) => (inner + (outer - inner) * k).toFixed(1) + 'px';
-  $('vignette').style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ` +
+  const outer = d * (0.45 + 0.85 * edges),
+    inner = outer * (0.1 + 0.7 * edges);
+  const dark = 0.95 - 0.35 * edges,
+    at = (k) => (inner + (outer - inner) * k).toFixed(1) + "px";
+  $("vignette").style.background =
+    `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ` +
     `rgba(0, 0, 0, 0) ${at(0)}, rgba(0, 0, 0, ${(dark * 0.12).toFixed(3)}) ${at(0.25)}, ` +
     `rgba(0, 0, 0, ${(dark * 0.4).toFixed(3)}) ${at(0.5)}, rgba(0, 0, 0, ${(dark * 0.75).toFixed(3)}) ${at(0.75)}, ` +
     `rgba(0, 0, 0, ${dark.toFixed(3)}) ${at(1)})`;
 }
-window.addEventListener('resize', () => { layoutWorld(); if (!running) { layoutTiles(); layoutPreview(); } });
+window.addEventListener("resize", () => {
+  layoutWorld();
+  if (!running) {
+    layoutTiles();
+    layoutPreview();
+  }
+});
 
 /* ---------- Respiration ---------- */
-let inspS = store.get('insp', 4), expS = store.get('exp', 6);
+let inspS = store.get("insp", 4),
+  expS = store.get("exp", 6);
 const ARC = { cx: 150, cy: 150, r: 115 };
 const GAP = 0.2; // half-gap in radians (~11°)
 // share of the circle for the inhale (4 s / 6 s → 40 %): the inhale arc is shorter
 const inRatio = () => inspS / (inspS + expS);
-const arcPt = (phi) => [ARC.cx - ARC.r * Math.sin(phi), ARC.cy + ARC.r * Math.cos(phi)];
+const arcPt = (phi) => [
+  ARC.cx - ARC.r * Math.sin(phi),
+  ARC.cy + ARC.r * Math.cos(phi),
+];
 function arcPath(a, b) {
-  const [x1, y1] = arcPt(a), [x2, y2] = arcPt(b);
+  const [x1, y1] = arcPt(a),
+    [x2, y2] = arcPt(b);
   return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${ARC.r} ${ARC.r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 function drawArcs() {
   const m = 2 * Math.PI * inRatio();
-  $('arc-in').setAttribute('d', arcPath(GAP, m - GAP));
-  $('arc-out').setAttribute('d', arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
+  $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
 }
 /* Adaptive guide: the ball starts from the person's measured pace, a little slower,
  * then slows down cycle after cycle towards the target (inspS / expS), lengthening
  * the exhale relative to the inhale. Durations only change at the end of a cycle. */
-const LEAD = 0.25;        // the guide is ~25 % slower than the current breathing
-const MIN_CYCLE = 5.5;    // never faster than ~11 breaths/min, even in the middle of a crisis
-const MAX_STEP = 0.15;    // a cycle never changes by more than 15 % at once
-const meas = { cycle: null, ratio: null, inStart: null, outStart: null, phase: null };
+const LEAD = 0.25; // the guide is ~25 % slower than the current breathing
+const MIN_CYCLE = 5.5; // never faster than ~11 breaths/min, even in the middle of a crisis
+const MAX_STEP = 0.15; // a cycle never changes by more than 15 % at once
+const meas = {
+  cycle: null,
+  ratio: null,
+  inStart: null,
+  outStart: null,
+  phase: null,
+};
 const simUser = { cycle: 3.2, ratio: 0.45 }; // simulated breathing: crisis ≈ 19/min, short exhale
-const pacer = { phase: 'in', start: 0, dIn: 2, dOut: 2, cycle: 4 };
+const pacer = { phase: "in", start: 0, dIn: 2, dOut: 2, cycle: 4 };
 
 // called on every SimData message: measures the real inhale / exhale durations
 function trackRespiration(phase) {
-  const now = performance.now(), ph = phase === 'inhale' ? 'in' : phase === 'exhale' ? 'out' : null;
+  const now = performance.now(),
+    ph = phase === "inhale" ? "in" : phase === "exhale" ? "out" : null;
   if (!ph || ph === meas.phase) return;
-  if (ph === 'in') {
+  if (ph === "in") {
     if (meas.inStart && meas.outStart > meas.inStart) {
-      const cyc = (now - meas.inStart) / 1000, inh = (meas.outStart - meas.inStart) / 1000;
+      const cyc = (now - meas.inStart) / 1000,
+        inh = (meas.outStart - meas.inStart) / 1000;
       if (cyc > 1.5 && cyc < 25) {
         meas.cycle = meas.cycle ? 0.5 * meas.cycle + 0.5 * cyc : cyc;
         const r = 1 - inh / cyc;
@@ -308,96 +553,181 @@ function trackRespiration(phase) {
   } else meas.outStart = now;
   meas.phase = ph;
 }
-const userBreath = () => (simdataLive() && meas.cycle ? { cycle: meas.cycle, ratio: meas.ratio, real: true } : { ...simUser, real: false });
+const userBreath = () =>
+  simdataLive() && meas.cycle
+    ? { cycle: meas.cycle, ratio: meas.ratio, real: true }
+    : { ...simUser, real: false };
 
 function planCycle(first) {
   const user = userBreath();
-  const tCycle = inspS + expS, tRatio = expS / (inspS + expS);
-  let cyc = Math.min(tCycle, Math.max(user.cycle * (1 + LEAD), Math.min(tCycle, MIN_CYCLE)));
-  if (!first) cyc = Math.min(pacer.cycle * (1 + MAX_STEP), Math.max(pacer.cycle * (1 - MAX_STEP), cyc));
+  const tCycle = inspS + expS,
+    tRatio = expS / (inspS + expS);
+  let cyc = Math.min(
+    tCycle,
+    Math.max(user.cycle * (1 + LEAD), Math.min(tCycle, MIN_CYCLE)),
+  );
+  if (!first)
+    cyc = Math.min(
+      pacer.cycle * (1 + MAX_STEP),
+      Math.max(pacer.cycle * (1 - MAX_STEP), cyc),
+    );
   if (user.cycle >= tCycle) cyc = tCycle; // already slow enough: keep the target
   const ratio = Math.min(tRatio, Math.max(0.5, user.ratio || 0.5) + 0.05);
-  pacer.cycle = cyc; pacer.dIn = cyc * (1 - ratio); pacer.dOut = cyc * ratio;
+  pacer.cycle = cyc;
+  pacer.dIn = cyc * (1 - ratio);
+  pacer.dOut = cyc * ratio;
   // without SimData: the simulated person follows the guide with a lag
-  if (!user.real) { simUser.cycle += (cyc - simUser.cycle) * 0.4; simUser.ratio += (ratio - simUser.ratio) * 0.4; }
+  if (!user.real) {
+    simUser.cycle += (cyc - simUser.cycle) * 0.4;
+    simUser.ratio += (ratio - simUser.ratio) * 0.4;
+  }
 }
 function resetPacer(now) {
-  simUser.cycle = 3.2; simUser.ratio = 0.45;
-  planCycle(true); pacer.phase = 'in'; pacer.start = now;
+  simUser.cycle = 3.2;
+  simUser.ratio = 0.45;
+  planCycle(true);
+  pacer.phase = "in";
+  pacer.start = now;
 }
 function breathAt(now) {
   let el = (now - pacer.start) / 1000;
   if (el < 0) el = 0;
-  if (pacer.phase === 'in' && el >= pacer.dIn) { pacer.phase = 'out'; pacer.start += pacer.dIn * 1000; el -= pacer.dIn; }
-  if (pacer.phase === 'out' && el >= pacer.dOut) { pacer.start += pacer.dOut * 1000; el -= pacer.dOut; planCycle(false); pacer.phase = 'in'; }
-  if (pacer.phase === 'in') {
+  if (pacer.phase === "in" && el >= pacer.dIn) {
+    pacer.phase = "out";
+    pacer.start += pacer.dIn * 1000;
+    el -= pacer.dIn;
+  }
+  if (pacer.phase === "out" && el >= pacer.dOut) {
+    pacer.start += pacer.dOut * 1000;
+    el -= pacer.dOut;
+    planCycle(false);
+    pacer.phase = "in";
+  }
+  if (pacer.phase === "in") {
     const u = Math.min(1, el / pacer.dIn);
-    return { phase: 'in', u, s: inRatio() * (1 - Math.cos(u * Math.PI)) / 2 }; // bottom → left → top, slows down at the top
+    return { phase: "in", u, s: (inRatio() * (1 - Math.cos(u * Math.PI))) / 2 }; // bottom → left → top, slows down at the top
   }
   const u = Math.min(1, el / pacer.dOut);
-  return { phase: 'out', u, s: inRatio() + (1 - inRatio()) * (1 - Math.cos(u * Math.PI)) / 2 }; // top → right → bottom, longer
+  return {
+    phase: "out",
+    u,
+    s: inRatio() + ((1 - inRatio()) * (1 - Math.cos(u * Math.PI))) / 2,
+  }; // top → right → bottom, longer
 }
 
 /* ---------- Biodata → stabilisation ---------- */
 // calm: current smoothed state (can drop) → presence of the guide
 // stab: progress, only ever rises → refuge and music: a refuge once gained stays visible (positive feedback only)
-let src = 'simdata', calm = 0, stab = 0, target = 0, sessionStart = 0, ws = null, last = {}, validFor = 0;
+let src = "simdata",
+  calm = 0,
+  stab = 0,
+  target = 0,
+  sessionStart = 0,
+  ws = null,
+  last = {},
+  validFor = 0;
 function connectSimData() {
-  if (ws) { ws.close(); ws = null; }
-  try { ws = new WebSocket($('ws-url').value.trim()); } catch { return; }
+  if (ws) {
+    ws.close();
+    ws = null;
+  }
+  try {
+    ws = new WebSocket($("ws-url").value.trim());
+  } catch {
+    return;
+  }
   ws.onmessage = (e) => {
     try {
       const d = JSON.parse(e.data);
       lastMsg = performance.now();
       last = {
-        calm: d.states?.calm_index, coh: d.biometrics?.hrv?.coherence, bpm: d.biometrics?.hrv?.bpm,
-        artifact: d.states?.artifact_flag, state: d.states?.state_name, resp: d.biometrics?.respiration?.phase,
+        calm: d.states?.calm_index,
+        coh: d.biometrics?.hrv?.coherence,
+        bpm: d.biometrics?.hrv?.bpm,
+        artifact: d.states?.artifact_flag,
+        state: d.states?.state_name,
+        resp: d.biometrics?.respiration?.phase,
       };
       trackRespiration(last.resp);
     } catch {}
   };
-  ws.onclose = () => { last.closed = true; setTimeout(() => { if (src === 'simdata' && running) connectSimData(); }, 3000); };
-  ws.onopen = () => { last = {}; };
+  ws.onclose = () => {
+    last.closed = true;
+    setTimeout(() => {
+      if (src === "simdata" && running) connectSimData();
+    }, 3000);
+  };
+  ws.onopen = () => {
+    last = {};
+  };
 }
 let lastMsg = 0;
-const simdataLive = () => ws && !last.closed && last.calm !== undefined && performance.now() - lastMsg < 2000;
+const simdataLive = () =>
+  ws &&
+  !last.closed &&
+  last.calm !== undefined &&
+  performance.now() - lastMsg < 2000;
 function updateTarget(dt) {
-  const st = $('status');
-  if (src === 'simdata') {
-    st.className = simdataLive() ? 'on' : 'ko';
-    st.innerHTML = '<span class="dot"></span>' + (simdataLive() ? 'SimData' : 'No SimData: simulation');
-  } else { st.className = ''; st.innerHTML = '<span class="dot"></span>' + (src === 'auto' ? 'simulation' : 'manual'); }
-  if (src === 'auto' || (src === 'simdata' && !simdataLive())) {
+  const st = $("status");
+  if (src === "simdata") {
+    st.className = simdataLive() ? "on" : "ko";
+    st.innerHTML =
+      '<span class="dot"></span>' +
+      (simdataLive() ? "SimData" : "No SimData: simulation");
+  } else {
+    st.className = "";
+    st.innerHTML =
+      '<span class="dot"></span>' + (src === "auto" ? "simulation" : "manual");
+  }
+  if (src === "auto" || (src === "simdata" && !simdataLive())) {
     const m = (performance.now() - sessionStart) / 1000;
     target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s of crisis, then ~2 min to settle
-  } else if (src === 'manual') {
-    target = parseFloat($('stab-slider').value);
-  } else if (src === 'simdata') {
+  } else if (src === "manual") {
+    target = parseFloat($("stab-slider").value);
+  } else if (src === "simdata") {
     // "validated" data: no artefact, and the state must hold for a few seconds
-    if (last.artifact) { validFor = 0; return; }
+    if (last.artifact) {
+      validFor = 0;
+      return;
+    }
     validFor += dt;
     const raw = 0.6 * norm(last.calm) + 0.4 * norm(last.coh);
     if (validFor > 3) target = raw;
   }
 }
-const norm = (v) => (v === undefined || v === null ? 0 : v > 1.5 ? Math.min(1, v / 100) : Math.max(0, Math.min(1, v)));
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const norm = (v) =>
+  v === undefined || v === null
+    ? 0
+    : v > 1.5
+      ? Math.min(1, v / 100)
+      : Math.max(0, Math.min(1, v));
+const smooth = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
 /* ---------- Loop ---------- */
-let running = false, lastFrame = 0;
+let running = false,
+  lastFrame = 0;
 function frame(now) {
   if (!running) return;
-  try { step(now); } catch (e) { console.error(e); }
+  try {
+    step(now);
+  } catch (e) {
+    console.error(e);
+  }
   requestAnimationFrame(frame);
 }
 function step(now) {
   // on the first frame, the requestAnimationFrame timestamp can precede the click: durations are clamped to 0
-  const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000)); lastFrame = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
+  lastFrame = now;
   updateTarget(dt);
   // rises slowly, falls a little faster (no false "all is well")
   const rate = target > calm ? 0.02 : 0.05;
-  calm += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - calm))) * 0.5;
-  if (src === 'manual') calm = target;
+  calm +=
+    Math.max(-rate * dt * 10, Math.min(rate * dt * 10, target - calm)) * 0.5;
+  if (src === "manual") calm = target;
   stab = Math.max(stab, calm);
 
   const b = breathAt(now);
@@ -405,10 +735,15 @@ function step(now) {
   // comes back down the right (exhale, longer)
   const phi = 2 * Math.PI * b.s;
   const [x, y] = arcPt(phi);
-  const ball = $('ball');
-  ball.setAttribute('cx', x.toFixed(2)); ball.setAttribute('cy', y.toFixed(2));
+  const ball = $("ball");
+  ball.setAttribute("cx", x.toFixed(2));
+  ball.setAttribute("cy", y.toFixed(2));
   // the line has gaps at the bottom and between inhale and exhale: the ball fades out while crossing them
-  const toCut = Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio()));
+  const toCut = Math.min(
+    phi,
+    2 * Math.PI - phi,
+    Math.abs(phi - 2 * Math.PI * inRatio()),
+  );
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
   // the centre shows up first, then the edges
@@ -416,98 +751,137 @@ function step(now) {
   drawVignette(smooth(0.1, 0.8, stab));
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
-  $('world-layer').style.opacity = world;
-  $('guide').style.opacity = guideFade;
-  $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
-  $('cue').textContent = b.phase === 'in' ? 'Breathe in' : 'Breathe out';
+  $("world-layer").style.opacity = world;
+  $("guide").style.opacity = guideFade;
+  $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
+  $("cue").textContent = b.phase === "in" ? "Breathe in" : "Breathe out";
   BreathVoice.update(b, guideFade);
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
   if (ytPlayer && ytReady) {
     ytPlayer.setVolume(muted ? 0 : vol);
-    if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end) ytPlayer.seekTo(ytSeg.start, true);
+    if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end)
+      ytPlayer.seekTo(ytSeg.start, true);
   }
 
-  if ($('debug').classList.contains('show')) {
-    $('readout').textContent =
+  if ($("debug").classList.contains("show")) {
+    $("readout").textContent =
       `progress ${stab.toFixed(2)}  calm ${calm.toFixed(2)} (target ${target.toFixed(2)})\nrefuge ${(world * 100) | 0}%  music ${vol}%  guide ${(guideFade * 100) | 0}%` +
-      `\nbreathing ${userBreath().real ? 'measured' : 'simulated'} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
-      (src === 'simdata' ? `\nSimData: ${last.closed ? 'disconnected' : last.calm === undefined ? 'waiting…' : `calm ${(+last.calm).toFixed(2)} coherence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
+      `\nbreathing ${userBreath().real ? "measured" : "simulated"} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
+      (src === "simdata"
+        ? `\nSimData: ${last.closed ? "disconnected" : last.calm === undefined ? "waiting…" : `calm ${(+last.calm).toFixed(2)} coherence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ""}${last.artifact ? " ARTEFACT" : ""}`}`
+        : "");
   }
 }
 
 /* ---------- Navigation ---------- */
-function currentWorld() { return WORLDS.find((w) => w.id === worldId); }
+function currentWorld() {
+  return WORLDS.find((w) => w.id === worldId);
+}
 // link + excerpt of the refuge's video
 function ytInfoFor(w) {
   if (!w.custom) return { id: w.video, start: w.start || 0, end: w.end };
-  const info = parseYouTube(store.get('yt.' + w.id, ''));
+  const info = parseYouTube(store.get("yt." + w.id, ""));
   if (!info) return null;
-  const sg = store.get('seg.' + w.id, {});
+  const sg = store.get("seg." + w.id, {});
   if (sg.start != null) info.start = sg.start;
   if (sg.end != null) info.end = sg.end;
   return info;
 }
 // prepares the player in advance so that the video starts right away on "Breathe"
 // "Breathe" is only available once that video is buffered (small loader in the button meanwhile)
-let ytKey = null, startFallback = null;
+let ytKey = null,
+  startFallback = null;
 const START_WAIT_MAX = 10000; // ms: if the video never buffers (autoplay blocked, slow network), never lock the person out
 function setStartLoading(on) {
-  const b = $('start-btn');
-  b.classList.toggle('loading', on); b.disabled = on; b.setAttribute('aria-busy', on);
+  const b = $("start-btn");
+  b.classList.toggle("loading", on);
+  b.disabled = on;
+  b.setAttribute("aria-busy", on);
 }
 function setStartReady(key) {
   if (key !== ytKey) return; // signal from a video that is no longer the selected one
-  clearTimeout(startFallback); setStartLoading(false);
+  clearTimeout(startFallback);
+  setStartLoading(false);
 }
 function preloadWorld() {
   const info = ytInfoFor(currentWorld());
-  if (!info) { ytKey = null; clearTimeout(startFallback); setStartLoading(false); return; } // click shows the hint
-  const key = info.id + ':' + info.start + ':' + info.end;
+  if (!info) {
+    ytKey = null;
+    clearTimeout(startFallback);
+    setStartLoading(false);
+    return;
+  } // click shows the hint
+  const key = info.id + ":" + info.start + ":" + info.end;
   if (key === ytKey) return;
   ytKey = key;
   setStartLoading(true);
-  clearTimeout(startFallback); startFallback = setTimeout(() => setStartReady(key), START_WAIT_MAX);
+  clearTimeout(startFallback);
+  startFallback = setTimeout(() => setStartReady(key), START_WAIT_MAX);
   prepareYouTube(info, key);
 }
 function alertField() {
-  const el = document.querySelector('.world.selected .hint');
-  if (el) { el.style.color = '#f88'; setTimeout(() => (el.style.color = ''), 1500); }
+  const el = document.querySelector(".world.selected .hint");
+  if (el) {
+    el.style.color = "#f88";
+    setTimeout(() => (el.style.color = ""), 1500);
+  }
 }
 function playWorldVideo(fromGesture = true) {
   if (!ytPlayer || !ytReady) return; // otherwise onReady will start the video
   ytWarming = false; // started during the warm-up: keep playing
   ytPlayer.setVolume(0);
   // outside a click, the browser blocks a video with sound (black screen): start muted
-  if (!fromGesture) { ytPlayer.mute(); document.addEventListener('pointerdown', () => ytPlayer && ytPlayer.unMute(), { once: true }); }
-  else ytPlayer.unMute();
+  if (!fromGesture) {
+    ytPlayer.mute();
+    document.addEventListener(
+      "pointerdown",
+      () => ytPlayer && ytPlayer.unMute(),
+      { once: true },
+    );
+  } else ytPlayer.unMute();
   if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
   ytPlayer.playVideo();
 }
 // "Breathe": straight into the exercise
-$('start-btn').addEventListener('click', () => {
+$("start-btn").addEventListener("click", () => {
   const w = currentWorld();
-  if (!ytInfoFor(w)) { alertField(); return; }
+  if (!ytInfoFor(w)) {
+    alertField();
+    return;
+  }
   preloadWorld();
-  if (preview) { try { preview.destroy(); } catch {} preview = null; }
-  show('screen-breathe');
+  if (preview) {
+    try {
+      preview.destroy();
+    } catch {}
+    preview = null;
+  }
+  show("screen-breathe");
   layoutWorld();
   const now = performance.now();
-  stab = 0; calm = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
+  stab = 0;
+  calm = 0;
+  target = 0;
+  validFor = 0;
+  sessionStart = lastFrame = now;
   resetPacer(now);
-  if (src === 'simdata' && (!ws || last.closed)) connectSimData();
+  if (src === "simdata" && (!ws || last.closed)) connectSimData();
   BreathVoice.start(w.sound);
-  running = true; requestAnimationFrame(frame);
+  running = true;
+  requestAnimationFrame(frame);
   playWorldVideo();
 });
 // "Finish": the music and the guide sound fade out, then back to the refuge choice
 const FADE_OUT = 1.5; // s
 let finishing = false;
-$('stop-btn').addEventListener('click', () => {
+$("stop-btn").addEventListener("click", () => {
   if (finishing) return;
-  finishing = true; running = false;
+  finishing = true;
+  running = false;
   BreathVoice.fadeOut(FADE_OUT);
-  const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0, t0 = performance.now();
+  const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
+    t0 = performance.now();
   const tick = setInterval(() => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(from * (1 - k)));
@@ -515,74 +889,130 @@ $('stop-btn').addEventListener('click', () => {
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
     BreathVoice.stop();
-    show('screen-choose');
+    show("screen-choose");
     renderWorlds();
     finishing = false;
   }, 50);
 });
 
 /* ---------- Settings ---------- */
-const toggleDebug = () => $('debug').classList.toggle('show');
-$('gear').addEventListener('click', toggleDebug);
-document.addEventListener('keydown', (e) => { if (e.key === 'd' && e.target.tagName !== 'INPUT') toggleDebug(); });
-document.querySelectorAll('input[name=src]').forEach((r) => r.addEventListener('change', () => {
-  src = r.value;
-  if (src === 'simdata') connectSimData(); else if (ws) { ws.close(); ws = null; }
-  if (src === 'auto') sessionStart = performance.now() - calm * 110000 - 8000;
-}));
+const toggleDebug = () => $("debug").classList.toggle("show");
+$("gear").addEventListener("click", toggleDebug);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "d" && e.target.tagName !== "INPUT") toggleDebug();
+});
+document.querySelectorAll("input[name=src]").forEach((r) =>
+  r.addEventListener("change", () => {
+    src = r.value;
+    if (src === "simdata") connectSimData();
+    else if (ws) {
+      ws.close();
+      ws = null;
+    }
+    if (src === "auto") sessionStart = performance.now() - calm * 110000 - 8000;
+  }),
+);
 // same machine as the page: also works from the phone (http://PC-IP:5180)
-$('ws-url').value = store.get('ws', `ws://${location.hostname || 'localhost'}:8081`);
-$('ws-url').addEventListener('change', () => { store.set('ws', $('ws-url').value); if (src === 'simdata') connectSimData(); });
+$("ws-url").value = store.get(
+  "ws",
+  `ws://${location.hostname || "localhost"}:8081`,
+);
+$("ws-url").addEventListener("change", () => {
+  store.set("ws", $("ws-url").value);
+  if (src === "simdata") connectSimData();
+});
 const bindBreath = (id, set) => {
-  const i = $(id), v = $(id + '-v');
-  i.value = id === 'insp' ? inspS : expS; v.textContent = i.value + ' s';
-  i.addEventListener('input', () => { set(parseFloat(i.value)); v.textContent = i.value + ' s'; store.set(id, parseFloat(i.value)); });
+  const i = $(id),
+    v = $(id + "-v");
+  i.value = id === "insp" ? inspS : expS;
+  v.textContent = i.value + " s";
+  i.addEventListener("input", () => {
+    set(parseFloat(i.value));
+    v.textContent = i.value + " s";
+    store.set(id, parseFloat(i.value));
+  });
 };
-bindBreath('insp', (x) => { inspS = x; drawArcs(); });
-bindBreath('exp', (x) => { expS = x; drawArcs(); });
+bindBreath("insp", (x) => {
+  inspS = x;
+  drawArcs();
+});
+bindBreath("exp", (x) => {
+  expS = x;
+  drawArcs();
+});
 drawArcs();
 
 // adjustable framing (saved per refuge)
 function syncFrameSliders() {
   const f = framing(currentWorld());
-  $('fx').value = f.x; $('fy').value = f.y; $('fz').value = f.z;
+  $("fx").value = f.x;
+  $("fy").value = f.y;
+  $("fz").value = f.z;
 }
-for (const id of ['fx', 'fy', 'fz']) $(id).addEventListener('input', () => {
-  store.set('frame.' + worldId, { x: +$('fx').value, y: +$('fy').value, z: +$('fz').value });
+for (const id of ["fx", "fy", "fz"])
+  $(id).addEventListener("input", () => {
+    store.set("frame." + worldId, {
+      x: +$("fx").value,
+      y: +$("fy").value,
+      z: +$("fz").value,
+    });
+    layoutWorld();
+  });
+$("frame-reset").addEventListener("click", () => {
+  localStorage.removeItem("breather.frame." + worldId);
+  syncFrameSliders();
   layoutWorld();
 });
-$('frame-reset').addEventListener('click', () => { localStorage.removeItem('breather.frame.' + worldId); syncFrameSliders(); layoutWorld(); });
-$('gear').addEventListener('click', syncFrameSliders);
+$("gear").addEventListener("click", syncFrameSliders);
 
 // checks at launch (and on every return to the refuge choice) that SimData is sending data
 function checkSimData() {
-  const el = $('sim-check');
-  if (src !== 'simdata') { el.textContent = ''; return; }
-  el.className = 'sub'; el.textContent = 'Looking for SimData…';
+  const el = $("sim-check");
+  if (src !== "simdata") {
+    el.textContent = "";
+    return;
+  }
+  el.className = "sub";
+  el.textContent = "Looking for SimData…";
   if (!ws || last.closed) connectSimData();
   setTimeout(() => {
-    if (simdataLive()) { el.className = 'sub ok'; el.textContent = '● SimData connected'; }
-    else {
-      el.className = 'sub ko';
-      el.innerHTML = 'SimData is not running (' + $('ws-url').value + ').<br>Start it, or the Breather will use the simulation.<br><button class="link" id="sim-retry">Retry</button>';
-      $('sim-retry').onclick = checkSimData;
+    if (simdataLive()) {
+      el.className = "sub ok";
+      el.textContent = "● SimData connected";
+    } else {
+      el.className = "sub ko";
+      el.innerHTML =
+        "SimData is not running (" +
+        $("ws-url").value +
+        ').<br>Start it, or the Breather will use the simulation.<br><button class="link" id="sim-retry">Retry</button>';
+      $("sim-retry").onclick = checkSimData;
     }
   }, 1500);
 }
 const _show = show;
-show = (screen) => { _show(screen); if (screen === 'screen-choose') checkSimData(); };
+show = (screen) => {
+  _show(screen);
+  if (screen === "screen-choose") checkSimData();
+};
 
-$('breath-vol').value = store.get('breathVol', 0.6);
-$('breath-vol').addEventListener('input', () => { store.set('breathVol', +$('breath-vol').value); applyVolume(); });
+$("breath-vol").value = store.get("breathVol", 0.6);
+$("breath-vol").addEventListener("input", () => {
+  store.set("breathVol", +$("breath-vol").value);
+  applyVolume();
+});
 
 // mute: silences the video and the guide sound (remembered between sessions)
-let muted = store.get('muted', false);
+let muted = store.get("muted", false);
 function applyVolume() {
-  BreathVoice.setVolume(muted ? 0 : +$('breath-vol').value);
-  $('mute-btn').classList.toggle('muted', muted);
-  $('mute-btn').title = muted ? 'Sound off' : 'Sound on';
+  BreathVoice.setVolume(muted ? 0 : +$("breath-vol").value);
+  $("mute-btn").classList.toggle("muted", muted);
+  $("mute-btn").title = muted ? "Sound off" : "Sound on";
 }
-$('mute-btn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); applyVolume(); });
+$("mute-btn").addEventListener("click", () => {
+  muted = !muted;
+  store.set("muted", muted);
+  applyVolume();
+});
 applyVolume();
 
 renderWorlds();

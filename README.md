@@ -29,6 +29,7 @@ Node 20.19+ or 22.12+.
 ```
 npm install      # once
 npm run dev      # http://localhost:5180 (or double-click start.bat on Windows)
+npm run format   # Prettier on every file
 ```
 
 On a phone, open the `Network:` address shown (same Wi-Fi).
