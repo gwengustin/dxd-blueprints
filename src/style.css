@@ -313,7 +313,23 @@ button {
   letter-spacing: 2px;
   font-size: 15px;
   color: #fff;
+  line-height: 1.5;
   transition: opacity 1.5s linear;
+}
+#cue .phase {
+  display: block;
+  position: relative;
+  height: 1.5em;
+}
+#cue .phase span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+#cue[data-phase="in"] .in,
+#cue[data-phase="out"] .out {
+  opacity: 1;
 }
 .stop {
   position: absolute;

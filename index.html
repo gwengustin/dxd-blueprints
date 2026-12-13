@@ -32,7 +32,13 @@
           <!-- exhale: long arc, back down on the right -->
           <circle id="ball" r="5" cx="150" cy="265" />
         </svg>
-        <div id="cue">Breathe in</div>
+        <!-- "Breathe" stays still; "in" / "out" cross-fade on the line below -->
+        <div id="cue" data-phase="in">
+          Breathe
+          <span class="phase"
+            ><span class="in">in</span><span class="out">out</span></span
+          >
+        </div>
         <button id="stop-btn" class="link stop">Finish</button>
         <button id="mute-btn" title="Sound on" aria-label="Mute">
           <svg viewBox="0 0 24 24" aria-hidden="true">
