@@ -7,10 +7,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "android:sync": "vite build && cap sync android",
+    "android": "npm run android:sync && cap open android",
+    "android:install": "bash tools/android-install.sh"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "prettier": "3.10.2",
     "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
   }
 }

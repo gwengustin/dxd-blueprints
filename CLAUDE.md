@@ -41,3 +41,4 @@
 ## Running
 
 - `npm run dev` → http://localhost:5180 (SimData WebSocket on port 8081, its interface uses 5173).
+- Android: `npm run android` (Capacitor, debug builds only for now).

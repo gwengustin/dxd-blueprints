@@ -1,4 +1,5 @@
 import { BreathVoice } from "./ambience.js";
+import { Capacitor } from "@capacitor/core";
 import "./style.css";
 
 /* Breather – visual prototype
@@ -1018,11 +1019,12 @@ document.querySelectorAll("input[name=src]").forEach((r) =>
     if (src === "auto") sessionStart = performance.now() - calm * 110000 - 8000;
   }),
 );
-// same machine as the page: also works from the phone (http://PC-IP:5180)
-$("ws-url").value = store.get(
-  "ws",
-  `ws://${location.hostname || "localhost"}:8081`,
-);
+// SimData runs on the PC: in a browser, the machine that serves the page (also from the phone, via
+// http://PC-IP:5180); in the Android app, the PC that built it (__LAN_HOST__, see vite.config.js)
+const simHost = Capacitor.isNativePlatform()
+  ? __LAN_HOST__
+  : location.hostname || "localhost";
+$("ws-url").value = store.get("ws", `ws://${simHost}:8081`);
 $("ws-url").addEventListener("change", () => {
   store.set("ws", $("ws-url").value);
   if (src === "simdata") connectSimData();

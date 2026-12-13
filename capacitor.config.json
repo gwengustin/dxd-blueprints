@@ -1,0 +1,11 @@
+{
+  "appId": "app.breather.prototype",
+  "appName": "Breather",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

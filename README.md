@@ -42,12 +42,31 @@ npm run format   # Prettier on every file
 On a phone, open the `Network:` address shown (same Wi-Fi).
 SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on port 8081).
 
+## Android app (debug)
+
+Needs Android Studio. The app embeds the built site, local videos included.
+
+```
+npm run android:install  # build and install on the phone over USB, without Android Studio
+npm run android          # or: build, copy into android/, open Android Studio → Run
+npm run android:sync     # after a change, if Android Studio is already open
+```
+
+On the phone, once: Settings → About phone → tap **Build number** 7 times, then Developer options →
+**USB debugging** on; plug it in and accept the prompt.
+
+In the app, SimData is looked for on the PC that built it (its local network address, chosen at build
+time; `SIMDATA_HOST=192.168.x.x` overrides it). The phone must be on the same network; the address
+can also be changed in the settings. On Android 17+, allow **local network access** when the app asks at first
+launch: without it, the app cannot reach the PC.
+
 ## Files
 
 - `index.html`: the two screens (refuge choice, Breather)
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
 - `tools/fetch-videos.sh`: downloads the local video copies
+- `capacitor.config.json`, `android/`: Android app (Capacitor)
 - `src/style.css`: styles
 
 ## Production build
