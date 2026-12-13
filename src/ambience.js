@@ -154,6 +154,12 @@ export const BreathVoice = (() => {
       A.suspend();
     },
     setVolume(v) { vol = v; },
+    // fades the current sound out over sec seconds (stop() can follow once it is silent)
+    fadeOut(sec) {
+      if (!voice) return;
+      const g = voice.master.gain, t = A.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + sec);
+    },
     // b = { phase: 'in'|'out', u: 0..1 }; fade = guide visibility (0..1)
     update(b, fade) {
       if (!voice) return;

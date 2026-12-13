@@ -22,7 +22,7 @@ const WORLDS = [
   { id: 'hk', name: 'Hollow Knight', video: '4BcsB4OTXP0', start: 60, end: 840, // the knight resting on the bench
     focus: { x: 0.705, y: 0.55 }, zoom: 1, thumb: 'maxres1', sound: 'cave' },
   { id: 'lis', name: 'Life is Strange', video: 'v3RXOl16eYM', // sitting on the bench
-    focus: { x: 1, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
+    focus: { x: 0.75, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'dusk' },
   { id: 'mc', name: 'Minecraft', video: '_uPpHMM1RSE',
     focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'meadow' },
   { id: 'ow', name: 'Outer Wilds', video: 'R-6XroUmtSE',
@@ -251,13 +251,17 @@ function layoutWorld() {
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
   reveal = { x: c.x, y: c.y, d: Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)) };
 }
-/* The refuge appears from the centre outwards: a black vignette, centred on the circle,
- * opens up as edges goes from 0 (only a soft spot in the middle) to 1 (whole screen). */
+/* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
+ * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
+ * Eased stops make a long, gradual falloff instead of a hard ring. */
 function drawVignette(edges) {
   const { x, y, d } = reveal;
-  const outer = d * (0.3 + 0.9 * edges), inner = Math.max(0, outer - d * 0.35 * (1 - edges));
-  $('vignette').style.background =
-    `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(0, 0, 0, 0) ${inner.toFixed(1)}px, #000 ${outer.toFixed(1)}px)`;
+  const outer = d * (0.45 + 0.85 * edges), inner = outer * (0.1 + 0.7 * edges);
+  const dark = 0.95 - 0.35 * edges, at = (k) => (inner + (outer - inner) * k).toFixed(1) + 'px';
+  $('vignette').style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ` +
+    `rgba(0, 0, 0, 0) ${at(0)}, rgba(0, 0, 0, ${(dark * 0.12).toFixed(3)}) ${at(0.25)}, ` +
+    `rgba(0, 0, 0, ${(dark * 0.4).toFixed(3)}) ${at(0.5)}, rgba(0, 0, 0, ${(dark * 0.75).toFixed(3)}) ${at(0.75)}, ` +
+    `rgba(0, 0, 0, ${dark.toFixed(3)}) ${at(1)})`;
 }
 window.addEventListener('resize', () => { layoutWorld(); if (!running) { layoutTiles(); layoutPreview(); } });
 
@@ -409,7 +413,7 @@ function step(now) {
 
   // the centre shows up first, then the edges
   const world = smooth(0.1, 0.5, stab);
-  drawVignette(smooth(0.15, 0.85, stab));
+  drawVignette(smooth(0.1, 0.8, stab));
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $('world-layer').style.opacity = world;
@@ -420,7 +424,7 @@ function step(now) {
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
   if (ytPlayer && ytReady) {
-    ytPlayer.setVolume(vol);
+    ytPlayer.setVolume(muted ? 0 : vol);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end) ytPlayer.seekTo(ytSeg.start, true);
   }
 
@@ -496,12 +500,25 @@ $('start-btn').addEventListener('click', () => {
   running = true; requestAnimationFrame(frame);
   playWorldVideo();
 });
+// "Finish": the music and the guide sound fade out, then back to the refuge choice
+const FADE_OUT = 1.5; // s
+let finishing = false;
 $('stop-btn').addEventListener('click', () => {
-  running = false;
-  if (ytPlayer && ytReady) ytPlayer.pauseVideo();
-  BreathVoice.stop();
-  show('screen-choose');
-  renderWorlds();
+  if (finishing) return;
+  finishing = true; running = false;
+  BreathVoice.fadeOut(FADE_OUT);
+  const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0, t0 = performance.now();
+  const tick = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
+    if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(from * (1 - k)));
+    if (k < 1) return;
+    clearInterval(tick);
+    if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+    BreathVoice.stop();
+    show('screen-choose');
+    renderWorlds();
+    finishing = false;
+  }, 50);
 });
 
 /* ---------- Settings ---------- */
@@ -556,8 +573,17 @@ const _show = show;
 show = (screen) => { _show(screen); if (screen === 'screen-choose') checkSimData(); };
 
 $('breath-vol').value = store.get('breathVol', 0.6);
-BreathVoice.setVolume(+$('breath-vol').value);
-$('breath-vol').addEventListener('input', () => { BreathVoice.setVolume(+$('breath-vol').value); store.set('breathVol', +$('breath-vol').value); });
+$('breath-vol').addEventListener('input', () => { store.set('breathVol', +$('breath-vol').value); applyVolume(); });
+
+// mute: silences the video and the guide sound (remembered between sessions)
+let muted = store.get('muted', false);
+function applyVolume() {
+  BreathVoice.setVolume(muted ? 0 : +$('breath-vol').value);
+  $('mute-btn').classList.toggle('muted', muted);
+  $('mute-btn').title = muted ? 'Sound off' : 'Sound on';
+}
+$('mute-btn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); applyVolume(); });
+applyVolume();
 
 renderWorlds();
 checkSimData();
