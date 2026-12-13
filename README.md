@@ -11,6 +11,7 @@ crisis settles.
    per refuge that fades in gently. The pace starts slightly slower than yours and slows down towards the target durations.
 4. **As you calm down**, the refuge fades in, its music rises slowly (20 s at least)
    and the guide fades out. Progress never goes back: if calm drops, only the guide comes back.
+5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
 
 SimData data used (WebSocket), with a ~2 min simulation as fallback:
 

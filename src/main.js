@@ -880,7 +880,7 @@ $("start-btn").addEventListener("click", () => {
   requestAnimationFrame(frame);
   playWorldVideo();
 });
-// "Finish": the music and the guide sound fade out, then back to the refuge choice
+// "Finish": the screen fades to black with the music and the guide sound, then back to the refuge choice
 const FADE_OUT = 1.5; // s
 let finishing = false;
 $("stop-btn").addEventListener("click", () => {
@@ -888,6 +888,9 @@ $("stop-btn").addEventListener("click", () => {
   finishing = true;
   running = false;
   BreathVoice.fadeOut(FADE_OUT);
+  const black = $("fade-black");
+  black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
+  black.style.opacity = 1;
   const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
     t0 = performance.now();
   const tick = setInterval(() => {
@@ -899,6 +902,8 @@ $("stop-btn").addEventListener("click", () => {
     BreathVoice.stop();
     show("screen-choose");
     renderWorlds();
+    black.style.transition = "none";
+    black.style.opacity = 0;
     finishing = false;
   }, 50);
 });

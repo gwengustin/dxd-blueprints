@@ -243,6 +243,15 @@ button {
   opacity: 0;
   transition: opacity 0.8s ease-out;
 }
+/* "Finish": the whole screen fades to black with the sound (transition set in main.js) */
+#fade-black {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
 #guide {
   position: absolute;
   width: 88%;
