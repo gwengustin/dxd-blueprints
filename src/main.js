@@ -366,7 +366,7 @@ function loadYtApi() {
 /* YouTube draws its own play / pause icons over the video (paused, end screen, play bezel):
  * a black cover hides the player until it has really been playing for a moment.
  * Buffering keeps the cover as it is, so the seek at the end of a looped excerpt doesn't flash. */
-const COVER_DELAY = 600; // ms of playback before uncovering (the play bezel lasts ~0.5 s)
+const COVER_DELAY = 1000; // ms of playback before uncovering (the play bezel lasts ~0.5 s)
 function updateCover(cover, state) {
   if (!cover) return;
   clearTimeout(cover.timer);
@@ -718,8 +718,10 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+const VIDEO_DELAY = 3; // s before the refuge may start to show
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
-let musicVol = 0;
+let sessionT0 = 0,
+  musicVol = 0;
 function step(now) {
   // on the first frame, the requestAnimationFrame timestamp can precede the click: durations are clamped to 0
   const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
@@ -748,8 +750,10 @@ function step(now) {
   );
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
-  // the centre shows up first, then the edges
-  const world = smooth(0.1, 0.5, stab);
+  // the centre shows up first, then the edges; never during the first seconds,
+  // while YouTube may still be drawing its play / pause icons
+  const intro = smooth(VIDEO_DELAY, VIDEO_DELAY + 2, (now - sessionT0) / 1000);
+  const world = smooth(0.1, 0.5, stab) * intro;
   drawVignette(smooth(0.1, 0.8, stab));
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
@@ -864,6 +868,12 @@ $("start-btn").addEventListener("click", () => {
     } catch {}
     preview = null;
   }
+  // the refuge starts hidden: no fade from the previous session's opacity
+  const layer = $("world-layer");
+  layer.style.transition = "none";
+  layer.style.opacity = 0;
+  void layer.offsetWidth;
+  layer.style.transition = "";
   show("screen-breathe");
   layoutWorld();
   const now = performance.now();
@@ -872,7 +882,7 @@ $("start-btn").addEventListener("click", () => {
   target = 0;
   validFor = 0;
   musicVol = 0;
-  sessionStart = lastFrame = now;
+  sessionStart = sessionT0 = lastFrame = now;
   resetPacer(now);
   if (src === "simdata" && (!ws || last.closed)) connectSimData();
   BreathVoice.start(w.sound);
