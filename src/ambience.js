@@ -17,7 +17,7 @@ export const PRESETS = {
   // Hollow Knight: soft low strings in a cave, to sit under the game's piano and strings;
   // open D – D – A (no third, no detuning: no beating), a gentle swell
   cave: {
-    level: 1.57,
+    level: 1.61,
     verb: [4, 2.2, 0.5],
     pad: {
       root: 146.83,
@@ -32,7 +32,7 @@ export const PRESETS = {
   },
   // Life is Strange: warm, slightly "tape" pad (G major), light breeze
   dusk: {
-    level: 2.2,
+    level: 2.4,
     verb: [3, 2.5, 0.45],
     wind: { body: 0.15 },
     pad: {
@@ -49,7 +49,7 @@ export const PRESETS = {
   },
   // Minecraft: wide, calm space (C), soft breeze
   meadow: {
-    level: 1.41,
+    level: 1.54,
     verb: [5, 2, 0.6],
     wind: { body: 0.18 },
     pad: {
@@ -65,7 +65,7 @@ export const PRESETS = {
   },
   // Outer Wilds: campfire under the stars (A), night breeze
   campfire: {
-    level: 1.33,
+    level: 1.45,
     verb: [3, 2.5, 0.35],
     wind: { body: 0.14 },
     crackle: 0.12,
@@ -82,7 +82,7 @@ export const PRESETS = {
   },
   // The Long Dark: blizzard behind the walls, cold pad (E minor)
   snow: {
-    level: 1.7,
+    level: 1.84,
     verb: [4, 2, 0.4],
     wind: { body: 0.75, howl: true },
     pad: {
@@ -98,7 +98,7 @@ export const PRESETS = {
   },
   // Firewatch: warm analog synth (F major), wind
   forest: {
-    level: 1.97,
+    level: 2.15,
     verb: [3.5, 2.2, 0.45],
     wind: { body: 0.2 },
     pad: {
@@ -114,7 +114,7 @@ export const PRESETS = {
   },
   // default (custom video): soft wind, no notes
   wind: {
-    level: 3.3,
+    level: 3.62,
     verb: [2.5, 2.5, 0.3],
     wind: { body: 0.4 },
   },
@@ -333,6 +333,9 @@ export const BreathVoice = (() => {
         t = A.currentTime,
         u = Math.min(1, Math.max(0, b.u));
       const to = (param, value, tau) => param.setTargetAtTime(value, t, tau);
+      // from a to b on the ear's scale (decibels, octaves): heard as changing evenly with the ball,
+      // instead of most of the change in the first half of the inhale (linear amplitude / Hz)
+      const ear = (a, b) => a * Math.pow(b / a, fill);
       // position in the breath: 0 = empty lungs, 1 = full
       const fill =
         b.phase === "in"
@@ -346,15 +349,15 @@ export const BreathVoice = (() => {
         // low, warm pad: swells gently on the inhale, relaxes on the exhale
         const [lo, hi] = p.pad.cutoff,
           [s0, s1] = p.pad.swell || [0.15, 0.6];
-        to(v.pad.gain, s0 + (s1 - s0) * fill, SMOOTH);
-        to(v.padFilter.frequency, lo + (hi - lo) * fill, SMOOTH);
+        to(v.pad.gain, ear(s0, s1), SMOOTH);
+        to(v.padFilter.frequency, ear(lo, hi), SMOOTH);
       }
       if (v.wind) {
         // the wind rises on the inhale and dies down on the exhale
-        to(v.wind.gain, p.wind.body * (0.35 + 0.65 * fill), SMOOTH);
+        to(v.wind.gain, p.wind.body * ear(0.35, 1), SMOOTH);
         to(
           v.windFilter.frequency,
-          p.wind.howl ? 380 + 420 * fill : 260 + 700 * fill,
+          p.wind.howl ? ear(380, 800) : ear(260, 960),
           SMOOTH,
         );
       }
