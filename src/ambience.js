@@ -112,6 +112,22 @@ export const PRESETS = {
       cutoff: [250, 850],
     },
   },
+  // Subnautica: deep, open water (D), a slow low pad in a long reverb; no wave or bubble noise
+  reef: {
+    level: 1.25,
+    verb: [6, 2, 0.6],
+    pad: {
+      root: 73.42,
+      notes: [
+        [1, 0.28],
+        [1.5, 0.14, "triangle"],
+        [2, 0.08],
+        [3, 0.03],
+      ],
+      cutoff: [180, 520],
+      swell: [0.25, 0.6],
+    },
+  },
   // default (custom video): soft wind, no notes
   wind: {
     level: 3.62,

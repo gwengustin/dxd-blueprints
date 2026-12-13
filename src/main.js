@@ -43,6 +43,15 @@ const WORLDS = [
     sound: "cave",
   },
   {
+    id: "hks",
+    name: "Hollow Knight Hot Spring",
+    video: "Brhhv4O7H7E", // 1:44, looped whole; the knight on the bench, right of centre
+    focus: { x: 0.575, y: 0.6 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "cave",
+  },
+  {
     id: "lis",
     name: "Life is Strange",
     video: "v3RXOl16eYM", // sitting on the bench
@@ -89,6 +98,16 @@ const WORLDS = [
     zoom: 1,
     thumb: "maxres1",
     sound: "forest",
+  },
+  {
+    id: "sn",
+    name: "Subnautica",
+    video: "X-013Dz_JVM", // 2 h of reef ambience: the first 10 minutes
+    end: 600,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres2",
+    sound: "reef",
   },
   // the person's own video: link, excerpt and framing set on the choice screen; default sound (wind)
   {

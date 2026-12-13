@@ -30,10 +30,12 @@ while read -r id yt from to; do
     echo "$id: $(du -h "$OUT/$id.mp4" | cut -f1)" || echo "$id: encode failed"
 done <<'LIST'
 hk  4BcsB4OTXP0 0 840
+hks Brhhv4O7H7E 0 104
 lis v3RXOl16eYM 0 600
 mc  _uPpHMM1RSE 8 608
 ow  R-6XroUmtSE 0 600
 tld PnUW6MYG8vs 1 601
 fw  du-C9cIhZcA 0 608
+sn  X-013Dz_JVM 0 600
 LIST
 rm -r "$DL"
