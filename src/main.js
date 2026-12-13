@@ -109,6 +109,17 @@ const WORLDS = [
     thumb: "maxres2",
     sound: "reef",
   },
+  {
+    id: "sk",
+    name: "Skyrim",
+    video: "MF-WuQBhLOc", // Whiterun at night under the aurora
+    start: 2105, // 35:05
+    end: 2370, // 39:30
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres3",
+    sound: "aurora",
+  },
   // the person's own video: link, excerpt and framing set on the choice screen; default sound (wind)
   {
     id: "yt",

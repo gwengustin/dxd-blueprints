@@ -128,6 +128,22 @@ export const PRESETS = {
       swell: [0.25, 0.6],
     },
   },
+  // Skyrim: a clear night over Whiterun under the aurora (B flat), a light night breeze
+  aurora: {
+    level: 1.6,
+    verb: [5, 2.2, 0.5],
+    wind: { body: 0.12 },
+    pad: {
+      root: 116.54,
+      notes: [
+        [0.5, 0.3],
+        [1, 0.16, "triangle"],
+        [1.5, 0.1],
+        [2, 0.05],
+      ],
+      cutoff: [280, 800],
+    },
+  },
   // default (custom video): soft wind, no notes
   wind: {
     level: 3.62,
