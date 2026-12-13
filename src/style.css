@@ -20,6 +20,12 @@ h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
 #screen-choose > :last-child { margin-bottom: auto; }
 #start-btn { position: sticky; bottom: 16px; z-index: 2; flex: none; background: #050505;
   box-shadow: 0 6px 24px 14px #050505; } /* dark halo over the content scrolling underneath */
+/* while the refuge's video buffers: dimmed, with a slow ring before the label */
+#start-btn.loading { cursor: default; color: #777; border-color: #444; }
+#start-btn.loading::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 10px;
+  vertical-align: -1px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 #worlds { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
 .world { border: 1px solid #222; border-radius: 14px; cursor: pointer; background: #0c0c0c;

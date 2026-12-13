@@ -151,7 +151,7 @@ function customEditor(w) {
   inp.value = store.get('yt.' + w.id, '');
   inp.addEventListener('input', () => {
     store.set('yt.' + w.id, inp.value.trim());
-    clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 600);
+    clearTimeout(previewTimer); previewTimer = setTimeout(() => { loadPreview(inp.value.trim()); preloadWorld(); }, 600);
   });
   const seg = store.get('seg.' + w.id, {});
   ed.querySelectorAll('input.t').forEach((t) => {
@@ -162,7 +162,7 @@ function customEditor(w) {
       if (v == null) delete cur[t.dataset.k]; else cur[t.dataset.k] = v;
       t.value = v == null ? '' : fmtTime(v);
       store.set('seg.' + w.id, cur);
-      clearTimeout(previewTimer); previewTimer = setTimeout(() => loadPreview(inp.value.trim()), 300);
+      clearTimeout(previewTimer); previewTimer = setTimeout(() => { loadPreview(inp.value.trim()); preloadWorld(); }, 300);
     });
   });
   ed.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
@@ -204,8 +204,9 @@ function loadYtApi() {
   });
   return ytApiLoaded;
 }
-async function prepareYouTube(info) {
+async function prepareYouTube(info, key) {
   await loadYtApi();
+  if (key !== ytKey) return; // another refuge was chosen meanwhile
   if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; ytReady = false; $('yt-wrap').innerHTML = '<div id="yt"></div>'; }
   ytSeg = info; ytWarming = false;
   ytPlayer = new YT.Player('yt', {
@@ -218,10 +219,13 @@ async function prepareYouTube(info) {
         if (running) playWorldVideo(false);
         else { ytWarming = true; ytPlayer.mute(); ytPlayer.playVideo(); } // muted autoplay is allowed without a click
       },
+      // unplayable video (removed, embedding refused…): nothing to wait for
+      onError: () => { ytWarming = false; setStartReady(key); },
       onStateChange: (e) => {
         // warm-up: the first seconds are now buffered, wait at the start of the excerpt
         if (ytWarming && e.data === YT.PlayerState.PLAYING) {
-          ytWarming = false; ytPlayer.pauseVideo(); ytPlayer.seekTo(ytSeg.start || 0, true); return;
+          ytWarming = false; ytPlayer.pauseVideo(); ytPlayer.seekTo(ytSeg.start || 0, true);
+          setStartReady(key); return;
         }
         if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo(); },
     },
@@ -429,12 +433,26 @@ function ytInfoFor(w) {
   return info;
 }
 // prepares the player in advance so that the video starts right away on "Breathe"
-let ytKey = null;
+// "Breathe" is only available once that video is buffered (small loader in the button meanwhile)
+let ytKey = null, startFallback = null;
+const START_WAIT_MAX = 10000; // ms: if the video never buffers (autoplay blocked, slow network), never lock the person out
+function setStartLoading(on) {
+  const b = $('start-btn');
+  b.classList.toggle('loading', on); b.disabled = on; b.setAttribute('aria-busy', on);
+}
+function setStartReady(key) {
+  if (key !== ytKey) return; // signal from a video that is no longer the selected one
+  clearTimeout(startFallback); setStartLoading(false);
+}
 function preloadWorld() {
   const info = ytInfoFor(currentWorld());
-  if (!info) return;
+  if (!info) { ytKey = null; clearTimeout(startFallback); setStartLoading(false); return; } // click shows the hint
   const key = info.id + ':' + info.start + ':' + info.end;
-  if (key !== ytKey) { ytKey = key; prepareYouTube(info); }
+  if (key === ytKey) return;
+  ytKey = key;
+  setStartLoading(true);
+  clearTimeout(startFallback); startFallback = setTimeout(() => setStartReady(key), START_WAIT_MAX);
+  prepareYouTube(info, key);
 }
 function alertField() {
   const el = document.querySelector('.world.selected .hint');
