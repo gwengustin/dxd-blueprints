@@ -128,7 +128,7 @@ function renderWorlds() {
       requestAnimationFrame(layoutPreview);
       if (w.id === worldId) setTimeout(() => loadPreview(inp.value.trim()), 0);
     }
-    el.addEventListener('click', () => { if (worldId !== w.id) { worldId = w.id; store.set('world', w.id); renderWorlds(); } });
+    el.addEventListener('click', () => { if (worldId !== w.id) { worldId = w.id; store.set('world', w.id); renderWorlds(); preloadWorld(); } });
     box.appendChild(el);
   }
 }
@@ -171,8 +171,8 @@ async function prepareYouTube(info) {
     playerVars: { autoplay: 0, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1,
       loop: info.end ? 0 : 1, playlist: info.id, start: info.start, iv_load_policy: 3, fs: 0 },
     events: {
-      onReady: () => { ytReady = true; ytPlayer.setVolume(0); layoutWorld(); },
-      onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } },
+      onReady: () => { ytReady = true; ytPlayer.setVolume(0); layoutWorld(); if (running) playWorldVideo(false); },
+      onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo(); },
     },
   });
 }
@@ -328,44 +328,59 @@ function step(now) {
 
 /* ---------- Navigation ---------- */
 function currentWorld() { return WORLDS.find((w) => w.id === worldId); }
-$('to-home').addEventListener('click', () => {
-  const w = currentWorld();
-  $('home-world').textContent = 'Refuge : ' + w.name;
-  if (w.kind === 'youtube') {
-    const raw = store.get('yt.' + w.id, w.url || '');
-    const info = parseYouTube(raw);
-    if (!info) { alertField(); return; }
-    // segment choisi (1:00 → 14:00) seulement pour la vidéo par défaut
-    if (w.url && raw === w.url) { info.start = w.start; info.end = w.end; }
-    if (!w.fixed) { const sg = store.get('seg.' + w.id, {}); if (sg.start != null) info.start = sg.start; if (sg.end != null) info.end = sg.end; }
-    prepareYouTube(info);
-  }
-  if (preview) { try { preview.destroy(); } catch {} preview = null; }
-  show('screen-home');
-});
+// lien + segment de la vidéo du refuge
+function ytInfoFor(w) {
+  const raw = store.get('yt.' + w.id, w.url || '');
+  const info = parseYouTube(raw);
+  if (!info) return null;
+  if (w.url && raw === w.url) { info.start = w.start; info.end = w.end; } // 1:00 → 14:00 pour Hollow Knight
+  if (!w.fixed) { const sg = store.get('seg.' + w.id, {}); if (sg.start != null) info.start = sg.start; if (sg.end != null) info.end = sg.end; }
+  return info;
+}
+// prépare le lecteur à l'avance pour que la vidéo démarre tout de suite au clic sur « Respirer »
+let ytKey = null;
+function preloadWorld() {
+  const w = currentWorld(), info = w.kind === 'youtube' ? ytInfoFor(w) : null;
+  if (!info) return;
+  const key = info.id + ':' + info.start + ':' + info.end;
+  if (key !== ytKey) { ytKey = key; prepareYouTube(info); }
+}
 function alertField() {
   const el = document.querySelector('.world.selected .hint');
   if (el) { el.style.color = '#f88'; setTimeout(() => (el.style.color = ''), 1500); }
 }
-$('change-world').addEventListener('click', () => { show('screen-choose'); renderWorlds(); });
-$('breather-btn').addEventListener('click', () => {
+function playWorldVideo(fromGesture = true) {
+  if (!ytPlayer || !ytReady) return; // sinon onReady lancera la vidéo
+  ytPlayer.setVolume(0);
+  // hors d'un clic, le navigateur bloque une vidéo avec son (écran noir) : on démarre en muet
+  if (!fromGesture) { ytPlayer.mute(); document.addEventListener('pointerdown', () => ytPlayer && ytPlayer.unMute(), { once: true }); }
+  else ytPlayer.unMute();
+  if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
+  ytPlayer.playVideo();
+}
+// « Respirer » : directement dans l'exercice
+$('start-btn').addEventListener('click', () => {
   const w = currentWorld();
+  if (w.kind === 'youtube' && !ytInfoFor(w)) { alertField(); return; }
+  preloadWorld();
+  if (preview) { try { preview.destroy(); } catch {} preview = null; }
   $('yt-wrap').style.display = w.kind === 'youtube' ? 'block' : 'none';
   show('screen-breathe');
   layoutWorld();
-  if (w.kind === 'youtube' && ytPlayer && ytReady) { ytPlayer.setVolume(0); if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true); ytPlayer.playVideo(); }
   stab = 0; target = 0; validFor = 0; sessionStart = t0 = lastFrame = performance.now();
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
   startBreathSound();
   if (w.sound === 'ambience') { Ambience.start(); Ambience.set(0, 0); }
   running = true; requestAnimationFrame(frame);
+  if (w.kind === 'youtube') playWorldVideo();
 });
 $('stop-btn').addEventListener('click', () => {
   running = false;
   if (ytPlayer && ytReady) ytPlayer.pauseVideo();
   stopBreathSound();
   Ambience.stop();
-  show('screen-home');
+  show('screen-choose');
+  renderWorlds();
 });
 
 /* ---------- Réglages ---------- */
@@ -400,7 +415,7 @@ for (const id of ['fx', 'fy', 'fz']) $(id).addEventListener('input', () => {
 $('frame-reset').addEventListener('click', () => { localStorage.removeItem('breather.frame.' + worldId); syncFrameSliders(); layoutWorld(); });
 $('gear').addEventListener('click', syncFrameSliders);
 
-// vérifie au lancement (et à chaque retour à l'accueil) que SimData envoie bien des données
+// vérifie au lancement (et à chaque retour au choix du refuge) que SimData envoie bien des données
 function checkSimData() {
   const el = $('sim-check');
   if (src !== 'simdata') { el.textContent = ''; return; }
@@ -416,10 +431,11 @@ function checkSimData() {
   }, 1500);
 }
 const _show = show;
-show = (screen) => { _show(screen); if (screen === 'screen-home') checkSimData(); };
+show = (screen) => { _show(screen); if (screen === 'screen-choose') checkSimData(); };
 
 $('breath-vol').value = breathSnd.vol;
 $('breath-vol').addEventListener('input', () => { breathSnd.vol = +$('breath-vol').value; store.set('breathVol', breathSnd.vol); });
 
 renderWorlds();
 checkSimData();
+preloadWorld();

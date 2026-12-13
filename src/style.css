@@ -24,8 +24,6 @@ h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 .primary { border: 1px solid #fff; border-radius: 999px; padding: 12px 36px; }
 .link { color: #777; font-size: 14px; }
-.breather-btn { width: 190px; height: 190px; border-radius: 50%; border: 1px solid #fff;
-  font-size: 22px; font-weight: 300; letter-spacing: 1px; }
 
 /* Breather */
 #screen-breathe { padding: 0; background: #000; }

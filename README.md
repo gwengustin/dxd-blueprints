@@ -7,7 +7,8 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
 
 1. Choose a refuge: Hollow Knight (the knight resting on the bench), or any YouTube video, with a start and end
    time and a framing of what sits at the centre of the circle.
-2. Press **Continuer**, then **Breather**.
+2. Press **Respirer**: the exercise starts straight away (the video is preloaded while you choose).
+   **Terminer** brings you back to the refuge choice.
 3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
    A soft breath sound follows it.
 4. As the crisis stabilises, the refuge fades in, its music rises (for Hollow Knight, a generated cave soundscape)
@@ -36,7 +37,7 @@ SimData must run alongside: in the `datastreamer` folder, `npm start` (WebSocket
 
 ## Files
 
-- `index.html`: the three screens (refuge choice, home, Breather)
+- `index.html`: the two screens (refuge choice, Breather)
 - `src/main.js`: logic (refuges, breathing, SimData, framing, breath sound)
 - `src/ambience.js`: generated soundscape for the Hollow Knight refuge (original composition)
 - `src/style.css`: styles
