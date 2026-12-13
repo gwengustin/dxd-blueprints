@@ -23,8 +23,8 @@
       <div id="yt-wrap"><div id="yt"></div></div>
     </div>
     <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">
-      <path class="arc" d="M 127.15 262.71 A 115 115 0 0 1 127.15 37.29" /><!-- inspiration (gauche) -->
-      <path class="arc" d="M 172.85 37.29 A 115 115 0 0 1 172.85 262.71" /><!-- expiration (droite) -->
+      <path id="arc-in" class="arc" /><!-- inspiration : arc court, depuis le bas par la gauche -->
+      <path id="arc-out" class="arc" /><!-- expiration : arc long, redescend par la droite -->
       <circle id="ball" r="5" cx="150" cy="265" />
     </svg>
     <div id="cue">Inspire</div>
@@ -38,8 +38,8 @@
       <label><input type="radio" name="src" value="manual"> Curseur manuel</label>
       <input id="ws-url" value="ws://localhost:8081">
       <div class="row">Stabilisation <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0"></div>
-      <div class="row">Inspiration <input id="insp" type="range" min="2" max="8" step="0.5" value="4"> <span id="insp-v"></span></div>
-      <div class="row">Expiration <input id="exp" type="range" min="3" max="12" step="0.5" value="6"> <span id="exp-v"></span></div>
+      <div class="row">Objectif inspiration <input id="insp" type="range" min="2" max="8" step="0.5" value="4"> <span id="insp-v"></span></div>
+      <div class="row">Objectif expiration <input id="exp" type="range" min="3" max="12" step="0.5" value="6"> <span id="exp-v"></span></div>
       <div class="row">Souffle <input id="breath-vol" type="range" min="0" max="1" step="0.05" value="0.6"></div>
       <div class="row"><b>Cadrage de la vidéo</b> <button id="frame-reset" class="link">réinitialiser</button></div>
       <div class="row">Horizontal <input id="fx" type="range" min="0" max="1" step="0.005"></div>

@@ -10,12 +10,15 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
 2. Press **Respirer**: the exercise starts straight away (the video is preloaded while you choose).
    **Terminer** brings you back to the refuge choice.
 3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
-   A soft breath sound follows it.
+   A soft breath sound follows it. The guide adapts: it starts about 25 % slower than the person's breathing
+   (measured from SimData's respiration phase, or simulated at about 19 breaths/min), then slows down cycle
+   after cycle, by at most 15 % per cycle, towards the target durations, with a longer exhale. The inhale arc
+   is shorter than the exhale arc, in proportion to the target durations.
 4. As the crisis stabilises, the refuge fades in, its music rises (for Hollow Knight, a generated cave soundscape)
    and the breathing guide fades out. Stabilisation comes from SimData (calm index and HRV coherence) or, without
    it, from a simulation of about 2 minutes.
 
-The settings panel (⚙, or the `D` key) sets the biodata source, the inhale and exhale durations, the breath volume
+The settings panel (⚙, or the `D` key) sets the biodata source, the target inhale and exhale durations, the breath volume
 and the video framing, and shows live values.
 
 ## Requirements

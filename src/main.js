@@ -4,7 +4,8 @@ import { Ambience } from './ambience.js';
 /* Breather – prototype visuel
  * - Choix du refuge (Hollow Knight, ou une vidéo YouTube cadrée par l'utilisateur)
  * - Écran Breather : bille sur un cercle fin, inspiration (monte, ralentit en haut)
- *   puis expiration (redescend lentement)
+ *   puis expiration (redescend lentement) ; le rythme part de celui de la personne
+ *   et ralentit peu à peu vers l'objectif
  * - Plus la crise se stabilise, plus le refuge apparaît, la musique monte
  *   et le guide de respiration s'efface.
  */
@@ -199,15 +200,74 @@ window.addEventListener('resize', () => { if (running) layoutWorld(); });
 /* ---------- Respiration ---------- */
 let inspS = store.get('insp', 4), expS = store.get('exp', 6);
 const ARC = { cx: 150, cy: 150, r: 115 };
-const GAP = 0.2; // demi-coupure en radians (~11°), doit correspondre aux arcs de index.html
-function breathAt(ms) {
-  const cyc = (inspS + expS) * 1000, t = ms % cyc;
-  if (t < inspS * 1000) {
-    const u = t / (inspS * 1000);
-    return { phase: 'in', u, s: 0.5 * (1 - Math.cos(u * Math.PI)) / 2 }; // bas → gauche → haut, ralentit en haut
+const GAP = 0.2; // demi-coupure en radians (~11°)
+// part du cercle pour l'inspiration (4 s / 6 s → 40 %) : l'arc d'inspiration est plus court
+const inRatio = () => inspS / (inspS + expS);
+const arcPt = (phi) => [ARC.cx - ARC.r * Math.sin(phi), ARC.cy + ARC.r * Math.cos(phi)];
+function arcPath(a, b) {
+  const [x1, y1] = arcPt(a), [x2, y2] = arcPt(b);
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${ARC.r} ${ARC.r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+function drawArcs() {
+  const m = 2 * Math.PI * inRatio();
+  $('arc-in').setAttribute('d', arcPath(GAP, m - GAP));
+  $('arc-out').setAttribute('d', arcPath(m + GAP, 2 * Math.PI - GAP));
+}
+/* Guide adaptatif : la bille part du rythme mesuré de la personne, un peu plus lent,
+ * puis ralentit cycle après cycle vers l'objectif (inspS / expS), en allongeant
+ * l'expiration par rapport à l'inspiration. Les durées changent seulement à la fin d'un cycle. */
+const LEAD = 0.25;        // le guide est ~25 % plus lent que la respiration actuelle
+const MIN_CYCLE = 5.5;    // jamais plus rapide que ~11 respirations/min, même en pleine crise
+const MAX_STEP = 0.15;    // un cycle ne change pas de plus de 15 % d'un coup
+const meas = { cycle: null, ratio: null, inStart: null, outStart: null, phase: null };
+const simUser = { cycle: 3.2, ratio: 0.45 }; // respiration simulée : crise ≈ 19/min, expiration courte
+const pacer = { phase: 'in', start: 0, dIn: 2, dOut: 2, cycle: 4 };
+
+// appelé à chaque message SimData : mesure les durées réelles inspiration / expiration
+function trackRespiration(phase) {
+  const now = performance.now(), ph = phase === 'inhale' ? 'in' : phase === 'exhale' ? 'out' : null;
+  if (!ph || ph === meas.phase) return;
+  if (ph === 'in') {
+    if (meas.inStart && meas.outStart > meas.inStart) {
+      const cyc = (now - meas.inStart) / 1000, inh = (meas.outStart - meas.inStart) / 1000;
+      if (cyc > 1.5 && cyc < 25) {
+        meas.cycle = meas.cycle ? 0.5 * meas.cycle + 0.5 * cyc : cyc;
+        const r = 1 - inh / cyc;
+        meas.ratio = meas.ratio ? 0.5 * meas.ratio + 0.5 * r : r;
+      }
+    }
+    meas.inStart = now;
+  } else meas.outStart = now;
+  meas.phase = ph;
+}
+const userBreath = () => (simdataLive() && meas.cycle ? { cycle: meas.cycle, ratio: meas.ratio, real: true } : { ...simUser, real: false });
+
+function planCycle(first) {
+  const user = userBreath();
+  const tCycle = inspS + expS, tRatio = expS / (inspS + expS);
+  let cyc = Math.min(tCycle, Math.max(user.cycle * (1 + LEAD), Math.min(tCycle, MIN_CYCLE)));
+  if (!first) cyc = Math.min(pacer.cycle * (1 + MAX_STEP), Math.max(pacer.cycle * (1 - MAX_STEP), cyc));
+  if (user.cycle >= tCycle) cyc = tCycle; // déjà assez lent : on garde l'objectif
+  const ratio = Math.min(tRatio, Math.max(0.5, user.ratio || 0.5) + 0.05);
+  pacer.cycle = cyc; pacer.dIn = cyc * (1 - ratio); pacer.dOut = cyc * ratio;
+  // sans SimData : la personne simulée suit le guide avec un temps de retard
+  if (!user.real) { simUser.cycle += (cyc - simUser.cycle) * 0.4; simUser.ratio += (ratio - simUser.ratio) * 0.4; }
+}
+function resetPacer(now) {
+  simUser.cycle = 3.2; simUser.ratio = 0.45;
+  planCycle(true); pacer.phase = 'in'; pacer.start = now;
+}
+function breathAt(now) {
+  let el = (now - pacer.start) / 1000;
+  if (el < 0) el = 0;
+  if (pacer.phase === 'in' && el >= pacer.dIn) { pacer.phase = 'out'; pacer.start += pacer.dIn * 1000; el -= pacer.dIn; }
+  if (pacer.phase === 'out' && el >= pacer.dOut) { pacer.start += pacer.dOut * 1000; el -= pacer.dOut; planCycle(false); pacer.phase = 'in'; }
+  if (pacer.phase === 'in') {
+    const u = Math.min(1, el / pacer.dIn);
+    return { phase: 'in', u, s: inRatio() * (1 - Math.cos(u * Math.PI)) / 2 }; // bas → gauche → haut, ralentit en haut
   }
-  const u = (t - inspS * 1000) / (expS * 1000);
-  return { phase: 'out', u, s: 0.5 + 0.5 * (1 - Math.cos(u * Math.PI)) / 2 }; // haut → droite → bas, plus long
+  const u = Math.min(1, el / pacer.dOut);
+  return { phase: 'out', u, s: inRatio() + (1 - inRatio()) * (1 - Math.cos(u * Math.PI)) / 2 }; // haut → droite → bas, plus long
 }
 
 /* ---------- Son du souffle (bruit filtré, synchronisé avec la bille) ---------- */
@@ -248,6 +308,7 @@ function connectSimData() {
         calm: d.states?.calm_index, coh: d.biometrics?.hrv?.coherence, bpm: d.biometrics?.hrv?.bpm,
         artifact: d.states?.artifact_flag, state: d.states?.state_name, resp: d.biometrics?.respiration?.phase,
       };
+      trackRespiration(last.resp);
     } catch {}
   };
   ws.onclose = () => { last.closed = true; setTimeout(() => { if (src === 'simdata' && running) connectSimData(); }, 3000); };
@@ -278,7 +339,7 @@ const norm = (v) => (v === undefined || v === null ? 0 : v > 1.5 ? Math.min(1, v
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /* ---------- Boucle ---------- */
-let running = false, t0 = 0, lastFrame = 0;
+let running = false, lastFrame = 0;
 function frame(now) {
   if (!running) return;
   try { step(now); } catch (e) { console.error(e); }
@@ -293,15 +354,15 @@ function step(now) {
   stab += Math.max(-rate * dt * 10, Math.min(rate * dt * 10, (target - stab))) * 0.5;
   if (src === 'manual') stab = target;
 
-  const b = breathAt(Math.max(0, now - t0));
+  const b = breathAt(now);
   // cercle complet : part du milieu en bas, monte par la gauche (inspiration),
   // redescend par la droite (expiration, plus longue)
   const phi = 2 * Math.PI * b.s;
-  const x = ARC.cx - ARC.r * Math.sin(phi), y = ARC.cy + ARC.r * Math.cos(phi);
+  const [x, y] = arcPt(phi);
   const ball = $('ball');
   ball.setAttribute('cx', x.toFixed(2)); ball.setAttribute('cy', y.toFixed(2));
-  // la ligne est coupée en haut et en bas : la bille s'efface en traversant ces coupures
-  const toCut = Math.min(phi % Math.PI, Math.PI - (phi % Math.PI));
+  // la ligne est coupée en bas et entre inspiration et expiration : la bille s'efface en traversant ces coupures
+  const toCut = Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio()));
   ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
 
   const world = smooth(0.1, 0.85, stab);
@@ -322,6 +383,7 @@ function step(now) {
   if ($('debug').classList.contains('show')) {
     $('readout').textContent =
       `stabilisation ${stab.toFixed(2)} (cible ${target.toFixed(2)})\nunivers ${(world * 100) | 0}%  musique ${vol}%  guide ${(guideFade * 100) | 0}%` +
+      `\nrespiration ${userBreath().real ? 'mesurée' : 'simulée'} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
       (src === 'simdata' ? `\nSimData: ${last.closed ? 'déconnecté' : last.calm === undefined ? 'en attente…' : `calm ${(+last.calm).toFixed(2)} cohérence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
   }
 }
@@ -367,7 +429,9 @@ $('start-btn').addEventListener('click', () => {
   $('yt-wrap').style.display = w.kind === 'youtube' ? 'block' : 'none';
   show('screen-breathe');
   layoutWorld();
-  stab = 0; target = 0; validFor = 0; sessionStart = t0 = lastFrame = performance.now();
+  const now = performance.now();
+  stab = 0; target = 0; validFor = 0; sessionStart = lastFrame = now;
+  resetPacer(now);
   if (src === 'simdata' && (!ws || last.closed)) connectSimData();
   startBreathSound();
   if (w.sound === 'ambience') { Ambience.start(); Ambience.set(0, 0); }
@@ -400,8 +464,9 @@ const bindBreath = (id, set) => {
   i.value = id === 'insp' ? inspS : expS; v.textContent = i.value + ' s';
   i.addEventListener('input', () => { set(parseFloat(i.value)); v.textContent = i.value + ' s'; store.set(id, parseFloat(i.value)); });
 };
-bindBreath('insp', (x) => (inspS = x));
-bindBreath('exp', (x) => (expS = x));
+bindBreath('insp', (x) => { inspS = x; drawArcs(); });
+bindBreath('exp', (x) => { expS = x; drawArcs(); });
+drawArcs();
 
 // cadrage réglable (enregistré par refuge)
 function syncFrameSliders() {
