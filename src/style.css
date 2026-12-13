@@ -2,10 +2,16 @@
  * env() in recent WebViews and browsers, --safe-area-inset-* when Capacitor injects them instead. */
 :root {
   --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
-  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --sab: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--safe-area-inset-bottom, 0px)
+  );
   /* landscape: the camera cutout and the navigation bar move to the sides */
   --sal: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
-  --sar: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --sar: max(
+    env(safe-area-inset-right, 0px),
+    var(--safe-area-inset-right, 0px)
+  );
 }
 * {
   box-sizing: border-box;
@@ -55,8 +61,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: calc(32px + var(--sat)) calc(24px + var(--sar)) calc(32px + var(--sab))
-    calc(24px + var(--sal));
+  padding: calc(32px + var(--sat)) calc(24px + var(--sar))
+    calc(32px + var(--sab)) calc(24px + var(--sal));
 }
 .screen.active {
   display: flex;
