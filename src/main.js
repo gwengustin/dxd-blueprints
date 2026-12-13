@@ -192,6 +192,8 @@ function parseYouTube(s) {
   } catch { return null; }
 }
 let ytPlayer = null, ytReady = false, ytApiLoaded = null, ytSeg = null;
+// buffering the video while the refuge is chosen: played muted, paused as soon as it plays
+let ytWarming = false;
 function loadYtApi() {
   if (ytApiLoaded) return ytApiLoaded;
   ytApiLoaded = new Promise((res) => {
@@ -205,14 +207,23 @@ function loadYtApi() {
 async function prepareYouTube(info) {
   await loadYtApi();
   if (ytPlayer) { ytPlayer.destroy(); ytPlayer = null; ytReady = false; $('yt-wrap').innerHTML = '<div id="yt"></div>'; }
-  ytSeg = info;
+  ytSeg = info; ytWarming = false;
   ytPlayer = new YT.Player('yt', {
     videoId: info.id,
     playerVars: { autoplay: 0, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1,
       loop: info.end ? 0 : 1, playlist: info.id, start: info.start, iv_load_policy: 3, fs: 0 },
     events: {
-      onReady: () => { ytReady = true; ytPlayer.setVolume(0); layoutWorld(); if (running) playWorldVideo(false); },
-      onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo(); },
+      onReady: () => {
+        ytReady = true; ytPlayer.setVolume(0); layoutWorld();
+        if (running) playWorldVideo(false);
+        else { ytWarming = true; ytPlayer.mute(); ytPlayer.playVideo(); } // muted autoplay is allowed without a click
+      },
+      onStateChange: (e) => {
+        // warm-up: the first seconds are now buffered, wait at the start of the excerpt
+        if (ytWarming && e.data === YT.PlayerState.PLAYING) {
+          ytWarming = false; ytPlayer.pauseVideo(); ytPlayer.seekTo(ytSeg.start || 0, true); return;
+        }
+        if (e.data === YT.PlayerState.ENDED) { ytPlayer.seekTo(ytSeg.start || 0, true); ytPlayer.playVideo(); } if (e.data === YT.PlayerState.PAUSED && running) ytPlayer.playVideo(); },
     },
   });
 }
@@ -234,7 +245,7 @@ function layoutWorld() {
   const ifr = document.querySelector('#yt-wrap iframe');
   if (ifr) Object.assign(ifr.style, px(frameRect(W, H, c.x, c.y, f)));
 }
-window.addEventListener('resize', () => { if (running) layoutWorld(); else { layoutTiles(); layoutPreview(); } });
+window.addEventListener('resize', () => { layoutWorld(); if (!running) { layoutTiles(); layoutPreview(); } });
 
 /* ---------- Respiration ---------- */
 let inspS = store.get('insp', 4), expS = store.get('exp', 6);
@@ -431,6 +442,7 @@ function alertField() {
 }
 function playWorldVideo(fromGesture = true) {
   if (!ytPlayer || !ytReady) return; // otherwise onReady will start the video
+  ytWarming = false; // started during the warm-up: keep playing
   ytPlayer.setVolume(0);
   // outside a click, the browser blocks a video with sound (black screen): start muted
   if (!fromGesture) { ytPlayer.mute(); document.addEventListener('pointerdown', () => ytPlayer && ytPlayer.unMute(), { once: true }); }

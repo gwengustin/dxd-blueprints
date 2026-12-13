@@ -9,6 +9,8 @@ body { display: flex; justify-content: center; align-items: center; }
 .screen { position: absolute; inset: 0; display: none; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; padding: 32px 24px; }
 .screen.active { display: flex; }
+/* the breathing screen stays laid out (invisible) so that its video can buffer at full size */
+#screen-breathe:not(.active) { display: flex; visibility: hidden; z-index: -1; }
 h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
 .sub { color: #888; font-size: 14px; text-align: center; }
 
