@@ -32,7 +32,7 @@ const WORLDS = [
   { id: 'fw', name: 'Firewatch', video: 'du-C9cIhZcA', end: 608,
     focus: { x: 0.5, y: 0.5 }, zoom: 1, thumb: 'maxres1', sound: 'forest' },
   // the person's own video: link, excerpt and framing set on the choice screen; default sound (wind)
-  { id: 'yt', name: 'Ta vidéo YouTube', hint: 'Colle un lien, puis cadre ce qui sera au centre du cercle', custom: true,
+  { id: 'yt', name: 'YouTube link', hint: 'Paste a link, then frame what sits at the centre of the circle', custom: true,
     focus: { x: 0.5, y: 0.5 }, zoom: 1.1, sound: 'wind' },
 ];
 const CUSTOM = WORLDS.find((w) => w.custom);
@@ -96,7 +96,7 @@ function renderWorlds() {
     el.className = 'world ' + (w.custom ? 'custom' : 'tile') + (w.id === worldId ? ' selected' : '');
     el.dataset.id = w.id;
     if (w.custom) {
-      el.innerHTML = `<div class="name">＋ ${w.name}</div><div class="hint">${w.hint}</div>`;
+      el.innerHTML = `<div class="name">${w.name}</div><div class="hint">${w.hint}</div>`;
       el.appendChild(customEditor(w));
     } else {
       el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${w.video}/${w.thumb}.jpg"><span class="name">${w.name}</span>`;
@@ -131,19 +131,19 @@ function customEditor(w) {
   ed.innerHTML = `
     <input class="url" placeholder="https://www.youtube.com/watch?v=…">
     <div class="seg">
-      <label>Début <input class="t" data-k="start" placeholder="0:00"></label>
-      <label>Fin <input class="t" data-k="end" placeholder="fin"></label>
-      <span class="hint">en boucle</span>
+      <label>Start <input class="t" data-k="start" placeholder="0:00"></label>
+      <label>End <input class="t" data-k="end" placeholder="end"></label>
+      <span class="hint">looped</span>
     </div>
     <div class="frame-edit">
       <div class="preview empty"><div class="pv"></div>
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
-        <span class="pv-empty">aperçu</span></div>
+        <span class="pv-empty">preview</span></div>
       <div class="sliders">
         <label>Horizontal<input type="range" data-k="x" min="0" max="1" step="0.005" value="${f.x}"></label>
         <label>Vertical<input type="range" data-k="y" min="0" max="1" step="0.005" value="${f.y}"></label>
         <label>Zoom<input type="range" data-k="z" min="1" max="3" step="0.05" value="${f.z}"></label>
-        <span class="hint">Place ce qui doit être au centre du cercle.</span>
+        <span class="hint">Put what should be at the centre of the circle.</span>
       </div>
     </div>`;
   ed.addEventListener('click', (e) => e.stopPropagation());
@@ -347,8 +347,8 @@ function updateTarget(dt) {
   const st = $('status');
   if (src === 'simdata') {
     st.className = simdataLive() ? 'on' : 'ko';
-    st.innerHTML = '<span class="dot"></span>' + (simdataLive() ? 'SimData' : 'SimData absent : simulation');
-  } else { st.className = ''; st.innerHTML = '<span class="dot"></span>' + (src === 'auto' ? 'simulation' : 'manuel'); }
+    st.innerHTML = '<span class="dot"></span>' + (simdataLive() ? 'SimData' : 'No SimData: simulation');
+  } else { st.className = ''; st.innerHTML = '<span class="dot"></span>' + (src === 'auto' ? 'simulation' : 'manual'); }
   if (src === 'auto' || (src === 'simdata' && !simdataLive())) {
     const m = (performance.now() - sessionStart) / 1000;
     target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s of crisis, then ~2 min to settle
@@ -399,7 +399,7 @@ function step(now) {
   $('world-layer').style.opacity = world;
   $('guide').style.opacity = guideFade;
   $('cue').style.opacity = guideFade * (1 - smooth(0.5, 0.9, calm));
-  $('cue').textContent = b.phase === 'in' ? 'Inspire' : 'Expire';
+  $('cue').textContent = b.phase === 'in' ? 'Breathe in' : 'Breathe out';
   BreathVoice.update(b, guideFade);
 
   const vol = Math.round(100 * smooth(0.05, 0.9, stab));
@@ -410,9 +410,9 @@ function step(now) {
 
   if ($('debug').classList.contains('show')) {
     $('readout').textContent =
-      `stabilisation ${stab.toFixed(2)}  calme ${calm.toFixed(2)} (cible ${target.toFixed(2)})\nunivers ${(world * 100) | 0}%  musique ${vol}%  guide ${(guideFade * 100) | 0}%` +
-      `\nrespiration ${userBreath().real ? 'mesurée' : 'simulée'} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
-      (src === 'simdata' ? `\nSimData: ${last.closed ? 'déconnecté' : last.calm === undefined ? 'en attente…' : `calm ${(+last.calm).toFixed(2)} cohérence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
+      `progress ${stab.toFixed(2)}  calm ${calm.toFixed(2)} (target ${target.toFixed(2)})\nrefuge ${(world * 100) | 0}%  music ${vol}%  guide ${(guideFade * 100) | 0}%` +
+      `\nbreathing ${userBreath().real ? 'measured' : 'simulated'} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
+      (src === 'simdata' ? `\nSimData: ${last.closed ? 'disconnected' : last.calm === undefined ? 'waiting…' : `calm ${(+last.calm).toFixed(2)} coherence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ''}${last.artifact ? ' ARTEFACT' : ''}`}` : '');
   }
 }
 
@@ -428,7 +428,7 @@ function ytInfoFor(w) {
   if (sg.end != null) info.end = sg.end;
   return info;
 }
-// prepares the player in advance so that the video starts right away on "Respirer"
+// prepares the player in advance so that the video starts right away on "Breathe"
 let ytKey = null;
 function preloadWorld() {
   const info = ytInfoFor(currentWorld());
@@ -450,7 +450,7 @@ function playWorldVideo(fromGesture = true) {
   if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
   ytPlayer.playVideo();
 }
-// "Respirer": straight into the exercise
+// "Breathe": straight into the exercise
 $('start-btn').addEventListener('click', () => {
   const w = currentWorld();
   if (!ytInfoFor(w)) { alertField(); return; }
@@ -511,13 +511,13 @@ $('gear').addEventListener('click', syncFrameSliders);
 function checkSimData() {
   const el = $('sim-check');
   if (src !== 'simdata') { el.textContent = ''; return; }
-  el.className = 'sub'; el.textContent = 'Recherche de SimData…';
+  el.className = 'sub'; el.textContent = 'Looking for SimData…';
   if (!ws || last.closed) connectSimData();
   setTimeout(() => {
-    if (simdataLive()) { el.className = 'sub ok'; el.textContent = '● SimData connecté'; }
+    if (simdataLive()) { el.className = 'sub ok'; el.textContent = '● SimData connected'; }
     else {
       el.className = 'sub ko';
-      el.innerHTML = 'SimData n\'est pas lancé (' + $('ws-url').value + ').<br>Lance-le, ou le Breather utilisera la simulation.<br><button class="link" id="sim-retry">Réessayer</button>';
+      el.innerHTML = 'SimData is not running (' + $('ws-url').value + ').<br>Start it, or the Breather will use the simulation.<br><button class="link" id="sim-retry">Retry</button>';
       $('sim-retry').onclick = checkSimData;
     }
   }, 1500);

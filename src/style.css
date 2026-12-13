@@ -26,7 +26,7 @@ h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
   transition: border-color .2s, box-shadow .2s; }
 .world.selected { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
 /* Game tiles: a frame of the video, cropped like the Breather screen (size and position set in main.js) */
-.tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; }
+.tile { position: relative; aspect-ratio: 1; overflow: hidden; }
 .tile img { position: absolute; opacity: .6; transition: opacity .2s; }
 .tile.selected img, .tile:hover img { opacity: 1; }
 .tile::after { content: ''; position: absolute; inset: 45% 0 0; pointer-events: none;
@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .world.selected .editor { display: block; }
 .world .editor .url { display: block; }
 .frame-edit { display: flex; gap: 12px; margin-top: 10px; align-items: stretch; }
-.preview { position: relative; width: 110px; aspect-ratio: 420 / 880; flex: none; background: #000;
+.preview { position: relative; width: 84px; aspect-ratio: 420 / 880; flex: none; background: #000;
   border: 1px solid #222; border-radius: 10px; overflow: hidden; }
 .preview .pv { position: absolute; inset: 0; pointer-events: none; }
 .preview iframe { position: absolute; border: 0; }

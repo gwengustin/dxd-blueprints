@@ -6,10 +6,10 @@ appear as the crisis stabilises (SimData biodata, or a simulation).
 ## How it works
 
 1. Choose a refuge on the tiles: Hollow Knight, Life is Strange, Minecraft, Outer Wilds, The Long Dark or Firewatch.
-   At the bottom, **Ta vidéo YouTube** takes any YouTube link, with a start and end time and a framing of what sits
+   At the bottom, **YouTube link** takes any YouTube video, with a start and end time and a framing of what sits
    at the centre of the circle.
-2. Press **Respirer**: the exercise starts straight away (the selected refuge's video is preloaded while you choose: played muted in the hidden breathing screen until it buffers, then paused at the start of its excerpt).
-   **Terminer** brings you back to the refuge choice.
+2. Press **Breathe**: the exercise starts straight away (the selected refuge's video is preloaded while you choose: played muted in the hidden breathing screen until it buffers, then paused at the start of its excerpt).
+   **Finish** brings you back to the refuge choice.
 3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
    A generated guide sound follows it, one per refuge (cave, warm pad, campfire, blizzard, pines…;
    wind in the trees for your own video). The guide adapts: it starts about 25 % slower than the person's breathing

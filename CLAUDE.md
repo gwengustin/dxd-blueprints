@@ -1,8 +1,7 @@
 # Breather – project instructions
 
 ## Languages
-- UI text (what the user sees): **French**.
-- Code comments, README, CLAUDE.md and **commit messages: English**.
+- Everything is in **English**: UI text, code comments, README, CLAUDE.md and commit messages.
 
 ## Documentation
 - Update the README in the same commit as the change it documents (no separate docs commits).
