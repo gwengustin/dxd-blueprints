@@ -522,7 +522,7 @@ button {
 }
 
 /* Landscape on a phone or tablet: the app fills the screen (the refuge's video is 16:9), the circle
- * fits the height and Finish goes to the corner; the tiles fit on one row. */
+ * fits the height and Finish goes to the corner; game tiles on the left, YouTube link on the right. */
 @media (orientation: landscape) and (max-height: 600px),
   (orientation: landscape) and (pointer: coarse) {
   #phone {
@@ -531,28 +531,59 @@ button {
     border-radius: 0;
     box-shadow: none;
   }
-  #screen-choose {
-    gap: 10px;
-    padding-top: calc(16px + var(--sat));
-    padding-bottom: calc(12px + var(--sab));
+  /* refuge choice as one grid: the title on top, the games with Breathe and the SimData state
+   * under them on the left half, the YouTube link over the whole height of the right half */
+  #screen-choose.active {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 3fr);
+    grid-template-rows: auto minmax(96px, auto) minmax(96px, auto) auto auto;
+    align-content: safe center;
+    align-items: stretch;
+    gap: 8px;
+    padding: calc(14px + var(--sat))
+      max(calc(24px + var(--sar)), calc(50% - 450px)) calc(12px + var(--sab))
+      max(calc(24px + var(--sal)), calc(50% - 450px));
   }
-  h1 {
-    font-size: 22px;
-  }
-  #worlds {
-    max-width: 820px;
-    grid-template-columns: repeat(6, 1fr);
+  #screen-choose > * {
     margin: 0;
   }
+  #worlds {
+    display: contents; /* its tiles and the YouTube link are placed in the screen's grid */
+  }
+  h1 {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 22px;
+    margin-bottom: 2px;
+  }
+  /* the tiles fill their row: taller when the YouTube link's editor is open beside them */
   .tile {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: auto;
   }
   .world.custom {
-    padding: 10px 14px;
+    grid-column: 4;
+    grid-row: 2 / span 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 16px;
+  }
+  .world.custom .preview {
+    width: 140px;
+    align-self: flex-start;
   }
   #start-btn {
-    bottom: calc(8px + var(--sab));
+    grid-column: 1 / 4;
+    grid-row: 4;
+    justify-self: center;
+    position: static;
+    box-shadow: none;
+    margin-top: 4px;
     padding: 10px 36px;
+  }
+  #sim-check {
+    grid-column: 1 / 4;
+    grid-row: 5;
   }
   #screen-breathe {
     --g: min(100dvh - 40px - var(--sat) - var(--sab), 360px); /* circle size */

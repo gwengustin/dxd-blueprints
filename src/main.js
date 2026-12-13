@@ -230,6 +230,8 @@ function renderWorlds() {
   if (worldId === CUSTOM.id)
     setTimeout(() => loadPreview(store.get("yt." + CUSTOM.id, "")), 0);
 }
+// the tiles' size can change without a window resize (landscape: the YouTube link's editor opens beside them)
+new ResizeObserver(() => layoutTiles()).observe($("worlds"));
 function layoutTiles() {
   document.querySelectorAll("#worlds .tile").forEach((el) => {
     const W = el.clientWidth,

@@ -15,7 +15,8 @@ crisis settles.
    Dragging sideways looks a little to the left or right of the refuge.
 5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
 
-Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen and the tiles fit on one row.
+Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen, with the game tiles
+on the left and the YouTube link on the right of the refuge choice.
 
 SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
