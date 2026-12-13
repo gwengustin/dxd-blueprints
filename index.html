@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breather – prototype</title>
+</head>
+<body>
+<div id="phone">
+
+  <!-- 1. Choix du refuge -->
+  <section id="screen-choose" class="screen active">
+    <h1>Ton refuge</h1>
+    <p class="sub">Le lieu qui apparaît quand ton souffle se pose.</p>
+    <div id="worlds"></div>
+    <button id="to-home" class="primary">Continuer</button>
+  </section>
+
+  <!-- 2. Accueil -->
+  <section id="screen-home" class="screen">
+    <p class="sub" id="home-world"></p>
+    <button id="breather-btn" class="breather-btn">Breather</button>
+    <p id="sim-check" class="sub"></p>
+    <button id="change-world" class="link">Changer de refuge</button>
+  </section>
+
+  <!-- 3. Breather -->
+  <section id="screen-breathe" class="screen">
+    <div id="world-layer">
+      <div id="yt-wrap"><div id="yt"></div></div>
+      <video id="local-video" loop playsinline></video>
+      <canvas id="cave"></canvas>
+    </div>
+    <svg id="character" viewBox="0 0 40 60" aria-hidden="true">
+      <ellipse cx="20" cy="15" rx="9" ry="10" />
+      <path d="M 9 22 Q 20 18 31 22 L 34 56 Q 20 60 6 56 Z" />
+    </svg>
+    <img id="character-img" alt="">
+    <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">
+      <path class="arc" d="M 127.15 262.71 A 115 115 0 0 1 127.15 37.29" /><!-- inspiration (gauche) -->
+      <path class="arc" d="M 172.85 37.29 A 115 115 0 0 1 172.85 262.71" /><!-- expiration (droite) -->
+      <circle id="ball" r="5" cx="150" cy="265" />
+    </svg>
+    <div id="cue">Inspire</div>
+    <button id="stop-btn" class="link stop">Terminer</button>
+    <div id="status"></div>
+    <button id="gear" title="Réglages (touche D)">⚙</button>
+    <div id="debug">
+      <div class="row"><b>Source des biodonnées</b></div>
+      <label><input type="radio" name="src" value="simdata" checked> SimData (sinon simulation)</label>
+      <label><input type="radio" name="src" value="auto"> Simulation automatique (~2 min)</label>
+      <label><input type="radio" name="src" value="manual"> Curseur manuel</label>
+      <input id="ws-url" value="ws://localhost:8081">
+      <div class="row">Stabilisation <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0"></div>
+      <div class="row">Inspiration <input id="insp" type="range" min="2" max="8" step="0.5" value="4"> <span id="insp-v"></span></div>
+      <div class="row">Expiration <input id="exp" type="range" min="3" max="12" step="0.5" value="6"> <span id="exp-v"></span></div>
+      <div class="row">Souffle <input id="breath-vol" type="range" min="0" max="1" step="0.05" value="0.6"></div>
+      <div class="row"><b>Cadrage de la vidéo</b> <button id="frame-reset" class="link">réinitialiser</button></div>
+      <div class="row">Horizontal <input id="fx" type="range" min="0" max="1" step="0.005"></div>
+      <div class="row">Vertical <input id="fy" type="range" min="0" max="1" step="0.005"></div>
+      <div class="row">Zoom <input id="fz" type="range" min="1" max="2.5" step="0.05"></div>
+      <pre id="readout"></pre>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

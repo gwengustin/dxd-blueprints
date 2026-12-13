@@ -1,0 +1,84 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: #eee;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { display: flex; justify-content: center; align-items: center; }
+#phone { position: relative; width: 100%; max-width: 420px; height: 100%; max-height: 880px;
+  background: #050505; overflow: hidden; border-radius: 28px; box-shadow: 0 0 0 1px #1a1a1a; }
+@media (max-width: 480px) { #phone { border-radius: 0; max-height: none; box-shadow: none; } }
+
+.screen { position: absolute; inset: 0; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; padding: 32px 24px; }
+.screen.active { display: flex; }
+h1 { font-weight: 300; font-size: 26px; letter-spacing: .5px; }
+.sub { color: #888; font-size: 14px; text-align: center; }
+
+#worlds { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 8px 0 4px; }
+.world { border: 1px solid #222; border-radius: 14px; padding: 14px 16px; cursor: pointer;
+  background: #0c0c0c; transition: border-color .2s; }
+.world.selected { border-color: #fff; }
+.world .name { font-size: 16px; }
+.world .hint { color: #666; font-size: 12px; margin-top: 2px; }
+.world input.url { width: 100%; margin-top: 10px; background: #000; color: #ccc;
+  border: 1px solid #333; border-radius: 8px; padding: 8px; font-size: 12px; }
+
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.primary { border: 1px solid #fff; border-radius: 999px; padding: 12px 36px; }
+.link { color: #777; font-size: 14px; }
+.breather-btn { width: 190px; height: 190px; border-radius: 50%; border: 1px solid #fff;
+  font-size: 22px; font-weight: 300; letter-spacing: 1px; }
+
+/* Breather */
+#screen-breathe { padding: 0; background: #000; }
+#world-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s linear; }
+#yt-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* iframe agrandi et centre : remplit l'ecran vertical, cache l'interface YouTube */
+#yt-wrap iframe { position: absolute; border: 0; } /* taille et position calculées dans app.js */
+#local-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+#guide { position: absolute; width: 88%; max-width: 360px; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); overflow: visible; transition: opacity 1.5s linear; }
+.arc { fill: none; stroke: #fff; stroke-width: .7; opacity: .55; }
+#ball { fill: #fff; }
+#cue { position: absolute; bottom: 17%; width: 100%; text-align: center; font-weight: 300;
+  letter-spacing: 2px; font-size: 15px; color: #fff; transition: opacity 1.5s linear; }
+.stop { position: absolute; bottom: 36px; }
+#cave { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+#character, #character-img { position: absolute; left: 50%; top: 50%; width: 46px;
+  transform: translate(-50%, -50%); opacity: 0; transition: opacity 1.5s linear; pointer-events: none; }
+#character { fill: #f2f2f2; filter: drop-shadow(0 0 10px rgba(255,255,255,.35)); }
+#character-img { width: 80px; display: none; }
+#gear { position: absolute; top: 12px; right: 14px; color: #333; font-size: 18px; z-index: 5; }
+#debug { position: absolute; top: 44px; right: 12px; left: 12px; z-index: 5; font-size: 12px;
+  color: #ccc; background: rgba(10,10,10,.92); border: 1px solid #222; padding: 12px;
+  border-radius: 10px; display: none; flex-direction: column; gap: 6px; }
+#debug.show { display: flex; }
+#debug label { display: flex; gap: 6px; align-items: center; }
+#debug .row { display: flex; gap: 8px; align-items: center; }
+#debug input[type=range] { flex: 1; }
+#ws-url { background: #000; color: #ccc; border: 1px solid #333; border-radius: 6px; padding: 5px; font-size: 12px; }
+#readout { font: 11px/1.4 ui-monospace, monospace; color: #7c7; white-space: pre-wrap; }
+.file-row { display: none; margin-top: 8px; font-size: 12px; color: #888; }
+.world.selected .file-row { display: block; }
+#status { position: absolute; top: 16px; left: 16px; font-size: 11px; color: #444; z-index: 5; }
+#status .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: #444; }
+#status.on .dot { background: #4c4; }
+#sim-check.ok { color: #4c4; }
+#sim-check.ko { color: #e9a23b; }
+#status.ko { color: #e9a23b; }
+#status.ko .dot { background: #e9a23b; }
+.world .editor { display: none; margin-top: 10px; }
+.world.selected .editor { display: block; }
+.world .editor .url { display: block; }
+.frame-edit { display: flex; gap: 12px; margin-top: 10px; align-items: stretch; }
+.preview { position: relative; width: 110px; aspect-ratio: 420 / 880; flex: none; background: #000;
+  border: 1px solid #222; border-radius: 10px; overflow: hidden; }
+.preview .pv { position: absolute; inset: 0; pointer-events: none; }
+.preview iframe { position: absolute; border: 0; }
+.preview svg { position: absolute; left: 50%; top: 50%; width: 88%; transform: translate(-50%, -50%); }
+.preview circle { fill: none; stroke: #fff; stroke-width: .6; opacity: .7; }
+.pv-empty { position: absolute; bottom: 8px; width: 100%; text-align: center; font-size: 10px; color: #444; display: none; }
+.preview.empty .pv-empty { display: block; }
+.sliders { flex: 1; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #888; }
+.sliders label { display: flex; flex-direction: column; gap: 2px; }
+.seg { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-size: 12px; color: #888; }
+.seg label { display: flex; gap: 6px; align-items: center; }
+.seg input { width: 58px; background: #000; color: #ccc; border: 1px solid #333; border-radius: 6px; padding: 5px; font-size: 12px; }

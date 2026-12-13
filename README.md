@@ -1,6 +1,21 @@
 # Breather
 
-Web prototype of the Breather.
+Web prototype of the Breather: choose a refuge, follow the breathing circle, and watch the refuge and its music
+appear as the crisis stabilises (SimData biodata, or a simulation).
+
+## How it works
+
+1. Choose a refuge: Hollow Knight (the knight resting on the bench), or any YouTube video, with a start and end
+   time and a framing of what sits at the centre of the circle.
+2. Press **Continuer**, then **Breather**.
+3. Follow the ball around the circle: up the left side to breathe in, down the right side to breathe out.
+   A soft breath sound follows it.
+4. As the crisis stabilises, the refuge fades in, its music rises (for Hollow Knight, a generated cave soundscape)
+   and the breathing guide fades out. Stabilisation comes from SimData (calm index and HRV coherence) or, without
+   it, from a simulation of about 2 minutes.
+
+The settings panel (⚙, or the `D` key) sets the biodata source, the inhale and exhale durations, the breath volume
+and the video framing, and shows live values.
 
 ## Requirements
 
@@ -17,6 +32,15 @@ On Windows, double-clicking `start.bat` does both.
 Every saved file reloads the page (CSS updates without a reload).
 The `Network: http://192.168.x.x:5180` line is the address to open on a phone (same Wi-Fi network).
 
+SimData must run alongside: in the `datastreamer` folder, `npm start` (WebSocket on port 8081).
+
+## Files
+
+- `index.html`: the three screens (refuge choice, home, Breather)
+- `src/main.js`: logic (refuges, breathing, SimData, framing, breath sound)
+- `src/ambience.js`: generated soundscape for the Hollow Knight refuge (original composition)
+- `src/style.css`: styles
+
 ## Production build
 
 ```
@@ -25,3 +49,4 @@ npm run preview  # tests the build locally
 ```
 
 Paths are relative, so the site also works from a subfolder (GitHub Pages, school server…).
+On an HTTPS site, the SimData address must use `wss://`, otherwise the page falls back to the simulation.
