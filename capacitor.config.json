@@ -1,6 +1,6 @@
 {
   "appId": "app.breather.prototype",
-  "appName": "Breather",
+  "appName": "Virtual refuge",
   "webDir": "dist",
   "server": {
     "cleartext": true

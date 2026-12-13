@@ -16,4 +16,4 @@ npm run android:sync
 }
 "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk
 "$ADB" shell monkey -p app.breather.prototype -c android.intent.category.LAUNCHER 1 >/dev/null
-echo "Breather installed and started on the phone."
+echo "Virtual refuge installed and started on the phone."

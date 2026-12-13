@@ -3,15 +3,16 @@ import { Companion, glyphSupported } from "./companion.js";
 import { Capacitor } from "@capacitor/core";
 import "./style.css";
 
-/* Breather – visual prototype
+/* Virtual refuge – visual prototype
  * - Refuge choice on tiles (video games, or a YouTube video framed by the user)
- * - Breather screen: a ball on a thin circle, inhale (rises, slows down at the top)
+ * - Breathing screen: a ball on a thin circle, inhale (rises, slows down at the top)
  *   then exhale (comes back down slowly); the pace starts from the person's own
  *   and slows down little by little towards the target
  * - The more the crisis settles, the more the refuge appears, the music rises
  *   and the breathing guide fades out.
  */
 const $ = (id) => document.getElementById(id);
+// settings saved in localStorage (keys still start with "breather.", the app's former name: kept so nothing is lost)
 const store = {
   get(k, d) {
     try {
@@ -522,7 +523,7 @@ function framing(w) {
   return Object.assign(d, store.get("frame." + w.id, {}));
 }
 let reveal = { x: 0, y: 0, d: 1 }; // centre of the circle and distance to the farthest corner (px)
-/* Look around: dragging the Breather sideways moves the refuge a little to the left or right
+/* Look around: dragging the breathing screen sideways moves the refuge a little to the left or right
  * (a share of the screen width at most, never past the video's edges). Kept until the next session. */
 const PAN_MAX = 0.35; // × screen width, each way
 let pan = 0; // px, + = the video moves right (shows more of its left side)
@@ -1154,7 +1155,7 @@ function checkSimData() {
         "SimData is not running (" +
         $("ws-url").value +
         ")." +
-        (src === "auto" ? "<br>The Breather will use the simulation." : "") +
+        (src === "auto" ? "<br>The simulation will be used instead." : "") +
         '<br><button class="link" id="sim-retry">Retry</button>';
       $("sim-retry").onclick = checkSimData;
     }

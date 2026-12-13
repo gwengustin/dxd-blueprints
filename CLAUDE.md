@@ -1,4 +1,4 @@
-# Breather – project instructions
+# Virtual refuge – project instructions
 
 ## Languages
 

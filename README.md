@@ -1,6 +1,6 @@
-# Breather
+# Virtual refuge
 
-Web prototype of the Breather: follow a breathing circle while your chosen refuge and its music appear as the
+Web prototype of Virtual refuge: follow a breathing circle while your chosen refuge and its music appear as the
 crisis settles.
 
 ## How it works
@@ -82,7 +82,7 @@ screen. On the Phone (3a) / (3a) Pro the glow uses every LED; on other models th
 
 ## Files
 
-- `index.html`: the two screens (refuge choice, Breather)
+- `index.html`: the two screens (refuge choice, breathing)
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
 - `src/companion.js`: brightness, vibration and Glyph lights that accompany the guide

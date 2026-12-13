@@ -147,7 +147,7 @@ h1 {
   border-color: #fff;
   box-shadow: 0 0 0 1px #fff;
 }
-/* Game tiles: a frame of the video, cropped like the Breather screen (size and position set in main.js) */
+/* Game tiles: a frame of the video, cropped like the breathing screen (size and position set in main.js) */
 .tile {
   position: relative;
   aspect-ratio: 1;
@@ -220,7 +220,7 @@ button {
   font-size: 14px;
 }
 
-/* Breather */
+/* Breathing screen */
 #screen-breathe {
   padding: 0;
   background: #000;
@@ -260,7 +260,7 @@ button {
   opacity: 0;
   transition: opacity 0.8s ease-out;
 }
-/* brightness companion in a browser: a dark veil over the Breather (opacity set in main.js) */
+/* brightness companion in a browser: a dark veil over the breathing screen (opacity set in main.js) */
 #dim {
   position: absolute;
   inset: 0;
