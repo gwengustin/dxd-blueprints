@@ -18,16 +18,58 @@ crisis settles.
 Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen, with the game tiles
 on the left and the YouTube link on the right of the refuge choice.
 
-SimData data used (WebSocket), watch data only (no EEG, `calm_index` is ignored), with a ~2 min simulation as fallback.
-The calm score (0 = crisis, 1 = calm) mixes:
+## Rules (data in → feedback out)
 
-- `biometrics.hrv.coherence`: HRV coherence, live feedback (35 %)
-- `biometrics.hrv.rmssd` (20 %), `biometrics.hrv.bpm` (15 %): trend, smoothed over ~5 s
-- `biometrics.respiration.phase`: inhale / exhale, to measure the breathing pace and rate (10 %, slower = calmer)
-- `biometrics.eda.tonic` (10 %, drop from the session peak) and `biometrics.eda.phasic` (10 %, fewer sweat bursts = calmer)
-- `states.artifact_flag` (and `biometrics.watch.accel_g` if sent): movement, the data is ignored;
-  the score must hold 10 s without movement to count (it is averaged over those 10 s)
-- `biometrics.watch.skin_temp`, `states.state_name`: shown in the settings panel only
+All values are constants in `src/main.js`.
+
+### Input data (SimData WebSocket, watch only)
+
+- No EEG: `states.calm_index` is ignored
+- Calm score, 0 = crisis, 1 = calm (`W`):
+  - HRV coherence: 35 %, live (0.1 → 0.8)
+  - RMSSD: 20 % (15 → 55 ms)
+  - Heart rate: 15 % (115 → 75 bpm)
+  - Breathing rate: 10 % (20 → 7 /min), measured from `respiration.phase` cycles
+  - Tonic EDA: 10 %, drop from the session peak (0 → 30 % of the peak)
+  - Phasic EDA: 10 % (1 → 0 µS, fewer sweat bursts = calmer)
+- Everything but coherence is smoothed over ~5 s
+- Shown in the settings panel only: skin temperature (`watch.skin_temp`), `state_name`
+- No SimData: simulated session (8 s of crisis, then ~2 min to settle)
+
+### Validation
+
+- Movement: `artifact_flag` or `watch.accel_g` > 0.15 g (`MOVE_G`) → data ignored, timer reset
+- Stability: 10 s without movement before the score counts, averaged over 10 s (`STAB_WINDOW`)
+- First 3 breaths of a session always dark (`DARK_BREATHS`): baseline, is it getting worse or better?
+
+### Score → progress
+
+- Gain = improvement since the worst moment of the session (worst capped at 0.5, `CALM_REF`)
+- Glow: up to 0.35 from improvement alone (`GLOW`, 0.35 × gain^0.35)
+- Full: gain × coherence gate, 10 s mean coherence 0.4 → 0.7 (`COH_MIN`, `COH_FULL`)
+- Target = max(glow, full)
+- Calm (current state): rises at most 0.1/s, falls at most 0.25/s
+- Progress = highest calm so far: never goes back
+
+### Feedback
+
+- Refuge video: opacity 0 → 1 for progress 0.1 → 0.5, never in the first 3 s (`VIDEO_DELAY`)
+- Vignette: opens for progress 0.1 → 0.8
+- Vignette breathing: opens on the inhale, closes on the exhale, ±0.175 (`VIGNETTE_BREATH` = 0.35)
+- Music: 0 → 100 % for progress 0.05 → 0.9, at most 5 %/s (`MUSIC_RISE`, ≥ 20 s)
+- Guide sound: lowered by up to 60 % under the full music (`MUSIC_DUCK`)
+- Guide (circle, sound, brightness, Glyph): fades to 15 % for calm 0.35 → 1
+- Circle: disappears for calm 0.85 → 0.95, comes back if calm drops
+- "Breathe in / out" text: disappears for progress 0.5 → 0.9, never comes back
+
+### Breathing guide
+
+- Target: 4 s in / 6 s out = 6 /min (adjustable)
+- Starts 25 % slower than the measured breathing (`LEAD`)
+- Never faster than 5.5 s per cycle, ~11 /min (`MIN_CYCLE`)
+- Changes by 15 % at most per breath (`MAX_STEP`)
+- Exhale share: measured + 5 %, between 50 % and the target (60 %)
+- Already slower than the target: keeps the target
 
 Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
 **brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the
