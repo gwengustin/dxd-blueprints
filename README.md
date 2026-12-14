@@ -67,6 +67,7 @@ In the app, SimData is looked for on the PC that built it (its local network add
 time; `SIMDATA_HOST=192.168.x.x` overrides it). The phone must be on the same network; the address
 can also be changed in the settings. On Android 17+, allow **local network access** when the app asks at first
 launch: without it, the app cannot reach the PC. Brightness uses the real screen brightness (restored on Finish).
+The Glyph lights glide smoothly to each level on the phone itself (`SmoothLight`).
 
 ### Glyph lights (Nothing phone)
 
@@ -94,7 +95,7 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
 - `src/companion.js`: brightness, vibration and Glyph lights that accompany the guide
-- `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`)
+- `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `SmoothLight`)
 - `tools/fetch-videos.sh`: downloads the local video copies
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 - `src/style.css`: styles

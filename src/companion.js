@@ -7,6 +7,8 @@
  *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
  *   - "around": the B, C then A strips fill one after the other around the camera on the inhale,
  *     and empty back on the exhale
+ * The Glyph lights glide to each level the page sends at a steady pace on the phone
+ * (android/…/SmoothLight.java), so they stay smooth even when the page's frames are uneven.
  * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
  * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
  * navigator.vibrate (Android browsers only). */
@@ -23,18 +25,38 @@ const LO = 0.3; // brightness at the end of the exhale, guide fully present
 const VEIL = 0.45; // browser: veil opacity at the end of the exhale, guide fully present
 const MIN_GAP = 80; // ms between two native brightness changes
 const MIN_PRESENCE = 0.3; // no vibration once the guide has mostly faded
-const GLYPH_GAP = 40; // ms between two Glyph frames (~25 per second, smooth in the first test)
+const LIGHT_GAP = 40; // ms between two levels sent to the Glyph (it glides in between)
 
 // the Glyph companion is offered in the Android app only
 export const glyphSupported = native;
-
 let lastLevel = null,
   lastSet = 0,
   lastPhase = null,
   touched = false;
-let lastGlyph = null,
-  lastGlyphSet = 0,
-  glyphLit = false;
+// sends levels to a light plugin (Glyph): at most one every LIGHT_GAP ms, only when they change
+function lightSender(plugin) {
+  let last = null,
+    lastSet = 0,
+    lit = false;
+  return {
+    set(level, extra) {
+      const now = performance.now();
+      if (last !== null && Math.abs(level - last) < 0.005) return;
+      if (now - lastSet < LIGHT_GAP) return;
+      last = level;
+      lastSet = now;
+      lit = true;
+      plugin.set({ level, ...extra }).catch(() => {});
+    },
+    off() {
+      last = null;
+      if (!lit) return;
+      lit = false;
+      plugin.off().catch(() => {});
+    },
+  };
+}
+const glyphLight = lightSender(Glyph);
 
 function setLevel(level) {
   const now = performance.now();
@@ -44,21 +66,6 @@ function setLevel(level) {
   lastSet = now;
   touched = true;
   Brightness.set({ level }).catch(() => {});
-}
-function setGlyph(level, mode) {
-  const now = performance.now();
-  if (lastGlyph !== null && Math.abs(level - lastGlyph) < 0.005) return;
-  if (now - lastGlyphSet < GLYPH_GAP) return;
-  lastGlyph = level;
-  lastGlyphSet = now;
-  glyphLit = true;
-  Glyph.set({ level, mode }).catch(() => {});
-}
-function glyphOff() {
-  lastGlyph = null;
-  if (!glyphLit) return;
-  glyphLit = false;
-  Glyph.off().catch(() => {});
 }
 function pulse(phase) {
   if (phase === "in")
@@ -82,7 +89,8 @@ export const Companion = {
       else veil.style.opacity = (VEIL * dim).toFixed(3);
     }
     // the Glyph follows the breath and fades with the guide as calm settles
-    if (native && this.glyph !== "none") setGlyph(fill * presence, this.glyph);
+    if (native && this.glyph !== "none")
+      glyphLight.set(fill * presence, { mode: this.glyph });
     if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
       if (presence > MIN_PRESENCE) pulse(b.phase);
     lastPhase = b.phase;
@@ -92,7 +100,7 @@ export const Companion = {
     lastPhase = null;
     lastLevel = null;
     if (veil) veil.style.opacity = 0;
-    if (native) glyphOff();
+    if (native) glyphLight.off();
     if (native && touched) {
       touched = false;
       Brightness.set({ level: -1 }).catch(() => {});

@@ -42,8 +42,25 @@ public class GlyphPlugin extends Plugin {
     }
 
     private GlyphManager gm;
-    private boolean ready = false;
-    private boolean glowWorks = true;
+    private volatile boolean ready = false;
+    private volatile String mode = "strip";
+    private boolean glowWorks = true; // on the light's thread only
+
+    // drawn at a steady pace on its own thread (SmoothLight): smooth even when the page's calls are uneven
+    private final SmoothLight light = new SmoothLight("glyph") {
+        @Override
+        protected void render(float level) {
+            draw(level);
+        }
+
+        @Override
+        protected void turnOff() {
+            if (!ready) return;
+            try {
+                gm.turnOff();
+            } catch (Exception ignored) {}
+        }
+    };
 
     @Override
     public void load() {
@@ -83,36 +100,38 @@ public class GlyphPlugin extends Plugin {
     /** { level: 0..1, mode: "strip" | "glow" | "around" }: how much the Glyph is lit, and how. */
     @PluginMethod
     public void set(PluginCall call) {
-        float level = Math.max(0f, Math.min(1f, call.getFloat("level", 0f)));
-        String mode = call.getString("mode", "strip");
-        if (ready) {
-            try {
-                if (!"strip".equals(mode) && glowWorks && Common.is24111()) {
-                    int[] colors = new int[LEDS_24111];
-                    if ("around".equals(mode)) {
-                        // the lit part goes round LED after LED; the LED at its tip lights up gradually
-                        float lit = level * LEDS_24111;
-                        for (int k = 0; k < LEDS_24111; k++)
-                            colors[AROUND[k]] = Math.round(Math.max(0f, Math.min(1f, lit - k)) * MAX_LIGHT);
-                    } else {
-                        Arrays.fill(colors, Math.round(level * MAX_LIGHT));
-                    }
-                    gm.setFrameColors(colors);
-                } else {
-                    progress(level);
-                }
-            } catch (Exception e) {
-                glowWorks = false; // undocumented call refused: fall back to the C strip
-                progress(level);
-            }
-        }
+        mode = call.getString("mode", "strip");
+        light.set(call.getFloat("level", 0f));
         call.resolve(new JSObject());
     }
 
     @PluginMethod
     public void off(PluginCall call) {
-        turnOff();
+        light.off();
         call.resolve(new JSObject());
+    }
+
+    private void draw(float level) {
+        if (!ready) return;
+        try {
+            if (!"strip".equals(mode) && glowWorks && Common.is24111()) {
+                int[] colors = new int[LEDS_24111];
+                if ("around".equals(mode)) {
+                    // the lit part goes round LED after LED; the LED at its tip lights up gradually
+                    float lit = level * LEDS_24111;
+                    for (int k = 0; k < LEDS_24111; k++)
+                        colors[AROUND[k]] = Math.round(Math.max(0f, Math.min(1f, lit - k)) * MAX_LIGHT);
+                } else {
+                    Arrays.fill(colors, Math.round(level * MAX_LIGHT));
+                }
+                gm.setFrameColors(colors);
+            } else {
+                progress(level);
+            }
+        } catch (Exception e) {
+            glowWorks = false; // undocumented call refused: fall back to the C strip
+            progress(level);
+        }
     }
 
     private void progress(float level) {
@@ -122,26 +141,20 @@ public class GlyphPlugin extends Plugin {
         } catch (Exception ignored) {}
     }
 
-    private void turnOff() {
-        if (!ready) return;
-        try {
-            gm.turnOff();
-        } catch (Exception ignored) {}
-    }
-
     // the Glyph SDK is only allowed in the foreground: lights off when the app leaves the screen
     @Override
     protected void handleOnPause() {
-        turnOff();
+        light.off();
     }
 
     @Override
     protected void handleOnDestroy() {
-        if (gm == null) return;
-        try {
-            gm.turnOff();
-            gm.closeSession();
-        } catch (Exception ignored) {}
-        gm.unInit();
+        light.quit(() -> {
+            if (gm == null) return;
+            try {
+                gm.closeSession();
+            } catch (Exception ignored) {}
+            gm.unInit();
+        });
     }
 }
