@@ -2,9 +2,9 @@
  * its sound: they fade with it as calm settles, and come back with it if calm drops.
  * - brightness: the screen brightens on the inhale and dims on the exhale
  * - vibration: a soft pulse when the inhale starts, a lighter tick when the exhale starts
- * - glyph (Nothing phone, Android app only, android/…/GlyphPlugin.java), one of the two:
- *   - glyphStrip: the C strip of the Glyph fills up on the inhale and empties on the exhale
- *   - glyph: every Glyph LED glows up on the inhale and fades on the exhale
+ * - glyph (Nothing phone, Android app only, android/…/GlyphPlugin.java), one effect or "none":
+ *   - "strip": the C strip of the Glyph fills up on the inhale and empties on the exhale
+ *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
  * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
  * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
  * navigator.vibrate (Android browsers only). */
@@ -67,8 +67,7 @@ function pulse(phase) {
 export const Companion = {
   brightness: false,
   vibration: false,
-  glyph: false,
-  glyphStrip: false,
+  glyph: "none", // "none" | "strip" | "glow"
   // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
   update(b, presence, veil) {
     const fill =
@@ -81,8 +80,7 @@ export const Companion = {
       else veil.style.opacity = (VEIL * dim).toFixed(3);
     }
     // the Glyph follows the breath and fades with the guide as calm settles
-    if (native && (this.glyphStrip || this.glyph))
-      setGlyph(fill * presence, this.glyphStrip ? "strip" : "glow");
+    if (native && this.glyph !== "none") setGlyph(fill * presence, this.glyph);
     if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
       if (presence > MIN_PRESENCE) pulse(b.phase);
     lastPhase = b.phase;

@@ -28,7 +28,7 @@ SimData data used (WebSocket), with a ~2 min simulation as fallback:
 
 Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
 **brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the **Glyph**
-lights of a Nothing phone following the breathing (C strip or glow; all off by default), framing.
+lights of a Nothing phone following the breathing (all off by default), framing.
 
 ## Local videos
 
@@ -70,10 +70,10 @@ launch: without it, the app cannot reach the PC. Brightness uses the real screen
 
 ### Glyph lights (Nothing phone)
 
-Two options in the settings (Android app only, one at a time), both fading with the guide as calm settles:
+In the settings (Android app only), one effect or **No Glyph**, fading with the guide as calm settles:
 
-- **Glyph C strip fills with the breathing**: the C strip (20 LEDs) fills up on the inhale and empties on the exhale
-- **Glyph lights glow with the breathing**: every Glyph LED glows up on the inhale and fades on the exhale
+- **The C strip fills with the breathing**: the C strip (20 LEDs) fills up on the inhale and empties on the exhale
+- **Every light glows with the breathing**: every Glyph LED glows up on the inhale and fades on the exhale
 
 They use Nothing's
 [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit) (`android/app/libs/`) with

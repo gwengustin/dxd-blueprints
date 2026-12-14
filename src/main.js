@@ -1222,34 +1222,40 @@ $("sound-offset").addEventListener("input", () => {
 });
 
 // companions of the guide: brightness, vibration and Glyph (off by default, remembered)
-// Glyph: Android app only; C strip and glow are two options, one at a time
-for (const id of ["opt-glyph-strip-row", "opt-glyph-row"])
-  $(id).hidden = !glyphSupported;
-const COMPANIONS = [
+for (const [id, key] of [
   ["opt-bright", "brightness"],
   ["opt-vibe", "vibration"],
-  ["opt-glyph-strip", "glyphStrip"],
-  ["opt-glyph", "glyph"],
-];
-const OTHER_GLYPH = { glyphStrip: "glyph", glyph: "glyphStrip" };
-function setCompanion(id, key, on) {
-  Companion[key] = on;
-  $(id).checked = on;
-  store.set(key, on);
-}
-for (const [id, key] of COMPANIONS) {
+]) {
   Companion[key] = store.get(key, false);
   $(id).checked = Companion[key];
   $(id).addEventListener("change", () => {
-    setCompanion(id, key, $(id).checked);
-    const other = OTHER_GLYPH[key];
-    if (other && Companion[key] && Companion[other])
-      setCompanion(COMPANIONS.find(([, k]) => k === other)[0], other, false);
-    if (!Companion[key] && key !== "vibration") Companion.stop($("dim"));
+    Companion[key] = $(id).checked;
+    store.set(key, Companion[key]);
+    if (key === "brightness" && !Companion[key]) Companion.stop($("dim"));
   });
 }
-if (Companion.glyph && Companion.glyphStrip)
-  setCompanion("opt-glyph", "glyph", false);
+// Glyph (Android app only): one effect at a time, or none
+const GLYPH_MODES = ["none", "strip", "glow"];
+$("opt-glyph").hidden = !glyphSupported;
+// earlier versions saved two on / off options
+let glyphMode = store.get(
+  "glyphMode",
+  store.get("glyphStrip", false)
+    ? "strip"
+    : store.get("glyph", false)
+      ? "glow"
+      : "none",
+);
+if (!GLYPH_MODES.includes(glyphMode)) glyphMode = "none";
+Companion.glyph = glyphMode;
+document.querySelector(`input[name=glyph][value=${glyphMode}]`).checked = true;
+document.querySelectorAll("input[name=glyph]").forEach((r) =>
+  r.addEventListener("change", () => {
+    Companion.glyph = r.value;
+    store.set("glyphMode", r.value);
+    if (r.value === "none") Companion.stop($("dim"));
+  }),
+);
 
 // mute: silences the video and the guide sound (remembered between sessions)
 let muted = store.get("muted", false);

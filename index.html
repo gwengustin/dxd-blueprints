@@ -139,14 +139,22 @@
             ><input type="checkbox" id="opt-vibe" /> Vibration at each
             breath</label
           >
-          <label id="opt-glyph-strip-row"
-            ><input type="checkbox" id="opt-glyph-strip" /> Glyph C strip fills
-            with the breathing (Nothing phone)</label
-          >
-          <label id="opt-glyph-row"
-            ><input type="checkbox" id="opt-glyph" /> Glyph lights glow with the
-            breathing (Nothing phone)</label
-          >
+          <!-- Glyph lights of a Nothing phone (Android app only): one effect at a time -->
+          <div id="opt-glyph" class="group">
+            <div class="row">Glyph lights (Nothing phone)</div>
+            <label
+              ><input type="radio" name="glyph" value="none" checked /> No
+              Glyph</label
+            >
+            <label
+              ><input type="radio" name="glyph" value="strip" /> The C strip
+              fills with the breathing</label
+            >
+            <label
+              ><input type="radio" name="glyph" value="glow" /> Every light
+              glows with the breathing</label
+            >
+          </div>
           <div class="row">
             <b>Video framing</b>
             <button id="frame-reset" class="link">reset</button>

@@ -398,6 +398,14 @@ button {
 #debug label[hidden] {
   display: none;
 }
+#debug .group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#debug .group[hidden] {
+  display: none;
+}
 #debug .row {
   display: flex;
   gap: 8px;
