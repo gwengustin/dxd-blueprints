@@ -824,6 +824,9 @@ function updateTarget(dt) {
   } else if (src === "manual") {
     target = parseFloat($("stab-slider").value);
   } else if (src === "simdata") {
+    // count the person's breaths since the start (one per new inhale)
+    if (last.resp === "inhale" && trend.lastPhase !== "inhale") trend.breaths++;
+    trend.lastPhase = last.resp;
     // "validated" data: no movement artefact, and the state must hold ~10 s
     // (HRV needs several breaths to mean something)
     if (last.artifact || last.accel > MOVE_G) {
@@ -833,11 +836,22 @@ function updateTarget(dt) {
     }
     validFor += dt;
     const now = performance.now();
-    stabWin.push({ t: now, v: watchScore(dt) });
+    stabWin.push({ t: now, v: watchScore(dt), c: last.coh ?? 0 });
     while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
       stabWin.shift();
-    if (validFor > STAB_WINDOW)
-      target = stabWin.reduce((a, s) => a + s.v, 0) / stabWin.length;
+    if (validFor <= STAB_WINDOW) return;
+    const n = stabWin.length,
+      avg = stabWin.reduce((a, s) => a + s.v, 0) / n,
+      coh = stabWin.reduce((a, s) => a + s.c, 0) / n;
+    // only the progress since the worst moment of the session counts
+    // (never above CALM_REF, so a session started calm can still progress)
+    trend.worst = Math.min(trend.worst, avg, CALM_REF);
+    const gain = Math.max(0, (avg - trend.worst) / (1 - trend.worst));
+    // and the refuge only opens with a high HRV coherence (slow, regular breathing)
+    // the first breaths stay in the dark: they give the baseline
+    // (is the state getting worse or better?) before anything lights up
+    target =
+      trend.breaths <= DARK_BREATHS ? 0 : gain * smooth(COH_MIN, COH_FULL, coh);
   }
 }
 
@@ -847,9 +861,13 @@ function updateTarget(dt) {
           tonic EDA (drop from the session peak) and phasic EDA (sweat bursts) */
 const STAB_WINDOW = 10; // s of artefact-free data averaged before the score counts
 const MOVE_G = 0.15; // accelerometer above this (if sent) = movement, like artifact_flag
+const CALM_REF = 0.5; // progress is measured from the session's worst score, at most this
+const COH_MIN = 0.4, // average coherence below this: the refuge stays dark
+  COH_FULL = 0.7; // from this coherence on, the progress counts fully
+const DARK_BREATHS = 3; // full breaths in the dark at the start of a session
 const W = { coh: 0.35, rmssd: 0.2, bpm: 0.15, resp: 0.1, edaTonic: 0.1, edaPhasic: 0.1 };
 const stabWin = [];
-const trend = { edaPeak: 0, parts: null };
+const trend = { edaPeak: 0, parts: null, worst: 1, breaths: 0, lastPhase: null };
 const lin = (v, a, b) =>
   v === undefined || v === null || isNaN(v)
     ? null
@@ -1081,6 +1099,9 @@ $("start-btn").addEventListener("click", () => {
   stabWin.length = 0;
   trend.edaPeak = 0;
   trend.parts = null;
+  trend.worst = 1;
+  trend.breaths = 0;
+  trend.lastPhase = null;
   musicVol = 0;
   sessionStart = sessionT0 = lastFrame = now;
   resetPacer(now);
