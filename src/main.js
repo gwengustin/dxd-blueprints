@@ -847,11 +847,13 @@ function updateTarget(dt) {
     // (never above CALM_REF, so a session started calm can still progress)
     trend.worst = Math.min(trend.worst, avg, CALM_REF);
     const gain = Math.max(0, (avg - trend.worst) / (1 - trend.worst));
-    // and the refuge only opens with a high HRV coherence (slow, regular breathing)
+    // as soon as the state improves, a faint glow (at most GLOW) appears;
+    // the refuge only fully opens with a high HRV coherence (slow, regular breathing)
+    const glow = GLOW * Math.pow(gain, 0.35),
+      full = gain * smooth(COH_MIN, COH_FULL, coh);
     // the first breaths stay in the dark: they give the baseline
     // (is the state getting worse or better?) before anything lights up
-    target =
-      trend.breaths <= DARK_BREATHS ? 0 : gain * smooth(COH_MIN, COH_FULL, coh);
+    target = trend.breaths <= DARK_BREATHS ? 0 : Math.max(glow, full);
   }
 }
 
@@ -864,6 +866,7 @@ const MOVE_G = 0.15; // accelerometer above this (if sent) = movement, like arti
 const CALM_REF = 0.5; // progress is measured from the session's worst score, at most this
 const COH_MIN = 0.4, // average coherence below this: the refuge stays dark
   COH_FULL = 0.7; // from this coherence on, the progress counts fully
+const GLOW = 0.35; // max progress from improvement alone (a faint glow, before coherence is high)
 const DARK_BREATHS = 3; // full breaths in the dark at the start of a session
 const W = { coh: 0.35, rmssd: 0.2, bpm: 0.15, resp: 0.1, edaTonic: 0.1, edaPhasic: 0.1 };
 const stabWin = [];
