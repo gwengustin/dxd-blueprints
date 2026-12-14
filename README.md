@@ -77,7 +77,8 @@ In the settings (Android app only), one effect or **No Glyph**, fading with the 
 - **The C strip fills with the breathing**: the C strip (20 LEDs) fills up on the inhale and empties on the exhale
 - **Every light glows with the breathing**: every Glyph LED glows up on the inhale and fades on the exhale
 - **The strips fill one after the other, around the camera**: on the inhale the B, C then A strips light up
-  LED after LED, going round the camera clockwise from the bottom; they empty back on the exhale
+  LED after LED, going round the camera clockwise from the bottom; they empty back on the exhale. It always goes
+  all the way round (more slowly as the breathing slows down); only its brightness fades with the guide
 
 They use Nothing's
 [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit) (`android/app/libs/`) with

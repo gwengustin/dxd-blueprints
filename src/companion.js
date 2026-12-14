@@ -6,7 +6,8 @@
  *   - "strip": the C strip of the Glyph fills up on the inhale and empties on the exhale
  *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
  *   - "around": the B, C then A strips fill one after the other around the camera on the inhale,
- *     and empty back on the exhale
+ *     and empty back on the exhale; it always goes all the way round (more slowly as the breathing
+ *     slows down), only its brightness fades with the guide
  * - torch: the flashlight glows up on the inhale and fades on the exhale (Android app, when its
  *   strength can be set: android/…/TorchPlugin.java)
  * The Glyph and the flashlight glide to each level the page sends at a steady pace on the phone
@@ -103,7 +104,9 @@ export const Companion = {
       else veil.style.opacity = (VEIL * dim).toFixed(3);
     }
     // the Glyph follows the breath and fades with the guide as calm settles
-    if (native && this.glyph !== "none")
+    if (native && this.glyph === "around")
+      glyphLight.set(fill, { mode: "around", strength: presence });
+    else if (native && this.glyph !== "none")
       glyphLight.set(fill * presence, { mode: this.glyph });
     if (native && this.torch) torchLight.set(fill * presence);
     if (this.vibration && lastPhase !== null && b.phase !== lastPhase)

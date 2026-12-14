@@ -44,6 +44,7 @@ public class GlyphPlugin extends Plugin {
     private GlyphManager gm;
     private volatile boolean ready = false;
     private volatile String mode = "strip";
+    private volatile float strength = 1f; // "around": brightness of the lit LEDs (fades with the guide)
     private boolean glowWorks = true; // on the light's thread only
 
     // drawn at a steady pace on its own thread (SmoothLight): smooth even when the page's calls are uneven
@@ -97,10 +98,14 @@ public class GlyphPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** { level: 0..1, mode: "strip" | "glow" | "around" }: how much the Glyph is lit, and how. */
+    /**
+     * { level: 0..1, mode: "strip" | "glow" | "around", strength: 0..1 }: how much the Glyph is lit, and how.
+     * "around": level = how far round the light has gone, strength = how bright it is.
+     */
     @PluginMethod
     public void set(PluginCall call) {
         mode = call.getString("mode", "strip");
+        strength = Math.max(0f, Math.min(1f, call.getFloat("strength", 1f)));
         light.set(call.getFloat("level", 0f));
         call.resolve(new JSObject());
     }
@@ -120,7 +125,7 @@ public class GlyphPlugin extends Plugin {
                     // the lit part goes round LED after LED; the LED at its tip lights up gradually
                     float lit = level * LEDS_24111;
                     for (int k = 0; k < LEDS_24111; k++)
-                        colors[AROUND[k]] = Math.round(Math.max(0f, Math.min(1f, lit - k)) * MAX_LIGHT);
+                        colors[AROUND[k]] = Math.round(Math.max(0f, Math.min(1f, lit - k)) * strength * MAX_LIGHT);
                 } else {
                     Arrays.fill(colors, Math.round(level * MAX_LIGHT));
                 }
