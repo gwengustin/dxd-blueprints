@@ -552,7 +552,8 @@ function framing(w) {
     y: (w.focus || {}).y ?? 0.5,
     z: w.zoom || 1.1,
   };
-  return Object.assign(d, store.get("frame." + w.id, {}));
+  // game refuges: framing fixed in WORLDS; only the custom video keeps the one set on the choice screen
+  return w.custom ? Object.assign(d, store.get("frame." + w.id, {})) : d;
 }
 let reveal = { x: 0, y: 0, d: 1 }; // centre of the circle and distance to the farthest corner (px)
 /* Look around: dragging the breathing screen sideways moves the refuge a little to the left or right
@@ -623,8 +624,11 @@ window.addEventListener("resize", () => {
 });
 
 /* ---------- Respiration ---------- */
-let inspS = store.get("insp", 4),
-  expS = store.get("exp", 6);
+// fixed in code (no longer in the settings): 4 s in / 6 s out = 6 breaths/min
+const inspS = 4,
+  expS = 6;
+const GUIDE_VOLUME = 0.6; // guide sound volume (0 → 1)
+const SOUND_OFFSET = 0; // s added to the automatic latency compensation (+ = sound earlier)
 const ARC = { cx: 150, cy: 150, r: 115 };
 const GAP = 0.2; // half-gap in radians (~11°)
 // share of the circle for the inhale (4 s / 6 s → 40 %): the inhale arc is shorter
@@ -656,7 +660,7 @@ const meas = {
   outStart: null,
   phase: null,
 };
-const simUser = { cycle: 3.2, ratio: 0.45 }; // simulated breathing: crisis ≈ 19/min, short exhale
+const simUser = { cycle: 4, ratio: 0.45 }; // simulated breathing, set by the simulation scenario
 const pacer = { phase: "in", start: 0, dIn: 2, dOut: 2, cycle: 4 };
 
 // called on every SimData message: measures the real inhale / exhale durations
@@ -701,15 +705,9 @@ function planCycle(first) {
   pacer.cycle = cyc;
   pacer.dIn = cyc * (1 - ratio);
   pacer.dOut = cyc * ratio;
-  // without SimData: the simulated person follows the guide with a lag
-  if (!user.real) {
-    simUser.cycle += (cyc - simUser.cycle) * 0.4;
-    simUser.ratio += (ratio - simUser.ratio) * 0.4;
-  }
 }
 function resetPacer(now) {
-  simUser.cycle = 3.2;
-  simUser.ratio = 0.45;
+  simFrame(0); // simulated breathing at the start of the scenario
   planCycle(true);
   pacer.phase = "in";
   pacer.start = now;
@@ -817,44 +815,167 @@ const simdataLive = () =>
   !last.closed &&
   last.coh !== undefined &&
   performance.now() - lastMsg < 2000;
+/* ---------- Simulation (no SimData) ----------
+ * Same course as SimData's playlist panic_attack_recovery (datastreamer/assets/playlists): 5 phases,
+ * keyframes every 5 s averaged from its recordings panic_1…5 (movement frames left out).
+ * The whole course is stretched to the chosen length; each phase keeps its share of it.
+ * Its values go through exactly the same rules as SimData's. */
+const SIM_PHASES = [
+  { name: "rising anxiety", s: 30 },
+  { name: "panic peak", s: 45 },
+  { name: "guided breathing", s: 60 },
+  { name: "back to calm", s: 45 },
+  { name: "stable calm", s: 60 },
+];
+const SIM_LEN = 240; // s, length of the SimData scenario
+// [t s, HRV coherence, RMSSD ms, bpm, tonic EDA µS, phasic EDA µS, breaths/min, skin °C]
+const SIM_KEYS = [
+  [0, 0.32, 35, 81, 5.03, 0.0, 15.1, 32.6],
+  [5, 0.29, 33, 84, 5.28, 0.12, 15.8, 32.6],
+  [10, 0.27, 30, 85, 5.76, 0.04, 16.9, 32.5],
+  [15, 0.22, 28, 90, 6.05, 0.08, 17.7, 32.3],
+  [20, 0.22, 27, 93, 6.55, 0.28, 20.7, 32.3],
+  [25, 0.21, 25, 103, 7.74, 0.45, 24.1, 32.3],
+  [30, 0.18, 20, 111, 9.29, 0.33, 25.6, 32.2],
+  [35, 0.16, 16, 116, 10.84, 0.35, 27.2, 32.1],
+  [40, 0.14, 14, 119, 12.02, 0.79, 27.7, 32.0],
+  [45, 0.12, 13, 124, 12.5, 1.11, 28.1, 31.8],
+  [50, 0.1, 13, 126, 12.57, 1.34, 28.9, 31.7],
+  [55, 0.13, 14, 126, 12.76, 1.93, 29.1, 31.6],
+  [60, 0.11, 13, 123, 12.87, 1.37, 28.1, 31.6],
+  [65, 0.1, 13, 121, 13.07, 1.3, 26.6, 31.6],
+  [70, 0.11, 12, 122, 13.26, 1.36, 28.9, 31.6],
+  [75, 0.12, 12, 124, 13.39, 1.18, 27.7, 31.6],
+  [80, 0.12, 11, 120, 13.44, 1.21, 24.8, 31.6],
+  [85, 0.17, 13, 114, 13.33, 0.99, 22.8, 31.5],
+  [90, 0.22, 17, 109, 13.07, 0.88, 19.6, 31.5],
+  [95, 0.23, 19, 107, 12.76, 1.13, 15.2, 31.5],
+  [100, 0.25, 20, 107, 12.36, 0.61, 12.1, 31.5],
+  [105, 0.28, 21, 104, 12.11, 0.39, 10.7, 31.5],
+  [110, 0.33, 24, 98, 12.01, 0.23, 8.4, 31.5],
+  [115, 0.4, 28, 97, 11.97, 0.1, 7.0, 31.6],
+  [120, 0.45, 32, 88, 11.85, 0.26, 6.5, 31.6],
+  [125, 0.49, 35, 89, 11.65, 0.1, 6.0, 31.7],
+  [130, 0.51, 36, 84, 11.4, 0.26, 6.0, 31.8],
+  [135, 0.55, 38, 87, 11.11, 0.12, 6.0, 31.8],
+  [140, 0.59, 38, 81, 10.8, 0.09, 6.0, 31.9],
+  [145, 0.62, 40, 85, 10.48, 0.2, 6.0, 32.0],
+  [150, 0.67, 43, 77, 10.18, 0.06, 6.0, 32.1],
+  [155, 0.7, 46, 81, 9.91, 0.02, 6.0, 32.1],
+  [160, 0.71, 50, 73, 9.69, 0.0, 6.0, 32.2],
+  [165, 0.73, 51, 78, 9.54, 0.06, 6.0, 32.2],
+  [170, 0.73, 52, 71, 9.47, 0.14, 6.0, 32.2],
+  [175, 0.77, 53, 77, 9.44, 0.04, 6.0, 32.2],
+  [180, 0.8, 53, 70, 9.37, 0.01, 6.0, 32.2],
+  [185, 0.8, 53, 76, 9.27, 0.0, 6.0, 32.2],
+  [190, 0.8, 54, 70, 9.15, 0.03, 6.0, 32.3],
+  [195, 0.81, 54, 79, 9.03, 0.17, 6.0, 32.3],
+  [200, 0.83, 54, 69, 8.87, 0.13, 6.0, 32.4],
+  [205, 0.83, 54, 75, 8.73, 0.04, 6.0, 32.4],
+  [210, 0.81, 56, 68, 8.58, 0.01, 6.0, 32.4],
+  [215, 0.82, 56, 76, 8.44, 0.0, 6.0, 32.5],
+  [220, 0.8, 57, 68, 8.32, 0.0, 6.0, 32.5],
+  [225, 0.82, 57, 75, 8.21, 0.0, 6.0, 32.6],
+  [230, 0.84, 58, 67, 8.13, 0.0, 6.0, 32.6],
+  [235, 0.84, 58, 73, 8.07, 0.0, 6.0, 32.6],
+  [240, 0.83, 57, 63, 8.05, 0.1, 6.0, 32.6],
+];
+// movement in the recordings (artifact_flag or accel_g > 0.15), [from, to] s
+const SIM_MOVES = [
+  [52.3, 56.7],
+  [96.3, 97.8],
+  [196.4, 198.2],
+];
+let simMin = store.get("simMin", 4); // chosen length of the simulation, in minutes
+const sim = { t: 0, phase: 0, breath: 0, d: {} };
+// SimData-like frame at the current point of the simulation (time stretched to the chosen length)
+function simFrame(dt) {
+  const real = Math.max(0, (performance.now() - sessionStart) / 1000);
+  const t = Math.min(SIM_LEN, (real * SIM_LEN) / (simMin * 60));
+  let i = 0;
+  while (i < SIM_KEYS.length - 2 && SIM_KEYS[i + 1][0] <= t) i++;
+  const a = SIM_KEYS[i],
+    b = SIM_KEYS[i + 1],
+    k = Math.min(1, (t - a[0]) / (b[0] - a[0])),
+    v = (j) => a[j] + (b[j] - a[j]) * k;
+  let end = 0;
+  sim.phase = SIM_PHASES.findIndex((p) => t < (end += p.s));
+  if (sim.phase < 0) sim.phase = SIM_PHASES.length - 1;
+  sim.t = real;
+  // the simulated person breathes at the scenario's rate (in real time: the breaths are not stretched)
+  const rate = v(6);
+  simUser.cycle = 60 / rate;
+  simUser.ratio = 0.45 + 0.15 * lin(rate, 20, 6); // short exhale in crisis → 60 % when calm
+  sim.breath = (sim.breath + (dt * rate) / 60) % 1;
+  const moving = SIM_MOVES.some(([f, e]) => t >= f && t < e);
+  sim.d = {
+    coh: v(1),
+    rmssd: v(2),
+    bpm: v(3),
+    edaTonic: v(4),
+    edaPhasic: v(5),
+    skinTemp: v(7),
+    accel: moving ? 0.5 : 0.03,
+    artifact: moving,
+    state: SIM_PHASES[sim.phase].name,
+    resp: sim.breath < 1 - simUser.ratio ? "inhale" : "exhale",
+    rate,
+  };
+  return sim.d;
+}
+const simInfo = () => {
+  const total = simMin * 60,
+    p = SIM_PHASES[sim.phase],
+    from = SIM_PHASES.slice(0, sim.phase).reduce((a, q) => a + q.s, 0);
+  const mmss = (x) =>
+    `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+  return `phase ${sim.phase + 1}/5 ${p.name} (${mmss((from / SIM_LEN) * total)}–${mmss(((from + p.s) / SIM_LEN) * total)})  ${mmss(Math.min(sim.t, total))} / ${mmss(total)}`;
+};
+const usingSim = () => src === "auto" || (src === "simdata" && !simdataLive());
+
+// latest values, shown in the settings panel
+const dbg = { avg: null, coh: null, gain: 0, moving: false };
 function updateTarget(dt) {
-  if (src === "auto" || (src === "simdata" && !simdataLive())) {
-    const m = (performance.now() - sessionStart) / 1000;
-    target = Math.min(1, Math.max(0, (m - 8) / 110)); // 8 s of crisis, then ~2 min to settle
-  } else if (src === "manual") {
+  if (src === "manual") {
     target = parseFloat($("stab-slider").value);
-  } else if (src === "simdata") {
-    // count the person's breaths since the start (one per new inhale)
-    if (last.resp === "inhale" && trend.lastPhase !== "inhale") trend.breaths++;
-    trend.lastPhase = last.resp;
-    // "validated" data: no movement artefact, and the state must hold ~10 s
-    // (HRV needs several breaths to mean something)
-    if (last.artifact || last.accel > MOVE_G) {
-      validFor = 0;
-      stabWin.length = 0;
-      return;
-    }
-    validFor += dt;
-    const now = performance.now();
-    stabWin.push({ t: now, v: watchScore(dt), c: last.coh ?? 0 });
-    while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
-      stabWin.shift();
-    if (validFor <= STAB_WINDOW) return;
-    const n = stabWin.length,
-      avg = stabWin.reduce((a, s) => a + s.v, 0) / n,
-      coh = stabWin.reduce((a, s) => a + s.c, 0) / n;
-    // only the progress since the worst moment of the session counts
-    // (never above CALM_REF, so a session started calm can still progress)
-    trend.worst = Math.min(trend.worst, avg, CALM_REF);
-    const gain = Math.max(0, (avg - trend.worst) / (1 - trend.worst));
-    // as soon as the state improves, a faint glow (at most GLOW) appears;
-    // the refuge only fully opens with a high HRV coherence (slow, regular breathing)
-    const glow = GLOW * Math.pow(gain, 0.35),
-      full = gain * smooth(COH_MIN, COH_FULL, coh);
-    // the first breaths stay in the dark: they give the baseline
-    // (is the state getting worse or better?) before anything lights up
-    target = trend.breaths <= DARK_BREATHS ? 0 : Math.max(glow, full);
+    return;
   }
+  // SimData, or the simulation when it is not running: the same rules for both
+  const live = !usingSim(),
+    d = live ? last : simFrame(dt),
+    rate = live ? (meas.cycle ? 60 / meas.cycle : null) : d.rate;
+  // count the person's breaths since the start (one per new inhale)
+  if (d.resp === "inhale" && trend.lastPhase !== "inhale") trend.breaths++;
+  trend.lastPhase = d.resp;
+  // "validated" data: no movement artefact, and the state must hold ~10 s
+  // (HRV needs several breaths to mean something)
+  dbg.moving = !!(d.artifact || d.accel > MOVE_G);
+  if (dbg.moving) {
+    validFor = 0;
+    stabWin.length = 0;
+    return;
+  }
+  validFor += dt;
+  const now = performance.now();
+  stabWin.push({ t: now, v: watchScore(dt, d, rate), c: d.coh ?? 0 });
+  while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
+    stabWin.shift();
+  if (validFor <= STAB_WINDOW) return;
+  const n = stabWin.length,
+    avg = stabWin.reduce((a, s) => a + s.v, 0) / n,
+    coh = stabWin.reduce((a, s) => a + s.c, 0) / n;
+  // only the progress since the worst moment of the session counts
+  // (never above CALM_REF, so a session started calm can still progress)
+  trend.worst = Math.min(trend.worst, avg, CALM_REF);
+  const gain = Math.max(0, (avg - trend.worst) / (1 - trend.worst));
+  Object.assign(dbg, { avg, coh, gain });
+  // as soon as the state improves, a faint glow (at most GLOW) appears;
+  // the refuge only fully opens with a high HRV coherence (slow, regular breathing)
+  const glow = GLOW * Math.pow(gain, 0.35),
+    full = gain * smooth(COH_MIN, COH_FULL, coh);
+  // the first breaths stay in the dark: they give the baseline
+  // (is the state getting worse or better?) before anything lights up
+  target = trend.breaths <= DARK_BREATHS ? 0 : Math.max(glow, full);
 }
 
 /* Watch-only calm score (0 = crisis, 1 = calm), no EEG.
@@ -868,26 +989,38 @@ const COH_MIN = 0.4, // average coherence below this: the refuge stays dark
   COH_FULL = 0.7; // from this coherence on, the progress counts fully
 const GLOW = 0.35; // max progress from improvement alone (a faint glow, before coherence is high)
 const DARK_BREATHS = 3; // full breaths in the dark at the start of a session
-const W = { coh: 0.35, rmssd: 0.2, bpm: 0.15, resp: 0.1, edaTonic: 0.1, edaPhasic: 0.1 };
+const W = {
+  coh: 0.35,
+  rmssd: 0.2,
+  bpm: 0.15,
+  resp: 0.1,
+  edaTonic: 0.1,
+  edaPhasic: 0.1,
+};
 const stabWin = [];
-const trend = { edaPeak: 0, parts: null, worst: 1, breaths: 0, lastPhase: null };
+const trend = {
+  edaPeak: 0,
+  parts: null,
+  worst: 1,
+  breaths: 0,
+  lastPhase: null,
+};
 const lin = (v, a, b) =>
   v === undefined || v === null || isNaN(v)
     ? null
     : Math.max(0, Math.min(1, (v - a) / (b - a)));
-function watchScore(dt) {
-  const rate = meas.cycle ? 60 / meas.cycle : null;
-  if (last.edaTonic !== undefined)
-    trend.edaPeak = Math.max(trend.edaPeak, last.edaTonic);
+function watchScore(dt, d, rate) {
+  if (d.edaTonic !== undefined)
+    trend.edaPeak = Math.max(trend.edaPeak, d.edaTonic);
   const parts = {
-    coh: lin(last.coh, 0.1, 0.8),
-    rmssd: lin(last.rmssd, 15, 55), // ms
-    bpm: lin(last.bpm, 115, 75), // lower = calmer
+    coh: lin(d.coh, 0.1, 0.8),
+    rmssd: lin(d.rmssd, 15, 55), // ms
+    bpm: lin(d.bpm, 115, 75), // lower = calmer
     resp: lin(rate, 20, 7), // breaths/min, slower = calmer
     edaTonic: trend.edaPeak
-      ? lin(trend.edaPeak - last.edaTonic, 0, 0.3 * trend.edaPeak)
+      ? lin(trend.edaPeak - d.edaTonic, 0, 0.3 * trend.edaPeak)
       : null,
-    edaPhasic: lin(last.edaPhasic, 1, 0), // fewer sweat bursts = calmer
+    edaPhasic: lin(d.edaPhasic, 1, 0), // fewer sweat bursts = calmer
   };
   // trend signals are smoothed (~5 s), coherence stays live
   const k = Math.min(1, dt / 5);
@@ -966,8 +1099,13 @@ function step(now) {
   const world = smooth(0.1, 0.5, stab) * intro;
   // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
   const open = smooth(0.1, 0.8, stab),
-    fill = b.phase === "in" ? (1 - Math.cos(b.u * Math.PI)) / 2 : (1 + Math.cos(b.u * Math.PI)) / 2;
-  drawVignette(Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)));
+    fill =
+      b.phase === "in"
+        ? (1 - Math.cos(b.u * Math.PI)) / 2
+        : (1 + Math.cos(b.u * Math.PI)) / 2;
+  drawVignette(
+    Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)),
+  );
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
@@ -978,7 +1116,7 @@ function step(now) {
   $("cue").dataset.phase = b.phase; // "in" / "out" cross-fade (style.css)
   // the guide sound also steps back as the refuge's music rises, so that the music is heard
   BreathVoice.update(
-    breathAhead(now, BreathVoice.lead() + soundOffset),
+    breathAhead(now, BreathVoice.lead() + SOUND_OFFSET),
     guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
   Companion.update(b, guideFade, $("dim"));
@@ -996,12 +1134,33 @@ function step(now) {
   }
 
   if ($("debug").classList.contains("show")) {
+    const sim = usingSim(),
+      d = sim ? simFrame(0) : last,
+      ub = userBreath(),
+      f2 = (x) =>
+        x === null || x === undefined || isNaN(x) ? "–" : (+x).toFixed(2),
+      pct = (x) => Math.round(x * 100) + " %",
+      drop =
+        trend.edaPeak && d.edaTonic !== undefined
+          ? (trend.edaPeak - d.edaTonic) / trend.edaPeak
+          : 0;
     $("readout").textContent =
-      `progress ${stab.toFixed(2)}  calm ${calm.toFixed(2)} (target ${target.toFixed(2)})\nrefuge ${(world * 100) | 0}%  music ${vol}%  guide ${(guideFade * 100) | 0}%` +
-      `\nguide sound ahead by ${((BreathVoice.lead() + soundOffset) * 1000) | 0} ms (audio latency + smoothing ${(BreathVoice.lead() * 1000) | 0} ms, offset ${(soundOffset * 1000) | 0} ms)` +
-      `\nbreathing ${userBreath().real ? "measured" : "simulated"} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
-      (src === "simdata"
-        ? `\nSimData: ${last.closed ? "disconnected" : last.coh === undefined ? "waiting…" : `coherence ${(+last.coh).toFixed(2)}  RMSSD ${Math.round(last.rmssd)} ms  ${Math.round(last.bpm)} bpm  EDA ${(+last.edaTonic).toFixed(1)}/${(+last.edaPhasic).toFixed(2)} µS${last.skinTemp !== undefined ? `  skin ${(+last.skinTemp).toFixed(1)} °C` : ""}  ${last.state || ""}${last.artifact || last.accel > MOVE_G ? " MOVEMENT" : ""}`}`
+      (src === "manual"
+        ? "Source: manual slider"
+        : sim
+          ? `Source: simulation, ${simInfo()}`
+          : `Source: SimData (${d.state || "live"})`) +
+      (src === "manual"
+        ? ""
+        : `\nBreathing ${(60 / ub.cycle).toFixed(1)}/min → goal 6/min  (guide ${(60 / pacer.cycle).toFixed(1)}/min, ${pacer.dIn.toFixed(1)} s in / ${pacer.dOut.toFixed(1)} s out)` +
+          `\nCoherence ${f2(d.coh)}, 10 s mean ${f2(dbg.coh)} → glow from 0.4, refuge fully open at 0.7` +
+          `\nHeart ${Math.round(d.bpm) || "–"} bpm → 75  ·  RMSSD ${Math.round(d.rmssd) || "–"} ms → 55  ·  sweat (EDA) −${pct(Math.max(0, drop))} from peak → −30 %` +
+          `\nCalm score ${f2(dbg.avg)} → 1  ·  gain since worst moment ${pct(dbg.gain)}` +
+          `\nCheck: ${dbg.moving ? "MOVEMENT, data ignored" : validFor > STAB_WINDOW ? "stable" : `stable ${Math.floor(validFor)}/${STAB_WINDOW} s`}  ·  breaths ${trend.breaths}${trend.breaths <= DARK_BREATHS ? ` (the first ${DARK_BREATHS} stay dark)` : ""}`) +
+      `\nRefuge ${pct(world)} (full at progress 0.5)  ·  music ${vol} % (full at 0.9)  ·  progress ${f2(stab)}` +
+      `\nGuide ${pct(guideFade)} (15 % when calm = 1)  ·  calm now ${f2(calm)}, aims at ${f2(target)}` +
+      (src === "simdata" && !simdataLive()
+        ? `\nSimData ${last.closed ? "disconnected" : "not found"}: simulation used`
         : "");
   }
 }
@@ -1164,8 +1323,6 @@ function setSource(value) {
     ws.close();
     ws = null;
   }
-  // the simulation carries on from the current calm
-  if (src === "auto") sessionStart = performance.now() - calm * 110000 - 8000;
   $("calm-row").style.display = src === "manual" ? "" : "none"; // the Calm slider only drives manual mode
 }
 document
@@ -1208,6 +1365,15 @@ const simHost = Capacitor.isNativePlatform()
   ? __LAN_HOST__
   : location.hostname || "localhost";
 $("ws-url").value = store.get("ws", `ws://${simHost}:8081`);
+// length of the simulation (the 5 phases keep their share of it)
+const showSimLen = () => ($("sim-len-v").textContent = simMin + " min");
+$("sim-len").value = simMin;
+showSimLen();
+$("sim-len").addEventListener("input", () => {
+  simMin = +$("sim-len").value;
+  store.set("simMin", simMin);
+  showSimLen();
+});
 $("ws-url").addEventListener("change", () => {
   store.set("ws", $("ws-url").value);
   if (ws) {
@@ -1216,49 +1382,7 @@ $("ws-url").addEventListener("change", () => {
   }
   probeSimData(); // new address: check it (and switch to it if src is still SimData)
 });
-const bindBreath = (id, set) => {
-  const i = $(id),
-    v = $(id + "-v");
-  i.value = id === "insp" ? inspS : expS;
-  v.textContent = i.value + " s";
-  i.addEventListener("input", () => {
-    set(parseFloat(i.value));
-    v.textContent = i.value + " s";
-    store.set(id, parseFloat(i.value));
-  });
-};
-bindBreath("insp", (x) => {
-  inspS = x;
-  drawArcs();
-});
-bindBreath("exp", (x) => {
-  expS = x;
-  drawArcs();
-});
 drawArcs();
-
-// adjustable framing (saved per refuge)
-function syncFrameSliders() {
-  const f = framing(currentWorld());
-  $("fx").value = f.x;
-  $("fy").value = f.y;
-  $("fz").value = f.z;
-}
-for (const id of ["fx", "fy", "fz"])
-  $(id).addEventListener("input", () => {
-    store.set("frame." + worldId, {
-      x: +$("fx").value,
-      y: +$("fy").value,
-      z: +$("fz").value,
-    });
-    layoutWorld();
-  });
-$("frame-reset").addEventListener("click", () => {
-  localStorage.removeItem("breather.frame." + worldId);
-  syncFrameSliders();
-  layoutWorld();
-});
-$("gear").addEventListener("click", syncFrameSliders);
 
 // checks at launch (and on every return to the refuge choice) that SimData is sending data
 function checkSimData() {
@@ -1286,25 +1410,6 @@ show = (screen) => {
   _show(screen);
   if (screen === "screen-choose") checkSimData();
 };
-
-$("breath-vol").value = store.get("breathVol", 0.6);
-$("breath-vol").addEventListener("input", () => {
-  store.set("breathVol", +$("breath-vol").value);
-  applyVolume();
-});
-
-// guide sound timing: added to the automatic latency compensation, tuned by ear (+ = sound earlier)
-let soundOffset = store.get("soundOffset", 0);
-$("sound-offset").value = soundOffset;
-const showOffset = () =>
-  ($("sound-offset-v").textContent =
-    (soundOffset > 0 ? "+" : "") + Math.round(soundOffset * 1000) + " ms");
-showOffset();
-$("sound-offset").addEventListener("input", () => {
-  soundOffset = +$("sound-offset").value;
-  store.set("soundOffset", soundOffset);
-  showOffset();
-});
 
 // companions of the guide: brightness, vibration and Glyph (off by default, remembered)
 for (const [id, key] of [
@@ -1347,7 +1452,7 @@ document.querySelectorAll("input[name=glyph]").forEach((r) =>
 // mute: silences the video and the guide sound (remembered between sessions)
 let muted = store.get("muted", false);
 function applyVolume() {
-  BreathVoice.setVolume(muted ? 0 : +$("breath-vol").value);
+  BreathVoice.setVolume(muted ? 0 : GUIDE_VOLUME);
   $("mute-btn").classList.toggle("muted", muted);
   $("mute-btn").title = muted ? "Sound off" : "Sound on";
 }

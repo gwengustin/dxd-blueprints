@@ -34,7 +34,25 @@ All values are constants in `src/main.js`.
   - Phasic EDA: 10 % (1 → 0 µS, fewer sweat bursts = calmer)
 - Everything but coherence is smoothed over ~5 s
 - Shown in the settings panel only: skin temperature (`watch.skin_temp`), `state_name`
-- No SimData: simulated session (8 s of crisis, then ~2 min to settle)
+
+### Simulation (no SimData)
+
+Used when SimData is not running, or when **Simulation** is chosen in the settings. It follows SimData's
+`panic_attack_recovery` playlist (`datastreamer/assets/playlists`), with keyframes every 5 s taken from its
+recordings `panic_1…5` (`SIM_KEYS`, including its 3 movement moments, `SIM_MOVES`), and goes through exactly
+the same rules as SimData:
+
+| Phase               | SimData | Share   | Coherence   | Heart rate   | Breathing    |
+| ------------------- | ------- | ------- | ----------- | ------------ | ------------ |
+| 1. Rising anxiety   | 30 s    | 12.5 %  | 0.32 → 0.18 | 81 → 111 bpm | 15 → 26 /min |
+| 2. Panic peak       | 45 s    | 18.75 % | ~0.11       | ~123 bpm     | ~28 /min     |
+| 3. Guided breathing | 60 s    | 25 %    | 0.12 → 0.54 | 125 → 85 bpm | 27 → 6 /min  |
+| 4. Back to calm     | 45 s    | 18.75 % | 0.56 → 0.80 | ~78 bpm      | 6 /min       |
+| 5. Stable calm      | 60 s    | 25 %    | ~0.82       | ~71 bpm      | 6 /min       |
+
+- Length: 4 min by default, 1 to 8 min in the settings (`simMin`); each phase keeps its share
+- The simulated breathing keeps its real rate (only the course is stretched): below ~2 min, the 10 s
+  validation and the first 3 breaths take a larger part of the session
 
 ### Validation
 
@@ -64,16 +82,25 @@ All values are constants in `src/main.js`.
 
 ### Breathing guide
 
-- Target: 4 s in / 6 s out = 6 /min (adjustable)
+- Target: 4 s in / 6 s out = 6 /min (`inspS`, `expS`)
 - Starts 25 % slower than the measured breathing (`LEAD`)
 - Never faster than 5.5 s per cycle, ~11 /min (`MIN_CYCLE`)
 - Changes by 15 % at most per breath (`MAX_STEP`)
 - Exhale share: measured + 5 %, between 50 % and the target (60 %)
 - Already slower than the target: keeps the target
 
-Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
-**brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the
-**flashlight** and the **Glyph** lights of a Nothing phone following the breathing (all off by default), framing.
+### Fixed in code
+
+- Guide sound volume 0.6 (`GUIDE_VOLUME`), timing offset 0 ms on top of the automatic latency compensation (`SOUND_OFFSET`)
+- Game refuge framing: `focus` and `zoom` in `WORLDS` (only the YouTube link keeps the framing set on the choice screen)
+
+Settings panel (⚙ or the `D` key): biodata source, simulation length, **brightness** that follows the
+breathing, **vibration** at each breath and, in the Android app, the **flashlight** and the **Glyph** lights
+of a Nothing phone following the breathing (all off by default).
+
+Below it, the live values and their goal: source (and simulation phase), breathing rate → 6 /min, coherence
+→ 0.4 (glow) / 0.7 (refuge fully open), heart rate → 75 bpm, RMSSD → 55 ms, sweat drop → −30 %, calm score
+and gain, validation (movement, 10 s, first 3 breaths), refuge, music and guide levels.
 
 ## Local videos
 

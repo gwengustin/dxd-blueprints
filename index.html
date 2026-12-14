@@ -63,14 +63,27 @@
             SimData <span id="sim-state"></span
           ></label>
           <label
-            ><input type="radio" name="src" value="auto" /> Automatic simulation
-            (~2 min)</label
+            ><input type="radio" name="src" value="auto" /> Simulation (SimData
+            panic scenario)</label
           >
           <label
             ><input type="radio" name="src" value="manual" /> Manual
             slider</label
           >
           <input id="ws-url" value="ws://localhost:8081" />
+          <!-- simulation: whole length, each phase keeps its share -->
+          <div class="row">
+            Simulation length
+            <input
+              id="sim-len"
+              type="range"
+              min="1"
+              max="8"
+              step="0.5"
+              value="4"
+            />
+            <span id="sim-len-v"></span>
+          </div>
           <!-- only in manual mode -->
           <div class="row" id="calm-row">
             Calm
@@ -82,53 +95,6 @@
               step="0.01"
               value="0"
             />
-          </div>
-          <div class="row">
-            Target inhale
-            <input
-              id="insp"
-              type="range"
-              min="2"
-              max="8"
-              step="0.5"
-              value="4"
-            />
-            <span id="insp-v"></span>
-          </div>
-          <div class="row">
-            Target exhale
-            <input
-              id="exp"
-              type="range"
-              min="3"
-              max="12"
-              step="0.5"
-              value="6"
-            />
-            <span id="exp-v"></span>
-          </div>
-          <div class="row">
-            Guide sound
-            <input
-              id="breath-vol"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value="0.6"
-            />
-          </div>
-          <div class="row">
-            Guide sound timing
-            <input
-              id="sound-offset"
-              type="range"
-              min="-0.4"
-              max="0.4"
-              step="0.02"
-              value="0"
-            />
-            <span id="sound-offset-v"></span>
           </div>
           <div class="row"><b>With the guide</b></div>
           <label
@@ -163,20 +129,6 @@
               ><input type="radio" name="glyph" value="around" /> The strips
               fill one after the other, around the camera</label
             >
-          </div>
-          <div class="row">
-            <b>Video framing</b>
-            <button id="frame-reset" class="link">reset</button>
-          </div>
-          <div class="row">
-            Horizontal
-            <input id="fx" type="range" min="0" max="1" step="0.005" />
-          </div>
-          <div class="row">
-            Vertical <input id="fy" type="range" min="0" max="1" step="0.005" />
-          </div>
-          <div class="row">
-            Zoom <input id="fz" type="range" min="1" max="2.5" step="0.05" />
           </div>
           <pre id="readout"></pre>
         </div>
