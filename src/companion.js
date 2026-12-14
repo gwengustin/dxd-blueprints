@@ -5,6 +5,8 @@
  * - glyph (Nothing phone, Android app only, android/…/GlyphPlugin.java), one effect or "none":
  *   - "strip": the C strip of the Glyph fills up on the inhale and empties on the exhale
  *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
+ *   - "around": the B, C then A strips fill one after the other around the camera on the inhale,
+ *     and empty back on the exhale
  * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
  * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
  * navigator.vibrate (Android browsers only). */
@@ -67,7 +69,7 @@ function pulse(phase) {
 export const Companion = {
   brightness: false,
   vibration: false,
-  glyph: "none", // "none" | "strip" | "glow"
+  glyph: "none", // "none" | "strip" | "glow" | "around"
   // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
   update(b, presence, veil) {
     const fill =

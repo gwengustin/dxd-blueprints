@@ -15,9 +15,12 @@ import java.util.Arrays;
 
 /**
  * Glyph lights on the back of a Nothing Phone, for the Glyph companions of the breathing guide
- * (src/companion.js). The two effects of the first test (nothing-breath-lab): the C strip filling up
- * as a progress bar (mode "strip"), or a soft glow of every LED through setFrameColors (mode "glow",
- * Phone (3a) / (3a) Pro only: code 24111, 36 LEDs, 0-4000; the C strip is used on other models). The SDK's own "animate" is not used: abrupt.
+ * (src/companion.js), one of three effects:
+ * - "strip": the C strip filling up as a progress bar (every model)
+ * - "glow": a soft glow of every LED through setFrameColors
+ * - "around": the three strips fill one after the other (B, C then A), going round the camera
+ * "glow" and "around" need a Phone (3a) / (3a) Pro (code 24111, 36 LEDs, 0-4000); other models use
+ * the C strip. The SDK's own "animate" is not used: abrupt.
  * The Glyph only works while the app is in the foreground; on other phones every call does nothing.
  */
 @CapacitorPlugin(name = "Glyph")
@@ -25,6 +28,18 @@ public class GlyphPlugin extends Plugin {
 
     private static final int LEDS_24111 = 36;
     private static final int MAX_LIGHT = 4000;
+    /* Phone (3a) LED indexes in the order they light up, going round the camera clockwise from the
+     * bottom (Glyph Developer Kit README): B_1..B_5 = 31..35 from the bottom up to the left side,
+     * C_1..C_20 = 0..19 from the left side over the top to the top right, A_1..A_11 = 20..30 down the
+     * right side. */
+    private static final int[] AROUND = new int[LEDS_24111];
+
+    static {
+        int k = 0;
+        for (int i = 31; i <= 35; i++) AROUND[k++] = i; // B
+        for (int i = 0; i <= 19; i++) AROUND[k++] = i; // C
+        for (int i = 20; i <= 30; i++) AROUND[k++] = i; // A
+    }
 
     private GlyphManager gm;
     private boolean ready = false;
@@ -65,16 +80,23 @@ public class GlyphPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** { level: 0..1, mode: "strip" | "glow" }: how much the Glyph is lit, and how. */
+    /** { level: 0..1, mode: "strip" | "glow" | "around" }: how much the Glyph is lit, and how. */
     @PluginMethod
     public void set(PluginCall call) {
         float level = Math.max(0f, Math.min(1f, call.getFloat("level", 0f)));
-        boolean glow = "glow".equals(call.getString("mode", "strip"));
+        String mode = call.getString("mode", "strip");
         if (ready) {
             try {
-                if (glow && glowWorks && Common.is24111()) {
+                if (!"strip".equals(mode) && glowWorks && Common.is24111()) {
                     int[] colors = new int[LEDS_24111];
-                    Arrays.fill(colors, Math.round(level * MAX_LIGHT));
+                    if ("around".equals(mode)) {
+                        // the lit part goes round LED after LED; the LED at its tip lights up gradually
+                        float lit = level * LEDS_24111;
+                        for (int k = 0; k < LEDS_24111; k++)
+                            colors[AROUND[k]] = Math.round(Math.max(0f, Math.min(1f, lit - k)) * MAX_LIGHT);
+                    } else {
+                        Arrays.fill(colors, Math.round(level * MAX_LIGHT));
+                    }
                     gm.setFrameColors(colors);
                 } else {
                     progress(level);

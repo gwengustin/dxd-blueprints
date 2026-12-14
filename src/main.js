@@ -1235,7 +1235,7 @@ for (const [id, key] of [
   });
 }
 // Glyph (Android app only): one effect at a time, or none
-const GLYPH_MODES = ["none", "strip", "glow"];
+const GLYPH_MODES = ["none", "strip", "glow", "around"];
 $("opt-glyph").hidden = !glyphSupported;
 // earlier versions saved two on / off options
 let glyphMode = store.get(
