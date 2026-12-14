@@ -49,7 +49,7 @@ const WORLDS = [
     focus: { x: 0.575, y: 0.6 },
     zoom: 1,
     thumb: "maxres1",
-    sound: "cave",
+    sound: "spring",
   },
   {
     id: "lis",

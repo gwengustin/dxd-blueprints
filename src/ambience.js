@@ -1,3 +1,11 @@
+import {
+  backgroundOf,
+  instruments,
+  mapValue,
+  parseLayersScene,
+} from "blueprint-sound";
+import hotSpringScene from "./sounds/hot-spring.scene.json";
+
 /* Breathing guide sounds, one per refuge (original compositions: no music from the games).
  * Each one is a soft texture meant to blend with the sound of the refuge's video:
  * a low pad with no attack and no melody, wind, a crackling fire, in a reverb.
@@ -11,6 +19,9 @@
  * wind    : body = rumble, howl = whistling wind (blizzard)
  * crackle : fire crackling (constant, does not follow the breath)
  * verb    : reverb [length (s), decay, level]
+ * scene   : a blueprint-sound Layers Scene (src/sounds/*.scene.json, made in the blueprint-sound player)
+ *           played instead of the pad: its mappings "from": "breath" follow the GUIDE (0 = empty lungs, 1 = full),
+ *           not SimData's breath, and its "background" layers hold a fixed volume
  * level   : overall gain, balanced so that every refuge has about the same loudness (K-weighted)
  */
 export const PRESETS = {
@@ -29,6 +40,14 @@ export const PRESETS = {
       cutoff: [260, 560],
       swell: [0.3, 0.6],
     },
+  },
+  // Hollow Knight Hot Spring: the same open D – D – A as the cave, made with blueprint-sound
+  // (src/sounds/hot-spring.scene.json): strings swell and open up on the inhale,
+  // the open fifth joins near full lungs, a low D holds underneath
+  spring: {
+    level: 1.36,
+    verb: [4, 2.2, 0.25],
+    scene: parseLayersScene(hotSpringScene),
   },
   // Life is Strange: warm, slightly "tape" pad (G major), light breeze
   dusk: {
@@ -161,6 +180,8 @@ export const BreathVoice = (() => {
   // s: smoothing of the breath-driven values (anti-zipper only: the targets are already smooth curves);
   // longer values make the sound lag behind the ball
   const SMOOTH = 0.05;
+  // s: smoothing inside blueprint-sound's Layers instrument (volume 0.15 s, brightness 0.08 s)
+  const SCENE_SMOOTH = 0.15;
 
   /* ---------- raw material (built once) ---------- */
   const buffer = (sec, ch = 1) =>
@@ -270,6 +291,17 @@ export const BreathVoice = (() => {
         v.sources.push(o);
       }
     }
+    if (p.scene) {
+      // blueprint-sound builds its sounds asynchronously: the voice stays silent until they are ready
+      instruments.layers.create(A).then(async (inst) => {
+        await inst.applyScene(p.scene);
+        if (v.released) return inst.dispose();
+        for (const bg of backgroundOf(p.scene)) inst.set(bg.to, bg.volume);
+        inst.output.connect(bus);
+        inst.output.connect(verb);
+        v.inst = inst;
+      });
+    }
     if (p.wind) {
       const w = p.wind,
         gust = loop(B.gusts);
@@ -297,6 +329,7 @@ export const BreathVoice = (() => {
     return v;
   }
   function release(v) {
+    v.released = true;
     const t = A.currentTime;
     v.master.gain.cancelScheduledValues(t);
     v.master.gain.setTargetAtTime(0, t, 0.1);
@@ -306,6 +339,7 @@ export const BreathVoice = (() => {
           s.stop();
         } catch {}
       });
+      v.inst?.dispose();
       v.master.disconnect();
     }, 800);
   }
@@ -353,9 +387,10 @@ export const BreathVoice = (() => {
     // s: how far ahead of the ball the sound must be computed to be heard in sync:
     // audio output latency (as reported by the browser; larger with Bluetooth) + smoothing lag
     lead() {
-      if (!A) return SMOOTH;
+      const smooth = voice?.p.scene ? SCENE_SMOOTH : SMOOTH;
+      if (!A) return smooth;
       const lat = (A.outputLatency || 0) + (A.baseLatency || 0);
-      return Math.min(0.5, lat) + SMOOTH;
+      return Math.min(0.5, lat) + smooth;
     },
     // b = { phase: 'in'|'out', u: 0..1 }; fade = guide visibility (0..1)
     update(b, fade) {
@@ -383,6 +418,12 @@ export const BreathVoice = (() => {
           [s0, s1] = p.pad.swell || [0.15, 0.6];
         to(v.pad.gain, ear(s0, s1), SMOOTH);
         to(v.padFilter.frequency, ear(lo, hi), SMOOTH);
+      }
+      if (v.inst) {
+        // blueprint-sound Scene: the guide's breath drives every "breath" mapping
+        for (const m of p.scene.mappings)
+          if (m.from === "breath" && m.enabled !== false)
+            v.inst.set(m.to, mapValue(m, fill));
       }
       if (v.wind) {
         // the wind rises on the inhale and dies down on the exhale

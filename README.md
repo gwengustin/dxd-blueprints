@@ -168,6 +168,10 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 - `index.html`: the two screens (refuge choice, breathing)
 - `src/main.js`: refuges, breathing guide, SimData, framing
 - `src/ambience.js`: generated guide sounds, one preset per refuge
+- `src/sounds/*.scene.json`: guide sounds made with [blueprint-sound](https://www.npmjs.com/package/blueprint-sound)
+  (Layers Scenes from its player). Hollow Knight Hot Spring uses one: its `"from": "breath"` mappings follow the guide
+  (0 = empty lungs, 1 = full), not SimData's breath. To change it, open the file in the blueprint-sound player,
+  edit, **Save Scene**, and replace the file; keep its loudness close to the other presets (`level` in `PRESETS`).
 - `src/companion.js`: brightness, vibration and Glyph lights that accompany the guide
 - `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `TorchPlugin`, `SmoothLight`)
 - `tools/fetch-videos.sh`: downloads the local video copies

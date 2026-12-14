@@ -28,6 +28,8 @@
 - No foliage / rustling textures (unpleasant) and no breath-noise or detuned "wave" swells (Hollow Knight, 13.12 test).
 - Sounds never arrive all at once: the guide sound fades in at the start, the video's music rises slowly.
 - The default sound (custom video) is a soft wind.
+- A preset can be a blueprint-sound Layers Scene (`scene`, files in `src/sounds/`): its `breath` mappings follow
+  the guide, not SimData. Only made tones / built-in tones (no sound files), no pitch mappings.
 - Keep presets at about the same loudness (K-weighted); adjust `level` when a preset changes.
 
 ## Refuges (`WORLDS` in `src/main.js`)
