@@ -926,6 +926,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const VIDEO_DELAY = 3; // s before the refuge may start to show
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
@@ -963,7 +964,10 @@ function step(now) {
   // while YouTube may still be drawing its play / pause icons
   const intro = smooth(VIDEO_DELAY, VIDEO_DELAY + 2, (now - sessionT0) / 1000);
   const world = smooth(0.1, 0.5, stab) * intro;
-  drawVignette(smooth(0.1, 0.8, stab));
+  // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
+  const open = smooth(0.1, 0.8, stab),
+    fill = b.phase === "in" ? (1 - Math.cos(b.u * Math.PI)) / 2 : (1 + Math.cos(b.u * Math.PI)) / 2;
+  drawVignette(Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)));
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
