@@ -7,7 +7,9 @@
  *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
  *   - "around": the B, C then A strips fill one after the other around the camera on the inhale,
  *     and empty back on the exhale
- * The Glyph lights glide to each level the page sends at a steady pace on the phone
+ * - torch: the flashlight glows up on the inhale and fades on the exhale (Android app, when its
+ *   strength can be set: android/…/TorchPlugin.java)
+ * The Glyph and the flashlight glide to each level the page sends at a steady pace on the phone
  * (android/…/SmoothLight.java), so they stay smooth even when the page's frames are uneven.
  * In the Android app they use native plugins (real screen brightness); in a browser, brightness is
  * simulated with a dark veil (a real light reduction on OLED screens) and vibration uses
@@ -20,20 +22,30 @@ const native = Capacitor.isNativePlatform();
 const Brightness = registerPlugin("Brightness");
 // the app's own plugin (android/…/GlyphPlugin.java): Glyph lights of a Nothing phone, 0..1
 const Glyph = registerPlugin("Glyph");
+// the app's own plugin (android/…/TorchPlugin.java): flashlight strength, 0..1
+const Torch = registerPlugin("Torch");
 const HI = 0.8; // brightness at the top of the inhale, and once calm (native, 0..1)
 const LO = 0.3; // brightness at the end of the exhale, guide fully present
 const VEIL = 0.45; // browser: veil opacity at the end of the exhale, guide fully present
 const MIN_GAP = 80; // ms between two native brightness changes
 const MIN_PRESENCE = 0.3; // no vibration once the guide has mostly faded
-const LIGHT_GAP = 40; // ms between two levels sent to the Glyph (it glides in between)
+const LIGHT_GAP = 40; // ms between two levels sent to the Glyph or the flashlight (they glide in between)
 
 // the Glyph companion is offered in the Android app only
 export const glyphSupported = native;
+// the flashlight companion: Android app, flashlight whose strength can be set
+export const torchSupported = () =>
+  native
+    ? Torch.info()
+        .then((r) => !!r.available)
+        .catch(() => false)
+    : Promise.resolve(false);
+
 let lastLevel = null,
   lastSet = 0,
   lastPhase = null,
   touched = false;
-// sends levels to a light plugin (Glyph): at most one every LIGHT_GAP ms, only when they change
+// sends levels to a light plugin (Glyph, Torch): at most one every LIGHT_GAP ms, only when they change
 function lightSender(plugin) {
   let last = null,
     lastSet = 0,
@@ -56,7 +68,8 @@ function lightSender(plugin) {
     },
   };
 }
-const glyphLight = lightSender(Glyph);
+const glyphLight = lightSender(Glyph),
+  torchLight = lightSender(Torch);
 
 function setLevel(level) {
   const now = performance.now();
@@ -77,6 +90,7 @@ export const Companion = {
   brightness: false,
   vibration: false,
   glyph: "none", // "none" | "strip" | "glow" | "around"
+  torch: false,
   // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
   update(b, presence, veil) {
     const fill =
@@ -91,6 +105,7 @@ export const Companion = {
     // the Glyph follows the breath and fades with the guide as calm settles
     if (native && this.glyph !== "none")
       glyphLight.set(fill * presence, { mode: this.glyph });
+    if (native && this.torch) torchLight.set(fill * presence);
     if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
       if (presence > MIN_PRESENCE) pulse(b.phase);
     lastPhase = b.phase;
@@ -100,7 +115,10 @@ export const Companion = {
     lastPhase = null;
     lastLevel = null;
     if (veil) veil.style.opacity = 0;
-    if (native) glyphLight.off();
+    if (native) {
+      glyphLight.off();
+      torchLight.off();
+    }
     if (native && touched) {
       touched = false;
       Brightness.set({ level: -1 }).catch(() => {});

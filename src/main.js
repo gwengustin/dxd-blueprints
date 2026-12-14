@@ -1,5 +1,5 @@
 import { BreathVoice } from "./ambience.js";
-import { Companion, glyphSupported } from "./companion.js";
+import { Companion, glyphSupported, torchSupported } from "./companion.js";
 import { Capacitor } from "@capacitor/core";
 import "./style.css";
 
@@ -1225,15 +1225,17 @@ $("sound-offset").addEventListener("input", () => {
 for (const [id, key] of [
   ["opt-bright", "brightness"],
   ["opt-vibe", "vibration"],
+  ["opt-torch", "torch"],
 ]) {
   Companion[key] = store.get(key, false);
   $(id).checked = Companion[key];
   $(id).addEventListener("change", () => {
     Companion[key] = $(id).checked;
     store.set(key, Companion[key]);
-    if (key === "brightness" && !Companion[key]) Companion.stop($("dim"));
+    if (key !== "vibration" && !Companion[key]) Companion.stop($("dim"));
   });
 }
+torchSupported().then((ok) => ($("opt-torch-row").hidden = !ok));
 // Glyph (Android app only): one effect at a time, or none
 const GLYPH_MODES = ["none", "strip", "glow", "around"];
 $("opt-glyph").hidden = !glyphSupported;

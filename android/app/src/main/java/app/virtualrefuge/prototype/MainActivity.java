@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         // app's own plugins: must be registered before the bridge starts
         registerPlugin(BrightnessPlugin.class);
         registerPlugin(GlyphPlugin.class);
+        registerPlugin(TorchPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
