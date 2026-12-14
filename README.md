@@ -18,13 +18,16 @@ crisis settles.
 Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen, with the game tiles
 on the left and the YouTube link on the right of the refuge choice.
 
-SimData data used (WebSocket), with a ~2 min simulation as fallback:
+SimData data used (WebSocket), watch data only (no EEG, `calm_index` is ignored), with a ~2 min simulation as fallback.
+The calm score (0 = crisis, 1 = calm) mixes:
 
-- `states.calm_index`: calm level (60 % of the stabilisation)
-- `biometrics.hrv.coherence`: HRV coherence (40 % of the stabilisation)
-- `states.artifact_flag`: ignores the data while there is an artefact (a state must hold 3 s to count)
-- `biometrics.respiration.phase`: inhale / exhale, to measure the person's breathing pace
-- `biometrics.hrv.bpm`, `states.state_name`: shown in the settings panel only
+- `biometrics.hrv.coherence`: HRV coherence, live feedback (35 %)
+- `biometrics.hrv.rmssd` (20 %), `biometrics.hrv.bpm` (15 %): trend, smoothed over ~5 s
+- `biometrics.respiration.phase`: inhale / exhale, to measure the breathing pace and rate (10 %, slower = calmer)
+- `biometrics.eda.tonic` (10 %, drop from the session peak) and `biometrics.eda.phasic` (10 %, fewer sweat bursts = calmer)
+- `states.artifact_flag` (and `biometrics.watch.accel_g` if sent): movement, the data is ignored;
+  the score must hold 10 s without movement to count (it is averaged over those 10 s)
+- `biometrics.watch.skin_temp`, `states.state_name`: shown in the settings panel only
 
 Settings panel (⚙ or the `D` key): biodata source, target durations, guide sound volume and timing,
 **brightness** that follows the breathing, **vibration** at each breath and, in the Android app, the

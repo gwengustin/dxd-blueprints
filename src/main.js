@@ -784,13 +784,19 @@ function connectSimData() {
     try {
       const d = JSON.parse(e.data);
       lastMsg = performance.now();
+      // watch data only (no EEG / calm_index)
+      const b = d.biometrics || {};
       last = {
-        calm: d.states?.calm_index,
-        coh: d.biometrics?.hrv?.coherence,
-        bpm: d.biometrics?.hrv?.bpm,
+        coh: b.hrv?.coherence,
+        rmssd: b.hrv?.rmssd,
+        bpm: b.hrv?.bpm,
+        edaTonic: b.eda?.tonic,
+        edaPhasic: b.eda?.phasic,
+        skinTemp: b.watch?.skin_temp,
+        accel: b.watch?.accel_g,
         artifact: d.states?.artifact_flag,
         state: d.states?.state_name,
-        resp: d.biometrics?.respiration?.phase,
+        resp: b.respiration?.phase,
       };
       trackRespiration(last.resp);
     } catch {}
@@ -809,7 +815,7 @@ let lastMsg = 0;
 const simdataLive = () =>
   ws &&
   !last.closed &&
-  last.calm !== undefined &&
+  last.coh !== undefined &&
   performance.now() - lastMsg < 2000;
 function updateTarget(dt) {
   if (src === "auto" || (src === "simdata" && !simdataLive())) {
@@ -818,22 +824,70 @@ function updateTarget(dt) {
   } else if (src === "manual") {
     target = parseFloat($("stab-slider").value);
   } else if (src === "simdata") {
-    // "validated" data: no artefact, and the state must hold for a few seconds
-    if (last.artifact) {
+    // "validated" data: no movement artefact, and the state must hold ~10 s
+    // (HRV needs several breaths to mean something)
+    if (last.artifact || last.accel > MOVE_G) {
       validFor = 0;
+      stabWin.length = 0;
       return;
     }
     validFor += dt;
-    const raw = 0.6 * norm(last.calm) + 0.4 * norm(last.coh);
-    if (validFor > 3) target = raw;
+    const now = performance.now();
+    stabWin.push({ t: now, v: watchScore(dt) });
+    while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
+      stabWin.shift();
+    if (validFor > STAB_WINDOW)
+      target = stabWin.reduce((a, s) => a + s.v, 0) / stabWin.length;
   }
 }
-const norm = (v) =>
-  v === undefined || v === null
-    ? 0
-    : v > 1.5
-      ? Math.min(1, v / 100)
-      : Math.max(0, Math.min(1, v));
+
+/* Watch-only calm score (0 = crisis, 1 = calm), no EEG.
+   live:  HRV coherence (reacts within a few breaths)
+   trend: RMSSD, heart rate, breathing rate (measured from respiration.phase),
+          tonic EDA (drop from the session peak) and phasic EDA (sweat bursts) */
+const STAB_WINDOW = 10; // s of artefact-free data averaged before the score counts
+const MOVE_G = 0.15; // accelerometer above this (if sent) = movement, like artifact_flag
+const W = { coh: 0.35, rmssd: 0.2, bpm: 0.15, resp: 0.1, edaTonic: 0.1, edaPhasic: 0.1 };
+const stabWin = [];
+const trend = { edaPeak: 0, parts: null };
+const lin = (v, a, b) =>
+  v === undefined || v === null || isNaN(v)
+    ? null
+    : Math.max(0, Math.min(1, (v - a) / (b - a)));
+function watchScore(dt) {
+  const rate = meas.cycle ? 60 / meas.cycle : null;
+  if (last.edaTonic !== undefined)
+    trend.edaPeak = Math.max(trend.edaPeak, last.edaTonic);
+  const parts = {
+    coh: lin(last.coh, 0.1, 0.8),
+    rmssd: lin(last.rmssd, 15, 55), // ms
+    bpm: lin(last.bpm, 115, 75), // lower = calmer
+    resp: lin(rate, 20, 7), // breaths/min, slower = calmer
+    edaTonic: trend.edaPeak
+      ? lin(trend.edaPeak - last.edaTonic, 0, 0.3 * trend.edaPeak)
+      : null,
+    edaPhasic: lin(last.edaPhasic, 1, 0), // fewer sweat bursts = calmer
+  };
+  // trend signals are smoothed (~5 s), coherence stays live
+  const k = Math.min(1, dt / 5);
+  if (!trend.parts) trend.parts = { ...parts };
+  for (const key in parts) {
+    if (key === "coh" || parts[key] === null) continue;
+    trend.parts[key] =
+      trend.parts[key] === null
+        ? parts[key]
+        : trend.parts[key] + (parts[key] - trend.parts[key]) * k;
+  }
+  trend.parts.coh = parts.coh;
+  let sum = 0,
+    wsum = 0;
+  for (const key in W)
+    if (trend.parts[key] !== null && trend.parts[key] !== undefined) {
+      sum += W[key] * trend.parts[key];
+      wsum += W[key];
+    }
+  return wsum ? sum / wsum : 0;
+}
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -922,7 +976,7 @@ function step(now) {
       `\nguide sound ahead by ${((BreathVoice.lead() + soundOffset) * 1000) | 0} ms (audio latency + smoothing ${(BreathVoice.lead() * 1000) | 0} ms, offset ${(soundOffset * 1000) | 0} ms)` +
       `\nbreathing ${userBreath().real ? "measured" : "simulated"} ${(60 / userBreath().cycle).toFixed(1)}/min → guide ${(60 / pacer.cycle).toFixed(1)}/min (${pacer.dIn.toFixed(1)} s / ${pacer.dOut.toFixed(1)} s)` +
       (src === "simdata"
-        ? `\nSimData: ${last.closed ? "disconnected" : last.calm === undefined ? "waiting…" : `calm ${(+last.calm).toFixed(2)} coherence ${(+last.coh).toFixed(2)} ${Math.round(last.bpm)} bpm ${last.state || ""}${last.artifact ? " ARTEFACT" : ""}`}`
+        ? `\nSimData: ${last.closed ? "disconnected" : last.coh === undefined ? "waiting…" : `coherence ${(+last.coh).toFixed(2)}  RMSSD ${Math.round(last.rmssd)} ms  ${Math.round(last.bpm)} bpm  EDA ${(+last.edaTonic).toFixed(1)}/${(+last.edaPhasic).toFixed(2)} µS${last.skinTemp !== undefined ? `  skin ${(+last.skinTemp).toFixed(1)} °C` : ""}  ${last.state || ""}${last.artifact || last.accel > MOVE_G ? " MOVEMENT" : ""}`}`
         : "");
   }
 }
@@ -1024,6 +1078,9 @@ $("start-btn").addEventListener("click", () => {
   calm = 0;
   target = 0;
   validFor = 0;
+  stabWin.length = 0;
+  trend.edaPeak = 0;
+  trend.parts = null;
   musicVol = 0;
   sessionStart = sessionT0 = lastFrame = now;
   resetPacer(now);
