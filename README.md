@@ -17,6 +17,8 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     session with it; holding it changes the video. **Finish** comes back here.
   - A small "+" below adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4.
     The moments are only shown for now.
+- The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
+  settings go under it (beside it in landscape).
 - **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now), then the same circles:
   the big one opens the game's bench (`bench.html`, whose back link comes back here); the small ones are
   shown but not clickable yet.

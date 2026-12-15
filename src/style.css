@@ -632,8 +632,18 @@ button {
   -webkit-touch-callout: none;
   user-select: none;
 }
+/* the big circle is the breathing circle: same size, at the centre of the screen, on every screen
+ * (the guide is min(88 %, 360 px) wide, its circle 230 / 300 of it; --g in landscape) */
+#phone {
+  container-type: size; /* cqw: the phone's width, also in top / bottom offsets */
+  --g: min(88cqw, 360px);
+}
 .big-circle {
-  width: min(78%, 52dvh, 340px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--g) * 230 / 300);
+  transform: translate(-50%, -50%);
 }
 .big-circle .pv,
 .small-circle img {
@@ -760,9 +770,15 @@ button {
 }
 
 /* Create your refuge: excerpt and framing */
-#screen-settings .big-circle {
-  width: min(64%, 42dvh, 280px);
-  margin-bottom: 8px;
+#set-controls {
+  position: absolute;
+  left: calc(24px + var(--sal));
+  right: calc(24px + var(--sar));
+  top: calc(50% + var(--g) * 115 / 300 + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
 }
 .set-row {
   width: 100%;
@@ -972,8 +988,14 @@ button {
     grid-column: 1 / 4;
     grid-row: 6;
   }
-  #screen-breathe {
+  #phone {
     --g: min(100dvh - 40px - var(--sat) - var(--sab), 360px); /* circle size */
+  }
+  /* the settings go beside the circle */
+  #set-controls {
+    left: calc(50% + var(--g) * 115 / 300 + 40px);
+    top: 50%;
+    transform: translateY(-50%);
   }
   #guide {
     width: var(--g);

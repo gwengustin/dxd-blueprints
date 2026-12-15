@@ -76,46 +76,49 @@
           <div class="pv"></div>
           <div class="yt-cover"></div>
         </div>
-        <div class="set-row">
-          <div class="range2">
-            <i class="sel"></i>
+        <!-- under the circle (beside it in landscape): the circle stays where it is on every screen -->
+        <div id="set-controls">
+          <div class="set-row">
+            <div class="range2">
+              <i class="sel"></i>
+              <input
+                id="set-start"
+                type="range"
+                min="0"
+                max="1"
+                step="1"
+                value="0"
+                aria-label="Start"
+              />
+              <input
+                id="set-end"
+                type="range"
+                min="0"
+                max="1"
+                step="1"
+                value="1"
+                aria-label="End"
+              />
+            </div>
+            <div class="times">
+              <span id="set-start-v">0:00</span><span>looped</span
+              ><span id="set-end-v">end</span>
+            </div>
+          </div>
+          <div class="set-row pan">
+            <span aria-hidden="true">←</span>
             <input
-              id="set-start"
+              id="set-x"
               type="range"
               min="0"
               max="1"
-              step="1"
-              value="0"
-              aria-label="Start"
+              step="0.005"
+              aria-label="Horizontal framing"
             />
-            <input
-              id="set-end"
-              type="range"
-              min="0"
-              max="1"
-              step="1"
-              value="1"
-              aria-label="End"
-            />
+            <span aria-hidden="true">→</span>
           </div>
-          <div class="times">
-            <span id="set-start-v">0:00</span><span>looped</span
-            ><span id="set-end-v">end</span>
-          </div>
+          <button id="set-save" class="primary">Save</button>
         </div>
-        <div class="set-row pan">
-          <span aria-hidden="true">←</span>
-          <input
-            id="set-x"
-            type="range"
-            min="0"
-            max="1"
-            step="0.005"
-            aria-label="Horizontal framing"
-          />
-          <span aria-hidden="true">→</span>
-        </div>
-        <button id="set-save" class="primary">Save</button>
       </section>
 
       <!-- Create your refuge: calibration, the refuge in full while the person breathes normally -->

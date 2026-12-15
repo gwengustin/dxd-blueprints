@@ -480,11 +480,13 @@ const localVideo = (w) => (w.custom ? null : `videos/${w.id}.mp4`);
  * a black cover hides the player until it has really been playing for a moment.
  * Buffering keeps the cover as it is, so the seek at the end of a looped excerpt doesn't flash. */
 const COVER_DELAY = 1000; // ms of playback before uncovering (the play bezel lasts ~0.5 s)
-function updateCover(cover, state) {
+// the circles show the middle of the video, where YouTube's pause button stays ~3 s after the start
+const CIRCLE_COVER_DELAY = 3500;
+function updateCover(cover, state, delay = COVER_DELAY) {
   if (!cover) return;
   clearTimeout(cover.timer);
   if (state === PS.PLAYING)
-    cover.timer = setTimeout(() => cover.classList.add("off"), COVER_DELAY);
+    cover.timer = setTimeout(() => cover.classList.add("off"), delay);
   else if (state !== PS.BUFFERING) cover.classList.remove("off");
 }
 function resetCover(cover) {
@@ -1688,7 +1690,7 @@ function circlePlayer(box, v, onReady, fit = fitCircle) {
           onReady?.(p);
         },
         onStateChange: (e) => {
-          updateCover(cover, e.data);
+          updateCover(cover, e.data, CIRCLE_COVER_DELAY);
           if (e.data === PS.ENDED) {
             p.seek(p.v.start || 0);
             e.target.playVideo();
