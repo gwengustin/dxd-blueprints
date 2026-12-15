@@ -10,14 +10,16 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
 - **Create your refuge**: at first only a white circle on black with a soft glowing "+".
   - "+" → _What is your virtual refuge?_ (YouTube link) → **Next** → excerpt (two handles: start and end of
-    the loop) and framing (horizontal, vertical beside the circle, zoom), previewed in the circle with the
-    rest of the video dimmed around it, as on the breathing screen (a loader turns until it shows) → **Save** → **calibration**: the refuge in full
-    with its sound, "Breathe normally, calmly" for 1 min (shorter in the ⚙ settings, for testing; with SimData
-    the resting values are saved, not used yet) → back to the circle.
+    the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
+    previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
+    turns until it shows) → **Save** → **calibration**: the refuge in full with its sound, "Breathe normally,
+    calmly" for 1 min → back to the circle. During the calibration, ⚙ (or the D key) opens the dev settings:
+    calibration length (shorter for testing), biodata source, brightness, vibration… With SimData the resting
+    values are saved (not used yet).
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
     session with it; holding it changes the video. **Finish** comes back here.
-  - A small "+" below adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4.
-    The moments are only shown for now.
+  - A small "+" adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4,
+    in small circles along the arc under the big one (beside it in landscape). They are only shown for now.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
 - **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now), then the same circles:

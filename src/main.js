@@ -378,6 +378,7 @@ let current = "screen-home";
 let show = function (screen) {
   if (screen !== current) onLeave[current]?.();
   current = screen;
+  $("phone").dataset.screen = screen; // style.css: the ⚙ is easier to see over the calibration's video
   document
     .querySelectorAll(".screen")
     .forEach((s) => s.classList.remove("active"));
@@ -1792,6 +1793,7 @@ function renderMoments(m, refuge) {
     if (!info) continue;
     const el = document.createElement("div");
     el.className = "small-circle";
+    el.style.setProperty("--slot", box.children.length); // place on the arc
     const img = document.createElement("img");
     img.alt = "";
     // a frame from the middle of the video; YouTube's own thumbnail if there is none
@@ -1807,6 +1809,7 @@ function renderMoments(m, refuge) {
   if (list.length < MAX_MOMENTS) {
     const add = document.createElement("button");
     add.className = "small-circle add";
+    add.style.setProperty("--slot", box.children.length);
     add.setAttribute("aria-label", "Add a moment");
     add.innerHTML = '<span class="plus"></span>';
     if (m === "game")
@@ -1893,9 +1896,10 @@ let setPv = null,
 function openSettings() {
   show("screen-settings");
   setPv?.destroy();
+  setPv = null;
   const v = playable(draft);
   draft.start = v.start;
-  for (const k of ["x", "y", "z"]) $("set-" + k).value = v[k];
+  applyFrame(v); // within what the video allows
   showExcerpt(0);
   setPv = circlePlayer($("set-circle"), v, waitDuration);
 }
@@ -1950,12 +1954,94 @@ $("set-end").addEventListener("input", () => {
   setPv.seek(Math.max(draft.start, +e.value - 3)); // plays the last seconds before the loop
   paintExcerpt();
 });
-// framing: horizontal, vertical, zoom
-for (const k of ["x", "y", "z"])
-  $("set-" + k).addEventListener("input", () => {
-    draft[k] = setPv.v[k] = +$("set-" + k).value;
+/* Framing by touch: one finger drags the video, two fingers pinch to zoom (the mouse wheel on a computer).
+ * The video follows the finger; the focus point is kept where the video can still move (no dead zone). */
+const ZOOM_MIN = 1,
+  ZOOM_MAX = 3;
+// size of the video on the breathing screen at zoom z, and the circle's centre there
+function sessionVideo(z) {
+  const ph = $("phone"),
+    W = ph.clientWidth,
+    H = ph.clientHeight,
+    vh = Math.max(H, (W * 9) / 16) * z;
+  return { W, H, vw: (vh * 16) / 9, vh, c: circleCenter() };
+}
+function clampFrame(f) {
+  f.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, f.z));
+  const { W, H, vw, vh, c } = sessionVideo(f.z);
+  f.x = Math.min((c.x - W + vw) / vw, Math.max(c.x / vw, f.x));
+  f.y = Math.min((c.y - H + vh) / vh, Math.max(c.y / vh, f.y));
+  return f;
+}
+// v: the draft (or the player's copy of it); both keep the same framing
+function applyFrame(v) {
+  const f = clampFrame({ x: v.x, y: v.y, z: v.z });
+  Object.assign(draft, f);
+  Object.assign(v, f);
+  if (setPv) {
+    Object.assign(setPv.v, f);
     setPv.layout();
+  }
+}
+{
+  const scr = $("screen-settings"),
+    pts = new Map(); // pointers down: id → position
+  let g0 = null; // gesture start: framing, middle of the fingers, distance between them
+  const mid = (p) => ({
+    x: p.reduce((a, q) => a + q.x, 0) / p.length,
+    y: p.reduce((a, q) => a + q.y, 0) / p.length,
   });
+  const dist = (p) =>
+    p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
+  const begin = () => {
+    const p = [...pts.values()];
+    g0 = { f: { x: draft.x, y: draft.y, z: draft.z }, m: mid(p), d: dist(p) };
+  };
+  scr.addEventListener("pointerdown", (e) => {
+    if (!setPv || e.target.closest("#set-controls, #back-btn")) return;
+    try {
+      scr.setPointerCapture(e.pointerId); // keeps following the finger past the screen's edge
+    } catch {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    begin(); // a finger added: the gesture starts again from here
+  });
+  scr.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = [...pts.values()],
+      m = mid(p),
+      f = { ...g0.f };
+    if (p.length > 1 && g0.d) f.z = g0.f.z * (dist(p) / g0.d);
+    f.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, f.z));
+    // the circle on this screen may be smaller than on the breathing screen: finger px → video px there
+    const k =
+        $("set-circle").clientWidth /
+        (($("guide").getBoundingClientRect().width * 2 * ARC.r) / 300),
+      { vw, vh } = sessionVideo(f.z);
+    f.x -= (m.x - g0.m.x) / k / vw;
+    f.y -= (m.y - g0.m.y) / k / vh;
+    applyFrame(f);
+  });
+  const up = (e) => {
+    if (!pts.delete(e.pointerId)) return;
+    if (pts.size) begin(); // one finger left: it goes on moving from where the video is
+  };
+  scr.addEventListener("pointerup", up);
+  scr.addEventListener("pointercancel", up);
+  scr.addEventListener(
+    "wheel",
+    (e) => {
+      if (!setPv) return;
+      e.preventDefault();
+      applyFrame({
+        x: draft.x,
+        y: draft.y,
+        z: draft.z * Math.exp(-e.deltaY * 0.0015),
+      });
+    },
+    { passive: false },
+  );
+}
 $("set-save").addEventListener("click", () => {
   const { url, start, end, x, y, z } = draft;
   if (draft.kind === "refuge") {

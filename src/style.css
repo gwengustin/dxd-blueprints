@@ -344,6 +344,11 @@ button {
   font-size: 18px;
   z-index: 5;
 }
+/* calibration: the refuge is in full, a dark ⚙ would be lost on it */
+#phone[data-screen="screen-calibrate"] #gear {
+  color: #ccc;
+  text-shadow: 0 0 6px #000;
+}
 #mute-btn {
   position: absolute;
   top: calc(13px + var(--sat));
@@ -711,17 +716,27 @@ button {
     border-color: rgba(255, 255, 255, 0.35);
   }
 }
+/* moments: small circles hugging the big one along the arc under it (beside it in landscape);
+ * --slot (0 → 3, left → right) is set in main.js */
 #moments {
   position: absolute;
-  left: calc(24px + var(--sal));
-  right: calc(24px + var(--sar));
-  bottom: calc(32px + var(--sab));
-  display: flex;
-  gap: 12px;
+  inset: 0;
+  pointer-events: none;
+  --rot: 0deg; /* landscape: the arc turns to the right of the circle */
 }
 .small-circle {
-  width: 54px;
+  --d: calc(var(--g) * 230 / 300 * 0.25); /* a quarter of the big circle */
+  --a: calc(128deg - var(--slot) * 25deg + var(--rot));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-width: 1px;
+  pointer-events: auto;
+  transform: rotate(var(--a))
+    translateX(calc(var(--g) * 115 / 300 + 10px + var(--d) / 2))
+    rotate(calc(-1 * var(--a)));
 }
 .small-circle.add {
   cursor: pointer;
@@ -811,30 +826,6 @@ button {
 #refuge-circle.empty .loader {
   display: none;
 }
-/* vertical framing: a horizontal slider turned a quarter, right of the circle */
-#set-v {
-  position: absolute;
-  left: calc(50% + var(--g) * 115 / 300 + 26px);
-  top: 50%;
-  width: 0;
-  height: calc(var(--g) * 230 / 300);
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  color: #888;
-}
-#set-v span {
-  font-size: 14px;
-  line-height: 1;
-}
-#set-v input {
-  position: absolute;
-  top: 50%;
-  width: calc(var(--g) * 230 / 300 - 56px);
-  transform: translate(0, -50%) rotate(90deg); /* min (top of the video) at the top */
-}
 #set-controls {
   position: absolute;
   left: calc(24px + var(--sal));
@@ -859,15 +850,6 @@ button {
 .times span:nth-child(2) {
   color: #555;
 }
-.pan {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #888;
-}
-.pan input {
-  flex: 1;
-}
 /* two handles on one line: start and end of the looped excerpt */
 .range2 {
   position: relative;
@@ -886,9 +868,7 @@ button {
 .range2 .sel {
   background: #fff;
 }
-.range2 input,
-.pan input,
-#set-v input {
+.range2 input {
   appearance: none;
   -webkit-appearance: none;
   background: none;
@@ -901,19 +881,7 @@ button {
   width: 100%;
   pointer-events: none; /* only the handles catch the finger */
 }
-.pan input::-webkit-slider-runnable-track,
-#set-v input::-webkit-slider-runnable-track {
-  height: 1px;
-  background: #444;
-}
-.pan input::-moz-range-track,
-#set-v input::-moz-range-track {
-  height: 1px;
-  background: #444;
-}
-.range2 input::-webkit-slider-thumb,
-.pan input::-webkit-slider-thumb,
-#set-v input::-webkit-slider-thumb {
+.range2 input::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
   width: 16px;
@@ -923,13 +891,7 @@ button {
   border: none;
   cursor: pointer;
 }
-.pan input::-webkit-slider-thumb,
-#set-v input::-webkit-slider-thumb {
-  margin-top: -7.5px; /* centred on the 1 px track */
-}
-.range2 input::-moz-range-thumb,
-.pan input::-moz-range-thumb,
-#set-v input::-moz-range-thumb {
+.range2 input::-moz-range-thumb {
   pointer-events: auto;
   width: 16px;
   height: 16px;
@@ -943,6 +905,18 @@ button {
 }
 .range2 input:disabled::-moz-range-thumb {
   background: #444;
+}
+/* the settings screen: one finger moves the video, two zoom it (main.js) */
+#screen-settings {
+  touch-action: none;
+  cursor: grab;
+}
+#set-controls {
+  cursor: default;
+}
+#set-hint {
+  font-size: 12px;
+  color: #777;
 }
 #set-save {
   margin-top: 10px;
@@ -1063,8 +1037,11 @@ button {
     --g: min(100dvh - 40px - var(--sat) - var(--sab), 360px); /* circle size */
   }
   /* the settings go beside the circle */
+  #moments {
+    --rot: -90deg;
+  }
   #set-controls {
-    left: calc(50% + var(--g) * 115 / 300 + 64px);
+    left: calc(50% + var(--g) * 115 / 300 + 40px);
     top: 50%;
     transform: translateY(-50%);
   }

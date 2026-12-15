@@ -80,19 +80,6 @@
           <span class="ring" aria-hidden="true"></span>
           <span class="loader" aria-hidden="true"></span>
         </div>
-        <!-- vertical framing, beside the circle: up shows the top of the video -->
-        <div id="set-v">
-          <span aria-hidden="true">↑</span>
-          <input
-            id="set-y"
-            type="range"
-            min="0"
-            max="1"
-            step="0.005"
-            aria-label="Vertical framing"
-          />
-          <span aria-hidden="true">↓</span>
-        </div>
         <!-- under the circle (beside it in landscape): the circle stays where it is on every screen -->
         <div id="set-controls">
           <div class="set-row">
@@ -122,30 +109,9 @@
               ><span id="set-end-v">end</span>
             </div>
           </div>
-          <div class="set-row pan">
-            <span aria-hidden="true">←</span>
-            <input
-              id="set-x"
-              type="range"
-              min="0"
-              max="1"
-              step="0.005"
-              aria-label="Horizontal framing"
-            />
-            <span aria-hidden="true">→</span>
-          </div>
-          <div class="set-row pan">
-            <span aria-hidden="true">−</span>
-            <input
-              id="set-z"
-              type="range"
-              min="1"
-              max="3"
-              step="0.05"
-              aria-label="Zoom"
-            />
-            <span aria-hidden="true">+</span>
-          </div>
+          <p class="sub" id="set-hint">
+            Drag the video to move it, pinch to zoom
+          </p>
           <button id="set-save" class="primary">Save</button>
         </div>
       </section>
