@@ -1622,14 +1622,17 @@ function savedRefuge() {
   const url = store.get("yt." + MINE.id, "");
   if (!url) return null;
   const sg = store.get("seg." + MINE.id, {});
+  const f = framing(MINE);
   return {
     url,
     start: sg.start ?? null,
     end: sg.end ?? null,
-    x: framing(MINE).x,
+    x: f.x,
+    y: f.y,
+    z: f.z,
   };
 }
-// what a player needs: { id, start, end, x }
+// what a player needs: { id, start, end } and the framing { x, y, z }
 function playable(s) {
   const info = s && parseYouTube(s.url);
   return (
@@ -1637,10 +1640,16 @@ function playable(s) {
       id: info.id,
       start: s.start ?? info.start,
       end: s.end,
-      x: s.x ?? 0.5,
+      ...frameOf(s),
     }
   );
 }
+// framing of a refuge or moment: focus point (x, y) and zoom, the custom video's defaults if not set
+const frameOf = (s) => ({
+  x: s.x ?? 0.5,
+  y: s.y ?? 0.5,
+  z: s.z ?? MINE.zoom,
+});
 const moments = () => store.get("moments." + MINE.id, []);
 
 /* A looped excerpt of a YouTube video framed in a box (circles, calibration), muted: the caller may unmute it */
@@ -1652,7 +1661,7 @@ function circlePlayer(box, v, onReady, fit = fitCircle) {
   const p = { v, player: null, ready: false };
   p.layout = () => {
     const ifr = pv.querySelector("iframe");
-    if (ifr) fit(box, ifr, { x: p.v.x, y: 0.5, z: MINE.zoom });
+    if (ifr) fit(box, ifr, frameOf(p.v));
   };
   p.seek = (t) => p.ready && p.player.seekTo(t, true);
   p.destroy = () => {
@@ -1793,9 +1802,7 @@ function renderMoments(m, refuge) {
     img.src = `https://i.ytimg.com/vi/${info.id}/mq2.jpg`;
     el.appendChild(img);
     box.appendChild(el);
-    requestAnimationFrame(() =>
-      fitCircle(el, img, { x: mo.x ?? 0.5, y: 0.5, z: MINE.zoom }),
-    );
+    requestAnimationFrame(() => fitCircle(el, img, frameOf(mo)));
   }
   if (list.length < MAX_MOMENTS) {
     const add = document.createElement("button");
@@ -1853,7 +1860,7 @@ function openDefine(kind, index) {
     url: cur?.url || "",
     start: cur?.start ?? null,
     end: cur?.end ?? null,
-    x: cur?.x ?? 0.5,
+    ...frameOf(cur || {}),
   };
   $("define-q").textContent =
     kind === "refuge"
@@ -1888,7 +1895,7 @@ function openSettings() {
   setPv?.destroy();
   const v = playable(draft);
   draft.start = v.start;
-  $("set-x").value = v.x;
+  for (const k of ["x", "y", "z"]) $("set-" + k).value = v[k];
   showExcerpt(0);
   setPv = circlePlayer($("set-circle"), v, waitDuration);
 }
@@ -1943,20 +1950,22 @@ $("set-end").addEventListener("input", () => {
   setPv.seek(Math.max(draft.start, +e.value - 3)); // plays the last seconds before the loop
   paintExcerpt();
 });
-$("set-x").addEventListener("input", () => {
-  draft.x = setPv.v.x = +$("set-x").value;
-  setPv.layout();
-});
+// framing: horizontal, vertical, zoom
+for (const k of ["x", "y", "z"])
+  $("set-" + k).addEventListener("input", () => {
+    draft[k] = setPv.v[k] = +$("set-" + k).value;
+    setPv.layout();
+  });
 $("set-save").addEventListener("click", () => {
-  const { url, start, end, x } = draft;
+  const { url, start, end, x, y, z } = draft;
   if (draft.kind === "refuge") {
     store.set("yt." + MINE.id, url);
     store.set("seg." + MINE.id, end == null ? { start } : { start, end });
-    store.set("frame." + MINE.id, { x });
+    store.set("frame." + MINE.id, { x, y, z });
     openCalibration();
   } else {
     const list = moments();
-    list[draft.index] = { url, start, end, x };
+    list[draft.index] = { url, start, end, x, y, z };
     store.set("moments." + MINE.id, list.slice(0, MAX_MOMENTS));
     openRefugeHome("create");
   }

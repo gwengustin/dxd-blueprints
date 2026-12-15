@@ -10,7 +10,8 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
 - **Create your refuge**: at first only a white circle on black with a soft glowing "+".
   - "+" → _What is your virtual refuge?_ (YouTube link) → **Next** → excerpt (two handles: start and end of
-    the loop) and horizontal framing, previewed in the circle → **Save** → **calibration**: the refuge in full
+    the loop) and framing (horizontal, vertical beside the circle, zoom), previewed in the circle with the
+    rest of the video dimmed around it, as on the breathing screen (a loader turns until it shows) → **Save** → **calibration**: the refuge in full
     with its sound, "Breathe normally, calmly" for 1 min (shorter in the ⚙ settings, for testing; with SimData
     the resting values are saved, not used yet) → back to the circle.
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing

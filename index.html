@@ -51,6 +51,7 @@
           <div class="pv"></div>
           <div class="yt-cover"></div>
           <span class="plus" aria-hidden="true"></span>
+          <span class="loader" aria-hidden="true"></span>
         </div>
         <div id="moments"></div>
       </section>
@@ -72,9 +73,25 @@
 
       <!-- Create your refuge: looped excerpt and horizontal framing of that video -->
       <section id="screen-settings" class="screen">
+        <!-- the whole video shows through around the circle, as it will be on the breathing screen -->
         <div id="set-circle" class="big-circle">
           <div class="pv"></div>
           <div class="yt-cover"></div>
+          <span class="ring" aria-hidden="true"></span>
+          <span class="loader" aria-hidden="true"></span>
+        </div>
+        <!-- vertical framing, beside the circle: up shows the top of the video -->
+        <div id="set-v">
+          <span aria-hidden="true">↑</span>
+          <input
+            id="set-y"
+            type="range"
+            min="0"
+            max="1"
+            step="0.005"
+            aria-label="Vertical framing"
+          />
+          <span aria-hidden="true">↓</span>
         </div>
         <!-- under the circle (beside it in landscape): the circle stays where it is on every screen -->
         <div id="set-controls">
@@ -116,6 +133,18 @@
               aria-label="Horizontal framing"
             />
             <span aria-hidden="true">→</span>
+          </div>
+          <div class="set-row pan">
+            <span aria-hidden="true">−</span>
+            <input
+              id="set-z"
+              type="range"
+              min="1"
+              max="3"
+              step="0.05"
+              aria-label="Zoom"
+            />
+            <span aria-hidden="true">+</span>
           </div>
           <button id="set-save" class="primary">Save</button>
         </div>

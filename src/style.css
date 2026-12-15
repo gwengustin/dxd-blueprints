@@ -770,6 +770,71 @@ button {
 }
 
 /* Create your refuge: excerpt and framing */
+/* the whole video shows through around the circle, dimmed: the ring draws the edge and the veil */
+#set-circle {
+  overflow: visible;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+#set-circle .yt-cover {
+  inset: -200vmax; /* black over the whole screen while the video loads */
+}
+#set-circle .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  pointer-events: none;
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.18),
+    0 0 0 200vmax rgba(5, 5, 5, 0.7);
+}
+/* loader: a thin ring turning slowly in the circle until the video shows (then it can be framed) */
+.loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-right-color: transparent;
+  animation: spin 1.4s linear infinite;
+  display: none;
+  pointer-events: none;
+}
+.yt-cover:not(.off) ~ .loader {
+  display: block;
+}
+#refuge-circle.empty .loader {
+  display: none;
+}
+/* vertical framing: a horizontal slider turned a quarter, right of the circle */
+#set-v {
+  position: absolute;
+  left: calc(50% + var(--g) * 115 / 300 + 26px);
+  top: 50%;
+  width: 0;
+  height: calc(var(--g) * 230 / 300);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: #888;
+}
+#set-v span {
+  font-size: 14px;
+  line-height: 1;
+}
+#set-v input {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--g) * 230 / 300 - 56px);
+  transform: translate(0, -50%) rotate(90deg); /* min (top of the video) at the top */
+}
 #set-controls {
   position: absolute;
   left: calc(24px + var(--sal));
@@ -822,7 +887,8 @@ button {
   background: #fff;
 }
 .range2 input,
-.pan input {
+.pan input,
+#set-v input {
   appearance: none;
   -webkit-appearance: none;
   background: none;
@@ -835,16 +901,19 @@ button {
   width: 100%;
   pointer-events: none; /* only the handles catch the finger */
 }
-.pan input::-webkit-slider-runnable-track {
+.pan input::-webkit-slider-runnable-track,
+#set-v input::-webkit-slider-runnable-track {
   height: 1px;
   background: #444;
 }
-.pan input::-moz-range-track {
+.pan input::-moz-range-track,
+#set-v input::-moz-range-track {
   height: 1px;
   background: #444;
 }
 .range2 input::-webkit-slider-thumb,
-.pan input::-webkit-slider-thumb {
+.pan input::-webkit-slider-thumb,
+#set-v input::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
   width: 16px;
@@ -854,11 +923,13 @@ button {
   border: none;
   cursor: pointer;
 }
-.pan input::-webkit-slider-thumb {
+.pan input::-webkit-slider-thumb,
+#set-v input::-webkit-slider-thumb {
   margin-top: -7.5px; /* centred on the 1 px track */
 }
 .range2 input::-moz-range-thumb,
-.pan input::-moz-range-thumb {
+.pan input::-moz-range-thumb,
+#set-v input::-moz-range-thumb {
   pointer-events: auto;
   width: 16px;
   height: 16px;
@@ -993,7 +1064,7 @@ button {
   }
   /* the settings go beside the circle */
   #set-controls {
-    left: calc(50% + var(--g) * 115 / 300 + 40px);
+    left: calc(50% + var(--g) * 115 / 300 + 64px);
     top: 50%;
     transform: translateY(-50%);
   }
