@@ -1,0 +1,78 @@
+/* Settings panel (src/settings.js), the same on every page. --sat… (safe areas) come from the page's own CSS. */
+#debug {
+  position: absolute;
+  top: calc(44px + var(--sat, 0px));
+  max-height: calc(100% - 56px - var(--sat, 0px) - var(--sab, 0px));
+  overflow-y: auto;
+  touch-action: pan-y;
+  right: calc(12px + var(--sar, 0px));
+  left: calc(12px + var(--sal, 0px));
+  max-width: 420px;
+  margin-left: auto;
+  z-index: 7;
+  font:
+    12px system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #ccc;
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid #222;
+  padding: 12px;
+  border-radius: 10px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  user-select: auto;
+}
+#debug.show {
+  display: flex;
+}
+#debug label,
+#debug .row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#debug .group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#debug [hidden] {
+  display: none;
+}
+#debug input[type="range"] {
+  flex: 1;
+}
+#debug label:has(input:disabled) {
+  opacity: 0.45;
+}
+#ws-url {
+  background: #000;
+  color: #ccc;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 5px;
+  font-size: 12px;
+}
+#readout {
+  font:
+    11px/1.4 ui-monospace,
+    monospace;
+  color: #7c7;
+  white-space: pre-wrap;
+}
+/* SimData state, next to its option */
+#sim-state {
+  margin-left: 2px;
+  color: #666;
+}
+#sim-state.on {
+  color: #4c4;
+}
+#sim-state.ko {
+  color: #e9a23b;
+}

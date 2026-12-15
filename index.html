@@ -43,11 +43,6 @@
       <section id="screen-games" class="screen">
         <h1>Your game</h1>
         <div id="games"></div>
-        <!-- Hollow Knight: the bench page's place -->
-        <div id="bench-place">
-          <span>Hollow Knight place</span>
-          <div id="bench-place-btns" role="radiogroup"></div>
-        </div>
       </section>
 
       <!-- Create your refuge / In game: the refuge in the big circle, the moments in the small ones -->
@@ -167,101 +162,8 @@
         <div id="dim"></div>
         <div id="fade-black"></div>
       </section>
-      <!-- settings (⚙ or D key): breathing and calibration screens -->
+      <!-- settings (⚙ or D key, src/settings.js): breathing and calibration screens -->
       <button id="gear" title="Settings (D key)">⚙</button>
-      <div id="debug">
-        <div class="row"><b>Biodata source</b></div>
-        <label
-          ><input
-            id="src-simdata"
-            type="radio"
-            name="src"
-            value="simdata"
-            checked />
-          SimData <span id="sim-state"></span
-        ></label>
-        <label
-          ><input type="radio" name="src" value="auto" /> Simulation (SimData
-          panic scenario)</label
-        >
-        <label
-          ><input type="radio" name="src" value="manual" /> Manual slider</label
-        >
-        <input id="ws-url" value="ws://localhost:8081" />
-        <!-- simulation: whole length, each phase keeps its share -->
-        <div class="row">
-          Simulation length
-          <input
-            id="sim-len"
-            type="range"
-            min="1"
-            max="8"
-            step="0.5"
-            value="4"
-          />
-          <span id="sim-len-v"></span>
-        </div>
-        <!-- only in manual mode -->
-        <div class="row" id="calm-row">
-          Calm
-          <input
-            id="stab-slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value="0"
-          />
-        </div>
-        <!-- calibration of "Create your refuge": 1 min, shorter for testing -->
-        <div class="row">
-          Calibration
-          <input
-            id="cal-len"
-            type="range"
-            min="5"
-            max="60"
-            step="5"
-            value="60"
-          />
-          <span id="cal-len-v"></span>
-        </div>
-        <div class="row"><b>With the guide</b></div>
-        <label
-          ><input type="checkbox" id="opt-bright" /> Brightness follows the
-          breathing</label
-        >
-        <label
-          ><input type="checkbox" id="opt-vibe" /> Vibration at each
-          breath</label
-        >
-        <!-- Android app, flashlight whose strength can be set -->
-        <label id="opt-torch-row" hidden
-          ><input type="checkbox" id="opt-torch" /> Flashlight glows with the
-          breathing</label
-        >
-        <!-- Glyph lights of a Nothing phone (Android app only): one effect at a time -->
-        <div id="opt-glyph" class="group">
-          <div class="row">Glyph lights (Nothing phone)</div>
-          <label
-            ><input type="radio" name="glyph" value="none" checked /> No
-            Glyph</label
-          >
-          <label
-            ><input type="radio" name="glyph" value="strip" /> The C strip fills
-            with the breathing</label
-          >
-          <label
-            ><input type="radio" name="glyph" value="glow" /> Every light glows
-            with the breathing</label
-          >
-          <label
-            ><input type="radio" name="glyph" value="around" /> The strips fill
-            one after the other, around the camera</label
-          >
-        </div>
-        <pre id="readout"></pre>
-      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -96,47 +96,6 @@ body.sitting .pad {
   cursor: pointer;
   z-index: 6;
 }
-/* settings panel (⚙ or the D key): guide companions and the place's light */
-#settings {
-  position: fixed;
-  top: calc(var(--sat) + 44px);
-  right: 12px;
-  width: min(340px, calc(100% - 24px));
-  max-height: calc(100% - 56px - var(--sat) - var(--sab));
-  overflow-y: auto;
-  z-index: 6;
-  display: none;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border: 1px solid #222;
-  border-radius: 10px;
-  background: rgba(10, 10, 10, 0.92);
-  color: #ccc;
-  font: 12px system-ui, sans-serif;
-  touch-action: pan-y;
-  user-select: auto;
-}
-#settings.show {
-  display: flex;
-}
-#settings label,
-#settings .row,
-#settings .group {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-#settings .group {
-  flex-direction: column;
-  align-items: stretch;
-}
-#settings [hidden] {
-  display: none;
-}
-#settings input[type="range"] {
-  flex: 1;
-}
 /* brightness companion in a browser: veil over the scene (opacity set by companion.js) */
 #dim {
   position: fixed;

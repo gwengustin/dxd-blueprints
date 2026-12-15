@@ -1,12 +1,18 @@
 /* Bench refuge (MVP): walk to a bench, sit down, breathe.
  * - Touch: hold ◀ / ▶ to walk, "Sit down" appears near the bench. Keyboard: ← → and ↓ / Space.
- * - Seated: a 4 s in / 6 s out guide (6 breaths/min). Each completed breath lights the place a little
- *   more and lets the music rise; this progress never goes back down (positive feedback only).
- * - A place = parallax layers + music + where the bench and the ground are (PLACES below).
+ * - Seated: a 4 s in / 6 s out guide (6 breaths/min) with its guide sound. The place lights up and the music
+ *   rises with the same biodata as the refuges' screen (SimData, the simulation or the manual slider,
+ *   src/biodata.js); this progress never goes back down (positive feedback only).
+ * - Settings (⚙ or the D key): the same panel as the refuges' screen (src/settings.js).
+ * - A place = parallax layers + music + where the bench and the ground are (PLACES below), chosen on the game
+ *   choice (index.html#game) and passed as ?place=…
  * The images and the music are the person's local files in public/bench/ (git-ignored, see README).
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
-import { Companion, glyphSupported, torchSupported } from "./companion.js";
+import { BreathVoice } from "./ambience.js";
+import { Bio, smooth } from "./biodata.js";
+import { Companion } from "./companion.js";
+import { Settings, mountSettings } from "./settings.js";
 
 const HS = "bench/places/hot-spring/";
 // dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
@@ -29,7 +35,7 @@ function ceiling(from, to, step, depth, hMin, hMax, alpha, seed) {
   }
   return out;
 }
-const VERSION = "v22"; // shown on screen, to check that the browser runs the latest file
+const VERSION = "v23"; // shown on screen, to check that the browser runs the latest file
 document.getElementById("version").textContent = VERSION;
 
 const PLACES = [
@@ -37,6 +43,8 @@ const PLACES = [
     // the local Hot Spring video as background, a few foreground pieces on top
     id: "hot-spring",
     name: "Hot Spring",
+    game: "hks", // its tile on the game choice (the back link goes there)
+    sound: "spring", // guide sound (src/ambience.js)
     width: 2.4,
     ground: 0.87, // the video's own ground / water line
     benchX: 0.85, // on the right bank
@@ -64,6 +72,8 @@ const PLACES = [
   {
     id: "cave",
     name: "Cave",
+    game: "hk",
+    sound: "cave",
     // parallax layers, far → near: image under public/ + depth (0 = fixed, 1 = moves with the ground).
     // Empty = generated cave layers.
     layers: [],
@@ -84,22 +94,10 @@ const SPRITES = {
 
 const IN_S = 4,
   OUT_S = 6; // guide: 6 breaths/min, exhale longer than inhale
-// settings saved like the refuges' (localStorage keys start with "breather.")
-const store = {
-  get(k, d) {
-    try {
-      const v = localStorage.getItem("breather." + k);
-      return v === null ? d : JSON.parse(v);
-    } catch {
-      return d;
-    }
-  },
-  set(k, v) {
-    localStorage.setItem("breather." + k, JSON.stringify(v));
-  },
-};
-let CYCLES_TO_FULL = store.get("bench.cycles", 8); // breaths until the place is fully lit (settings)
-let DARK = store.get("bench.dark", 0.35); // darkness of the place before the first breath (settings)
+const DARK = 0.35; // darkness of the place before calm starts to come back (a little less on each inhale)
+const MUSIC_RISE = 0.05; // per s: the music never rises faster (no sudden entry), as on the refuges' screen
+const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
+const FADE_OUT = 1.5; // s: the guide sound fades out when getting up
 const HERO_H = 0.17; // character height × screen height
 const SPEED = 0.38; // walking speed, screen heights per second
 const SIT_RANGE = 0.22; // how close to the bench (screen heights) "Sit down" appears
@@ -134,8 +132,8 @@ const JUMP_S = 0.6, JUMP_H = 0.16; // hop out of the water: duration (s), height
 let input = 0, // -1 left, 1 right
   sitting = false,
   sitStart = 0,
-  cycles = 0,
-  glow = 0, // 0 → 1, only rises
+  glow = 0, // light of the place, 0 → 1, only rises
+  musicLvl = 0, // 0 → 1, only rises
   started = false;
 const music = new Audio();
 music.loop = true;
@@ -212,6 +210,7 @@ const nearSpot = () => restSpots().find((r) => Math.abs(hero.x - r.x) < SIT_RANG
 const nearBench = () => !!nearSpot();
 let restAt = null; // "bench" | "water" while resting
 
+let voiceOff = null;
 function toggleSit() {
   if (!sitting && !nearBench()) return;
   sitting = !sitting;
@@ -222,10 +221,15 @@ function toggleSit() {
     restAt = spot.id;
     hero.x = spot.x;
     sitStart = performance.now();
-    cycles = 0;
+    Bio.start(sitStart); // a session: biodata from now on
+    clearTimeout(voiceOff);
+    BreathVoice.start(place.sound);
   } else {
     $("cue").style.opacity = 0;
+    Bio.stop();
     Companion.stop($("dim"));
+    BreathVoice.fadeOut(FADE_OUT);
+    voiceOff = setTimeout(() => BreathVoice.stop(), FADE_OUT * 1000);
   }
 }
 
@@ -243,53 +247,10 @@ function start() {
 window.addEventListener("pointerdown", start);
 window.addEventListener("keydown", start);
 
-/* ---------- settings (⚙ or the D key) ---------- */
-const toggleSettings = () => $("settings").classList.toggle("show");
-$("gear").addEventListener("click", toggleSettings);
-window.addEventListener("keydown", (e) => {
-  if (e.key === "d" && e.target.tagName !== "INPUT") toggleSettings();
-});
-// companions of the guide: same options and saved choices as the refuges' screen
-for (const [id, key] of [
-  ["opt-bright", "brightness"],
-  ["opt-vibe", "vibration"],
-  ["opt-torch", "torch"],
-]) {
-  Companion[key] = store.get(key, false);
-  $(id).checked = Companion[key];
-  $(id).addEventListener("change", () => {
-    Companion[key] = $(id).checked;
-    store.set(key, Companion[key]);
-    if (key !== "vibration" && !Companion[key]) Companion.stop($("dim"));
-  });
-}
-torchSupported().then((ok) => ($("opt-torch-row").hidden = !ok));
-$("opt-glyph").hidden = !glyphSupported;
-Companion.glyph = store.get("glyphMode", "none");
-const glyphInput = document.querySelector(`input[name=glyph][value=${Companion.glyph}]`);
-if (glyphInput) glyphInput.checked = true;
-document.querySelectorAll("input[name=glyph]").forEach((r) =>
-  r.addEventListener("change", () => {
-    Companion.glyph = r.value;
-    store.set("glyphMode", r.value);
-    if (r.value === "none") Companion.stop($("dim"));
-  }),
-);
-// light of the place
-for (const [id, key, get, set, fmt] of [
-  ["dark", "bench.dark", () => DARK, (v) => (DARK = v), (v) => Math.round(v * 100) + " %"],
-  ["cycles", "bench.cycles", () => CYCLES_TO_FULL, (v) => (CYCLES_TO_FULL = v), (v) => String(v)],
-]) {
-  const input = $(id),
-    show = () => ($(id + "-v").textContent = fmt(get()));
-  input.value = get();
-  show();
-  input.addEventListener("input", () => {
-    set(+input.value);
-    store.set(key, +input.value);
-    show();
-  });
-}
+/* ---------- settings (⚙ or the D key, src/settings.js) ---------- */
+mountSettings({ parent: document.body, gear: $("gear"), veil: $("dim") });
+Settings.onSound((st) => BreathVoice.setVolume(st.muted ? 0 : st.guideVolume));
+Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
 /* ---------- breathing ---------- */
 // returns lungs 0 (empty) → 1 (full) and the phase, for the current time while seated
@@ -299,7 +260,6 @@ function breath(now) {
   const c = IN_S + OUT_S,
     k = Math.floor(t / c),
     u = t - k * c;
-  if (k > cycles) cycles = k;
   const r = IN_S / c; // share of the circle for the inhale (shorter arc)
   // u: progress in the phase (0 → 1), for the guide's companions
   if (u < IN_S) {
@@ -324,13 +284,10 @@ function arcPath(a, b) {
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
   $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
 }
-const smooth = (a, b, x) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-function drawGuide(b, show) {
+// opacity: the guide's presence (it steps back as calm comes back)
+function drawGuide(b, opacity) {
   const g = $("guide");
-  g.style.opacity = show && b.phase ? 1 - glow * 0.6 : 0; // steps back as the place lights up
+  g.style.opacity = b.phase ? opacity : 0;
   if (!b.phase) return;
   const phi = 2 * Math.PI * b.s,
     [x, y] = arcPt(phi),
@@ -508,18 +465,30 @@ function frame(now) {
 
   // breathe
   const b = sitting ? breath(now) : { lungs: 0, phase: null, s: 0 };
-  drawGuide(b, sitting);
+  let guideFade = 0;
   if (sitting) {
-    glow = Math.max(glow, Math.min(1, cycles / CYCLES_TO_FULL));
+    // same rules as the refuges' screen: the light and the music follow progress (never back down);
+    // if calm drops, only the guide (circle, text, sound, companions) comes back
+    Bio.step(dt);
+    glow = Math.max(glow, smooth(0.1, 0.8, Bio.stab));
+    musicLvl = Math.max(musicLvl, Math.min(smooth(0.05, 0.9, Bio.stab), musicLvl + MUSIC_RISE * dt));
+    guideFade = 1 - 0.85 * smooth(0.35, 1, Bio.calm);
     const cue = $("cue");
     if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (bench.css)
-    cue.style.opacity = b.phase ? 1 - glow * 0.6 : 0; // the guide steps back as the place lights up
-    // brightness, vibration, flashlight, Glyph: part of the guide, they step back with it
-    if (b.phase) Companion.update(b, 1 - glow * 0.6, $("dim"));
+    cue.style.opacity = b.phase ? guideFade * (1 - smooth(0.5, 0.9, Bio.stab)) : 0;
+    if (b.phase) {
+      const ahead = breath(now + BreathVoice.lead() * 1000); // computed ahead to be heard in sync
+      if (ahead.phase) BreathVoice.update(ahead, guideFade * (1 - MUSIC_DUCK * musicLvl));
+      Companion.update(b, guideFade, $("dim")); // brightness, vibration, flashlight, Glyph
+    }
+    const pct = (x) => Math.round(x * 100) + " %";
+    Settings.readout(Bio.readout() + `\nLight ${pct(glow)}  ·  music ${pct(musicLvl)}  ·  guide ${pct(guideFade)}`);
   }
-  // music (or the video's own sound) rises with calm and never goes back down
-  const snd = place.music ? music : place.video?.sound ? bgVideo : null;
-  if (started && snd) snd.volume += (0.25 + 0.55 * glow - snd.volume) * Math.min(1, dt);
+  drawGuide(b, guideFade * (1 - smooth(0.85, 0.95, Bio.calm)));
+  // music (or the video's own sound): soft while walking, rises with progress
+  const snd = place.music ? music : place.video?.sound ? bgVideo : null,
+    vol = Settings.muted ? 0 : Settings.musicVolume * (0.25 + 0.55 * musicLvl);
+  if (started && snd) snd.volume += (vol - snd.volume) * Math.min(1, dt);
 
   // camera centred on the hero
   const unit = H,
@@ -622,7 +591,7 @@ function frame(now) {
   // while resting it follows the guide itself
   const clock = sitting ? b.lungs : ambientLungs(now);
   amb += (clock - amb) * Math.min(1, dt / 1.2);
-  // darkness (35 % by default) lifts as calm is gained, a little more on each inhale; none once fully lit
+  // darkness lifts as calm is gained, a little more on each inhale; none once fully lit
   ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK - 0.12 * amb) * (1 - glow))})`;
   ctx.fillRect(0, 0, W, H);
 
@@ -640,5 +609,6 @@ function frame(now) {
   // the place chosen on the game choice (index.html#game), Hot Spring otherwise
   const wanted = new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
+  $("back").href = "./index.html#game/" + place.game;
   requestAnimationFrame(frame);
 })();

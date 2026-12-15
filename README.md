@@ -13,8 +13,7 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
     turns until it shows) → **Save** → **calibration**: the refuge in full with its sound, "Breathe normally,
-    calmly" for 1 min → back to the circle. During the calibration, ⚙ (or the D key) opens the dev settings:
-    calibration length (shorter for testing), biodata source, brightness, vibration… With SimData the resting
+    calmly" for 1 min (shorter in the settings, for testing) → back to the circle. With SimData the resting
     values are saved (not used yet).
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
     session with it; holding it changes the video. **Finish** comes back here.
@@ -22,10 +21,10 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     in small circles along the arc under the big one (beside it in landscape). They are only shown for now.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
-- **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now) and Hollow Knight's
-  place (Hot Spring or Cave), then the same circles:
-  the big one opens the game's bench (`bench.html`, whose back link comes back here); the small ones are
-  shown but not clickable yet.
+- **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead
+  somewhere for now), then the same circles: the big one opens the game's bench (`bench.html?place=…`, whose
+  back link comes back here); the small ones are shown but not clickable yet.
+- Hot Spring comes first on both tile pages (v1 and In game).
 
 ## How it works (v1)
 
@@ -44,7 +43,8 @@ on the left and the YouTube link on the right of the refuge choice.
 
 ## Rules (data in → feedback out)
 
-All values are constants in `src/main.js`.
+The same everywhere (breathing screen and bench page): all values are constants in `src/biodata.js`, except
+the feedback levels (`src/main.js`, same rules in `src/bench.js`).
 
 ### Input data (SimData WebSocket, watch only)
 
@@ -115,12 +115,19 @@ the same rules as SimData:
 
 ### Fixed in code
 
-- Guide sound volume 0.6 (`GUIDE_VOLUME`), timing offset 0 ms on top of the automatic latency compensation (`SOUND_OFFSET`)
+- Guide sound timing offset 0 ms on top of the automatic latency compensation (`SOUND_OFFSET`)
 - Game refuge framing: `focus` and `zoom` in `WORLDS` (only the YouTube link keeps the framing set on the choice screen)
 
-Settings panel (⚙ or the `D` key): biodata source, simulation length, **brightness** that follows the
-breathing, **vibration** at each breath and, in the Android app, the **flashlight** and the **Glyph** lights
-of a Nothing phone following the breathing (all off by default).
+### Settings panel
+
+⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
+calibration and on the bench page), choices saved:
+
+- Biodata source (SimData, simulation, manual slider), SimData address, simulation length, calibration length
+- Sound: **sound off** (also the speaker button of the breathing screen), **guide sound** volume (60 % by
+  default), **music** volume (the refuge's music or video sound at its fullest, 100 % by default)
+- With the guide: **brightness** that follows the breathing, **vibration** at each breath and, in the Android
+  app, the **flashlight** and the **Glyph** lights of a Nothing phone following the breathing (all off by default)
 
 Below it, the live values and their goal: source (and simulation phase), breathing rate → 6 /min, coherence
 → 0.4 (glow) / 0.7 (refuge fully open), heart rate → 75 bpm, RMSSD → 55 ms, sweat drop → −30 %, calm score
@@ -136,16 +143,17 @@ Their sound is brought to the same loudness (-23 LUFS): the original videos diff
 ## Bench refuge (prototype, `bench.html`)
 
 A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
-↓ or Space), then breathe with a 4 s in / 6 s out guide. Each breath lights the place a little more and lets
-the music rise; this never goes back down. A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
+↓ or Space), then breathe with a 4 s in / 6 s out guide and its guide sound (`cave` / `spring` presets).
+The place lights up and the music rises with the same biodata and rules as the breathing screen (SimData, the
+simulation or the manual slider); this never goes back down, and if calm drops only the guide comes back.
+A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
 
-- The place (Hot Spring or Cave) is chosen on the game choice (`#game`, under the tiles) and passed as
-  `bench.html?place=…`; the game's circle previews it.
+- The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `bench.html?place=…`.
 - The guide circle is the same as on the other screens (size and centre of the screen).
-- Darkness: a veil of 35 % before the first breath (a little less on each inhale), gone after 8 breaths.
-- Settings (⚙ or the `D` key): the guide's companions (brightness, vibration, flashlight, Glyph, shared with
-  the refuges' screen), darkness at the start and breaths to full light.
+- Light: a veil of 35 % before calm comes back (a little less on each inhale), gone once fully lit
+  (progress 0.1 → 0.8). Music: rises with progress 0.05 → 0.9, at most 5 %/s.
+- Settings: the same panel as everywhere (see above).
 
 The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
 sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them
@@ -208,8 +216,11 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 
 ## Files
 
-- `index.html`: the two screens (refuge choice, breathing)
-- `src/main.js`: refuges, breathing guide, SimData, framing
+- `index.html`: the screens (three tracks, refuge choice, Create your refuge, game choice, breathing)
+- `src/main.js`: refuges, the three tracks, breathing guide, framing
+- `src/biodata.js`: SimData, simulation and calm score, shared with the bench page
+- `src/settings.js`, `src/settings.css`: the settings panel, shared with the bench page
+- `src/store.js`: saved settings (localStorage)
 - `src/ambience.js`: generated guide sounds, one preset per refuge
 - `src/sounds/*.scene.json`: guide sounds made with [blueprint-sound](https://www.npmjs.com/package/blueprint-sound)
   (Layers Scenes from its player). Hollow Knight Hot Spring uses one: its `"from": "breath"` mappings follow the guide
