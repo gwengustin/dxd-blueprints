@@ -91,7 +91,7 @@ body.sitting .pad {
   right: 16px;
   background: transparent;
   border: none;
-  font: inherit;
+  font-family: inherit; /* not the font shorthand: it would reset the shared 0.9rem size */
   color: #aaa;
 }
 #start {
