@@ -10,13 +10,123 @@
   </head>
   <body>
     <div id="phone">
-      <!-- 1. Refuge choice -->
-      <section id="screen-choose" class="screen active">
+      <!-- back arrow of every screen but the landing and the breathing (target set in main.js) -->
+      <button id="back-btn" aria-label="Back" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12H5M11 6l-6 6 6 6" />
+        </svg>
+      </button>
+
+      <!-- 0. Landing: the three tracks -->
+      <section id="screen-home" class="screen active">
+        <h1>Virtual refuge</h1>
+        <nav id="tracks">
+          <button data-go="v1"><b>v1</b><span>Prefilled videos</span></button>
+          <button data-go="create">
+            <b>Create your refuge</b><span>Your own YouTube videos</span>
+          </button>
+          <button data-go="game">
+            <b>In game</b><span>Breathe inside the game</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- 1. v1: refuge choice -->
+      <section id="screen-choose" class="screen">
         <h1>Your refuge</h1>
         <div id="worlds"></div>
         <button id="start-btn" class="primary">Breathe</button>
         <p id="sim-check" class="sub"></p>
-        <a href="./bench.html" class="sub">Try the bench refuge (prototype)</a>
+      </section>
+
+      <!-- In game: game choice (only Hollow Knight leads somewhere for now) -->
+      <section id="screen-games" class="screen">
+        <h1>Your game</h1>
+        <div id="games"></div>
+      </section>
+
+      <!-- Create your refuge / In game: the refuge in the big circle, the moments in the small ones -->
+      <section id="screen-refuge" class="screen">
+        <div id="refuge-circle" class="big-circle" role="button" tabindex="0">
+          <div class="pv"></div>
+          <div class="yt-cover"></div>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <div id="moments"></div>
+      </section>
+
+      <!-- Create your refuge: the link of a video -->
+      <section id="screen-define" class="screen">
+        <p id="define-q" class="question"></p>
+        <label class="field"
+          >Link
+          <input
+            id="define-url"
+            inputmode="url"
+            autocomplete="off"
+            placeholder="https://www.youtube.com/watch?v=…"
+        /></label>
+        <p id="define-err" class="sub"></p>
+        <button id="define-next" class="primary">Next</button>
+      </section>
+
+      <!-- Create your refuge: looped excerpt and horizontal framing of that video -->
+      <section id="screen-settings" class="screen">
+        <div id="set-circle" class="big-circle">
+          <div class="pv"></div>
+          <div class="yt-cover"></div>
+        </div>
+        <div class="set-row">
+          <div class="range2">
+            <i class="sel"></i>
+            <input
+              id="set-start"
+              type="range"
+              min="0"
+              max="1"
+              step="1"
+              value="0"
+              aria-label="Start"
+            />
+            <input
+              id="set-end"
+              type="range"
+              min="0"
+              max="1"
+              step="1"
+              value="1"
+              aria-label="End"
+            />
+          </div>
+          <div class="times">
+            <span id="set-start-v">0:00</span><span>looped</span
+            ><span id="set-end-v">end</span>
+          </div>
+        </div>
+        <div class="set-row pan">
+          <span aria-hidden="true">←</span>
+          <input
+            id="set-x"
+            type="range"
+            min="0"
+            max="1"
+            step="0.005"
+            aria-label="Horizontal framing"
+          />
+          <span aria-hidden="true">→</span>
+        </div>
+        <button id="set-save" class="primary">Save</button>
+      </section>
+
+      <!-- Create your refuge: calibration, the refuge in full while the person breathes normally -->
+      <section id="screen-calibrate" class="screen">
+        <div class="pv"></div>
+        <div class="yt-cover"></div>
+        <div id="cal-text">
+          <p>Breathe normally, calmly</p>
+          <div id="cal-bar"><i></i></div>
+        </div>
+        <div id="cal-black"></div>
       </section>
 
       <!-- 2. Breathing -->
@@ -51,91 +161,104 @@
             <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
           </svg>
         </button>
-        <button id="gear" title="Settings (D key)">⚙</button>
-        <div id="debug">
-          <div class="row"><b>Biodata source</b></div>
-          <label
-            ><input
-              id="src-simdata"
-              type="radio"
-              name="src"
-              value="simdata"
-              checked />
-            SimData <span id="sim-state"></span
-          ></label>
-          <label
-            ><input type="radio" name="src" value="auto" /> Simulation (SimData
-            panic scenario)</label
-          >
-          <label
-            ><input type="radio" name="src" value="manual" /> Manual
-            slider</label
-          >
-          <input id="ws-url" value="ws://localhost:8081" />
-          <!-- simulation: whole length, each phase keeps its share -->
-          <div class="row">
-            Simulation length
-            <input
-              id="sim-len"
-              type="range"
-              min="1"
-              max="8"
-              step="0.5"
-              value="4"
-            />
-            <span id="sim-len-v"></span>
-          </div>
-          <!-- only in manual mode -->
-          <div class="row" id="calm-row">
-            Calm
-            <input
-              id="stab-slider"
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value="0"
-            />
-          </div>
-          <div class="row"><b>With the guide</b></div>
-          <label
-            ><input type="checkbox" id="opt-bright" /> Brightness follows the
-            breathing</label
-          >
-          <label
-            ><input type="checkbox" id="opt-vibe" /> Vibration at each
-            breath</label
-          >
-          <!-- Android app, flashlight whose strength can be set -->
-          <label id="opt-torch-row" hidden
-            ><input type="checkbox" id="opt-torch" /> Flashlight glows with the
-            breathing</label
-          >
-          <!-- Glyph lights of a Nothing phone (Android app only): one effect at a time -->
-          <div id="opt-glyph" class="group">
-            <div class="row">Glyph lights (Nothing phone)</div>
-            <label
-              ><input type="radio" name="glyph" value="none" checked /> No
-              Glyph</label
-            >
-            <label
-              ><input type="radio" name="glyph" value="strip" /> The C strip
-              fills with the breathing</label
-            >
-            <label
-              ><input type="radio" name="glyph" value="glow" /> Every light
-              glows with the breathing</label
-            >
-            <label
-              ><input type="radio" name="glyph" value="around" /> The strips
-              fill one after the other, around the camera</label
-            >
-          </div>
-          <pre id="readout"></pre>
-        </div>
         <div id="dim"></div>
         <div id="fade-black"></div>
       </section>
+      <!-- settings (⚙ or D key): breathing and calibration screens -->
+      <button id="gear" title="Settings (D key)">⚙</button>
+      <div id="debug">
+        <div class="row"><b>Biodata source</b></div>
+        <label
+          ><input
+            id="src-simdata"
+            type="radio"
+            name="src"
+            value="simdata"
+            checked />
+          SimData <span id="sim-state"></span
+        ></label>
+        <label
+          ><input type="radio" name="src" value="auto" /> Simulation (SimData
+          panic scenario)</label
+        >
+        <label
+          ><input type="radio" name="src" value="manual" /> Manual slider</label
+        >
+        <input id="ws-url" value="ws://localhost:8081" />
+        <!-- simulation: whole length, each phase keeps its share -->
+        <div class="row">
+          Simulation length
+          <input
+            id="sim-len"
+            type="range"
+            min="1"
+            max="8"
+            step="0.5"
+            value="4"
+          />
+          <span id="sim-len-v"></span>
+        </div>
+        <!-- only in manual mode -->
+        <div class="row" id="calm-row">
+          Calm
+          <input
+            id="stab-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0"
+          />
+        </div>
+        <!-- calibration of "Create your refuge": 1 min, shorter for testing -->
+        <div class="row">
+          Calibration
+          <input
+            id="cal-len"
+            type="range"
+            min="5"
+            max="60"
+            step="5"
+            value="60"
+          />
+          <span id="cal-len-v"></span>
+        </div>
+        <div class="row"><b>With the guide</b></div>
+        <label
+          ><input type="checkbox" id="opt-bright" /> Brightness follows the
+          breathing</label
+        >
+        <label
+          ><input type="checkbox" id="opt-vibe" /> Vibration at each
+          breath</label
+        >
+        <!-- Android app, flashlight whose strength can be set -->
+        <label id="opt-torch-row" hidden
+          ><input type="checkbox" id="opt-torch" /> Flashlight glows with the
+          breathing</label
+        >
+        <!-- Glyph lights of a Nothing phone (Android app only): one effect at a time -->
+        <div id="opt-glyph" class="group">
+          <div class="row">Glyph lights (Nothing phone)</div>
+          <label
+            ><input type="radio" name="glyph" value="none" checked /> No
+            Glyph</label
+          >
+          <label
+            ><input type="radio" name="glyph" value="strip" /> The C strip fills
+            with the breathing</label
+          >
+          <label
+            ><input type="radio" name="glyph" value="glow" /> Every light glows
+            with the breathing</label
+          >
+          <label
+            ><input type="radio" name="glyph" value="around" /> The strips fill
+            one after the other, around the camera</label
+          >
+        </div>
+        <pre id="readout"></pre>
+      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

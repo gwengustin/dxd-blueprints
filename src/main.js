@@ -130,9 +130,21 @@ const WORLDS = [
     zoom: 1.1,
     sound: "wind",
   },
+  // "Create your refuge": the video of the big circle (stored like the YouTube link: yt.mine, seg.mine,
+  // frame.mine); not one of the v1 tiles
+  {
+    id: "mine",
+    name: "Your refuge",
+    custom: true,
+    hidden: true,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1.1,
+    sound: "wind",
+  },
 ];
-const CUSTOM = WORLDS.find((w) => w.custom);
-if (!WORLDS.some((w) => w.id === store.get("world"))) store.set("world", "hk");
+const CUSTOM = WORLDS.find((w) => w.id === "yt");
+if (!WORLDS.some((w) => w.id === store.get("world") && !w.hidden))
+  store.set("world", "hk");
 // v2: Hollow Knight fully zoomed out → forget a previously saved framing
 if (store.get("v", 1) < 2) {
   localStorage.removeItem("breather.frame.hk");
@@ -238,6 +250,7 @@ function renderWorlds() {
     preview = null;
   }
   for (const w of WORLDS) {
+    if (w.hidden) continue;
     const el = document.createElement("div");
     el.className =
       "world " +
@@ -358,12 +371,24 @@ function customEditor(w) {
   return ed;
 }
 
+/* Screens: each one may clean up when it is left (players of its previews) and has its back arrow's target */
+const onLeave = {},
+  backTo = {};
+let current = "screen-home";
 let show = function (screen) {
+  if (screen !== current) onLeave[current]?.();
+  current = screen;
   document
     .querySelectorAll(".screen")
     .forEach((s) => s.classList.remove("active"));
   $(screen).classList.add("active");
+  $("back-btn").hidden = !backTo[screen];
+  // settings (⚙ / D): only while breathing or calibrating
+  const gear = screen === "screen-breathe" || screen === "screen-calibrate";
+  $("gear").hidden = !gear;
+  if (!gear) $("debug").classList.remove("show");
 };
+$("back-btn").addEventListener("click", () => backTo[current]?.());
 
 /* ---------- YouTube ---------- */
 function parseYouTube(s) {
@@ -617,6 +642,7 @@ function drawVignette(edges) {
 }
 window.addEventListener("resize", () => {
   layoutWorld();
+  previews.forEach((p) => p.layout());
   if (!running) {
     layoutTiles();
     layoutPreview();
@@ -1184,7 +1210,10 @@ function ytInfoFor(w) {
 let ytKey = null,
   startFallback = null;
 const START_WAIT_MAX = 10000; // ms: if the video never buffers (autoplay blocked, slow network), never lock the person out
+let startLoading = false;
 function setStartLoading(on) {
+  startLoading = on;
+  $("refuge-circle").classList.toggle("loading", on && worldId === "mine");
   const b = $("start-btn");
   b.classList.toggle("loading", on);
   b.disabled = on;
@@ -1234,13 +1263,17 @@ function playWorldVideo(fromGesture = true) {
   if (ytSeg.start) ytPlayer.seekTo(ytSeg.start, true);
   ytPlayer.playVideo();
 }
-// "Breathe": straight into the exercise
-$("start-btn").addEventListener("click", () => {
+// "Breathe" (v1) or the big circle (Create your refuge): straight into the exercise;
+// from: where "Finish" goes back to
+let origin = "v1";
+$("start-btn").addEventListener("click", () => startSession("v1"));
+function startSession(from) {
   const w = currentWorld();
   if (!ytInfoFor(w)) {
     alertField();
     return;
   }
+  if (startLoading) return; // its video is still buffering (10 s at most)
   preloadWorld();
   if (preview) {
     try {
@@ -1276,7 +1309,8 @@ $("start-btn").addEventListener("click", () => {
   running = true;
   requestAnimationFrame(frame);
   playWorldVideo();
-});
+  origin = from;
+}
 // "Finish": the screen fades to black with the music and the guide sound, then back to the refuge choice
 const FADE_OUT = 1.5; // s
 let finishing = false;
@@ -1298,8 +1332,11 @@ $("stop-btn").addEventListener("click", () => {
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
     BreathVoice.stop();
     Companion.stop($("dim"));
-    show("screen-choose");
-    renderWorlds();
+    if (origin === "create") openRefugeHome("create");
+    else {
+      show("screen-choose");
+      renderWorlds();
+    }
     black.style.transition = "none";
     black.style.opacity = 0;
     finishing = false;
@@ -1309,6 +1346,7 @@ $("stop-btn").addEventListener("click", () => {
 /* ---------- Settings ---------- */
 // opening the settings re-checks SimData
 const toggleDebug = () => {
+  if ($("gear").hidden) return; // only while breathing or calibrating
   if ($("debug").classList.toggle("show")) probeSimData();
 };
 $("gear").addEventListener("click", toggleDebug);
@@ -1463,6 +1501,561 @@ $("mute-btn").addEventListener("click", () => {
 });
 applyVolume();
 
-renderWorlds();
+/* ---------- Three tracks: v1 (prefilled videos), Create your refuge, In game ---------- */
+const MINE = WORLDS.find((w) => w.id === "mine");
+const MAX_MOMENTS = 4; // small circles under the refuge
+const HOLD_MS = 700; // holding the refuge's circle changes its video
+let mode = null; // what the refuge home shows: "create" or "game"
+const previews = new Set(); // circle and calibration players, laid out again on resize
+
+// In game: the v0 games, Hollow Knight once (its circle shows the Hot Spring, the bench page's place,
+// framed on the knight: circle); only Hollow Knight leads somewhere for now
+const GAMES = WORLDS.filter((w) => !w.custom && w.id !== "hks").map((w) => ({
+  id: w.id,
+  name: w.name,
+  tile: w,
+  preview: w.id === "hk" ? WORLDS.find((x) => x.id === "hks") : w,
+  href: w.id === "hk" ? "./bench.html" : null,
+  circle: w.id === "hk" ? { x: 0.575, y: 0.7, z: 2.4 } : framing(w),
+}));
+let gameId = null;
+
+// "v1", "create", "game" or "game/<id>"; anything else: the landing
+function route(r) {
+  const [top, id] = r.split("/");
+  if (top === "game" && GAMES.some((g) => g.id === id && g.href))
+    return openRefugeHome("game", id);
+  const open = {
+    v1: openV1,
+    create: () => openRefugeHome("create"),
+    game: openGames,
+  }[top];
+  (open || openLanding)();
+}
+// the address follows the track, so that a reload (or the bench page's back link) comes back to it
+function setRoute(r) {
+  history.replaceState(
+    null,
+    "",
+    r ? "#" + r : location.pathname + location.search,
+  );
+}
+function openLanding() {
+  setRoute("");
+  show("screen-home");
+}
+document
+  .querySelectorAll("#tracks button")
+  .forEach((b) => b.addEventListener("click", () => route(b.dataset.go)));
+
+// the 16:9 picture el covers box, its focus point f at the centre (same framing as the breathing screen)
+function fitImage(box, el, f) {
+  const W = box.clientWidth,
+    H = box.clientHeight;
+  Object.assign(el.style, px(frameRect(W, H, W / 2, H / 2, f)));
+}
+/* The round box shows exactly what the breathing screen's circle will show, scaled down: the video is then much
+ * larger than the box, so YouTube's title and logo stay outside it */
+function fitCircle(box, el, f) {
+  const ph = $("phone"),
+    c = circleCenter(),
+    d = ($("guide").getBoundingClientRect().width * 2 * ARC.r) / 300, // circle diameter on that screen
+    r = frameRect(ph.clientWidth, ph.clientHeight, c.x, c.y, f),
+    k = box.clientWidth / d;
+  Object.assign(
+    el.style,
+    px({
+      width: r.width * k,
+      height: r.height * k,
+      left: (r.left - c.x + d / 2) * k,
+      top: (r.top - c.y + d / 2) * k,
+    }),
+  );
+}
+
+/* v1: the refuge choice */
+function openV1() {
+  setRoute("v1");
+  worldId = store.get("world", "hk");
+  show("screen-choose");
+  renderWorlds();
+  preloadWorld();
+}
+backTo["screen-choose"] = openLanding;
+onLeave["screen-choose"] = () => {
+  if (preview) {
+    try {
+      preview.destroy();
+    } catch {}
+    preview = null;
+  }
+};
+
+/* In game: game choice */
+function openGames() {
+  setRoute("game");
+  show("screen-games");
+  const box = $("games");
+  box.innerHTML = "";
+  for (const g of GAMES) {
+    const el = document.createElement("button");
+    el.className = "world tile" + (g.href ? "" : " soon");
+    el.disabled = !g.href;
+    el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${g.tile.video}/${g.tile.thumb}.jpg"><span class="name">${g.name}</span>`;
+    el.addEventListener("click", () => openRefugeHome("game", g.id));
+    box.appendChild(el);
+  }
+  requestAnimationFrame(() =>
+    box
+      .querySelectorAll(".tile")
+      .forEach((el, i) =>
+        fitImage(el, el.querySelector("img"), framing(GAMES[i].tile)),
+      ),
+  );
+}
+backTo["screen-games"] = openLanding;
+
+/* Create your refuge: the saved refuge (big circle) and moments (small circles) */
+function savedRefuge() {
+  const url = store.get("yt." + MINE.id, "");
+  if (!url) return null;
+  const sg = store.get("seg." + MINE.id, {});
+  return {
+    url,
+    start: sg.start ?? null,
+    end: sg.end ?? null,
+    x: framing(MINE).x,
+  };
+}
+// what a player needs: { id, start, end, x }
+function playable(s) {
+  const info = s && parseYouTube(s.url);
+  return (
+    info && {
+      id: info.id,
+      start: s.start ?? info.start,
+      end: s.end,
+      x: s.x ?? 0.5,
+    }
+  );
+}
+const moments = () => store.get("moments." + MINE.id, []);
+
+/* A looped excerpt of a YouTube video framed in a box (circles, calibration), muted: the caller may unmute it */
+function circlePlayer(box, v, onReady, fit = fitCircle) {
+  const pv = box.querySelector(".pv"),
+    cover = box.querySelector(".yt-cover");
+  pv.innerHTML = "<div></div>";
+  resetCover(cover);
+  const p = { v, player: null, ready: false };
+  p.layout = () => {
+    const ifr = pv.querySelector("iframe");
+    if (ifr) fit(box, ifr, { x: p.v.x, y: 0.5, z: MINE.zoom });
+  };
+  p.seek = (t) => p.ready && p.player.seekTo(t, true);
+  p.destroy = () => {
+    previews.delete(p);
+    clearInterval(p.timer);
+    try {
+      p.player?.destroy();
+    } catch {}
+    pv.innerHTML = "";
+    resetCover(cover);
+  };
+  previews.add(p);
+  loadYtApi().then(() => {
+    if (!previews.has(p)) return; // left meanwhile
+    p.player = new YT.Player(pv.firstChild, {
+      videoId: v.id,
+      playerVars: {
+        autoplay: 1,
+        mute: 1,
+        controls: 0,
+        disablekb: 1,
+        modestbranding: 1,
+        rel: 0,
+        playsinline: 1,
+        start: Math.floor(v.start || 0),
+        iv_load_policy: 3,
+        fs: 0,
+      },
+      events: {
+        onReady: (e) => {
+          p.ready = true;
+          e.target.mute();
+          e.target.playVideo();
+          p.layout();
+          onReady?.(p);
+        },
+        onStateChange: (e) => {
+          updateCover(cover, e.data);
+          if (e.data === PS.ENDED) {
+            p.seek(p.v.start || 0);
+            e.target.playVideo();
+          }
+        },
+      },
+    });
+  });
+  // end of the excerpt: back to its start
+  p.timer = setInterval(() => {
+    if (p.ready && p.v.end != null && p.player.getCurrentTime() >= p.v.end)
+      p.seek(p.v.start || 0);
+  }, 250);
+  return p;
+}
+// In game: the game's local video in the circle (its YouTube frame while it loads, or if the file is missing)
+function videoPreview(box, w, f) {
+  const pv = box.querySelector(".pv"),
+    cover = box.querySelector(".yt-cover");
+  cover.classList.add("off");
+  pv.innerHTML = "<video muted loop autoplay playsinline></video>";
+  const el = pv.firstChild;
+  el.poster = `https://i.ytimg.com/vi/${w.video}/${w.thumb}.jpg`;
+  el.src = localVideo(w);
+  el.muted = true;
+  el.play().catch(() => {});
+  const p = {
+    layout: () => fitImage(box, el, f),
+    destroy: () => {
+      previews.delete(p);
+      el.pause();
+      el.removeAttribute("src");
+      el.load();
+      pv.innerHTML = "";
+      resetCover(cover);
+    },
+  };
+  previews.add(p);
+  requestAnimationFrame(p.layout);
+  return p;
+}
+
+/* Refuge home: the refuge in the big circle, the moments in the small ones below.
+ * Create: empty circle with a "+" → link, excerpt, framing, calibration; then the circle starts a session
+ * (hold it to change the video) and up to 4 moments can be added. In game: the circle opens the game. */
+let homePv = null;
+function openRefugeHome(m, game) {
+  mode = m;
+  if (m === "game") gameId = game;
+  setRoute(m === "game" ? "game/" + game : "create");
+  show("screen-refuge");
+  homePv?.destroy();
+  homePv = null;
+  const circle = $("refuge-circle"),
+    refuge = m === "create" ? playable(savedRefuge()) : null;
+  circle.classList.toggle("empty", m === "create" && !refuge);
+  circle.setAttribute(
+    "aria-label",
+    m === "game"
+      ? "Play"
+      : refuge
+        ? "Breathe (hold to change)"
+        : "Add your refuge",
+  );
+  if (m === "game") {
+    const g = GAMES.find((x) => x.id === game);
+    homePv = videoPreview(circle, g.preview, g.circle);
+  } else if (refuge) {
+    homePv = circlePlayer(circle, refuge);
+    worldId = MINE.id;
+    preloadWorld(); // the session's video buffers meanwhile
+  }
+  setStartLoading(startLoading);
+  renderMoments(m, refuge);
+}
+onLeave["screen-refuge"] = () => {
+  homePv?.destroy();
+  homePv = null;
+};
+backTo["screen-refuge"] = () => (mode === "game" ? openGames() : openLanding());
+
+function renderMoments(m, refuge) {
+  const box = $("moments");
+  box.innerHTML = "";
+  if (m === "create" && !refuge) return; // moments come once the refuge is set
+  const list = m === "create" ? moments() : [];
+  // defined moments: shown only for now (not clickable)
+  for (const mo of list) {
+    const info = parseYouTube(mo.url);
+    if (!info) continue;
+    const el = document.createElement("div");
+    el.className = "small-circle";
+    const img = document.createElement("img");
+    img.alt = "";
+    // a frame from the middle of the video; YouTube's own thumbnail if there is none
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = `https://i.ytimg.com/vi/${info.id}/mqdefault.jpg`;
+    };
+    img.src = `https://i.ytimg.com/vi/${info.id}/mq2.jpg`;
+    el.appendChild(img);
+    box.appendChild(el);
+    requestAnimationFrame(() =>
+      fitCircle(el, img, { x: mo.x ?? 0.5, y: 0.5, z: MINE.zoom }),
+    );
+  }
+  if (list.length < MAX_MOMENTS) {
+    const add = document.createElement("button");
+    add.className = "small-circle add";
+    add.setAttribute("aria-label", "Add a moment");
+    add.innerHTML = '<span class="plus"></span>';
+    if (m === "game")
+      add.disabled = true; // in game: shown, not clickable yet
+    else add.addEventListener("click", () => openDefine("moment", list.length));
+    box.appendChild(add);
+  }
+}
+
+// big circle: a tap opens (game), starts a session or adds the refuge; holding it changes the refuge
+{
+  const circle = $("refuge-circle");
+  let hold = null,
+    held = false;
+  circle.addEventListener("pointerdown", () => {
+    held = false;
+    clearTimeout(hold);
+    if (mode === "create" && savedRefuge())
+      hold = setTimeout(() => {
+        held = true;
+        openDefine("refuge");
+      }, HOLD_MS);
+  });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"])
+    circle.addEventListener(ev, () => clearTimeout(hold));
+  circle.addEventListener("contextmenu", (e) => e.preventDefault());
+  circle.addEventListener("click", () => {
+    if (held) return;
+    if (mode === "game") {
+      location.href = GAMES.find((g) => g.id === gameId).href;
+      return;
+    }
+    if (savedRefuge()) startSession("create");
+    else openDefine("refuge");
+  });
+  circle.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      circle.click();
+    }
+  });
+}
+
+/* Link of a video (refuge or moment) */
+let draft = null; // { kind: "refuge" | "moment", index, url, start, end, x }, saved on "Save"
+function openDefine(kind, index) {
+  const cur = kind === "refuge" ? savedRefuge() : moments()[index];
+  draft = {
+    kind,
+    index,
+    url: cur?.url || "",
+    start: cur?.start ?? null,
+    end: cur?.end ?? null,
+    x: cur?.x ?? 0.5,
+  };
+  $("define-q").textContent =
+    kind === "refuge"
+      ? "What is your virtual refuge?"
+      : "Which part took your breath away?";
+  $("define-url").value = draft.url;
+  $("define-err").textContent = "";
+  show("screen-define");
+}
+backTo["screen-define"] = () => openRefugeHome("create");
+$("define-next").addEventListener("click", () => {
+  const url = $("define-url").value.trim(),
+    info = parseYouTube(url);
+  if (!info) {
+    $("define-err").textContent = "Paste a YouTube link";
+    return;
+  }
+  // another video: its excerpt starts over (at the link's ?t= if there is one)
+  if (url !== draft.url)
+    Object.assign(draft, { url, start: info.start, end: null });
+  openSettings();
+});
+$("define-url").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("define-next").click();
+});
+
+/* Excerpt (two handles on the video's length) and horizontal framing, previewed in the circle */
+let setPv = null,
+  duration = 0; // s, 0 while unknown
+function openSettings() {
+  show("screen-settings");
+  setPv?.destroy();
+  const v = playable(draft);
+  draft.start = v.start;
+  $("set-x").value = v.x;
+  showExcerpt(0);
+  setPv = circlePlayer($("set-circle"), v, waitDuration);
+}
+onLeave["screen-settings"] = () => {
+  setPv?.destroy();
+  setPv = null;
+};
+backTo["screen-settings"] = () => show("screen-define");
+// YouTube only knows the length once the video has loaded
+function waitDuration(p, tries = 0) {
+  const d = p.player.getDuration?.() || 0;
+  if (d > 0) showExcerpt(d);
+  else if (tries < 40 && previews.has(p))
+    setTimeout(() => waitDuration(p, tries + 1), 250);
+}
+function showExcerpt(d) {
+  duration = Math.floor(d);
+  const s = $("set-start"),
+    e = $("set-end");
+  s.disabled = e.disabled = !duration;
+  if (duration) {
+    s.max = e.max = duration;
+    s.value = Math.min(draft.start || 0, duration - 1);
+    e.value = draft.end ?? duration;
+  }
+  paintExcerpt();
+}
+function paintExcerpt() {
+  const s = duration ? +$("set-start").value : draft.start || 0,
+    e = duration ? +$("set-end").value : draft.end,
+    d = duration || 1;
+  $("set-start-v").textContent = fmtTime(s);
+  $("set-end-v").textContent =
+    e == null || (duration && e >= duration) ? "end" : fmtTime(e);
+  const sel = document.querySelector(".range2 .sel");
+  sel.style.left = duration ? (s / d) * 100 + "%" : "0";
+  sel.style.right = duration ? 100 - (e / d) * 100 + "%" : "0";
+}
+$("set-start").addEventListener("input", () => {
+  const s = $("set-start"),
+    e = $("set-end");
+  if (+s.value > +e.value - 1) s.value = +e.value - 1;
+  draft.start = setPv.v.start = +s.value;
+  setPv.seek(draft.start);
+  paintExcerpt();
+});
+$("set-end").addEventListener("input", () => {
+  const s = $("set-start"),
+    e = $("set-end");
+  if (+e.value < +s.value + 1) e.value = +s.value + 1;
+  draft.end = setPv.v.end = +e.value >= duration ? null : +e.value;
+  setPv.seek(Math.max(draft.start, +e.value - 3)); // plays the last seconds before the loop
+  paintExcerpt();
+});
+$("set-x").addEventListener("input", () => {
+  draft.x = setPv.v.x = +$("set-x").value;
+  setPv.layout();
+});
+$("set-save").addEventListener("click", () => {
+  const { url, start, end, x } = draft;
+  if (draft.kind === "refuge") {
+    store.set("yt." + MINE.id, url);
+    store.set("seg." + MINE.id, end == null ? { start } : { start, end });
+    store.set("frame." + MINE.id, { x });
+    openCalibration();
+  } else {
+    const list = moments();
+    list[draft.index] = { url, start, end, x };
+    store.set("moments." + MINE.id, list.slice(0, MAX_MOMENTS));
+    openRefugeHome("create");
+  }
+});
+
+/* Calibration: the refuge in full with its sound while the person breathes normally (1 min, shorter in the
+ * settings for testing), then back to the refuge home. With SimData, the resting values are saved. */
+const CAL_VOL = 50, // video sound during the calibration (%)…
+  CAL_RISE = 6; // …reached slowly, in s
+const calLen = () => store.get("calibS", 60);
+let cal = null;
+function openCalibration() {
+  show("screen-calibrate");
+  const black = $("cal-black");
+  black.style.transition = "none";
+  black.style.opacity = 0;
+  $("cal-bar").firstElementChild.style.width = "0";
+  if (src === "simdata" && (!ws || last.closed)) connectSimData();
+  const c = { t0: performance.now(), samples: [], ending: false };
+  c.p = circlePlayer(
+    $("screen-calibrate"),
+    playable(savedRefuge()),
+    (p) => {
+      p.player.unMute();
+      p.player.setVolume(0);
+    },
+    fitImage,
+  ); // in full, like the breathing screen
+  c.timer = setInterval(() => calTick(c), 200);
+  cal = c;
+}
+function calTick(c) {
+  const t = (performance.now() - c.t0) / 1000,
+    k = Math.min(1, t / calLen());
+  $("cal-bar").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
+  if (c.p.ready && !c.ending)
+    c.p.player.setVolume(
+      muted ? 0 : Math.round(CAL_VOL * Math.min(1, t / CAL_RISE)),
+    );
+  if (simdataLive())
+    c.samples.push({
+      bpm: last.bpm,
+      coh: last.coh,
+      rmssd: last.rmssd,
+      cycle: meas.cycle,
+    });
+  if (k >= 1 && !c.ending) endCalibration(c);
+}
+// the screen fades to black with the sound (as "Finish"), then the refuge home
+function endCalibration(c) {
+  c.ending = true;
+  saveBaseline(c.samples);
+  const black = $("cal-black");
+  black.style.transition = `opacity ${FADE_OUT}s linear`;
+  black.style.opacity = 1;
+  const from = c.p.ready ? c.p.player.getVolume() : 0,
+    t0 = performance.now();
+  const fade = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
+    if (cal !== c) return clearInterval(fade); // left meanwhile
+    if (c.p.ready) c.p.player.setVolume(Math.round(from * (1 - k)));
+    if (k < 1) return;
+    clearInterval(fade);
+    openRefugeHome("create");
+  }, 50);
+}
+function stopCalibration() {
+  if (!cal) return;
+  clearInterval(cal.timer);
+  cal.p.destroy();
+  cal = null;
+}
+onLeave["screen-calibrate"] = stopCalibration;
+backTo["screen-calibrate"] = () => openRefugeHome("create");
+// resting values (SimData only, not saved with the simulation); not used yet
+function saveBaseline(samples) {
+  if (!samples.length) return;
+  const mean = (k) => {
+    const v = samples
+      .map((s) => s[k])
+      .filter((x) => typeof x === "number" && !isNaN(x));
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const cycle = mean("cycle");
+  store.set("baseline." + MINE.id, {
+    bpm: mean("bpm"),
+    coh: mean("coh"),
+    rmssd: mean("rmssd"),
+    rate: cycle ? 60 / cycle : null,
+    at: Date.now(),
+  });
+}
+// calibration length in the settings (dev)
+const showCalLen = () => ($("cal-len-v").textContent = calLen() + " s");
+$("cal-len").value = calLen();
+showCalLen();
+$("cal-len").addEventListener("input", () => {
+  store.set("calibS", +$("cal-len").value);
+  showCalLen();
+});
+
+// first screen: from the address (#v1, #create, #game, #game/hk: the bench page comes back there), landing otherwise
+route(location.hash.slice(1));
 checkSimData();
-preloadWorld();

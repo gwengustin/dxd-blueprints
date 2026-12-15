@@ -3,7 +3,25 @@
 Web prototype of Virtual refuge: follow a breathing circle while your chosen refuge and its music appear as the
 crisis settles.
 
-## How it works
+## Three tracks
+
+The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`):
+
+- **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
+- **Create your refuge**: at first only a white circle on black with a soft glowing "+".
+  - "+" → _What is your virtual refuge?_ (YouTube link) → **Next** → excerpt (two handles: start and end of
+    the loop) and horizontal framing, previewed in the circle → **Save** → **calibration**: the refuge in full
+    with its sound, "Breathe normally, calmly" for 1 min (shorter in the ⚙ settings, for testing; with SimData
+    the resting values are saved, not used yet) → back to the circle.
+  - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
+    session with it; holding it changes the video. **Finish** comes back here.
+  - A small "+" below adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4.
+    The moments are only shown for now.
+- **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now), then the same circles:
+  the big one opens the game's bench (`bench.html`, whose back link comes back here); the small ones are
+  shown but not clickable yet.
+
+## How it works (v1)
 
 1. **Choose a refuge**: a game video tile, or your own YouTube link (excerpt and framing adjustable).
 2. **Breathe** starts the exercise. The button waits for the video to buffer (loader, 10 s at most).
@@ -111,7 +129,7 @@ Their sound is brought to the same loudness (-23 LUFS): the original videos diff
 
 ## Bench refuge (prototype, `bench.html`)
 
-A second page, linked from the refuge choice: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
+A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
 ↓ or Space), then breathe with a 4 s in / 6 s out guide. Each breath lights the place a little more and lets
 the music rise; this never goes back down. A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.

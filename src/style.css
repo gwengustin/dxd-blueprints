@@ -127,7 +127,8 @@ h1 {
   }
 }
 
-#worlds {
+#worlds,
+#games {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -545,6 +546,368 @@ button {
   font-size: 12px;
 }
 
+/* Back arrow (every screen but the landing and the breathing) */
+#back-btn {
+  position: absolute;
+  top: calc(12px + var(--sat));
+  left: calc(12px + var(--sal));
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  color: #999;
+}
+#back-btn[hidden],
+#gear[hidden] {
+  display: none;
+}
+#back-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Landing: the three tracks */
+#tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 12px;
+}
+#tracks button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 16px 20px;
+  transition: border-color 0.2s;
+}
+#tracks button:hover,
+#tracks button:focus-visible {
+  border-color: #fff;
+}
+#tracks b {
+  font-weight: 400;
+  font-size: 16px;
+}
+#tracks span {
+  color: #777;
+  font-size: 13px;
+}
+
+/* In game: games that do not lead anywhere yet */
+#games .tile {
+  text-align: left;
+}
+#games .tile.soon {
+  opacity: 0.35;
+  cursor: default;
+}
+#games .tile.soon img {
+  opacity: 0.6;
+}
+
+/* Circles: the refuge (big) and the moments (small), a thin white edge with a soft glow */
+.big-circle,
+.small-circle {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px rgba(255, 255, 255, 0.08);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.big-circle {
+  width: min(78%, 52dvh, 340px);
+}
+.big-circle .pv,
+.small-circle img {
+  position: absolute;
+}
+.big-circle .pv {
+  inset: 0;
+  pointer-events: none; /* taps go to the circle, not to the video */
+}
+.big-circle .pv iframe,
+.big-circle .pv video {
+  position: absolute;
+  border: 0;
+  object-fit: cover;
+}
+#refuge-circle {
+  cursor: pointer;
+  outline: none;
+}
+#refuge-circle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+}
+/* "+": two thin glowing strokes, breathing very slowly */
+.plus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: none;
+  animation: glow 5s ease-in-out infinite;
+}
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.75px) 0;
+  background: #fff;
+  border-radius: 1px;
+  box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.7);
+}
+.plus::after {
+  transform: rotate(90deg);
+}
+@keyframes glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+#refuge-circle.empty .plus,
+.small-circle.add .plus {
+  display: block;
+}
+#refuge-circle.empty .yt-cover {
+  display: none;
+}
+/* the session's video is still buffering: the edge fades slowly in and out */
+#refuge-circle.loading {
+  animation: buffering 2.4s ease-in-out infinite;
+  cursor: progress;
+}
+@keyframes buffering {
+  50% {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+}
+#moments {
+  position: absolute;
+  left: calc(24px + var(--sal));
+  right: calc(24px + var(--sar));
+  bottom: calc(32px + var(--sab));
+  display: flex;
+  gap: 12px;
+}
+.small-circle {
+  width: 54px;
+  border-width: 1px;
+}
+.small-circle.add {
+  cursor: pointer;
+}
+.small-circle.add .plus {
+  width: 34%;
+}
+.small-circle.add:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Create your refuge: the link */
+.question {
+  border: 1px solid #444;
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 240px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  color: #888;
+  font-size: 13px;
+}
+.field input {
+  background: #000;
+  color: #ddd;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+}
+#define-err {
+  color: #e9a23b;
+  min-height: 1.2em;
+}
+
+/* Create your refuge: excerpt and framing */
+#screen-settings .big-circle {
+  width: min(64%, 42dvh, 280px);
+  margin-bottom: 8px;
+}
+.set-row {
+  width: 100%;
+  max-width: 320px;
+}
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+.times span:nth-child(2) {
+  color: #555;
+}
+.pan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #888;
+}
+.pan input {
+  flex: 1;
+}
+/* two handles on one line: start and end of the looped excerpt */
+.range2 {
+  position: relative;
+  height: 24px;
+}
+.range2::before,
+.range2 .sel {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: #444;
+}
+.range2 .sel {
+  background: #fff;
+}
+.range2 input,
+.pan input {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  height: 24px;
+  margin: 0;
+}
+.range2 input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none; /* only the handles catch the finger */
+}
+.pan input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: #444;
+}
+.pan input::-moz-range-track {
+  height: 1px;
+  background: #444;
+}
+.range2 input::-webkit-slider-thumb,
+.pan input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.pan input::-webkit-slider-thumb {
+  margin-top: -7.5px; /* centred on the 1 px track */
+}
+.range2 input::-moz-range-thumb,
+.pan input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.range2 input:disabled::-webkit-slider-thumb {
+  background: #444;
+}
+.range2 input:disabled::-moz-range-thumb {
+  background: #444;
+}
+#set-save {
+  margin-top: 10px;
+}
+
+/* Calibration: the refuge in full, a short text and a thin progress line at the bottom */
+#screen-calibrate {
+  padding: 0;
+  background: #000;
+}
+#screen-calibrate .pv {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#screen-calibrate .pv iframe {
+  position: absolute;
+  border: 0;
+}
+#cal-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(48px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 6px #000;
+}
+#cal-bar {
+  width: 40%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+#cal-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+#cal-black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Landscape on a phone or tablet: the app fills the screen (the refuge's video is 16:9), the circle
  * fits the height and Finish goes to the corner; game tiles on the left, YouTube link on the right. */
 @media (orientation: landscape) and (max-height: 600px),
@@ -581,7 +944,7 @@ button {
     margin-bottom: 2px;
   }
   /* the tiles fill their row: taller when the YouTube link's editor is open beside them */
-  .tile {
+  #worlds .tile {
     aspect-ratio: auto;
   }
   .world.custom {
