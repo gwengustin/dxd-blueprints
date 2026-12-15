@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Virtual refuge – bench</title>
+    <link rel="stylesheet" href="./src/bench.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <!-- breathing guide (same as the refuges' screen): a ball on a circle, inhale up the left, exhale down the right -->
+    <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="arc-in" class="arc" />
+      <path id="arc-out" class="arc" />
+      <!-- lozenge with concave sides, pointing along the curve -->
+      <path id="ball" d="M 10 0 Q 2 1 0 4.5 Q -2 1 -10 0 Q -2 -1 0 -4.5 Q 2 -1 10 0 Z" transform="translate(150 265)" />
+    </svg>
+    <!-- "Breathe" stays still; "in" / "out" cross-fade on the line below (same as the refuges' screen) -->
+    <div id="cue" data-phase="in">
+      Breathe
+      <span class="phase"><span class="in">in</span><span class="out">out</span></span>
+    </div>
+
+    <div id="controls">
+      <button id="left" class="pad" aria-label="Walk left"><img src="bench/ui/pointer.png" alt="" /></button>
+      <button id="sit" class="action" hidden>Rest</button>
+      <button id="right" class="pad" aria-label="Walk right"><img src="bench/ui/pointer.png" alt="" /></button>
+    </div>
+
+    <a id="back" href="./index.html">‹ Refuges</a>
+    <span id="version"></span>
+    <select id="place" aria-label="Place"></select>
+
+    <small id="credits"
+      >Character, bench and music: <i>Hollow Knight</i> © Team Cherry.<br />
+      Sprites taken from hollow-knight-js by TinTinWinata.<br />
+      School project (ECAL), not for distribution.</small
+    >
+
+    <script type="module" src="./src/bench.js"></script>
+  </body>
+</html>

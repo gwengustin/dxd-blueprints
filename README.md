@@ -109,6 +109,18 @@ are git-ignored (the videos belong to their authors): fetch them once with `bash
 (needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
 Their sound is brought to the same loudness (-23 LUFS): the original videos differ by more than 20 dB.
 
+## Bench refuge (prototype, `bench.html`)
+
+A second page, linked from the refuge choice: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
+↓ or Space), then breathe with a 4 s in / 6 s out guide. Each breath lights the place a little more and lets
+the music rise; this never goes back down. A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
+each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
+
+The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
+sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them
+once with `bash tools/copy-bench-assets.sh`. Without them the page still runs with a plain placeholder figure.
+An optional seated frame can be added as `public/bench/hero/sit.png` (the game has no sitting animation).
+
 ## Running
 
 Node 20.19+ or 22.12+.
@@ -177,6 +189,8 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 - `tools/fetch-videos.sh`: downloads the local video copies
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 - `src/style.css`: styles
+- `bench.html`, `src/bench.js`, `src/bench.css`: the bench refuge prototype
+- `tools/copy-bench-assets.sh`: copies its sprites and music from `../hollow-knight-js`
 
 ## Production build
 
