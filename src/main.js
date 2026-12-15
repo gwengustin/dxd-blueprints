@@ -1511,22 +1511,46 @@ const HOLD_MS = 700; // holding the refuge's circle changes its video
 let mode = null; // what the refuge home shows: "create" or "game"
 const previews = new Set(); // circle and calibration players, laid out again on resize
 
-// In game: the v0 games, Hollow Knight once (its circle shows the Hot Spring, the bench page's place,
-// framed on the knight: circle); only Hollow Knight leads somewhere for now
+// In game: the v0 games, Hollow Knight once; only Hollow Knight leads somewhere for now (the bench page)
 const GAMES = WORLDS.filter((w) => !w.custom && w.id !== "hks").map((w) => ({
   id: w.id,
   name: w.name,
   tile: w,
-  preview: w.id === "hk" ? WORLDS.find((x) => x.id === "hks") : w,
-  href: w.id === "hk" ? "./bench.html" : null,
-  circle: w.id === "hk" ? { x: 0.575, y: 0.7, z: 2.4 } : framing(w),
+  playable: w.id === "hk",
 }));
 let gameId = null;
+// Hollow Knight's places on the bench page (PLACES in src/bench.js), chosen on the game choice;
+// world: the refuge video shown in the circle, circle: its framing, on the knight
+const BENCH_PLACES = [
+  {
+    id: "hot-spring",
+    name: "Hot Spring",
+    world: "hks",
+    circle: { x: 0.575, y: 0.7, z: 2.4 },
+  },
+  {
+    id: "cave",
+    name: "Cave",
+    world: "hk",
+    circle: { x: 0.705, y: 0.55, z: 2.4 },
+  },
+];
+const benchPlace = () =>
+  BENCH_PLACES.find((p) => p.id === store.get("benchPlace")) || BENCH_PLACES[0];
+// what the game's circle shows and opens (Hollow Knight: the chosen place)
+function gameView() {
+  const p = benchPlace();
+  return {
+    preview: WORLDS.find((w) => w.id === p.world),
+    circle: p.circle,
+    href: "./bench.html?place=" + p.id,
+  };
+}
 
 // "v1", "create", "game" or "game/<id>"; anything else: the landing
 function route(r) {
   const [top, id] = r.split("/");
-  if (top === "game" && GAMES.some((g) => g.id === id && g.href))
+  if (top === "game" && GAMES.some((g) => g.id === id && g.playable))
     return openRefugeHome("game", id);
   const open = {
     v1: openV1,
@@ -1602,8 +1626,8 @@ function openGames() {
   box.innerHTML = "";
   for (const g of GAMES) {
     const el = document.createElement("button");
-    el.className = "world tile" + (g.href ? "" : " soon");
-    el.disabled = !g.href;
+    el.className = "world tile" + (g.playable ? "" : " soon");
+    el.disabled = !g.playable;
     el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${g.tile.video}/${g.tile.thumb}.jpg"><span class="name">${g.name}</span>`;
     el.addEventListener("click", () => openRefugeHome("game", g.id));
     box.appendChild(el);
@@ -1615,6 +1639,26 @@ function openGames() {
         fitImage(el, el.querySelector("img"), framing(GAMES[i].tile)),
       ),
   );
+  // Hollow Knight's place: Hot Spring or Cave
+  const places = $("bench-place-btns");
+  places.innerHTML = "";
+  for (const p of BENCH_PLACES) {
+    const b = document.createElement("button");
+    b.textContent = p.name;
+    b.setAttribute("role", "radio");
+    const mark = () => {
+      const on = benchPlace().id === p.id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    };
+    b.addEventListener("click", () => {
+      store.set("benchPlace", p.id);
+      places.querySelectorAll("button").forEach((x) => x.mark());
+    });
+    b.mark = mark;
+    mark();
+    places.appendChild(b);
+  }
 }
 backTo["screen-games"] = openLanding;
 
@@ -1766,8 +1810,8 @@ function openRefugeHome(m, game) {
         : "Add your refuge",
   );
   if (m === "game") {
-    const g = GAMES.find((x) => x.id === game);
-    homePv = videoPreview(circle, g.preview, g.circle);
+    const v = gameView();
+    homePv = videoPreview(circle, v.preview, v.circle);
   } else if (refuge) {
     homePv = circlePlayer(circle, refuge);
     worldId = MINE.id;
@@ -1839,7 +1883,7 @@ function renderMoments(m, refuge) {
   circle.addEventListener("click", () => {
     if (held) return;
     if (mode === "game") {
-      location.href = GAMES.find((g) => g.id === gameId).href;
+      location.href = gameView().href;
       return;
     }
     if (savedRefuge()) startSession("create");

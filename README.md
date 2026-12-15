@@ -22,7 +22,8 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     in small circles along the arc under the big one (beside it in landscape). They are only shown for now.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
-- **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now), then the same circles:
+- **In game**: choose a game (the v0 games; only Hollow Knight leads somewhere for now) and Hollow Knight's
+  place (Hot Spring or Cave), then the same circles:
   the big one opens the game's bench (`bench.html`, whose back link comes back here); the small ones are
   shown but not clickable yet.
 
@@ -138,6 +139,13 @@ A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, 
 ↓ or Space), then breathe with a 4 s in / 6 s out guide. Each breath lights the place a little more and lets
 the music rise; this never goes back down. A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
+
+- The place (Hot Spring or Cave) is chosen on the game choice (`#game`, under the tiles) and passed as
+  `bench.html?place=…`; the game's circle previews it.
+- The guide circle is the same as on the other screens (size and centre of the screen).
+- Darkness: a veil of 35 % before the first breath (a little less on each inhale), gone after 8 breaths.
+- Settings (⚙ or the `D` key): the guide's companions (brightness, vibration, flashlight, Glyph, shared with
+  the refuges' screen), darkness at the start and breaths to full light.
 
 The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
 sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them

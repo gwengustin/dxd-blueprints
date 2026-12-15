@@ -6,6 +6,8 @@
  * The images and the music are the person's local files in public/bench/ (git-ignored, see README).
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
+import { Companion, glyphSupported, torchSupported } from "./companion.js";
+
 const HS = "bench/places/hot-spring/";
 // dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
 const STALACTITES = [
@@ -27,7 +29,7 @@ function ceiling(from, to, step, depth, hMin, hMax, alpha, seed) {
   }
   return out;
 }
-const VERSION = "v21"; // shown on screen, to check that the browser runs the latest file
+const VERSION = "v22"; // shown on screen, to check that the browser runs the latest file
 document.getElementById("version").textContent = VERSION;
 
 const PLACES = [
@@ -82,7 +84,22 @@ const SPRITES = {
 
 const IN_S = 4,
   OUT_S = 6; // guide: 6 breaths/min, exhale longer than inhale
-const CYCLES_TO_FULL = 8; // breaths until the place is fully lit
+// settings saved like the refuges' (localStorage keys start with "breather.")
+const store = {
+  get(k, d) {
+    try {
+      const v = localStorage.getItem("breather." + k);
+      return v === null ? d : JSON.parse(v);
+    } catch {
+      return d;
+    }
+  },
+  set(k, v) {
+    localStorage.setItem("breather." + k, JSON.stringify(v));
+  },
+};
+let CYCLES_TO_FULL = store.get("bench.cycles", 8); // breaths until the place is fully lit (settings)
+let DARK = store.get("bench.dark", 0.35); // darkness of the place before the first breath (settings)
 const HERO_H = 0.17; // character height × screen height
 const SPEED = 0.38; // walking speed, screen heights per second
 const SIT_RANGE = 0.22; // how close to the bench (screen heights) "Sit down" appears
@@ -206,7 +223,10 @@ function toggleSit() {
     hero.x = spot.x;
     sitStart = performance.now();
     cycles = 0;
-  } else $("cue").style.opacity = 0;
+  } else {
+    $("cue").style.opacity = 0;
+    Companion.stop($("dim"));
+  }
 }
 
 // no intro screen: the first touch / key starts the sound (browsers need a gesture for it)
@@ -223,10 +243,53 @@ function start() {
 window.addEventListener("pointerdown", start);
 window.addEventListener("keydown", start);
 
-const sel = $("place");
-PLACES.forEach((p) => sel.add(new Option(p.name, p.id)));
-sel.hidden = PLACES.length < 2;
-sel.addEventListener("change", () => setPlace(PLACES.find((p) => p.id === sel.value)));
+/* ---------- settings (⚙ or the D key) ---------- */
+const toggleSettings = () => $("settings").classList.toggle("show");
+$("gear").addEventListener("click", toggleSettings);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "d" && e.target.tagName !== "INPUT") toggleSettings();
+});
+// companions of the guide: same options and saved choices as the refuges' screen
+for (const [id, key] of [
+  ["opt-bright", "brightness"],
+  ["opt-vibe", "vibration"],
+  ["opt-torch", "torch"],
+]) {
+  Companion[key] = store.get(key, false);
+  $(id).checked = Companion[key];
+  $(id).addEventListener("change", () => {
+    Companion[key] = $(id).checked;
+    store.set(key, Companion[key]);
+    if (key !== "vibration" && !Companion[key]) Companion.stop($("dim"));
+  });
+}
+torchSupported().then((ok) => ($("opt-torch-row").hidden = !ok));
+$("opt-glyph").hidden = !glyphSupported;
+Companion.glyph = store.get("glyphMode", "none");
+const glyphInput = document.querySelector(`input[name=glyph][value=${Companion.glyph}]`);
+if (glyphInput) glyphInput.checked = true;
+document.querySelectorAll("input[name=glyph]").forEach((r) =>
+  r.addEventListener("change", () => {
+    Companion.glyph = r.value;
+    store.set("glyphMode", r.value);
+    if (r.value === "none") Companion.stop($("dim"));
+  }),
+);
+// light of the place
+for (const [id, key, get, set, fmt] of [
+  ["dark", "bench.dark", () => DARK, (v) => (DARK = v), (v) => Math.round(v * 100) + " %"],
+  ["cycles", "bench.cycles", () => CYCLES_TO_FULL, (v) => (CYCLES_TO_FULL = v), (v) => String(v)],
+]) {
+  const input = $(id),
+    show = () => ($(id + "-v").textContent = fmt(get()));
+  input.value = get();
+  show();
+  input.addEventListener("input", () => {
+    set(+input.value);
+    store.set(key, +input.value);
+    show();
+  });
+}
 
 /* ---------- breathing ---------- */
 // returns lungs 0 (empty) → 1 (full) and the phase, for the current time while seated
@@ -238,12 +301,13 @@ function breath(now) {
     u = t - k * c;
   if (k > cycles) cycles = k;
   const r = IN_S / c; // share of the circle for the inhale (shorter arc)
+  // u: progress in the phase (0 → 1), for the guide's companions
   if (u < IN_S) {
     const e = (1 - Math.cos((u / IN_S) * Math.PI)) / 2;
-    return { lungs: e, phase: "in", s: r * e };
+    return { lungs: e, phase: "in", s: r * e, u: u / IN_S };
   }
   const e = (1 - Math.cos(((u - IN_S) / OUT_S) * Math.PI)) / 2;
-  return { lungs: 1 - e, phase: "out", s: r + (1 - r) * e };
+  return { lungs: 1 - e, phase: "out", s: r + (1 - r) * e, u: (u - IN_S) / OUT_S };
 }
 
 /* ---------- guide circle (ported from src/main.js) ---------- */
@@ -450,6 +514,8 @@ function frame(now) {
     const cue = $("cue");
     if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (bench.css)
     cue.style.opacity = b.phase ? 1 - glow * 0.6 : 0; // the guide steps back as the place lights up
+    // brightness, vibration, flashlight, Glyph: part of the guide, they step back with it
+    if (b.phase) Companion.update(b, 1 - glow * 0.6, $("dim"));
   }
   // music (or the video's own sound) rises with calm and never goes back down
   const snd = place.music ? music : place.video?.sound ? bgVideo : null;
@@ -556,8 +622,8 @@ function frame(now) {
   // while resting it follows the guide itself
   const clock = sitting ? b.lungs : ambientLungs(now);
   amb += (clock - amb) * Math.min(1, dt / 1.2);
-  // darkness lifts as calm is gained, and a little more on each inhale
-  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, 0.55 * (1 - glow) + 0.1 - 0.18 * amb)})`;
+  // darkness (35 % by default) lifts as calm is gained, a little more on each inhale; none once fully lit
+  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK - 0.12 * amb) * (1 - glow))})`;
   ctx.fillRect(0, 0, W, H);
 
   requestAnimationFrame(frame);
@@ -571,6 +637,8 @@ function frame(now) {
     loadImg(SPRITES.bench),
     loadAll(SPRITES.jump),
   ]);
-  await setPlace(PLACES[0]);
+  // the place chosen on the game choice (index.html#game), Hot Spring otherwise
+  const wanted = new URLSearchParams(location.search).get("place");
+  await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
   requestAnimationFrame(frame);
 })();

@@ -33,7 +33,28 @@
 
     <a id="back" href="./index.html#game/hk">‹ Back</a>
     <span id="version"></span>
-    <select id="place" aria-label="Place"></select>
+    <!-- the place (Hot Spring / Cave) is chosen on the game choice (index.html#game): ?place=… -->
+    <button id="gear" title="Settings (D key)" aria-label="Settings">⚙</button>
+    <div id="settings">
+      <div class="row"><b>With the guide</b></div>
+      <label><input type="checkbox" id="opt-bright" /> Brightness follows the breathing</label>
+      <label><input type="checkbox" id="opt-vibe" /> Vibration at each breath</label>
+      <!-- Android app, flashlight whose strength can be set -->
+      <label id="opt-torch-row" hidden><input type="checkbox" id="opt-torch" /> Flashlight glows with the breathing</label>
+      <!-- Glyph lights of a Nothing phone (Android app only): one effect at a time -->
+      <div id="opt-glyph" class="group">
+        <div class="row">Glyph lights (Nothing phone)</div>
+        <label><input type="radio" name="glyph" value="none" checked /> No Glyph</label>
+        <label><input type="radio" name="glyph" value="strip" /> The C strip fills with the breathing</label>
+        <label><input type="radio" name="glyph" value="glow" /> Every light glows with the breathing</label>
+        <label><input type="radio" name="glyph" value="around" /> The strips fill one after the other, around the camera</label>
+      </div>
+      <div class="row"><b>Light of the place</b></div>
+      <div class="row">Darkness at the start <input id="dark" type="range" min="0" max="0.8" step="0.05" /><span id="dark-v"></span></div>
+      <div class="row">Breaths to full light <input id="cycles" type="range" min="2" max="20" step="1" /><span id="cycles-v"></span></div>
+    </div>
+    <!-- brightness companion in a browser: a dark veil that follows the breathing -->
+    <div id="dim"></div>
 
     <small id="credits"
       >Character, bench and music: <i>Hollow Knight</i> © Team Cherry.<br />

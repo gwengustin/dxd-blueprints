@@ -77,7 +77,7 @@ body.sitting .pad {
   font-size: 1rem;
 }
 #back,
-#place {
+#gear {
   position: fixed;
   top: calc(var(--sat) + 14px);
   color: #aaa;
@@ -87,12 +87,64 @@ body.sitting .pad {
 #back {
   left: 16px;
 }
-#place {
+#gear {
   right: 16px;
   background: transparent;
   border: none;
   font-family: inherit; /* not the font shorthand: it would reset the shared 0.9rem size */
   color: #aaa;
+  cursor: pointer;
+  z-index: 6;
+}
+/* settings panel (⚙ or the D key): guide companions and the place's light */
+#settings {
+  position: fixed;
+  top: calc(var(--sat) + 44px);
+  right: 12px;
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 56px - var(--sat) - var(--sab));
+  overflow-y: auto;
+  z-index: 6;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #222;
+  border-radius: 10px;
+  background: rgba(10, 10, 10, 0.92);
+  color: #ccc;
+  font: 12px system-ui, sans-serif;
+  touch-action: pan-y;
+  user-select: auto;
+}
+#settings.show {
+  display: flex;
+}
+#settings label,
+#settings .row,
+#settings .group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#settings .group {
+  flex-direction: column;
+  align-items: stretch;
+}
+#settings [hidden] {
+  display: none;
+}
+#settings input[type="range"] {
+  flex: 1;
+}
+/* brightness companion in a browser: veil over the scene (opacity set by companion.js) */
+#dim {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
 }
 #start {
   position: fixed;
@@ -176,8 +228,9 @@ body.sitting .pad {
 #guide {
   position: fixed;
   left: 50%;
-  top: 46%;
-  width: min(70vmin, 360px);
+  top: 50%;
+  /* same circle as the other screens: min(88 % of the width, 360 px), centred (landscape: fits the height) */
+  width: min(88vw, 100dvh - 40px, 360px);
   transform: translate(-50%, -50%);
   overflow: visible;
   opacity: 0;
@@ -195,7 +248,7 @@ body.sitting .pad {
 }
 /* "Breathe in / out" in the middle of the circle */
 #cue {
-  top: 46%;
+  top: 50%;
   transform: translateY(-50%);
 }
 /* "Breathe" then "in" / "out" on the next line, cross-fading */
