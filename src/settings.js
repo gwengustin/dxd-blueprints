@@ -15,7 +15,7 @@ const HTML = `
   <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0" /></div>
   <div class="row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Sound</b></div>
-  <label><input type="checkbox" id="opt-mute" /> Sound off</label>
+  <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>
   <div class="row">Music <input id="music-vol" type="range" min="0" max="1" step="0.05" /><span id="music-vol-v"></span></div>
   <div class="row"><b>With the guide</b></div>
@@ -50,7 +50,7 @@ export const Settings = {
   setMuted(v) {
     Settings.muted = v;
     store.set("muted", v);
-    Settings.el.querySelector("#opt-mute").checked = v;
+    Settings.el.querySelector("#opt-mute").checked = !v;
     soundListeners.forEach((fn) => fn(Settings));
   },
   readout(text) {
@@ -145,18 +145,18 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true }) {
       if (id.endsWith("-vol")) soundListeners.forEach((fn) => fn(Settings));
     });
   }
-  $("opt-mute").checked = Settings.muted;
+  $("opt-mute").checked = !Settings.muted;
   $("opt-mute").addEventListener("change", () =>
-    Settings.setMuted($("opt-mute").checked),
+    Settings.setMuted(!$("opt-mute").checked),
   );
 
-  // companions of the guide (off by default, remembered)
+  // companions of the guide (off by default except brightness, remembered)
   for (const [id, key] of [
     ["opt-bright", "brightness"],
     ["opt-vibe", "vibration"],
     ["opt-torch", "torch"],
   ]) {
-    Companion[key] = store.get(key, false);
+    Companion[key] = store.get(key, key === "brightness"); // brightness on by default
     $(id).checked = Companion[key];
     $(id).addEventListener("change", () => {
       Companion[key] = $(id).checked;
