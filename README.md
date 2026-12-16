@@ -209,8 +209,8 @@ How it is used:
   parallax) never goes through black: only the interface fades out, the page opens on a snapshot of the tile, which
   cross-fades into the game page's scene while its interface fades in.
 - The knight is drawn a little taller than on the In game track (8 %, here and on the tile). Wading in the spring, it goes
-  under the water line drawn in the picture and its feet reach the spring's bottom: only they show faintly through the
-  water (on the tile it is hidden under the line), with no light ring on the surface.
+  under the water line drawn in the picture and its feet reach the spring's bottom: its legs show through the water,
+  half veiled (on the tile they are hidden under the line), with no light ring on the surface.
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
