@@ -2012,13 +2012,33 @@ Settings.probe(); // is SimData running? (otherwise the simulation is used)
 // demo shortcut: a double-click on a YouTube link field fills it with Gwen's video
 const DEMO_URL = "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U",
   DEMO_DIZZY_URL = "https://www.youtube.com/watch?v=AmxcaboMzbU&list=RDAmxcaboMzbU";
-document.addEventListener("dblclick", (e) => {
-  const inp = e.target.closest?.("#define-url, input.url");
-  if (!inp) return;
+const demoField = (e) => e.target.closest?.("#define-url, input.url");
+let filledAt = 0;
+function fillDemo(inp) {
+  if (performance.now() - filledAt < 600) return; // a double tap that also fires dblclick: filled once
+  filledAt = performance.now();
   // the first moment (dizziness) gets its own video
   inp.value = inp.id === "define-url" && draft?.kind === "moment" && draft.index === 0 ? DEMO_DIZZY_URL : DEMO_URL;
   inp.dispatchEvent(new Event("input", { bubbles: true }));
   inp.dispatchEvent(new Event("change", { bubbles: true }));
+}
+// mouse: the browser's double-click
+document.addEventListener("dblclick", (e) => {
+  const inp = demoField(e);
+  if (inp) fillDemo(inp);
+});
+// touch (Android): no dblclick on a text field (a double tap selects a word), so two taps on the same field
+// within 400 ms, close to each other
+let lastTap = null;
+document.addEventListener("pointerup", (e) => {
+  if (e.pointerType === "mouse") return;
+  const inp = demoField(e),
+    t = performance.now();
+  if (inp && lastTap?.inp === inp && t - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+    lastTap = null;
+    return fillDemo(inp); // (setting the value also drops the word the double tap selected)
+  }
+  lastTap = inp ? { inp, t, x: e.clientX, y: e.clientY } : null;
 });
 
 /* Reset of prototype 2 or 3 (first tap asks, second tap within 3 s resets), settings kept */
