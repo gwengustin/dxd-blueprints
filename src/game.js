@@ -393,7 +393,7 @@ function toggleSit() {
   if (mode !== "refuge" || leaving) return;
   if (tutorialStep() === "calibrate") return startCalibration();
 
-  if (!sitting && !nearBench()) return;
+  if (!sitting && (!nearBench() || refugeVeil.to)) return; // (changing the refuge: fading out with the place)
   if (!sitting && nearSpot().id === CONFIG_ID) return openMenu();
   sitting = !sitting;
   document.body.classList.toggle("sitting", sitting);
@@ -738,8 +738,8 @@ function frame(now) {
       crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
     // standing: only once the place's title has fully faded in (after the launch check)
     (!sitting && (detecting || !greeted || (now - greeted) / 1000 < TITLE_IN_S)) ||
-    // changing the refuge: gone while the place goes through black, back once the new one is there
-    (!sitting && (refugeVeil.to || refugeVeil.a > 0));
+    // changing the refuge: fades out with the place's text as the place goes through black, back with it
+    (!sitting && refugeVeil.a >= 1);
   if (!sitting)
     $("sit-text").textContent = calibStep ? "Calibrate" : nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
@@ -788,7 +788,15 @@ function frame(now) {
     // parallax: the signpost's text comes and goes with "Configure" (same range)
     const near = PARALLAX && best?.at === "left" ? (bd < CONFIG_RANGE ? 1 : 0) : 1 - smooth(0.1, 0.25, bd);
     const a = sitting || menuOpen || detecting || crisis ? 0 : near * soft;
-    say(best?.text, a);
+    // changing the refuge (parallax): the text fades out and in with the place
+    const veilK = 1 - smooth(0, 1, refugeVeil.a);
+    say(best?.text, a * veilK);
+    // standing, the action above the head ("Train breathing", "Configure") fades away with the text, at the same
+    // pace: walking off (same distance fade) and changing the refuge
+    const spot = nearSpot();
+    const spotNear =
+      !spot || spot.range ? 1 : 1 - smooth(0.1, 0.25, Math.abs(hero.x - spot.x)); // ("Configure": as its text)
+    $("sit").style.opacity = sitting || calibStep ? "" : (spotNear * veilK).toFixed(3);
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
     document.body.classList.toggle(
       "say-main",
@@ -1404,6 +1412,7 @@ function enterFall(x) {
   fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
   document.body.classList.remove("expo", "air", "still");
   document.body.classList.add("fall");
+  $("sit").style.opacity = ""; // ("Jump": not faded with the place's texts)
   const dz = store.dizzy === "none" ? null : dizzyPlaces().find((d) => d.id === store.dizzy);
   $("fall-place").textContent = dz ? dz.name : "Dizziness";
   if (!cliffPic && !(PARALLAX && cliffScene)) loadImg(CLIFF.src).then((im) => (cliffPic = im));
