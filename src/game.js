@@ -1072,29 +1072,29 @@ function renderMenu() {
   sep.className = "menu-hint";
   sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
   list.appendChild(sep);
-  // symptoms (parallax: only dizziness has a place, the others are shown greyed)
+  // symptoms, all can be put in the order (parallax: only dizziness has a place to choose, the others none yet)
   for (const sy of SYMPTOMS) {
-    const playable = !PARALLAX || sy.id === "dizzy",
-      i = playable ? draftOrder.indexOf(sy.id) : -1,
-      opts = PARALLAX && playable ? DIZZY_PARALLAX : SYMPTOM_PLACES[sy.id],
-      cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id]));
+    const i = draftOrder.indexOf(sy.id),
+      opts = PARALLAX ? (sy.id === "dizzy" ? DIZZY_PARALLAX : null) : SYMPTOM_PLACES[sy.id];
     const row = document.createElement("div");
-    row.className = "menu-row symptom" + (i < 0 ? " off" : "") + (playable ? "" : " greyed");
+    row.className = "menu-row symptom" + (i < 0 ? " off" : "");
     const name = document.createElement("button");
     name.className = "menu-label rank-name";
     name.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span>${sy.name}`;
-    if (playable)
-      name.onclick = () => {
+    name.onclick = () => {
       if (i < 0) draftOrder.push(sy.id);
       else draftOrder.splice(i, 1);
       renderMenu();
     };
     row.appendChild(name);
-    const pick = document.createElement("button");
-    pick.className = "zone-pick";
-    pick.innerHTML = (opts[cur].img ? `<span class="zone-thumb" style="background-image:url(${opts[cur].img})"></span>` : "") + `<span>${opts[cur].name}</span>`;
-    if (playable) pick.onclick = () => openZones(sy.name, opts, draftPlaces[sy.id], (o) => (draftPlaces[sy.id] = o.id));
-    row.appendChild(pick);
+    if (opts) {
+      const cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id])),
+        pick = document.createElement("button");
+      pick.className = "zone-pick";
+      pick.innerHTML = (opts[cur].img ? `<span class="zone-thumb" style="background-image:url(${opts[cur].img})"></span>` : "") + `<span>${opts[cur].name}</span>`;
+      pick.onclick = () => openZones(sy.name, opts, draftPlaces[sy.id], (o) => (draftPlaces[sy.id] = o.id));
+      row.appendChild(pick);
+    }
     list.appendChild(row);
   }
   $("menu-close").disabled = !draftOrder.length;
@@ -1103,7 +1103,7 @@ function openMenu() {
   menuOpen = true;
   // seated on the bench while the menu is open (no breathing guide); parallax: standing on the left
   if (!PARALLAX) (hero.x = benchX()), (sitting = true), (restAt = "bench");
-  draftOrder = (store.order || (PARALLAX ? ["dizzy"] : [])).slice();
+  draftOrder = (store.order || []).slice(); // nothing chosen before the first Validate (or after a reset)
   draftPlaces = { dizzy: store.dizzy, ...placesOf() };
   renderMenu();
   $("menu").classList.add("open");

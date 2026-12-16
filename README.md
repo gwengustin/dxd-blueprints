@@ -209,8 +209,9 @@ How it is used:
   and its name, the guide and its sound go on, and the knight goes to the other refuge's main spot
   (seated: onto its bench). The chosen refuge
   is kept for the next visit.
-- The exercises' places are set on the left, just before the exit ("Configure"): the same settings as In game
-  (the explanatory text, the symptoms to tap in order) but only dizziness has a place; the others are greyed.
+- The exercises' places are set on the left, just before the exit ("Configure"), in the "Face it" panel: the same
+  settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
+  dizziness has a place to choose; the others can be put in the order with no place yet.
 - First visit (tutorial): both arrows, walking either way, the left one blinking towards "Here you choose the places of the exercises";
   the exit stays closed until they are saved, and "Train breathing" is not offered yet (the refuge can still be
   changed under the main text). Then the left arrow blinks towards the exit.
