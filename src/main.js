@@ -55,7 +55,7 @@ const WORLDS = [
     id: "mc",
     name: "Minecraft",
     video: "_uPpHMM1RSE",
-    start: 8,
+    start: 9,
     focus: { x: 0.5, y: 0.5 },
     zoom: 1,
     thumb: "maxres1",
