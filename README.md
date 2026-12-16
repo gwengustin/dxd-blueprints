@@ -22,7 +22,7 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
 - **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead
-  somewhere for now), then the same circles: the big one opens the game's bench (`bench.html?place=…`, whose
+  somewhere for now), then the same circles: the big one opens the game's bench (`game.html?place=…`, whose
   back link comes back here); the small ones are shown but not clickable yet.
 - Hot Spring comes first on both tile pages (v1 and In game).
 
@@ -43,8 +43,8 @@ on the left and the YouTube link on the right of the refuge choice.
 
 ## Rules (data in → feedback out)
 
-The same everywhere (breathing screen and bench page): all values are constants in `src/biodata.js`, except
-the feedback levels (`src/main.js`, same rules in `src/bench.js`).
+The same everywhere (breathing screen and game page): all values are constants in `src/biodata.js`, except
+the feedback levels (`src/main.js`, same rules in `src/game.js`).
 
 ### Input data (SimData WebSocket, watch only)
 
@@ -121,7 +121,7 @@ the same rules as SimData:
 ### Settings panel
 
 ⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
-calibration and on the bench page), choices saved:
+calibration and on the game page), choices saved:
 
 - Biodata source (SimData, simulation, manual slider), SimData address, simulation length, calibration length
 - Sound: **sound off** (also the speaker button of the breathing screen), **guide sound** volume (60 % by
@@ -140,16 +140,16 @@ are git-ignored (the videos belong to their authors): fetch them once with `bash
 (needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
 Their sound is brought to the same loudness (-23 LUFS): the original videos differ by more than 20 dB.
 
-## Bench refuge (prototype, `bench.html`)
+## Game page (prototype, `game.html`)
 
 A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
 ↓ or Space), then breathe with a 4 s in / 6 s out guide and its guide sound (`cave` / `spring` presets).
 The place lights up and the music rises with the same biodata and rules as the breathing screen (SimData, the
 simulation or the manual slider); this never goes back down, and if calm drops only the guide comes back.
-A place (`PLACES` in `src/bench.js`) = parallax layers (far → near,
+A place (`PLACES` in `src/game.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
 
-- The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `bench.html?place=…`.
+- The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `game.html?place=…`.
 - The guide circle is the same as on the other screens (size and centre of the screen).
 - Light: a veil of 35 % before calm comes back (a little less on each inhale), gone once fully lit
   (progress 0.1 → 0.8). Music: rises with progress 0.05 → 0.9, at most 5 %/s.
@@ -218,8 +218,8 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 
 - `index.html`: the screens (three tracks, refuge choice, Create your refuge, game choice, breathing)
 - `src/main.js`: refuges, the three tracks, breathing guide, framing
-- `src/biodata.js`: SimData, simulation and calm score, shared with the bench page
-- `src/settings.js`, `src/settings.css`: the settings panel, shared with the bench page
+- `src/biodata.js`: SimData, simulation and calm score, shared with the game page
+- `src/settings.js`, `src/settings.css`: the settings panel, shared with the game page
 - `src/store.js`: saved settings (localStorage)
 - `src/ambience.js`: generated guide sounds, one preset per refuge
 - `src/sounds/*.scene.json`: guide sounds made with [blueprint-sound](https://www.npmjs.com/package/blueprint-sound)
@@ -231,7 +231,7 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 - `tools/fetch-videos.sh`: downloads the local video copies
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 - `src/style.css`: styles
-- `bench.html`, `src/bench.js`, `src/bench.css`: the bench refuge prototype
+- `game.html`, `src/game.js`, `src/game.css`: the game page prototype
 - `tools/copy-bench-assets.sh`: copies its sprites and music from `../hollow-knight-js`
 
 ## Production build

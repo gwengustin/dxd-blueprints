@@ -1,4 +1,4 @@
-/* Biodata → calm and progress, the same everywhere (refuges' breathing screen, bench page).
+/* Biodata → calm and progress, the same everywhere (refuges' breathing screen, game page).
  * Source: SimData (WebSocket, watch data only, no EEG), the simulation of SimData's panic scenario when it is
  * not running, or a manual value (settings panel).
  * - calm: current smoothed state (can drop) → presence of the guide

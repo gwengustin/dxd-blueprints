@@ -474,7 +474,7 @@ function frame(now) {
     musicLvl = Math.max(musicLvl, Math.min(smooth(0.05, 0.9, Bio.stab), musicLvl + MUSIC_RISE * dt));
     guideFade = 1 - 0.85 * smooth(0.35, 1, Bio.calm);
     const cue = $("cue");
-    if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (bench.css)
+    if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (game.css)
     cue.style.opacity = b.phase ? guideFade * (1 - smooth(0.5, 0.9, Bio.stab)) : 0;
     if (b.phase) {
       const ahead = breath(now + BreathVoice.lead() * 1000); // computed ahead to be heard in sync

@@ -7,13 +7,13 @@ import "./style.css";
 
 /* Virtual refuge – visual prototype
  * - Three tracks: v1 (refuge choice on tiles: game videos or a YouTube link), Create your refuge (the person's
- *   own videos in circles, framed by touch, then a calibration), In game (the bench page, src/bench.js)
+ *   own videos in circles, framed by touch, then a calibration), In game (the game page, src/game.js)
  * - Breathing screen: a ball on a thin circle, inhale (rises, slows down at the top)
  *   then exhale (comes back down slowly); the pace starts from the person's own
  *   and slows down little by little towards the target
  * - The more the crisis settles (src/biodata.js), the more the refuge appears, the music rises
  *   and the breathing guide fades out.
- * Shared with the bench page: biodata.js (SimData / simulation → calm), settings.js (⚙ panel), store.js.
+ * Shared with the game page: biodata.js (SimData / simulation → calm), settings.js (⚙ panel), store.js.
  */
 const $ = (id) => document.getElementById(id);
 
@@ -1017,7 +1017,7 @@ const HOLD_MS = 700; // holding the refuge's circle changes its video
 let mode = null; // what the refuge home shows: "create" or "game"
 const previews = new Set(); // circle and calibration players, laid out again on resize
 
-// In game: the v0 games; the two Hollow Knight ones lead to the bench page (src/bench.js), the others not yet.
+// In game: the v0 games; the two Hollow Knight ones lead to the game page (src/game.js), the others not yet.
 // bench: its place there, and the circle's framing (on the knight) on the game's home
 const BENCH = {
   hks: { place: "hot-spring", circle: { x: 0.575, y: 0.7, z: 2.4 } },
@@ -1037,7 +1037,7 @@ function route(r) {
   }[top];
   (open || openLanding)();
 }
-// the address follows the track, so that a reload (or the bench page's back link) comes back to it
+// the address follows the track, so that a reload (or the game page's back link) comes back to it
 function setRoute(r) {
   history.replaceState(
     null,
@@ -1344,7 +1344,7 @@ function renderMoments(m, refuge) {
   circle.addEventListener("click", () => {
     if (held) return;
     if (mode === "game") {
-      location.href = "./bench.html?place=" + BENCH[gameId].place;
+      location.href = "./game.html?place=" + BENCH[gameId].place;
       return;
     }
     if (savedRefuge()) startSession("create");
@@ -1648,6 +1648,6 @@ function saveBaseline(samples) {
   });
 }
 
-// first screen: from the address (#v1, #create, #game, #game/hk: the bench page comes back there), landing otherwise
+// first screen: from the address (#v1, #create, #game, #game/hk: the game page comes back there), landing otherwise
 route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)

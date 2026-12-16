@@ -9,7 +9,7 @@ cp "$SRC/object/bench.png" "$SRC/audio/home.mp3" public/bench/
 cp "$SRC"/hero/idle/*.png "$SRC"/hero/walk/*.png public/bench/hero/
 echo "Copied into public/bench/"
 
-# Hot Spring place: a few pieces from the "Hollow Knight sprites" dump (loose montage, see PLACES in src/bench.js)
+# Hot Spring place: a few pieces from the "Hollow Knight sprites" dump (loose montage, see PLACES in src/game.js)
 HS="${2:-../Hollow Knight sprites 1.5.12459}/Architecture & Environment/Hot Spring"
 D=public/bench/places/hot-spring
 mkdir -p "$D"
