@@ -1041,6 +1041,11 @@ button:focus:not(:focus-visible) {
   font-size: 1.05rem;
   text-shadow: 0 0 10px #000;
 }
+/* a game with no game page yet: shown, not clickable */
+.game-save:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .game-arrow {
   position: absolute;
   top: 50%;

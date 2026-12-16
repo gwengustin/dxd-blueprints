@@ -1182,7 +1182,10 @@ function openGames(id, track = gameTrack) {
       hero.innerHTML = `<img alt="" src="bench/hero/idle_01.png">`;
       sl.appendChild(hero);
     }
-    sl.querySelector(".game-save").addEventListener("click", () => saveGame(g));
+    // only the games with a game page (a bench place): the others show it greyed, not clickable
+    const save = sl.querySelector(".game-save");
+    if (BENCH[g.id]) save.addEventListener("click", () => saveGame(g));
+    else save.disabled = true;
     box.appendChild(sl);
   });
   goGame(gameIdx);
