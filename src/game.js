@@ -155,7 +155,7 @@ function loadImg(src) {
   });
 }
 const loadAll = (list) => Promise.all(list.map(loadImg)).then((a) => a.filter(Boolean));
-const img = { idle: [], walk: [], sit: [], jump: [], bench: null, layers: [], props: [] };
+const img = { idle: [], walk: [], sit: [], jump: [], bench: null, sign: null, layers: [], props: [] };
 let world = null; // the place's parallax scene once loaded (src/parallax.js), null otherwise
 const bgVideo = document.createElement("video");
 bgVideo.muted = true; // unmuted on "Enter" when the place uses the video's sound (video.sound)
@@ -283,21 +283,26 @@ const restSpots = () => {
   const spots = [{ id: "bench", x: benchX() }];
   if (place.water) spots.push({ id: "water", x: ((place.water.from + place.water.to) / 2) * worldW });
   // parallax: the exercises' places are set on the left, just before the exit
-  if (PARALLAX) spots.push({ id: "config", x: CONFIG_X });
+  if (PARALLAX) spots.push({ id: "config", x: CONFIG_X, range: CONFIG_RANGE });
   return spots;
 };
 // where the place's main screen is (start, launch check, crisis): the fountain, or else the bench
 const mainSpot = () => restSpots().find((r) => r.id === "water") || restSpots()[0];
 // the spot that opens the settings menu: the bench (In game) or the left before the exit (parallax)
 const CONFIG_ID = PARALLAX ? "config" : "bench";
-const nearSpot = () => restSpots().find((r) => Math.abs(hero.x - r.x) < SIT_RANGE);
+const nearSpot = () => restSpots().find((r) => Math.abs(hero.x - r.x) < (r.range || SIT_RANGE));
 const nearBench = () => !!nearSpot();
 let restAt = null; // "bench" | "water" while resting
 
 /* ---------- scenes: refuge (fountain + bench), exposure room, fall (dizziness) ---------- */
 let mode = "refuge"; // "refuge" | "expo" | "fall"
-const WALL_X = 0.45; // where the walk stops before the left exit (world units)
-const CONFIG_X = WALL_X + 0.12; // parallax: the settings spot, before the exit
+const WALL_X = 0.45; // In game: where the walk stops before the left exit (world units)
+const CONFIG_X = 0.57; // parallax: the settings spot (its signpost), before the exit
+const CONFIG_RANGE = 0.12; // parallax: "Configure" only near the signpost (walking on to the exit, it goes)
+// parallax: the camera stops with the signpost in the middle of the screen, and the character walks on alone
+// to the screen's left edge, where the exit is (on a wide screen: the world's edge)
+const camLeft = () => CONFIG_X - W / H / 2;
+const wallX = () => (PARALLAX ? Math.max(0.1, camLeft() + 0.08) : WALL_X);
 let wallPassed = false; // reset when walking back to the right
 let configReached = false; // parallax, first visit: the settings' text has shown (the left arrow stops blinking)
 let benchTextDone = false,
@@ -685,14 +690,14 @@ function frame(now) {
     if (t >= 1) (arriving = 0), (leaveFadeA = 0);
   }
   // at the wall, after lifting the finger: a new press on the left leaves the room
-  else if (!sitting && started && input < 0 && tutorialStep() === "done" && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
+  else if (!sitting && started && input < 0 && tutorialStep() === "done" && (wallPassed || wallDone) && hero.x <= wallX() + 0.01) {
     leaving = now;
     if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
   }
   // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
-  else if (!sitting && started && input < 0 && tutorialStep() === "done" && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
-    hero.x = WALL_X;
+  else if (!sitting && started && input < 0 && tutorialStep() === "done" && !wallPassed && !wallDone && hero.x > wallX() && hero.x + input * SPEED * dt <= wallX()) {
+    hero.x = wallX();
     input = 0;
     $("left").classList.remove("held");
     wallPassed = true; // the next press goes on
@@ -706,9 +711,9 @@ function frame(now) {
       right = world?.def.openRight || edge;
     hero.x = Math.max(edge, Math.min(worldW - right, hero.x + input * SPEED * dt));
     // first visit: free to walk both ways, but no exit before the exercises are set
-    if (tutorialStep() !== "done") hero.x = Math.max(hero.x, WALL_X);
+    if (tutorialStep() !== "done") hero.x = Math.max(hero.x, wallX());
     hero.dir = input;
-    if (input > 0 && hero.x > WALL_X + 0.1) wallPassed = false; // the wall stops again next time
+    if (input > 0 && hero.x > wallX() + 0.1) wallPassed = false; // the wall stops again next time
   }
   // resting in the water: standing still in it (idle); on the bench: seated
   hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
@@ -722,7 +727,7 @@ function frame(now) {
   $("left").hidden = $("right").hidden = false;
   const nearBenchText = Math.abs(hero.x - benchX()) < 0.25; // the bench's text is showing
   if (nearBenchText) benchReached = true;
-  if (input < 0 || hero.x <= WALL_X + 0.01) leftHint = false;
+  if (input < 0 || hero.x <= wallX() + 0.01) leftHint = false;
   if (tut === "symptoms" && Math.abs(hero.x - CONFIG_X) < 0.25) configReached = true;
   $("left").classList.toggle("blink", leftHint || (tut === "symptoms" && !configReached)); // parallax: towards the settings
   $("right").classList.toggle("blink", tut === "bench" && !benchReached); // stops once the text is there
@@ -802,7 +807,10 @@ function frame(now) {
     viewW = W / unit,
     // the character stays in the middle of the screen; a bounded world stops scrolling at its edges
     // (centred if the screen is wider than it)
-    cam = bounded() ? sceneCam(world || { w: worldW }, hero.x, viewW) : hero.x - viewW / 2;
+    cam0 = bounded() ? sceneCam(world || { w: worldW }, hero.x, viewW) : hero.x - viewW / 2,
+    // parallax: on the left, the camera stops with the settings' signpost in the middle (never past the right edge)
+    camMax = bounded() ? sceneCam(world || { w: worldW }, Infinity, viewW) : Infinity,
+    cam = PARALLAX ? Math.max(cam0, Math.min(camLeft(), camMax)) : cam0;
   const gy = place.ground * H,
     sx = (wx) => (wx - cam) * unit;
 
@@ -818,6 +826,12 @@ function frame(now) {
   } else {
     ctx.fillStyle = "#3a3f4f";
     ctx.fillRect(sx(benchX()) - 50, gy - 30, 100, 8);
+  }
+  // parallax: the signpost in the middle of the settings spot, standing on the ground
+  if (PARALLAX && img.sign) {
+    const ph = HERO_H * H * 1.6,
+      pw = (ph * img.sign.width) / img.sign.height;
+    ctx.drawImage(img.sign, sx(CONFIG_X) - pw / 2, gy - ph, pw, ph);
   }
 
   // breathing light: a soft halo around the rest spot that swells with the guide
@@ -1363,7 +1377,7 @@ function backFromFall() {
   }
   // parallax (no corridor): back into the refuge, walking in from the left edge
   leaveExpo();
-  hero.x = 0; // just past the exit once in (about the speed × the arrival's length)
+  hero.x = wallX() - 0.2; // from just off the screen's left edge
   arriving = performance.now();
   leaveFadeA = 1;
   greeted = performance.now();
@@ -1497,6 +1511,7 @@ function drawFallParallax(now, dt) {
 }
 
 (async () => {
+  if (PARALLAX) loadImg("bench/places/sign-post.png").then((im) => (img.sign = im));
   if (PARALLAX) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
   [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),

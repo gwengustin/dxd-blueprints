@@ -41,3 +41,5 @@ cp "$FL/bottom_fleur0008.png" public/bench/ui/fleur-bottom.png
 cp "$FL/credits fleur.png" public/bench/ui/fleur-line.png
 # the interaction prompt, split so that its arrow can bob on its own
 python tools/make-prompt.py "${2:-../Hollow Knight sprites 1.5.12459}"
+# parallax: the signpost in the middle of the settings spot, on the left before the exit
+cp "$AE/Signs/sign_post_03_bits_0000_a.png" public/bench/places/sign-post.png

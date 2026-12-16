@@ -207,7 +207,10 @@ How it is used:
   refuge standing. Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
   the screen). Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its
   music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
-- The exercises' places are set on the left, just before the exit ("Configure"), in the "Face it" panel: the same
+- On the left, the camera stops with a signpost in the middle of the screen (Hollow Knight's `sign_post_03`,
+  copied by `tools/copy-bench-assets.sh`); the knight walks on alone to the screen's left edge, where the exit is
+  ("Configure" only shows near the signpost).
+- The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
 - First visit (tutorial): both arrows, walking either way, the left one blinking towards "Here you choose the places of the exercises";
