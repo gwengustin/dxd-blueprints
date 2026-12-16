@@ -20,6 +20,8 @@ City of Tears, with Quirrel (public/bench/places/city-parallax/):
   through the windows; each frame faded out to a disc (its corners have stray streaks)
 - rain-window.png  <- rain/window_rain0000…0008.png as a strip: drops running down the glass, only their light
   pixels (a few frames carry dark bits of window frame)
+- rain-glass-mask.png <- hall.png over GLASS_BOX: the pale glass column on the right, painted in the picture
+  (not see-through), without its dark bars: the drops are drawn over the hall there, through this mask
 Howling Cliffs (public/bench/places/cliffs-parallax/):
 - background.jpg  <- clif1.jpeg (the shells in the fog)
 - cliff.png       <- clif2.png  (the cliff and its lamp: the ground layer)
@@ -124,6 +126,14 @@ strip("ruin_glow_rain*.png", disc).save(out("city-parallax", "rain-outside.png")
 strip("window_rain*.png", lambda f: np.clip((f[..., :3].mean(axis=2) - 110) / 60, 0, 1)).save(
     out("city-parallax", "rain-window.png"), optimize=True
 )
+# the glass column on the right of the hall (x, y, w, h in pixels of hall.png, as glass.over.box in src/parallax.js):
+# its pale glass (the bars and the frame are nearly black)
+GLASS_BOX = (1170, 100, 100, 465)
+gx, gy, gw, gh = GLASS_BOX
+hall = np.asarray(Image.open(os.path.join(SRC, "city2-2.png")).convert("RGBA"), float)[gy : gy + gh, gx : gx + gw]
+glass = np.clip((hall[..., :3].mean(axis=2) - 28) / 14, 0, 1) * (hall[..., 3] > 100)
+mask = Image.fromarray((glass * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+Image.merge("RGBA", (mask, mask, mask, mask)).save(out("city-parallax", "rain-glass-mask.png"), optimize=True)
 
 shutil.copyfile(os.path.join(SRC, "clif1.jpeg"), out("cliffs-parallax", "background.jpg"))
 shutil.copyfile(os.path.join(SRC, "clif2.png"), out("cliffs-parallax", "cliff.png"))

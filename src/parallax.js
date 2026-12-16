@@ -17,7 +17,8 @@
  * - rain: the picture is a strip of frames tiled over the screen at its depth (size and step × screen height,
  *   rows from top), each tile on its own frame, played at fps
  * - glass: a strip of frames tiled under the layer over box (pixels of the picture, frames shown at scale × the
- *   picture's pixels): only the layer's transparent parts (window panes) show it */
+ *   picture's pixels): only the layer's transparent parts (window panes) show it; over.box: also drawn over the
+ *   layer there, through the over.mask picture (glass painted in the picture) */
 
 import { smooth } from "./biodata.js";
 
@@ -62,8 +63,17 @@ export const SCENES = {
         depth: 1,
         zoom: 1.6,
         focusY: 0.548,
-        // drops running down the glass: drawn under the hall over its windows' rows, so only the panes show them
-        glass: { src: CT + "rain-window.png", frames: 9, fps: 10, scale: 0.67, alpha: 0.55, box: [80, 150, 1070, 412] },
+        // drops running down the glass: drawn under the hall over its windows' rows, so only the panes show them;
+        // over it on the glass column at the right end (painted, not see-through), through its mask
+        glass: {
+          src: CT + "rain-window.png",
+          frames: 9,
+          fps: 10,
+          scale: 0.67,
+          alpha: 0.55,
+          box: [80, 150, 1070, 412],
+          over: { box: [1170, 100, 100, 465], mask: CT + "rain-glass-mask.png" }, // box: GLASS_BOX in tools/make-parallax.py
+        },
       },
       { src: CT + "post.png", depth: 1.25, x: 1.1, zoom: 0.42, front: true },
     ],
@@ -99,6 +109,7 @@ export async function loadScene(def) {
         img: await loadImg(l.src),
         parts: l.falls && (await Promise.all(l.falls.src.map(loadImg))).map((img, i) => img && { img, box: l.falls.boxes[i] }),
         glassImg: l.glass && (await loadImg(l.glass.src)),
+        glassMask: l.glass?.over && (await loadImg(l.glass.over.mask)),
       })),
     )
   ).filter((l) => l.img);
@@ -160,6 +171,7 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
         cx = (s.w / 2 - mid - (cam - mid) * l.depth) * H;
       if (l.glassImg) drawGlass(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
       ctx.drawImage(l.img, cx - w / 2, H / 2 - l.focusY * h, w, h);
+      if (l.glassImg && l.glassMask) drawGlassOver(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
       if (l.parts) drawFalls(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
     }
   }
@@ -206,24 +218,49 @@ function drawRain(ctx, W, H, l, cam, now) {
   ctx.globalAlpha = 1;
 }
 
-// drops on the glass, tiled over the layer's box (x, y: the layer's top left, scale: screen px per picture px)
-function drawGlass(ctx, l, x, y, scale, now) {
-  const { frames, fps, scale: fs, alpha, box } = l.glass,
+// drops on the glass: the frames tiled from (x0, y0) over w × h on g (scale: screen px per picture px)
+function tileGlass(g, l, x0, y0, w, h, scale, now, seed) {
+  const { frames, fps, scale: fs } = l.glass,
     im = l.glassImg,
     fw = im.width / frames,
     fh = im.height,
     tw = fw * fs * scale,
-    th = fh * fs * scale,
-    [bx, by, bw, bh] = box.map((v) => v * scale);
+    th = fh * fs * scale;
+  for (let i = 0, tx = x0; tx < x0 + w; i++, tx += tw)
+    for (let j = 0, ty = y0; ty < y0 + h; j++, ty += th)
+      g.drawImage(im, frameAt(now, fps, frames, (i * 4 + j * 5 + seed) % frames) * fw, 0, fw, fh, tx, ty, tw + 0.5, th + 0.5);
+}
+
+// under the layer, over its box (x, y: the layer's top left on screen): only its see-through panes show the drops
+function drawGlass(ctx, l, x, y, scale, now) {
+  const [bx, by, bw, bh] = l.glass.box.map((v) => v * scale);
   ctx.save();
   ctx.beginPath();
   ctx.rect(x + bx, y + by, bw, bh);
   ctx.clip();
-  ctx.globalAlpha = alpha;
-  for (let i = 0, tx = x + bx; tx < x + bx + bw; i++, tx += tw)
-    for (let j = 0, ty = y + by; ty < y + by + bh; j++, ty += th)
-      ctx.drawImage(im, frameAt(now, fps, frames, (i * 4 + j * 5) % frames) * fw, 0, fw, fh, tx, ty, tw + 0.5, th + 0.5);
+  ctx.globalAlpha = l.glass.alpha;
+  tileGlass(ctx, l, x + bx, y + by, bw, bh, scale, now, 0);
   ctx.restore();
+}
+
+// over the layer: glass painted in the picture (not see-through), the drops kept to it by the mask
+let glassOff = null;
+function drawGlassOver(ctx, l, x, y, scale, now) {
+  const [bx, by, bw, bh] = l.glass.over.box.map((v) => v * scale),
+    w = Math.ceil(bw),
+    h = Math.ceil(bh);
+  if (w < 1 || h < 1) return;
+  glassOff ??= document.createElement("canvas");
+  if (glassOff.width !== w || glassOff.height !== h) (glassOff.width = w), (glassOff.height = h);
+  const g = glassOff.getContext("2d");
+  g.globalCompositeOperation = "source-over";
+  g.clearRect(0, 0, w, h);
+  tileGlass(g, l, 0, 0, w, h, scale, now, 2);
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(l.glassMask, 0, 0, w, h);
+  ctx.globalAlpha = l.glass.alpha;
+  ctx.drawImage(glassOff, x + bx, y + by);
+  ctx.globalAlpha = 1;
 }
 
 /* sparks: soft dots of light drifting up slowly at several depths (most far and small, a few near, larger and

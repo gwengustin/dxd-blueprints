@@ -196,7 +196,8 @@ Its places:
   ground, the cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **City of Tears, with Quirrel** (the city in the rain far
   behind, the hall and the bench where Quirrel sits, a post in front; the rain falls outside, seen through the
   windows (the game's 6 `ruin_glow_rain` frames, tiled at 12 frames/s) and runs down the glass (its 9 `window_rain`
-  frames, 10 frames/s, only on the panes); the knight sits on his left, turned towards
+  frames, 10 frames/s, only on the panes, and on the painted glass column at the right end through its mask, not on
+  its bars); the knight sits on his left, turned towards
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
   rain fills the other half; no city sound
   yet, only the guide sound).
