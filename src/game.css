@@ -589,11 +589,11 @@ body.fall.still #fall-panel {
   margin-top: 6px;
 }
 
-/* arriving from the game choice: black, then the fountain fades in once the video plays */
+/* arriving from the game choice: black (parallax: the tile's snapshot), then the place fades in once it is drawn */
 #intro {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: #000 center / cover no-repeat;
   z-index: 50;
   pointer-events: none;
   transition: opacity 0.9s ease;

@@ -1224,6 +1224,60 @@ function parallaxSlide(g, b) {
   requestAnimationFrame(draw);
   return sl;
 }
+// the parallax tile as it is on screen (scene, its two vignettes, the character wading), as a JPEG data URL: the
+// game page shows it first, so that the passage from the game choice never goes through black
+function tileSnapshot(sl) {
+  const cv = sl.querySelector("canvas.pv-scene");
+  if (!cv || !cv.width) return null;
+  const box = cv.getBoundingClientRect(),
+    k = cv.width / box.width,
+    W = cv.width,
+    H = cv.height,
+    out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const g = out.getContext("2d");
+  g.drawImage(cv, 0, 0);
+  // ::after: circle at 50% 62%, transparent 26% → black 0.82 at 80% (of the distance to the farthest corner)
+  let cx = W / 2,
+    cy = 0.62 * H,
+    R = Math.hypot(W / 2, cy);
+  let v = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+  v.addColorStop(0.26, "rgba(0,0,0,0)");
+  v.addColorStop(0.8, "rgba(0,0,0,0.82)");
+  v.addColorStop(1, "rgba(0,0,0,0.82)");
+  g.fillStyle = v;
+  g.fillRect(0, 0, W, H);
+  // ::before: 160 % box, circle at its centre, transparent 30 % → black 0.75 at 70 %, breathing in scale
+  const m = getComputedStyle(sl, "::before").transform.match(/matrix\(([-\d.e]+)/),
+    s = m ? +m[1] : 1;
+  cy = H / 2;
+  R = Math.hypot(0.8 * W, 0.8 * H) * s;
+  v = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+  v.addColorStop(0.3, "rgba(0,0,0,0)");
+  v.addColorStop(0.7, "rgba(0,0,0,0.75)");
+  v.addColorStop(1, "rgba(0,0,0,0.75)");
+  g.fillStyle = v;
+  g.fillRect(0, 0, W, H);
+  // the character, clipped at the water line like its box
+  const hb = sl.querySelector(".pv-hero"),
+    im = hb?.querySelector("img");
+  if (im?.complete) {
+    const c = hb.getBoundingClientRect(),
+      r = im.getBoundingClientRect();
+    g.save();
+    g.beginPath();
+    g.rect((c.left - box.left) * k, (c.top - box.top) * k, c.width * k, c.height * k);
+    g.clip();
+    g.drawImage(im, (r.left - box.left) * k, (r.top - box.top) * k, r.width * k, r.height * k);
+    g.restore();
+  }
+  try {
+    return out.toDataURL("image/jpeg", 0.85);
+  } catch {
+    return null;
+  }
+}
 // idle animation of the preview's character (6 frames/s, like the game page)
 setInterval(() => {
   const k = (Math.floor(performance.now() / 166) % 5) + 1;
@@ -1302,13 +1356,18 @@ function tapForSound() {
 function saveGame(g) {
   const bp = gameTrack === "parallax" && BENCH_PARALLAX[g.id];
   if (bp) {
-    // fade to black, then the parallax game page
-    const veil = document.createElement("div");
-    veil.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s ease;z-index:99;pointer-events:none";
-    document.body.appendChild(veil);
-    requestAnimationFrame(() => (veil.style.opacity = 1));
+    // no black: only the interface fades out, the scene stays; the game page opens on a snapshot of this tile
+    // and cross-fades into its own scene while its interface fades in
+    document.body.classList.add("ui-out");
     stopGameSound(0.6);
-    setTimeout(() => (location.href = bp.page), 650);
+    setTimeout(() => {
+      const sl = document.querySelectorAll(".game-slide")[gameIdx],
+        snap = sl && tileSnapshot(sl);
+      try {
+        if (snap) sessionStorage.setItem("parallax-snap", snap);
+      } catch {}
+      location.href = bp.page;
+    }, 550);
     return;
   }
   if (BENCH[g.id]) {
@@ -1342,6 +1401,8 @@ $("game-next").addEventListener("click", () => goGame(gameIdx + 1));
   });
 }
 backTo["screen-games"] = openLanding;
+// coming back to the game choice from the history (page kept in memory): its interface is shown again
+addEventListener("pageshow", () => document.body.classList.remove("ui-out"));
 onLeave["screen-games"] = () => (stopGameSound(0.4), document.getElementById("tap-sound")?.remove()); // leaving the game choice (back, or a session): its sound fades
 
 /* Create your refuge: the saved refuge (big circle) and moments (small circles) */

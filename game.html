@@ -14,6 +14,15 @@
     <!-- fade to black when leaving the room -->
     <div id="fade"></div>
     <div id="intro"></div>
+    <script>
+      // parallax, arriving from the game choice: the tile's last picture instead of black (src/main.js, tileSnapshot),
+      // set before the first paint; it cross-fades into the scene while the interface fades in
+      try {
+        const snap = sessionStorage.getItem("parallax-snap");
+        sessionStorage.removeItem("parallax-snap");
+        if (snap && location.search.includes("parallax")) document.getElementById("intro").style.backgroundImage = `url(${snap})`;
+      } catch {}
+    </script>
 
     <!-- breathing guide (same as the refuges' screen): a ball on a circle, inhale up the left, exhale down the right -->
     <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">

@@ -200,6 +200,9 @@ Its places:
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
 
 How it is used:
+- Opening it from the game choice ("Save as refuge" on the Parallax track's Hollow Knight tile, itself drawn in
+  parallax) never goes through black: only the interface fades out, the page opens on a snapshot of the tile, which
+  cross-fades into the game page's scene while its interface fades in.
 - Wading in the spring, the knight is hidden under the water line (not seen through the water), as on the tile.
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.

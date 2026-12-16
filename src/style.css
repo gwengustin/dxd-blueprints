@@ -1448,3 +1448,10 @@ body.home-entering #back-btn {
     transform: rotate(360deg);
   }
 }
+
+/* Parallax, "Save as refuge": only the interface fades out, the scene stays (the game page opens on it) */
+body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow, .game-name, .game-save) {
+  opacity: 0 !important;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
