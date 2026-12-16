@@ -165,6 +165,9 @@ The game refuges play `public/videos/<refuge id>.mp4` when it exists, YouTube ot
 are git-ignored (the videos belong to their authors): fetch them once with `bash tools/fetch-videos.sh`
 (needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
 Their sound is brought to the same loudness (-23 LUFS): the original videos differ by more than 20 dB.
+The same script fetches two ambience recordings, sound only, for the game page's parallax places:
+`hk-city.m4a` (City of Tears, Quirrel's bench) and `hk-cliffs.m4a` (Howling Cliffs), at the Hot Spring video's
+loudness (-21 LUFS).
 
 ## Game page (prototype, `game.html`)
 
@@ -213,9 +216,10 @@ Its places:
   frames, 10 frames/s, only on the panes, and on the painted glass column at the right end through its mask, not on
   its bars); the knight sits on his left, turned towards
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
-  rain fills the other half; no city sound
-  yet, only the guide sound).
-- Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
+  rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/videos/hk-city.m4a`).
+- Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp; its sound is an ambience recording,
+  `public/videos/hk-cliffs.m4a`: it fades in and out with the cliff's picture, while the refuge's sound fades out
+  with the black and comes back with the refuge).
 
 How it is used:
 - Opening it from the game choice ("Save as refuge" on the Parallax track's Hollow Knight tile, itself drawn in

@@ -106,7 +106,7 @@ const PLACES = [
     seat: 0.03,
     sitDir: 1,
     ownBench: true,
-    music: null, // no local sound of the city yet: only the guide sound
+    music: "videos/hk-city.m4a", // an ambience recording at Quirrel's bench (local copy, tools/fetch-videos.sh)
     sky: ["#070a16", "#1b2442"],
   },
   {
@@ -188,6 +188,11 @@ let input = 0, // -1 left, 1 right
 const music = new Audio();
 music.loop = true;
 music.volume = 0;
+// the cliff's own sound (dizziness exercise): fades in with its scene while the refuge's sound fades out
+const cliffSnd = new Audio();
+cliffSnd.loop = true;
+cliffSnd.volume = 0;
+const CLIFF_VOL = 0.6; // its level, as the refuge's music half-way through progress
 
 function resize() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -683,6 +688,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  cliffSound(dt);
   if (mode === "expo") {
     drawExpo(now, dt);
     return requestAnimationFrame(frame);
@@ -867,9 +873,10 @@ function frame(now) {
   if (training) seatCalm = Math.max(seatCalm, smooth(SEAT_CALM[0], SEAT_CALM[1], Bio.state ?? 0));
   const seatDark = seat * (1 - seatCalm); // the crisis' darkness and silence
   // music (or the video's own sound): soft while walking, rises with progress; breathing, it starts from silence
-  const snd = place.music ? music : place.video?.sound ? bgVideo : null,
+  // leaving for the cliff / coming back: it fades out and in with the black (the cliff has its own sound)
+  const snd = refugeSnd(),
     vol =
-      Settings.muted || refugeVeil.to ? 0 : Settings.musicVolume * ((0.25 + 0.55 * musicLvl) * (1 - seatDark) + 0.8 * musicLvl * seatDark);
+      Settings.muted || refugeVeil.to ? 0 : Settings.musicVolume * ((0.25 + 0.55 * musicLvl) * (1 - seatDark) + 0.8 * musicLvl * seatDark) * (1 - leaveFadeA);
   // changing the refuge: the music fades out with the place (then rises again as usual)
   if (started && snd) snd.volume += (vol - snd.volume) * Math.min(1, refugeVeil.to ? (3 * dt) / REFUGE_FADE_S : dt);
 
@@ -1453,8 +1460,24 @@ let cliffPic = null;
 let fall = null;
 const GAP_S = 0.6, // short black between the corridor and the cliff (the character keeps walking)
   JUMP_V = 1.1; // jump speed up (× screen height / s)
+// the refuge's own sound: its music, or its video's sound
+const refugeSnd = () => (place.music ? music : place.video?.sound ? bgVideo : null);
+/* the cliff's sound follows its scene on screen (fall.shown, 0 → 1: the same fades as the picture), the refuge's sound
+   fades out meanwhile (it comes back with the refuge, see frame()); paused once silent */
+function cliffSound(dt) {
+  const on = mode === "fall" && fall,
+    to = on && !Settings.muted ? Settings.musicVolume * CLIFF_VOL * (fall.shown || 0) : 0;
+  if (on && started) {
+    const r = refugeSnd();
+    if (r) r.volume = Math.max(0, r.volume - r.volume * Math.min(1, 2 * dt));
+  }
+  if (to > 0 && cliffSnd.paused) cliffSnd.play().catch(() => {});
+  cliffSnd.volume = Math.min(1, Math.max(0, cliffSnd.volume + (to - cliffSnd.volume) * Math.min(1, 3 * dt)));
+  if (!to && !cliffSnd.paused && cliffSnd.volume < 0.005) (cliffSnd.volume = 0), cliffSnd.pause();
+}
 function enterFall(x) {
   mode = "fall";
+  if (!cliffSnd.src) cliffSnd.src = "videos/hk-cliffs.m4a"; // an ambience recording (local copy, tools/fetch-videos.sh)
   fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
   document.body.classList.remove("expo", "air", "still");
   document.body.classList.add("fall");
@@ -1522,6 +1545,7 @@ function drawFall(now, dt) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
   // 1. a short black: the character walks on to the left and fades out
+  fall.shown = 0;
   if (fall.phase === "gap") {
     const t = (now - fall.t0) / 1000;
     say(null, 0);
@@ -1539,6 +1563,7 @@ function drawFall(now, dt) {
     ox = Math.min(0, Math.max(W - pw * k, W / 2 - CLIFF.focusX * pw * k)),
     oy = (H - ph * k) / 2,
     a = Math.min(1, (now - fall.t1) / 1000 / 0.5);
+  fall.shown = a * backFade(now);
   ctx.globalAlpha = a * backFade(now);
   ctx.drawImage(cliffPic, ox, oy, pw * k, ph * k);
   const px = (ix) => ox + ix * pw * k,
@@ -1642,6 +1667,7 @@ function drawFallParallax(now, dt) {
   const shown = smooth(0, 1, (now - fall.t1) / 1000 / LEAVE_S),
     out = fall.out ? smooth(0.1, 1, (now - fall.out) / 1000 / LEAVE_S) : 0,
     veil = 1 - shown * backFade(now) * (1 - out);
+  fall.shown = 1 - veil;
   if (veil > 0) {
     ctx.fillStyle = `rgba(0,0,0,${veil})`;
     ctx.fillRect(0, 0, W, H);
@@ -1720,6 +1746,7 @@ function drawFallParallax(now, dt) {
 window.addEventListener("pagehide", () => {
   bgVideo.pause();
   music.pause();
+  cliffSnd.pause();
   BreathVoice.stop();
 });
 

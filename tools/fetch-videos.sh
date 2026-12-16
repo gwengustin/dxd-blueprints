@@ -39,4 +39,25 @@ fw  du-C9cIhZcA 0 608
 sn  X-013Dz_JVM 0 600
 sk  MF-WuQBhLOc 2105 2370
 LIST
+# Sound only (the game page's parallax places): public/videos/<name>.m4a, the whole recording, at the
+# Hot Spring video's loudness (-21 LUFS), same fades. City of Tears (Quirrel's bench) and the Howling Cliffs.
+while read -r id yt; do
+  if [ -s "$OUT/$id.m4a" ]; then
+    echo "$id: already there"
+    continue
+  fi
+  echo "== $id ($yt, sound only)"
+  # (a small video format: the audio-only ones are sometimes refused)
+  yt-dlp --no-warnings -q --no-playlist -f "bv*[height<=360]+ba/b" -o "$DL/$id.%(ext)s" -- "$yt" ||
+    { echo "$id: download failed"; continue; }
+  src=$(ls "$DL/$id".* | head -1)
+  len=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src" | cut -d. -f1)
+  ffmpeg -nostdin -loglevel error -y -i "$src" -vn -t "$len" -c:a aac -b:a 128k -ar 48000 \
+    -af "loudnorm=I=-21:TP=-2:LRA=11,afade=t=in:d=0.5,afade=t=out:st=$((len - 1)):d=1" \
+    -movflags +faststart "$OUT/$id.m4a" &&
+    echo "$id: $(du -h "$OUT/$id.m4a" | cut -f1)" || echo "$id: encode failed"
+done <<'LIST'
+hk-city   v_s-zg1gLLk
+hk-cliffs AmxcaboMzbU
+LIST
 rm -r "$DL"
