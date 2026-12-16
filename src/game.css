@@ -59,6 +59,9 @@ button {
   border-radius: 999px;
   -webkit-tap-highlight-color: transparent;
 }
+button:focus:not(:focus-visible) {
+  outline: none;
+}
 .pad {
   width: 72px;
   height: 72px;
@@ -228,4 +231,548 @@ body.sitting .pad {
 #cue[data-phase="in"] .in,
 #cue[data-phase="out"] .out {
   opacity: 1;
+}
+
+/* ---------- v24: texts near spots, bench menu, symptoms, fall ---------- */
+#say {
+  position: fixed;
+  top: calc(var(--sat) + 9%);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 760px);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  text-shadow: 0 0 12px #000;
+}
+#say p {
+  font-size: clamp(1rem, 2.6vw, 1.5rem);
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.fleur {
+  display: block;
+  margin: 0 auto;
+  width: min(70%, 420px);
+}
+.fleur.small {
+  width: min(30%, 160px);
+}
+.text-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.text-btn:disabled {
+  opacity: 0.35;
+}
+.panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(var(--sat) + 24px) 24px calc(var(--sab) + 24px);
+  background: rgba(0, 0, 0, 0.78);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+  text-align: center;
+  overflow-y: auto;
+}
+.panel.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.panel h2 {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.panel .fleur {
+  width: min(80%, 460px);
+}
+#menu-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 12px 0;
+}
+.menu-row {
+  display: grid;
+  grid-template-columns: 9em 36px 10em 36px;
+  align-items: center;
+  font-size: 1.15rem;
+}
+.menu-label {
+  text-align: left;
+}
+.menu-value {
+  text-align: center;
+}
+.menu-arrow {
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.menu-arrow img {
+  width: 28px;
+}
+.menu-arrow.next img {
+  transform: scaleX(-1);
+}
+#rank .lead,
+#fall-panel .lead {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  max-width: 620px;
+}
+#rank .hint {
+  color: #aaa;
+  font-size: 0.85rem;
+}
+#rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 460px);
+}
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 10px 4px;
+  text-align: left;
+}
+.rank-item.off {
+  color: #777;
+}
+.rank-num {
+  width: 1.4em;
+  text-align: center;
+}
+#rank .warning {
+  font-size: 0.75rem;
+  color: #bbb;
+  line-height: 1.5;
+  max-width: 560px;
+}
+#rank-edit,
+#better,
+#fall-panel {
+  display: none;
+}
+#rank-edit.corner {
+  position: fixed;
+  top: calc(var(--sat) + 40px);
+  right: 10px;
+  font-size: 0.85rem;
+}
+body.expo #rank-edit {
+  display: block;
+}
+body.crisis #better {
+  display: block;
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sab) + 28px);
+  transform: translateX(-50%);
+}
+body.crisis #controls {
+  display: none;
+}
+body.fall.still #fall-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--sab) + 16px);
+  padding: 0 24px;
+  text-align: center;
+  text-shadow: 0 0 10px #000;
+}
+#fall-panel p {
+  max-width: 640px;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+#fall-panel h3 {
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+body.fall #guide,
+body.fall #cue,
+body.expo #guide,
+body.expo #cue {
+  display: none;
+}
+body.fall.air #controls,
+body.fall.still #controls {
+  display: none; /* once in the air: no arrows; then the picture is still and the exercise is explained */
+}
+body.fall .pad-label {
+  display: none;
+}
+
+/* v25: panels fit phones, no walking arrows while a panel is open, buttons at the bottom */
+body.panel-open #controls {
+  display: none;
+}
+.panel {
+  justify-content: flex-start;
+  padding-top: calc(var(--sat) + 18vh);
+}
+.panel .text-btn.bottom {
+  margin-top: auto;
+  margin-bottom: calc(var(--sab) + 8px);
+}
+.text-btn.small {
+  font-size: 0.85rem;
+  color: #bbb;
+}
+#rank {
+  padding-top: calc(var(--sat) + 8vh);
+}
+.menu-row {
+  grid-template-columns: minmax(5.5em, 1fr) 30px minmax(7em, 1.3fr) 30px;
+  width: min(92vw, 520px);
+  font-size: clamp(0.9rem, 3.8vw, 1.15rem);
+}
+.menu-arrow img {
+  width: 22px;
+}
+.panel h2 {
+  font-size: clamp(1.4rem, 6vw, 2rem);
+}
+
+#fade {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* first visit: the arrow to follow blinks */
+.pad.blink img {
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.pad[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
+/* at the fountain: what each side leads to, above the arrows */
+#controls {
+  position: fixed;
+}
+.pad-label {
+  position: absolute;
+  bottom: 84px;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transition: opacity 0.8s;
+  pointer-events: none;
+  text-shadow: 0 0 8px #000;
+}
+#lbl-left {
+  left: 16px;
+}
+#lbl-right {
+  right: 16px;
+}
+body.at-fountain .pad-label {
+  opacity: 1;
+}
+body.panel-open .pad-label,
+body.crisis .pad-label {
+  display: none;
+}
+
+/* one bench screen: refuge, then each symptom with its order number and its place */
+#menu {
+  padding-top: calc(var(--sat) + 7vh);
+}
+#menu .menu-row {
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.menu-pick {
+  display: grid;
+  grid-template-columns: 26px minmax(6.5em, auto) 26px;
+  align-items: center;
+}
+.rank-name {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+}
+.menu-row.symptom.off {
+  color: #777;
+}
+.menu-row.symptom.off .menu-pick {
+  visibility: hidden;
+}
+.menu-hint {
+  color: #aaa;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  max-width: 520px;
+  margin: 6px 0 0;
+}
+#menu .warning {
+  font-size: 0.72rem;
+  color: #bbb;
+  line-height: 1.5;
+  max-width: 520px;
+}
+
+/* the exercise text over the frozen cliff */
+body.fall.still #fall-panel {
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75) 30%);
+  padding-top: 60px;
+  bottom: 0;
+  padding-bottom: calc(var(--sab) + 16px);
+}
+
+/* bench screen: no sideways scroll, bigger text, warning right above Validate */
+#menu {
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+#menu-rows,
+#menu .menu-row {
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+}
+#menu .menu-row {
+  font-size: clamp(1rem, 4.2vw, 1.2rem);
+}
+#menu .menu-pick {
+  grid-template-columns: 26px minmax(5.5em, auto) 26px;
+}
+#menu .menu-hint {
+  font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+}
+#menu .warning {
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: clamp(0.82rem, 3.4vw, 0.95rem);
+}
+#menu .text-btn.bottom {
+  margin-top: 6px;
+}
+
+/* arriving from the game choice: black, then the fountain fades in once the video plays */
+#intro {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 50;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+#intro.gone {
+  opacity: 0;
+}
+
+/* at the bench (its text at the top): no "Settings" label */
+body.near-bench #lbl-right {
+  display: none;
+}
+
+/* the action word sits in the middle without moving the arrows */
+#controls {
+  position: fixed;
+}
+#sit {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#menu .warning {
+  font-size: clamp(0.7rem, 2.9vw, 0.8rem);
+}
+
+/* reset of the app, top right next to the ⚙ */
+#reset-app {
+  position: fixed;
+  top: calc(var(--sat) + 12px);
+  right: 46px;
+  background: none;
+  border: none;
+  color: #aaa;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  z-index: 30;
+}
+#reset-app.confirm {
+  color: #fff;
+}
+
+/* "Face it" / "Settings" right above their arrows */
+.pad-label {
+  bottom: 62px;
+}
+#lbl-left {
+  left: 56px;
+  transform: translateX(-50%);
+}
+#lbl-right {
+  right: 56px;
+  transform: translateX(50%);
+}
+
+/* the place's texts: bigger, centred at 2/3 of the height from the bottom */
+#say {
+  top: 33.3%;
+  transform: translate(-50%, -50%);
+}
+#say p {
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  line-height: 1.4;
+}
+
+/* the action above the character's head; the whole word (and some room around it) can be tapped */
+#controls #sit {
+  position: fixed;
+  bottom: auto;
+  transform: translate(-50%, -100%);
+  padding: 14px 22px;
+  white-space: nowrap;
+}
+
+/* mouse: the texts that can be clicked glow on hover (the action also when hovering the character) */
+@media (hover: hover) {
+  #sit:hover,
+  #sit.glow,
+  .text-btn:hover,
+  .rank-name:hover,
+  #back:hover,
+  #reset-app:hover,
+  #gear:hover {
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 22px rgba(200, 220, 255, 0.6);
+    cursor: pointer;
+  }
+}
+body.hero-hover {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .pad:hover img,
+  .menu-arrow:hover img {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 14px rgba(200, 220, 255, 0.6));
+    cursor: pointer;
+  }
+}
+
+/* credits removed from the screen (they overlapped the panels); they stay in the README */
+#credits {
+  display: none !important;
+}
+
+/* top: Reset and ⚙ side by side in the middle; quick controls at the top right */
+#gear {
+  left: calc(50% + 8px);
+  right: auto;
+  z-index: 30;
+}
+#reset-app {
+  right: calc(50% + 8px);
+}
+#quick {
+  position: fixed;
+  top: calc(var(--sat) + 8px);
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 30;
+}
+.q {
+  position: relative;
+}
+.q-btn {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: none;
+  border: none;
+  color: #aaa;
+}
+.q-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#q-vibe.on,
+.q.open .q-btn {
+  color: #fff;
+}
+.q input[type="range"] {
+  display: none;
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-lr;
+  direction: rtl;
+  height: 120px;
+  width: 24px;
+}
+.q.open input[type="range"] {
+  display: block;
+}
+#debug .row:has(#guide-vol),
+#debug .row:has(#music-vol),
+#debug label:has(#opt-vibe) {
+  display: none;
+}
+@media (hover: hover) {
+  .q-btn:hover {
+    color: #fff;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+  }
+}
+
+/* a sound at 0: its icon is struck through */
+.q-btn .strike {
+  display: none;
+}
+.q.zero .q-btn .strike {
+  display: inline;
 }

@@ -35,3 +35,7 @@ for f in roof_FG_rock_07_0003_03 roof_FG_rock_07_0004_02 roof_FG_rock_07_0005_01
 cp "$SRC"/hero/jump/*.png public/bench/hero/
 mkdir -p public/bench/ui
 cp "${2:-../Hollow Knight sprites 1.5.12459}/Inventory & UI/Pointers/main_menu_pointer_anim0010.png" public/bench/ui/pointer.png
+FL="${2:-../Hollow Knight sprites 1.5.12459}/Inventory & UI/Fleurs"
+cp "$FL/Warning_Fleur0008.png" public/bench/ui/fleur-top.png
+cp "$FL/bottom_fleur0008.png" public/bench/ui/fleur-bottom.png
+cp "$FL/credits fleur.png" public/bench/ui/fleur-line.png

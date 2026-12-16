@@ -35,15 +35,13 @@ function ceiling(from, to, step, depth, hMin, hMax, alpha, seed) {
   }
   return out;
 }
-const VERSION = "v23"; // shown on screen, to check that the browser runs the latest file
-document.getElementById("version").textContent = VERSION;
 
 const PLACES = [
   {
     // the local Hot Spring video as background, a few foreground pieces on top
     id: "hot-spring",
-    name: "Hot Spring",
-    game: "hks", // its tile on the game choice (the back link goes there)
+    name: "Hot Spring in Deepnest",
+    game: "hk", // its tile on the game choice (the back link goes there)
     sound: "spring", // guide sound (src/ambience.js)
     width: 2.4,
     ground: 0.87, // the video's own ground / water line
@@ -99,6 +97,7 @@ const MUSIC_RISE = 0.05; // per s: the music never rises faster (no sudden entry
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 const FADE_OUT = 1.5; // s: the guide sound fades out when getting up
 const HERO_H = 0.17; // character height × screen height
+const SIT_SCALE = 0.85; // the seated frame is drawn a little smaller (its image is framed larger)
 const SPEED = 0.38; // walking speed, screen heights per second
 const SIT_RANGE = 0.22; // how close to the bench (screen heights) "Sit down" appears
 
@@ -150,11 +149,21 @@ function resize() {
 }
 window.addEventListener("resize", resize);
 
+let introDone = false;
 async function setPlace(p) {
   place = p;
+  // the previous place's sound stops (video sound or music)
+  bgVideo.pause();
+  if (!p.video) {
+    bgVideo.removeAttribute("src");
+    bgVideo.load();
+  }
   if (p.video) {
     bgVideo.src = p.video.src;
-    bgVideo.addEventListener("loadedmetadata", () => (bgVideo.currentTime = p.video.start || 0), { once: true });
+    if (started) (bgVideo.muted = !p.video.sound), (bgVideo.volume = 1);
+    // ?t= : the time the game choice's preview was at, so the picture carries on
+    const t0 = parseFloat(new URLSearchParams(location.search).get("t"));
+    bgVideo.addEventListener("loadedmetadata", () => (bgVideo.currentTime = t0 >= 0 && !introDone ? t0 : p.video.start || 0), { once: true });
     bgVideo.play().catch(() => {}); // muted until the first touch
   } else bgVideo.removeAttribute("src");
   img.layers = (
@@ -167,8 +176,9 @@ async function setPlace(p) {
   hero.x = Math.min(0.3, worldW * 0.15);
   if (p.music !== music.dataset.src) {
     music.dataset.src = p.music || "";
+    music.pause();
     if (p.music) music.src = p.music;
-    else music.removeAttribute("src");
+    else music.removeAttribute("src"), music.load();
     if (started && p.music) music.play().catch(() => {});
   }
 }
@@ -190,14 +200,37 @@ function hold(btn, dir) {
 hold($("left"), -1);
 hold($("right"), 1);
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft") input = -1;
-  else if (e.key === "ArrowRight") input = 1;
-  else if (e.key === "ArrowDown" || e.key === " ") toggleSit();
+  // keyboard: any move / rest key, or Escape, gets down from the bench menu
+  if (menuOpen && ["ArrowLeft", "ArrowRight", "ArrowDown", " ", "Escape"].includes(e.key)) {
+    e.preventDefault();
+    return closeMenu();
+  }
+  // keyboard: only the directions whose arrow is shown (first visit: right only)
+  if (e.key === "ArrowLeft") input = $("left").hidden ? input : -1;
+  else if (e.key === "ArrowRight") input = $("right").hidden ? input : 1;
+  else if (e.key === "ArrowUp" && mode === "fall") jump();
+  else if (e.key === "ArrowDown" || e.key === " ") mode === "fall" ? jump() : toggleSit();
 });
 window.addEventListener("keyup", (e) => {
   if ((e.key === "ArrowLeft" && input < 0) || (e.key === "ArrowRight" && input > 0)) input = 0;
 });
-$("sit").addEventListener("click", toggleSit);
+$("sit").addEventListener("click", () => (mode === "fall" ? jump() : toggleSit()));
+// mouse over the character: its action glows
+window.addEventListener("pointermove", (e) => {
+  const on =
+    mode === "refuge" && !$("sit").hidden && heroBox && !e.target.closest("button, a, .panel") &&
+    Math.abs(e.clientX - heroBox.x) < heroBox.w && e.clientY > heroBox.top - 40 && e.clientY < heroBox.bottom;
+  $("sit").classList.toggle("glow", !!on);
+  document.body.classList.toggle("hero-hover", !!on);
+});
+// a tap on the character does the same as its action (when one is shown)
+let heroBox = null;
+window.addEventListener("pointerup", (e) => {
+  if (mode !== "refuge" || $("sit").hidden || !heroBox || e.target.closest("button, a, .panel")) return;
+  const x = e.clientX,
+    y = e.clientY; // the canvas covers the window, drawn in CSS pixels
+  if (Math.abs(x - heroBox.x) < heroBox.w && y > heroBox.top - 40 && y < heroBox.bottom) toggleSit();
+});
 
 const benchX = () => place.benchX * worldW;
 // rest spots: the bench, and the middle of the spring when the place has one
@@ -210,9 +243,73 @@ const nearSpot = () => restSpots().find((r) => Math.abs(hero.x - r.x) < SIT_RANG
 const nearBench = () => !!nearSpot();
 let restAt = null; // "bench" | "water" while resting
 
+/* ---------- scenes: refuge (fountain + bench), exposure room, fall (dizziness) ---------- */
+let mode = "refuge"; // "refuge" | "expo" | "fall"
+const WALL_X = 0.45; // where the walk stops before the left exit (world units)
+let wallPassed = false; // reset when walking back to the right
+let benchTextDone = false,
+  benchReached = false, // first visit: the bench's text has shown (the right arrow stops blinking)
+  leftHint = false; // after the bench screen: the left arrow blinks (towards "Face it")
+let wallSeen = false,
+  wallDone = !!localStorage.getItem("bench.wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
+// first visit: "symptoms" (define them first: only the left arrow) → "bench" (then the bench: only the right arrow)
+// → "done"; from the second visit on the biodata are read at launch to detect a crisis
+const tutorialStep = () => (store.order ? "done" : "bench");
+const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
+let detecting = 0, // start time (ms) of the launch check, 0 = not checking
+  greeted = 0; // time (ms) the fountain text may fade in
+let crisis = false; // launched in a crisis: calm-down in the water, arrows hidden, "Ça va mieux"
+// texts that fade in near a spot of the refuge (x as a share of the world width, or "left" = the left exit)
+const SAYINGS = [
+  { at: "water", text: "This is where you can come back to calm" },
+  { at: "bench", text: "Here you can set your refuge and the symptoms you want to face" },
+  { at: "left", text: "Leaving this room, you can face your symptoms to handle your attacks better" },
+];
+const SYMPTOMS = [
+  { id: "heart", name: "Pounding / irregular heartbeat" },
+  { id: "breath", name: "Short / difficult breathing" },
+  { id: "dizzy", name: "Dizziness" },
+  { id: "muscles", name: "Aching body / muscles" },
+];
+const store = {
+  get order() {
+    try {
+      return JSON.parse(localStorage.getItem("bench.expoOrder")) || null;
+    } catch {
+      return null;
+    }
+  },
+  set order(v) {
+    localStorage.setItem("bench.expoOrder", JSON.stringify(v));
+  },
+  get dizzy() {
+    return localStorage.getItem("bench.dizzy") || "howling-cliffs";
+  },
+  set dizzy(v) {
+    localStorage.setItem("bench.dizzy", v);
+  },
+};
+const sayEl = $("say");
+function say(text, alpha) {
+  if (text && sayEl.dataset.text !== text) {
+    sayEl.dataset.text = text;
+    $("say-text").textContent = text;
+  }
+  sayEl.style.opacity = alpha;
+}
+
 let voiceOff = null;
+// leaving on the left: walks off screen (walk animation) while the screen fades to black, then the room
+let leaving = 0; // start time (ms) of the exit, 0 = not leaving
+const LEAVE_S = 1.4;
+let leaveFadeA = 0, // black over the scene while leaving (the character stays drawn on top)
+  heroScreenX = 0.5; // where the character is on the screen (share of the width)
 function toggleSit() {
+  if (menuOpen) return closeMenu();
+  if (mode !== "refuge" || leaving) return;
+
   if (!sitting && !nearBench()) return;
+  if (!sitting && nearSpot().id === "bench") return openMenu();
   sitting = !sitting;
   document.body.classList.toggle("sitting", sitting);
   $("sit").textContent = sitting ? "Get up" : "Rest";
@@ -225,6 +322,7 @@ function toggleSit() {
     clearTimeout(voiceOff);
     BreathVoice.start(place.sound);
   } else {
+    paced = null;
     $("cue").style.opacity = 0;
     Bio.stop();
     Companion.stop($("dim"));
@@ -254,12 +352,32 @@ Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
 /* ---------- breathing ---------- */
 // returns lungs 0 (empty) → 1 (full) and the phase, for the current time while seated
+// paced on the heart rate (after an exercise): each new breath takes its length from the heart rate
+// at that moment, faster when the heart is fast (up to 12/min at 115 bpm), down to 6/min at 75 bpm
+let paced = null; // { cycles: [{ t0, c }] } or null = the usual 4 s / 6 s
+const hrCycle = () => 60 / (6 + 6 * smooth(75, 115, Bio.bpm || 75));
+function cycleAt(t) {
+  if (!paced) {
+    const c = IN_S + OUT_S;
+    return { c, u: t - Math.floor(t / c) * c };
+  }
+  const cs = paced.cycles;
+  if (!cs.length) cs.push({ t0: 0, c: hrCycle() });
+  while (cs[cs.length - 1].t0 + cs[cs.length - 1].c <= t) {
+    const l = cs[cs.length - 1];
+    cs.push({ t0: l.t0 + l.c, c: hrCycle() });
+  }
+  for (let i = cs.length - 1; i >= 0; i--) if (cs[i].t0 <= t) return { c: cs[i].c, u: t - cs[i].t0 };
+  return { c: cs[0].c, u: 0 };
+}
 function breath(now) {
   const t = (now - sitStart) / 1000 - 1.5; // a short rest before the first inhale
   if (t < 0) return { lungs: 0, phase: null };
-  const c = IN_S + OUT_S,
-    k = Math.floor(t / c),
-    u = t - k * c;
+  const cy = cycleAt(t),
+    c = cy.c,
+    u = cy.u,
+    IN_S = (c * 4) / 10, // same 4 : 6 share as the guide's arcs
+    OUT_S = c - IN_S;
   const r = IN_S / c; // share of the circle for the inhale (shorter arc)
   // u: progress in the phase (0 → 1), for the guide's companions
   if (u < IN_S) {
@@ -445,28 +563,114 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (mode === "expo") {
+    drawExpo(now, dt);
+    return requestAnimationFrame(frame);
+  }
+  if (mode === "fall") {
+    drawFall(now, dt);
+    return requestAnimationFrame(frame);
+  }
 
   // a "world" video sets the world width once its size is known
   const vw0 = place.video?.world && bgVideo.videoWidth;
   if (vw0) {
-    worldW = (bgVideo.videoWidth / bgVideo.videoHeight) * place.video.zoom;
-    hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x));
+    const w = (bgVideo.videoWidth / bgVideo.videoHeight) * place.video.zoom;
+    // the video's size arrives after the start: keep the character at the same place in the world
+    // (e.g. the fountain) instead of jumping when resting snaps it to the spot
+    if (w !== worldW) hero.x *= w / worldW;
+    worldW = w;
+    if (!leaving) hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x)); // leaving walks past the edge
+  }
+  // leaving: walk left on its own, past the edge, while fading to black
+  if (leaving) {
+    const t = (now - leaving) / 1000 / LEAVE_S;
+    hero.x -= SPEED * dt;
+    hero.dir = -1;
+    input = -1;
+    if (t >= 1 || heroScreenX < 0.25) {
+      leaving = 0;
+      leaveFadeA = 0;
+      enterExpo(null, heroScreenX);
+      return requestAnimationFrame(frame);
+    }
+    leaveFadeA = smooth(0.1, 0.8, t);
+  }
+  // at the wall, after lifting the finger: a new press on the left leaves the room
+  else if (!sitting && started && input < 0 && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
+    leaving = now;
+    if (!wallDone) localStorage.setItem("bench.wallDone", "1"); // the wall only stops the first time
+    wallDone = true;
+  }
+  // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
+  else if (!sitting && started && input < 0 && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
+    hero.x = WALL_X;
+    input = 0;
+    $("left").classList.remove("held");
+    wallPassed = true; // the next press goes on
+    wallSeen = true; // the left arrow stops blinking
   }
   // move
-  if (!sitting && started && input) {
+  else if (!sitting && started && input) {
     // with a world video, stop half a screen from its edges so it always fills the screen
     const edge = vw0 ? 0.15 : 0.1;
     hero.x = Math.max(edge, Math.min(worldW - edge, hero.x + input * SPEED * dt));
+    // first visit: a wall just after the bench (nothing to the right before it has been set up)
+    if (tutorialStep() === "bench") hero.x = Math.min(hero.x, benchX() + 0.05);
     hero.dir = input;
+    if (input > 0 && hero.x > WALL_X + 0.1) wallPassed = false; // the wall stops again next time
   }
   // resting in the water: standing still in it (idle); on the bench: seated
   hero.state = sitting ? "sit" : input && started ? "walk" : "idle"; // seated on the bench or in the water
-  $("sit").hidden = !sitting && !nearBench();
+  $("sit").hidden =
+    crisis || menuOpen || leaving || (!sitting && !nearBench()) ||
+    // first visit (tutorial): only "Configure" at the bench, no "Train breathing"
+    (!sitting && tutorialStep() === "bench" && nearSpot()?.id !== "bench");
+  if (!sitting) $("sit").textContent = nearSpot()?.id === "bench" ? "Configure" : "Train breathing";
+  // first visit: guided path (left first to define the symptoms, then right to the bench), labels at the fountain
+  const tut = tutorialStep();
+  $("left").hidden = tut === "bench";
+  $("right").hidden = tut === "symptoms";
+  const nearBenchText = Math.abs(hero.x - benchX()) < 0.25; // the bench's text is showing
+  if (nearBenchText) benchReached = true;
+  if (input < 0 || hero.x <= WALL_X + 0.01) leftHint = false;
+  $("left").classList.toggle("blink", leftHint);
+  $("right").classList.toggle("blink", tut === "bench" && !benchReached); // stops once the text is there
+  document.body.classList.toggle("near-bench", nearBenchText);
+  const atFountain = nearSpot()?.id === "water" && !sitting;
+  const nearWater = Math.abs(hero.x - (restSpots().find((r) => r.id === "water")?.x ?? -9)) < 0.25;
+  document.body.classList.toggle("at-fountain", !sitting && !input && !leaving && tut === "done" && nearWater);
+  // biodata (crisis detection) only once the exercises are defined, from the second visit on
+  if (detecting && !atFountain) detecting = now; // only decided at the centre
+  else if (detecting) {
+    Bio.step(dt);
+    if ((now - detecting) / 1000 > DETECT_S) {
+      detecting = 0;
+      Bio.stop();
+      if (Bio.crisis) startCrisis();
+      else greeted = now;
+    }
+  }
+  // texts near the spots (fade with distance), not while resting
+  {
+    let best = null,
+      bd = 9;
+    for (const sy of SAYINGS) {
+      if (sy.at === "bench" && benchTextDone) continue;
+      const x = sy.at === "left" ? WALL_X : sy.at === "bench" ? benchX() : restSpots().find((r) => r.id === "water")?.x;
+      if (x == null) continue;
+      const d = Math.abs(hero.x - x);
+      if (d < bd) (bd = d), (best = sy);
+    }
+    const soft = greeted ? smooth(0, 2.5, (now - greeted) / 1000) : 0; // slow fade-in after the check
+    say(best?.text, sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft);
+  }
 
   // breathe
-  const b = sitting ? breath(now) : { lungs: 0, phase: null, s: 0 };
+  const training = sitting && !menuOpen; // seated on the bench with its menu open: no guide
+  const b = training ? breath(now) : { lungs: 0, phase: null, s: 0 };
   let guideFade = 0;
-  if (sitting) {
+  if (training) {
     // same rules as the refuges' screen: the light and the music follow progress (never back down);
     // if calm drops, only the guide (circle, text, sound, companions) comes back
     Bio.step(dt);
@@ -513,7 +717,7 @@ function frame(now) {
   }
 
   // breathing light: a soft halo around the rest spot that swells with the guide
-  if (sitting) {
+  if (training) {
     const rx = restAt === "water" ? hero.x : benchX();
     const r = H * (0.18 + 0.1 * b.lungs + 0.25 * glow);
     const halo = ctx.createRadialGradient(sx(rx), gy - H * 0.08, 0, sx(rx), gy - H * 0.08, r);
@@ -557,7 +761,7 @@ function frame(now) {
     // above the surface: as usual; under it: veiled (drawn again with low alpha, clipped)
     const draw = () =>
       hero.state === "sit"
-        ? drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy + sink, hh, hero.dir, now)
+        ? drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy + sink, hh * SIT_SCALE, hero.dir, now)
         : hero.state === "walk"
         ? drawSprite(img.walk, 12, sx(hero.x), gy + sink, hh, hero.dir, now)
         : drawSprite(img.idle, 6, sx(hero.x), gy + sink, hh, hero.dir, now);
@@ -581,7 +785,7 @@ function frame(now) {
     ctx.fillStyle = ring;
     ctx.fillRect(sx(hero.x) - hh * 0.5, gy - hh * 0.08, hh, hh * 0.16);
   } else if (hero.state === "sit")
-    drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy - hh * 0.12, hh, hero.dir, now);
+    drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy - hh * 0.12, hh * SIT_SCALE, hero.dir, now);
   else if (hero.state === "walk") drawSprite(img.walk, 12, sx(hero.x), gy, hh, hero.dir, now);
   else drawSprite(img.idle, 6, sx(hero.x), gy, hh, hero.dir, now);
 
@@ -594,8 +798,378 @@ function frame(now) {
   // darkness lifts as calm is gained, a little more on each inhale; none once fully lit
   ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK - 0.12 * amb) * (1 - glow))})`;
   ctx.fillRect(0, 0, W, H);
+  // strong vignette around the character; in a crisis it almost hides the centre, and opens with calm
+  const vig = crisis ? 1 - 0.75 * glow : sitting ? 0.9 - 0.5 * glow : 0.6;
+  drawVignette(sx(hero.x), gy - hh * 0.5, vig, sitting ? amb * 2 : amb); // opens clearly on each inhale while breathing
+  heroScreenX = sx(hero.x) / W;
+  // the action ("Train breathing", "Configure", "Get up") floats above the character's head
+  heroBox = { x: sx(hero.x), top: gy - hh * (sitting ? 0.95 : 1.05), bottom: gy, w: hh * 0.7 };
+  $("sit").style.left = heroBox.x + "px";
+  $("sit").style.top = heroBox.top + "px";
+  if (leaveFadeA > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${leaveFadeA})`;
+    ctx.fillRect(0, 0, W, H);
+    drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now);
+  }
 
   requestAnimationFrame(frame);
+}
+
+/* ---------- vignette ---------- */
+// strength 0 → 1 (1 = only a small opening left), breathing: opens a little on each inhale
+function drawVignette(cx, cy, strength, lungs) {
+  const inner = H * (0.55 - 0.47 * strength + 0.06 * lungs),
+    outer = Math.max(W, H) * (0.9 - 0.35 * strength);
+  const g = ctx.createRadialGradient(cx, cy, Math.max(4, inner), cx, cy, Math.max(inner + 10, outer));
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, `rgba(0,0,0,${0.55 + 0.43 * strength})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- bench menu (style of the game's options menu) ---------- */
+let menuOpen = false;
+const REFUGES = PLACES.map((p) => ({ id: p.id, name: p.name }));
+const DIZZY = [
+  { id: "howling-cliffs", name: "Howling Cliffs" },
+  { id: "none", name: "None" },
+];
+// places of the game for each symptom's exercise (only dizziness has one for now)
+const SYMPTOM_PLACES = { dizzy: DIZZY, heart: [{ id: "none", name: "None" }], breath: [{ id: "none", name: "None" }], muscles: [{ id: "none", name: "None" }] };
+let draftOrder = [],
+  draftPlaces = {};
+function placesOf() {
+  try {
+    return JSON.parse(localStorage.getItem("bench.places")) || {};
+  } catch {
+    return {};
+  }
+}
+function renderMenu() {
+  const list = $("menu-rows");
+  list.innerHTML = "";
+  const arrows = (value, onStep) => {
+    const wrap = document.createElement("span");
+    wrap.className = "menu-pick";
+    wrap.innerHTML = `<button class="menu-arrow" aria-label="Previous"><img src="bench/ui/pointer.png" alt="" /></button>
+      <span class="menu-value">${value}</span>
+      <button class="menu-arrow next" aria-label="Next"><img src="bench/ui/pointer.png" alt="" /></button>`;
+    const [prev, next] = wrap.querySelectorAll("button");
+    prev.onclick = () => (onStep(-1), renderMenu());
+    next.onclick = () => (onStep(1), renderMenu());
+    return wrap;
+  };
+  // refuge (the place for coming back to calm)
+  const ref = REFUGES.findIndex((r) => r.id === place.id);
+  const r0 = document.createElement("div");
+  r0.className = "menu-row";
+  r0.innerHTML = `<span class="menu-label">Refuge</span>`;
+  r0.appendChild(arrows(REFUGES[ref].name, (k) => switchRefuge(REFUGES[(ref + k + REFUGES.length) % REFUGES.length].id)));
+  list.appendChild(r0);
+  const sep = document.createElement("p");
+  sep.className = "menu-hint";
+  sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
+  list.appendChild(sep);
+  // symptoms
+  for (const sy of SYMPTOMS) {
+    const i = draftOrder.indexOf(sy.id),
+      opts = SYMPTOM_PLACES[sy.id],
+      cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id]));
+    const row = document.createElement("div");
+    row.className = "menu-row symptom" + (i < 0 ? " off" : "");
+    const name = document.createElement("button");
+    name.className = "menu-label rank-name";
+    name.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span>${sy.name}`;
+    name.onclick = () => {
+      if (i < 0) draftOrder.push(sy.id);
+      else draftOrder.splice(i, 1);
+      renderMenu();
+    };
+    row.appendChild(name);
+    row.appendChild(arrows(opts[cur].name, (k) => (draftPlaces[sy.id] = opts[(cur + k + opts.length) % opts.length].id)));
+    list.appendChild(row);
+  }
+  $("menu-close").disabled = !draftOrder.length;
+}
+function openMenu() {
+  menuOpen = true;
+  hero.x = benchX();
+  sitting = true; // seated on the bench while the menu is open (no breathing guide)
+  restAt = "bench";
+  draftOrder = (store.order || []).slice();
+  draftPlaces = { dizzy: store.dizzy, ...placesOf() };
+  renderMenu();
+  $("menu").classList.add("open");
+  document.body.classList.add("sitting", "panel-open");
+}
+function closeMenu() {
+  benchTextDone = true; // its text does not come back after the menu
+  menuOpen = false;
+  sitting = false;
+  restAt = null;
+  $("menu").classList.remove("open");
+  document.body.classList.remove("sitting", "panel-open");
+}
+// Validate: saves the order and the places, then back to the fountain
+$("menu-close").onclick = () => {
+  store.order = draftOrder.slice();
+  localStorage.setItem("bench.places", JSON.stringify(draftPlaces));
+  store.dizzy = draftPlaces.dizzy || "howling-cliffs";
+  closeMenu(); // stays at the bench
+  leftHint = true;
+  greeted = performance.now();
+};
+async function switchRefuge(id) {
+  const p = PLACES.find((q) => q.id === id);
+  if (!p || p === place) return;
+  const keep = hero.x / worldW;
+  await setPlace(p);
+  hero.x = place.benchX * worldW;
+  void keep;
+  history.replaceState(null, "", "?place=" + id);
+  if (localStorage.getItem("refuge.bench")) localStorage.setItem("refuge.bench", id); // opens there next time
+}
+
+/* ---------- launch: crisis or free walk ---------- */
+// a crisis comes from the launch check (Bio.crisis); ?crisis=1 in the address, or the K key, forces one
+function startCrisis() {
+  detecting = 0;
+  crisis = true;
+  document.body.classList.add("crisis");
+  const w = restSpots().find((r) => r.id === "water");
+  if (w) hero.x = w.x;
+  if (!sitting) {
+    sitting = false;
+    toggleSitAt("water");
+  }
+}
+function toggleSitAt(id) {
+  const spot = restSpots().find((r) => r.id === id);
+  if (!spot) return;
+  hero.x = spot.x;
+  toggleSit();
+}
+$("better").onclick = () => {
+  crisis = false;
+  greeted = performance.now();
+  document.body.classList.remove("crisis");
+  if (sitting) toggleSit();
+};
+window.addEventListener("keydown", (e) => {
+  if (e.key === "k" || e.key === "K") startCrisis();
+});
+
+/* ---------- exposure room (black, the character alone) ---------- */
+const expo = { x: 0, w: 3, stations: [] };
+function expoLayout() {
+  const order = (store.order || []).filter((id) => SYMPTOMS.some((s) => s.id === id));
+  expo.stations = order.map((id, i) => ({ id, name: SYMPTOMS.find((s) => s.id === id).name, x: 0 }));
+  expo.w = 1.2 + Math.max(1, expo.stations.length) * 0.9;
+  // first symptom right at the entrance (its name shows on arrival), then every 0.9 towards the left
+  expo.stations.forEach((st, i) => (st.x = expo.w - 0.55 - i * 0.9));
+}
+let expoCamOff = 0, // camera offset (world units) easing to 0: the character keeps its screen place on arrival
+  expoAuto = 0; // keeps walking on its own until this time (ms), right after the refuge
+function enterExpo(fromFall, screenX) {
+  if (sitting) toggleSit();
+  mode = "expo";
+  expoCamOff = screenX != null ? (0.5 - screenX) * (W / H) : 0;
+  expoAuto = screenX != null ? performance.now() + 900 : 0;
+  document.body.classList.add("expo");
+  say(null, 0);
+  expoLayout();
+  hero.x = fromFall ? fromFall : expo.w - 0.3;
+  hero.dir = -1;
+  input = 0;
+}
+function leaveExpo() {
+  mode = "refuge";
+  document.body.classList.remove("expo");
+  closeRank();
+  hero.x = 0.3;
+  hero.dir = 1;
+  input = 0;
+}
+function drawExpo(now, dt) {
+  const auto = !input && now < expoAuto ? -1 : 0;
+  if (auto) hero.x = Math.max(0.3, hero.x - SPEED * dt);
+  expoCamOff *= Math.exp(-dt / 0.8);
+  if (started && input && !rankOpen) {
+    hero.x = Math.max(0.3, hero.x + input * SPEED * dt);
+    hero.dir = input;
+    if (input > 0 && hero.x >= expo.w - 0.15) return leaveExpo();
+  }
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  const viewW = W / H,
+    cam = hero.x - viewW / 2 + expoCamOff,
+    sx = (wx) => (wx - cam) * H,
+    gy = place.ground * H, // same height as in the refuge
+    hh = HERO_H * H,
+    walking = (input && started) || auto;
+  drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx(hero.x), gy, hh, hero.dir, now);
+  // the symptom's name fades in when the character comes near
+  let best = null,
+    bd = 9;
+  for (const st of expo.stations) {
+    const d = Math.abs(hero.x - st.x);
+    if (d < bd) (bd = d), (best = st);
+  }
+  say(best?.name, rankOpen ? 0 : 1 - smooth(0.12, 0.3, bd));
+  // reaching the dizziness spot: the fall
+  const dz = expo.stations.find((st) => st.id === "dizzy");
+  if (dz && hero.x < dz.x - 0.12) enterFall(dz.x);
+}
+
+/* ---------- ranking panel ---------- */
+let rankOpen = false,
+  rankDraft = [];
+function openRank() {
+  rankOpen = true;
+  rankDraft = (store.order || []).slice();
+  renderRank();
+  $("rank").classList.add("open");
+  document.body.classList.add("panel-open");
+}
+function closeRank() {
+  rankOpen = false;
+  $("rank").classList.remove("open");
+  document.body.classList.remove("panel-open");
+}
+function renderRank() {
+  const ul = $("rank-list");
+  ul.innerHTML = "";
+  for (const s of SYMPTOMS) {
+    const i = rankDraft.indexOf(s.id);
+    const li = document.createElement("button");
+    li.className = "rank-item" + (i < 0 ? " off" : "");
+    li.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span><span>${s.name}</span>`;
+    // tap in order to rank; tap again to take it out (deactivated)
+    li.onclick = () => {
+      if (i < 0) rankDraft.push(s.id);
+      else rankDraft.splice(i, 1);
+      renderRank();
+    };
+    ul.appendChild(li);
+  }
+  $("rank-ok").disabled = !rankDraft.length;
+}
+$("rank-ok").onclick = () => {
+  store.order = rankDraft.slice();
+  closeRank();
+  leaveExpo();
+  const w = restSpots().find((r) => r.id === "water");
+  if (w) hero.x = w.x; // back in the middle, at the fountain
+  greeted = performance.now();
+};
+$("rank-reset").onclick = () => {
+  rankDraft = [];
+  renderRank();
+};
+
+/* ---------- fall (dizziness exercise) ----------
+   walk on a few steps in the dark, the cliff appears (Gwen's picture, mirrored), the character
+   walks off its edge and falls, then the picture freezes and the exercise is explained */
+const CLIFF = {
+  src: "bench/places/cliff/cliff-montage.png", // montage of Howling Cliffs pieces (tools/make-cliff.py)
+  focusX: 0.62, // kept in view on a narrow screen (the edge and the character)
+  ground: 0.495, // top of the cliff (share of the picture height)
+  edge: 0.56, // its left edge (share of the picture width)
+  start: 0.74, // where the character appears
+  hero: 0.15, // character height (share of the picture height)
+};
+const DARK_S = 1.3, FADE_S = 0.7, FALL_G = 2.2; // dark walk (s), fade in (s), gravity (× screen height / s²)
+let cliffPic = null;
+let fall = null;
+const GAP_S = 0.6, // short black between the corridor and the cliff (the character keeps walking)
+  JUMP_V = 1.1; // jump speed up (× screen height / s)
+function enterFall(x) {
+  mode = "fall";
+  fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
+  document.body.classList.remove("expo", "air", "still");
+  document.body.classList.add("fall");
+  const dz = store.dizzy === "none" ? null : DIZZY.find((d) => d.id === store.dizzy);
+  $("fall-place").textContent = dz ? dz.name : "Dizziness";
+  if (!cliffPic) loadImg(CLIFF.src).then((im) => (cliffPic = im));
+}
+// the person jumps off (button, space or up arrow): once in the air the arrows go
+function jump() {
+  if (!fall || fall.phase !== "cliff") return;
+  fall.phase = "air";
+  fall.vy = -JUMP_V * H;
+  fall.vx = -0.25 * H;
+  input = 0;
+  document.body.classList.add("air");
+  $("sit").hidden = true;
+}
+function leaveFall() {
+  document.body.classList.remove("fall", "still", "air");
+  say(null, 0);
+  leaveExpo();
+  greeted = performance.now();
+  input = 0;
+  // straight into breathing in the fountain, at the pace of the heart
+  if (sitting) toggleSit();
+  toggleSitAt("water");
+  paced = { cycles: [] };
+}
+$("fall-back").onclick = () => leaveFall();
+function drawFall(now, dt) {
+  const hh = HERO_H * H;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  // 1. a short black: the character walks on to the left and fades out
+  if (fall.phase === "gap") {
+    const t = (now - fall.t0) / 1000;
+    say(null, 0);
+    ctx.globalAlpha = 1 - smooth(0, 0.35, t);
+    drawSprite(img.walk, 12, W / 2 - t * SPEED * H, place.ground * H, hh, -1, now);
+    ctx.globalAlpha = 1;
+    $("sit").hidden = true;
+    if (t > GAP_S && cliffPic) (fall.phase = "cliff"), (fall.t1 = now);
+    return;
+  }
+  // the picture, covering the screen, kept around the cliff's edge
+  const pw = cliffPic.width,
+    ph = cliffPic.height,
+    k = Math.max(W / pw, H / ph),
+    ox = Math.min(0, Math.max(W - pw * k, W / 2 - CLIFF.focusX * pw * k)),
+    oy = (H - ph * k) / 2,
+    a = Math.min(1, (now - fall.t1) / 1000 / 0.5);
+  ctx.globalAlpha = a;
+  ctx.drawImage(cliffPic, ox, oy, pw * k, ph * k);
+  const px = (ix) => ox + ix * pw * k,
+    gy = oy + CLIFF.ground * ph * k,
+    hk = CLIFF.hero * ph * k,
+    ixRight = (W * 0.85 - ox) / (pw * k);
+  if (fall.ix == null) fall.ix = Math.min(CLIFF.start, ixRight); // comes in on the right, walking
+  if (fall.phase === "still") return (ctx.globalAlpha = 1);
+  // 2. on the cliff: the person walks (left / right), up to the edge, and jumps when ready
+  if (fall.phase === "cliff") {
+    const mv = input || (a < 1 ? -1 : 0); // keeps walking on its own while it appears
+    fall.ix = Math.max(CLIFF.edge, Math.min(ixRight, fall.ix + (mv * SPEED * H * dt) / (pw * k)));
+    if (mv < 0 && fall.ix <= CLIFF.edge) input = 0; // the edge: no further
+    const nearEdge = fall.ix - CLIFF.edge < 0.08;
+    $("sit").hidden = !nearEdge;
+    $("sit").textContent = "Jump";
+    $("sit").style.left = px(fall.ix) + "px";
+    $("sit").style.top = gy - hk * 1.05 + "px";
+    drawSprite(mv ? img.walk : img.idle, mv ? 12 : 6, px(fall.ix), gy, hk, -1, now);
+    ctx.globalAlpha = 1;
+    return;
+  }
+  ctx.globalAlpha = 1;
+  // 3. in the air: up, then down into the void
+  fall.vy += FALL_G * H * dt;
+  fall.y += fall.vy * dt;
+  fall.ix += (fall.vx * dt) / (pw * k);
+  const frames = img.jump.length ? (fall.vy < 0 ? img.jump.slice(0, -3) : img.jump.slice(-3)) : img.idle;
+  drawSprite(frames.length ? frames : img.jump, 10, px(fall.ix), gy + fall.y, hk, -1, now);
+  // 4. gone below: the picture stays still and the exercise appears
+  if (gy + fall.y - hk > H) {
+    fall.phase = "still";
+    document.body.classList.add("still");
+  }
 }
 
 (async () => {
@@ -609,6 +1183,93 @@ function frame(now) {
   // the place chosen on the game choice (index.html#game), Hot Spring otherwise
   const wanted = new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
+  // the main screen: the character in the fountain
+  const w = restSpots().find((r) => r.id === "water");
+  if (w) hero.x = w.x;
+  if (new URLSearchParams(location.search).get("crisis") === "1") startCrisis();
+  else if (tutorialStep() === "done") {
+    detecting = performance.now();
+    Bio.start(detecting);
+  } else greeted = performance.now();
   $("back").href = "./index.html#game/" + place.game;
   requestAnimationFrame(frame);
+  // lift the black once the picture is there (or after 2.5 s anyway)
+  const lift = () => {
+    if (introDone) return;
+    introDone = true;
+    requestAnimationFrame(() => $("intro").classList.add("gone"));
+  };
+  if (place.video) {
+    bgVideo.addEventListener("playing", lift, { once: true });
+    bgVideo.addEventListener("seeked", lift, { once: true });
+    setTimeout(lift, 2500);
+  } else lift();
 })();
+
+/* ---------- reset of the app: first tap asks, second tap within 3 s clears everything saved ---------- */
+{
+  const btn = $("reset-app");
+  let armed = 0;
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (performance.now() - armed < 3000) {
+      localStorage.clear(); // symptoms, places, game choice, settings: back to the first launch
+      location.href = "./index.html";
+      return;
+    }
+    armed = performance.now();
+    btn.textContent = "Reset? Tap again";
+    btn.classList.add("confirm");
+    setTimeout(() => {
+      btn.textContent = "Reset";
+      btn.classList.remove("confirm");
+    }, 3000);
+  });
+}
+
+// leaving the page (Back, another page): its sound stops at once
+window.addEventListener("pagehide", () => {
+  bgVideo.pause();
+  music.pause();
+  BreathVoice.stop();
+});
+
+/* quick controls (top right): they drive the settings panel's own inputs, so both stay in step */
+{
+  const panel = (id) => Settings.el?.querySelector("#" + id),
+    $ = (id) => document.getElementById(id);
+  const vibe = $("q-vibe");
+  const syncVibe = () => vibe.classList.toggle("on", !!panel("opt-vibe")?.checked);
+  vibe.addEventListener("click", () => {
+    const box = panel("opt-vibe");
+    if (!box) return;
+    box.checked = !box.checked;
+    box.dispatchEvent(new Event("change"));
+    syncVibe();
+  });
+  syncVibe();
+  for (const [q, id] of [
+    ["q-music", "music-vol"],
+    ["q-guide", "guide-vol"],
+  ]) {
+    const wrap = $(q),
+      slider = wrap.querySelector("input");
+    slider.value = panel(id)?.value ?? 0.6;
+    const zero = () => wrap.classList.toggle("zero", +slider.value === 0); // icon struck through at 0
+    zero();
+    wrap.querySelector("button").addEventListener("click", () => {
+      const open = !wrap.classList.contains("open");
+      document.querySelectorAll("#quick .q.open").forEach((o) => o.classList.remove("open"));
+      wrap.classList.toggle("open", open);
+      slider.value = panel(id)?.value ?? slider.value;
+    });
+    slider.addEventListener("input", () => {
+      const inp = panel(id);
+      if (!inp) return;
+      inp.value = slider.value;
+      zero();
+      inp.dispatchEvent(new Event("input"));
+      if (+slider.value > 0 && Settings.muted) Settings.setMuted(false);
+    });
+  }
+}
