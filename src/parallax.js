@@ -48,7 +48,7 @@ export const SCENES = {
   // ground, a post in front. The hall ends at mid-screen on the right: the city in the rain beyond it
   city: {
     width: 2.56,
-    openRight: 0.035, // the character walks up to the hall's right edge: it stops this far from it (half its width)
+    openRight: 0.08, // the character walks towards the hall's right edge: it stops this far from it (a step back from the drop)
     layers: [
       { src: CT + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
       { src: CT + "hall.png", depth: 1, zoom: 1.6, focusY: 0.548 },

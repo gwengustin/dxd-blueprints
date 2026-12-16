@@ -194,7 +194,7 @@ Its places:
   frames, a 1 s loop blended from frame to frame, kept behind the rocks in front of them; the spring and its bench as the
   ground, the cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **City of Tears, with Quirrel** (the city in the rain far
   behind, the hall and the bench where Quirrel sits, a post in front; the knight sits on his left, turned towards
-  him; at the right end the knight walks up to the floor's edge, the hall stops at mid-screen and the city in the
+  him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
   rain fills the other half; no city sound
   yet, only the guide sound).
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
