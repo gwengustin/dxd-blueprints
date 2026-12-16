@@ -84,7 +84,11 @@ function setLevel(level) {
 function pulse(phase) {
   if (phase === "in")
     Haptics.vibrate({ duration: 70 }).catch(() => {}); // soft, longer: start of the inhale
-  else Haptics.impact({ style: ImpactStyle.Light }).catch(() => {}); // lighter tick: start of the exhale
+  else {
+    // start of the exhale: two short taps (a "light impact" is not felt on every phone)
+    Haptics.vibrate({ duration: 35 }).catch(() => {});
+    setTimeout(() => Haptics.vibrate({ duration: 35 }).catch(() => {}), 140);
+  }
 }
 
 export const Companion = {
@@ -109,7 +113,7 @@ export const Companion = {
     else if (native && this.glyph !== "none")
       glyphLight.set(fill * presence, { mode: this.glyph });
     if (native && this.torch) torchLight.set(fill * presence);
-    if (this.vibration && lastPhase !== null && b.phase !== lastPhase)
+    if (this.vibration && b.phase && b.phase !== lastPhase)
       if (presence > MIN_PRESENCE) pulse(b.phase);
     lastPhase = b.phase;
   },
