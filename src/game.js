@@ -691,8 +691,10 @@ function frame(now) {
   // move
   else if (!sitting && started && input) {
     // with a world video, stop half a screen from its edges so it always fills the screen
-    const edge = vw0 ? 0.15 : 0.1;
-    hero.x = Math.max(edge, Math.min(worldW - edge, hero.x + input * SPEED * dt));
+    // (a parallax scene open on the right: up to the ground's edge there)
+    const edge = vw0 ? 0.15 : 0.1,
+      right = world?.def.openRight || edge;
+    hero.x = Math.max(edge, Math.min(worldW - right, hero.x + input * SPEED * dt));
     // first visit: free to walk both ways, but no exit before the exercises are set
     if (tutorialStep() !== "done") hero.x = Math.max(hero.x, WALL_X);
     hero.dir = input;
@@ -792,7 +794,7 @@ function frame(now) {
     viewW = W / unit,
     // the character stays in the middle of the screen; a bounded world stops scrolling at its edges
     // (centred if the screen is wider than it)
-    cam = bounded() ? sceneCam({ w: worldW }, hero.x, viewW) : hero.x - viewW / 2;
+    cam = bounded() ? sceneCam(world || { w: worldW }, hero.x, viewW) : hero.x - viewW / 2;
   const gy = place.ground * H,
     sx = (wx) => (wx - cam) * unit;
 

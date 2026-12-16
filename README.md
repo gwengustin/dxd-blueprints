@@ -190,7 +190,9 @@ Its places:
   frames, a 1 s loop blended from frame to frame, kept behind the rocks in front of them; the spring and its bench as the
   ground, the cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **City of Tears, with Quirrel** (the city in the rain far
   behind, the hall and the bench where Quirrel sits, a post in front; the knight sits on his left, turned towards
-  him; no city sound yet, only the guide sound).
+  him; at the right end the knight walks up to the floor's edge, the hall stops at mid-screen and the city in the
+  rain fills the other half; no city sound
+  yet, only the guide sound).
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
 
 How it is used:
@@ -214,9 +216,9 @@ How it is used:
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
 (into `public/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
+The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`).
 It needs Pillow and NumPy; the waterfalls' boxes are `FALLS` in the tool and `falls.boxes` in `src/parallax.js`.
 
-The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`).
 ## Running
 
 Node 20.19+ or 22.12+.

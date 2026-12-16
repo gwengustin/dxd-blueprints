@@ -45,9 +45,10 @@ export const SCENES = {
     sparks: 70,
   },
   // City of Tears, with Quirrel: the city in the rain far behind, the hall and its bench (Quirrel sits on it) as the
-  // ground, a post in front
+  // ground, a post in front. The hall ends at mid-screen on the right: the city in the rain beyond it
   city: {
     width: 2.56,
+    openRight: 0.035, // the character walks up to the hall's right edge: it stops this far from it (half its width)
     layers: [
       { src: CT + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
       { src: CT + "hall.png", depth: 1, zoom: 1.6, focusY: 0.548 },
@@ -96,17 +97,25 @@ export async function loadScene(def) {
   };
 }
 
+// how far the camera goes (world units, left edge of the screen): to the world's right edge, or, if the world
+// opens on the right, until its edge is in the middle of the screen
+const camMax = (s, viewW) => s.w - viewW + (s.def?.openRight ? viewW / 2 : 0);
+
 // camera (world units, left edge of the screen) centred on x, stopped at the world's edges (centred if the
-// screen is wider than the world)
+// screen is wider than the world). A world open on the right: over the last stretch the camera gets ahead of
+// the character, so that the ground's edge reaches mid-screen when the character stops (openRight from it)
 export function sceneCam(s, x, viewW) {
-  return s.w > viewW ? Math.max(0, Math.min(s.w - viewW, x - viewW / 2)) : (s.w - viewW) / 2;
+  const open = s.def?.openRight || 0;
+  if (s.w <= viewW && !open) return (s.w - viewW) / 2;
+  if (open) x += open * smooth(s.w - viewW, s.w - open, x);
+  return Math.max(0, Math.min(camMax(s, viewW), x - viewW / 2));
 }
 
 // draws the layers on one side of the character (front = over it), the sparks between them.
 // glow 0 → 1: the place lights up (the sparks shine a little more)
 export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
   const viewW = W / H,
-    mid = (s.w - viewW) / 2; // the camera in the middle of the walk: the layers are centred there
+    mid = camMax(s, viewW) / 2; // the camera in the middle of the walk: the layers are centred there
   let d0 = front ? 1 : 0;
   for (const l of s.layers) {
     if (!!l.front !== front) continue;
@@ -129,8 +138,9 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
         ctx.restore();
       }
     } else {
+      // the ground keeps its size (the character walks on it; past its edge in an open world: the layers behind)
       const travel = 2 * Math.max(0, mid) * l.depth,
-        h = Math.max(l.zoom, (viewW + travel) / a) * H,
+        h = (l.depth === 1 ? l.zoom : Math.max(l.zoom, (viewW + travel) / a)) * H,
         w = h * a,
         cx = (s.w / 2 - mid - (cam - mid) * l.depth) * H;
       ctx.drawImage(l.img, cx - w / 2, H / 2 - l.focusY * h, w, h);
