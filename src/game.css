@@ -399,6 +399,14 @@ body.crisis #better {
   left: 50%;
   bottom: calc(var(--sab) + 28px);
   transform: translateX(-50%);
+  /* fades in with the breathing circle (same pace as #guide), src/game.js */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s linear;
+}
+body.crisis #better.on {
+  opacity: 1;
+  pointer-events: auto;
 }
 body.crisis #controls {
   display: none;

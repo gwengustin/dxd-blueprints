@@ -136,6 +136,12 @@ const IN_S = 4,
   OUT_S = 6; // guide: 6 breaths/min, exhale longer than inhale
 const DARK = 0.35; // darkness of the place before calm starts to come back (a little less on each inhale)
 const CHECK_DARK = 0.3; // added while the launch check runs (no interface yet)
+// breathing (seated), as on the refuges' screen (src/main.js): in a crisis state the place is almost black and
+// silent, then the light and the music come back as the state leaves the crisis and with progress, the light
+// opening a little more on each inhale of the guide. A calm enough state (neutral) is not darkened.
+const SEAT_DARK = 0.45; // added while breathing in a crisis state
+const SEAT_CALM = [0.5, 0.65]; // measured state (Bio.state): crisis below (CRISIS, src/biodata.js) → darkness gone above
+const BREATH_LIGHT = 0.35; // how much the light opens / closes with each breath (once progress has started)
 const MUSIC_RISE = 0.05; // per s: the music never rises faster (no sudden entry), as on the refuges' screen
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 const FADE_OUT = 1.5; // s: the guide sound fades out when getting up
@@ -327,6 +333,13 @@ let detecting = 0, // start time (ms) of the launch check, 0 = not checking
 // while the launch check runs: no text, no arrows and a darker place (only its breathing light), until it is known
 // whether a breathing session starts; 1 → 0 eased after the decision (about the place's title fade-in)
 let checkDark = 0;
+let seat = 0; // 0 standing → 1 breathing (eased): the session's darkness and silence
+let seatCalm = 0; // 0 → 1 this session: out of the crisis state (lifts the darkness and the silence, never back)
+// the "Breathe in / out" text leaves for good once progress is high (0.5 → 0.9, as on the refuges' screen), or after
+// a while breathing out of the crisis state: a neutral state with average coherence never gets that progress
+const CUE_CALM_S = [30, 45]; // s breathing out of crisis: the text fades out between these
+let calmTime = 0,
+  cueGone = 0; // 0 → 1 this session, never back
 const TITLE_IN_S = 2.5; // the place's title fades in over this time; "Train breathing" only shows after it
 let crisis = false; // launched in a crisis: calm-down in the water, arrows hidden, "Ça va mieux"
 // texts that fade in near a spot of the refuge (x as a share of the world width, or "left" = the left exit)
@@ -408,11 +421,14 @@ function toggleSit() {
     hero.x = spot.x;
     if (spot.id === "bench" && place.sitDir) hero.dir = place.sitDir; // turned towards Quirrel
     sitStart = performance.now();
+    cycles = []; // the guide starts from the person's breathing
+    seatCalm = 0;
+    calmTime = cueGone = 0;
     Bio.start(sitStart); // a session: biodata from now on
     clearTimeout(voiceOff);
     BreathVoice.start(place.sound);
   } else {
-    paced = null;
+    paced = false;
     $("cue").style.opacity = 0;
     Bio.stop();
     Companion.stop($("dim"));
@@ -442,40 +458,49 @@ Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
 /* ---------- breathing ---------- */
 // returns lungs 0 (empty) → 1 (full) and the phase, for the current time while seated
-// paced on the heart rate (after an exercise): each new breath takes its length from the heart rate
-// at that moment, faster when the heart is fast (up to 12/min at 115 bpm), down to 6/min at 75 bpm
-let paced = null; // { cycles: [{ t0, c }] } or null = the usual 4 s / 6 s
+// Each breath's length is set when it starts, and only then:
+// - adaptive (as the refuges' screen, src/main.js): a little slower than the person's own breathing (SimData's
+//   respiration, or the simulation's), then slower breath after breath until the target 4 s / 6 s
+// - paced on the heart rate (after an exercise): faster when the heart is fast (up to 12/min at 115 bpm), down to
+//   6/min at 75 bpm
+let paced = false;
+let cycles = []; // the session's breaths so far: [{ t0 (s), c (length, s), r (exhale share) }]
+const LEAD = 0.25; // the guide is ~25 % slower than the person's breathing
+const MIN_CYCLE = 5.5; // never faster than ~11 breaths/min, even in the middle of a crisis
+const MAX_STEP = 0.15; // a breath never changes by more than 15 % from the one before
 const hrCycle = () => 60 / (6 + 6 * smooth(75, 115, Bio.bpm || 75));
+function planCycle(prev) {
+  const target = IN_S + OUT_S,
+    tRatio = OUT_S / target;
+  if (paced) return { c: hrCycle(), r: tRatio };
+  if (!prev) Bio.simFrame(0); // the simulated breathing at the session's start
+  const user = Bio.userBreath();
+  let c = Math.min(target, Math.max(user.cycle * (1 + LEAD), Math.min(target, MIN_CYCLE)));
+  if (prev) c = Math.min(prev.c * (1 + MAX_STEP), Math.max(prev.c * (1 - MAX_STEP), c));
+  if (user.cycle >= target) c = target; // already slow enough: the target
+  return { c, r: Math.min(tRatio, Math.max(0.5, user.ratio || 0.5) + 0.05) }; // the exhale lengthens towards 60 %
+}
 function cycleAt(t) {
-  if (!paced) {
-    const c = IN_S + OUT_S;
-    return { c, u: t - Math.floor(t / c) * c };
-  }
-  const cs = paced.cycles;
-  if (!cs.length) cs.push({ t0: 0, c: hrCycle() });
-  while (cs[cs.length - 1].t0 + cs[cs.length - 1].c <= t) {
-    const l = cs[cs.length - 1];
-    cs.push({ t0: l.t0 + l.c, c: hrCycle() });
-  }
-  for (let i = cs.length - 1; i >= 0; i--) if (cs[i].t0 <= t) return { c: cs[i].c, u: t - cs[i].t0 };
-  return { c: cs[0].c, u: 0 };
+  if (!cycles.length) cycles.push({ t0: 0, ...planCycle(null) });
+  let l = cycles[cycles.length - 1];
+  while (l.t0 + l.c <= t) cycles.push((l = { t0: l.t0 + l.c, ...planCycle(l) }));
+  for (let i = cycles.length - 1; i >= 0; i--) if (cycles[i].t0 <= t) return { ...cycles[i], u: t - cycles[i].t0 };
+  return { ...cycles[0], u: 0 };
 }
 function breath(now) {
   const t = (now - sitStart) / 1000 - 1.5; // a short rest before the first inhale
   if (t < 0) return { lungs: 0, phase: null };
-  const cy = cycleAt(t),
-    c = cy.c,
-    u = cy.u,
-    IN_S = (c * 4) / 10, // same 4 : 6 share as the guide's arcs
-    OUT_S = c - IN_S;
-  const r = IN_S / c; // share of the circle for the inhale (shorter arc)
-  // u: progress in the phase (0 → 1), for the guide's companions
-  if (u < IN_S) {
-    const e = (1 - Math.cos((u / IN_S) * Math.PI)) / 2;
-    return { lungs: e, phase: "in", s: r * e, u: u / IN_S };
+  const { c, r: ex, u } = cycleAt(t),
+    dIn = c * (1 - ex),
+    dOut = c - dIn;
+  const r = IN_S / (IN_S + OUT_S); // share of the circle for the inhale (the guide's arcs do not change)
+  // u: progress in the phase (0 → 1), for the guide's companions; c: this breath's length
+  if (u < dIn) {
+    const e = (1 - Math.cos((u / dIn) * Math.PI)) / 2;
+    return { lungs: e, phase: "in", s: r * e, u: u / dIn, c };
   }
-  const e = (1 - Math.cos(((u - IN_S) / OUT_S) * Math.PI)) / 2;
-  return { lungs: 1 - e, phase: "out", s: r + (1 - r) * e, u: (u - IN_S) / OUT_S };
+  const e = (1 - Math.cos(((u - dIn) / dOut) * Math.PI)) / 2;
+  return { lungs: 1 - e, phase: "out", s: r + (1 - r) * e, u: (u - dIn) / dOut, c };
 }
 
 /* ---------- guide circle (ported from src/main.js) ---------- */
@@ -824,19 +849,27 @@ function frame(now) {
     guideFade = 1 - 0.85 * smooth(0.35, 1, Bio.calm);
     const cue = $("cue");
     if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (game.css)
-    cue.style.opacity = b.phase ? guideFade * (1 - smooth(0.5, 0.9, Bio.stab)) : 0;
+    if (b.phase) calmTime += dt * seatCalm;
+    cueGone = Math.max(cueGone, smooth(0.5, 0.9, Bio.stab), smooth(CUE_CALM_S[0], CUE_CALM_S[1], calmTime));
+    cue.style.opacity = b.phase ? guideFade * (1 - cueGone) : 0;
     if (b.phase) {
       const ahead = breath(now + BreathVoice.lead() * 1000); // computed ahead to be heard in sync
       if (ahead.phase) BreathVoice.update(ahead, guideFade * (1 - MUSIC_DUCK * musicLvl));
       Companion.update(b, guideFade, $("dim")); // brightness, vibration, flashlight, Glyph
     }
     const pct = (x) => Math.round(x * 100) + " %";
-    Settings.readout(Bio.readout() + `\nLight ${pct(glow)}  ·  music ${pct(musicLvl)}  ·  guide ${pct(guideFade)}`);
+    Settings.readout(
+      Bio.readout() + (b.c ? `\nGuide ${(60 / b.c).toFixed(1)}/min` : "") + `\nOut of crisis ${pct(seatCalm)} (${Math.round(calmTime)} s)  ·  text ${pct(1 - cueGone)}  ·  light ${pct(glow)}  ·  music ${pct(musicLvl)}  ·  guide ${pct(guideFade)}`);
   }
   drawGuide(b, guideFade * (1 - smooth(0.85, 0.95, Bio.calm)));
-  // music (or the video's own sound): soft while walking, rises with progress
+  $("better").classList.toggle("on", !!b.phase); // crisis: "I feel better" fades in with the circle
+  seat += ((training ? 1 : 0) - seat) * Math.min(1, dt / 1.5);
+  if (training) seatCalm = Math.max(seatCalm, smooth(SEAT_CALM[0], SEAT_CALM[1], Bio.state ?? 0));
+  const seatDark = seat * (1 - seatCalm); // the crisis' darkness and silence
+  // music (or the video's own sound): soft while walking, rises with progress; breathing, it starts from silence
   const snd = place.music ? music : place.video?.sound ? bgVideo : null,
-    vol = Settings.muted || refugeVeil.to ? 0 : Settings.musicVolume * (0.25 + 0.55 * musicLvl);
+    vol =
+      Settings.muted || refugeVeil.to ? 0 : Settings.musicVolume * ((0.25 + 0.55 * musicLvl) * (1 - seatDark) + 0.8 * musicLvl * seatDark);
   // changing the refuge: the music fades out with the place (then rises again as usual)
   if (started && snd) snd.volume += (vol - snd.volume) * Math.min(1, refugeVeil.to ? (3 * dt) / REFUGE_FADE_S : dt);
 
@@ -960,11 +993,16 @@ function frame(now) {
   amb += (clock - amb) * Math.min(1, dt / 1.2);
   // darkness lifts as calm is gained, a little more on each inhale; none once fully lit
   // (darker during the launch check: CHECK_DARK)
-  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK + CHECK_DARK * checkDark - 0.12 * amb) * (1 - glow))})`;
+  // breathing: almost black at first, the light opens with progress and, once it has started, with each breath
+  // of the guide (none at the start: only the guide moves)
+  const breathK = smooth(0, 0.15, glow),
+    light = training ? Math.max(0, Math.min(1, glow + BREATH_LIGHT * (b.lungs - 0.5) * breathK)) : glow,
+    ambK = 1 - seatDark * (1 - breathK); // the breathing light, faded out in a crisis' dark start
+  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK + CHECK_DARK * checkDark + SEAT_DARK * seatDark - 0.12 * amb * ambK) * (1 - light))})`;
   ctx.fillRect(0, 0, W, H);
   // strong vignette around the character; in a crisis it almost hides the centre, and opens with calm
-  const vig = crisis ? 1 - 0.75 * glow : sitting ? 0.9 - 0.5 * glow : 0.6 + 0.25 * checkDark;
-  drawVignette(sx(hero.x), gy - hh * 0.5, vig, sitting ? amb * 2 : amb); // opens clearly on each inhale while breathing
+  const vig = crisis ? 1 - 0.75 * light : sitting ? 0.9 - 0.5 * light : 0.6 + 0.25 * checkDark;
+  drawVignette(sx(hero.x), gy - hh * 0.5, vig, (sitting ? amb * 2 : amb) * ambK); // opens on each inhale while breathing
   heroScreenX = sx(hero.x) / W;
   // the action ("Train breathing", "Configure", "Get up") floats above the character's head
   heroBox = { x: sx(hero.x), top: gy - hh * (sitting ? 0.95 : 1.05), bottom: gy, w: hh * 0.7 };
@@ -1444,7 +1482,7 @@ function leaveFall() {
   // straight into breathing in the fountain (parallax: the main spot), at the pace of the heart
   if (sitting) toggleSit();
   toggleSitAt(PARALLAX ? mainSpot().id : "water");
-  paced = { cycles: [] };
+  paced = true;
 }
 // parallax: the cliff and the exercise's text fade to black first, then the refuge fades in (as leaving the refuge)
 $("fall-back").onclick = () => {

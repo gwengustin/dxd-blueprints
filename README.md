@@ -98,7 +98,8 @@ the same rules as SimData:
 - On opening the refuge home (Create your refuge) and at the bench's fountain, 8 s of biodata are read
 - State = the calm score averaged over that time, without tonic EDA (its drop from the session peak means
   nothing yet) and without the progress rules below (which keep calm at 0 at the start of every session)
-- Crisis if the state is under 0.35 (`CRISIS`): straight into a breathing session (its **Finish** button then
+- Crisis if the state is under 0.5 (`CRISIS`, strong stress included: the embedded panic scenario's peak
+  ≈ 0.23, SimData's "Cognitive Stress / Overload" ≈ 0.35–0.42, "Baseline / Neutral" ≈ 0.7): straight into a breathing session (its **Finish** button then
   reads **I feel better**, as on the game page); otherwise the calm path
 - The simulation (SimData's panic scenario) counts as a crisis, unless **In crisis** is off; the
   manual slider gives the state directly;
@@ -168,9 +169,19 @@ Their sound is brought to the same loudness (-23 LUFS): the original videos diff
 ## Game page (prototype, `game.html`)
 
 A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench and get up ("Sit down",
-↑, ↓ or Space), then breathe with a 4 s in / 6 s out guide and its guide sound (`cave` / `spring` presets).
+↑, ↓ or Space), then breathe with the guide and its guide sound (`cave` / `spring` presets). As on the breathing
+screen, the guide starts a little slower than the measured breathing (SimData's respiration, or the simulation's)
+and slows down breath after breath to 4 s in / 6 s out (after an exercise: paced on the heart rate). In a crisis,
+**I feel better** fades in with the circle.
 The place lights up and the music rises with the same biodata and rules as the breathing screen (SimData, the
 simulation or the manual slider); this never goes back down, and if calm drops only the guide comes back.
+As there, breathing in a crisis state is almost black and without music (`SEAT_DARK`); both come back as the
+measured state leaves the crisis (0.5 → 0.65, `SEAT_CALM`, never back down in a session) and with progress, the
+light opening a little more on each inhale of the guide once it has started (`BREATH_LIGHT`), the music rising
+from silence. A calm enough state (neutral) is not darkened: the place stays as when standing (soft music, its
+light breathing on its own) and lights up with progress.
+The "Breathe in / out" text leaves for good with progress (0.5 → 0.9, as there) or after 30 → 45 s of breathing
+out of the crisis state (`CUE_CALM_S`): with an average coherence (neutral), progress never gets that high.
 A place (`PLACES` in `src/game.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
 

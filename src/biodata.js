@@ -293,7 +293,9 @@ const COH_MIN = 0.4, // average coherence below this: the refuge stays dark
   COH_FULL = 0.7; // from this coherence on, the progress counts fully
 const GLOW = 0.35; // max progress from improvement alone (a faint glow, before coherence is high)
 const DARK_BREATHS = 3; // full breaths in the dark at the start of a session
-const CRISIS = 0.35; // launch checks: a state under this is a crisis
+// launch checks: a state under this is a crisis, strong stress included (panic peak of the embedded scenario
+// ≈ 0.23; SimData's "Cognitive Stress / Overload" measured ≈ 0.35–0.42; "Baseline / Neutral" estimated ≈ 0.7)
+const CRISIS = 0.5;
 const W = {
   coh: 0.35,
   rmssd: 0.2,
