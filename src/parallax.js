@@ -9,11 +9,14 @@
  *   camera is in the middle of the walk, and enlarged if it would not cover the screen over the whole walk
  * - repeat: "mirror" tiles it from the world's left edge instead (every other copy mirrored, so the edges always
  *   meet), its top at y (share of the screen height)
+ * - x: a single object instead (a post…): its centre at x (world units) when the camera is in the middle of the
+ *   walk, its top at y, height zoom
  * - front: drawn over the character */
 
 import { smooth } from "./biodata.js";
 
 const HS = "bench/places/hot-spring-parallax/",
+  CT = "bench/places/city-parallax/",
   CL = "bench/places/cliffs-parallax/";
 export const SCENES = {
   // the Hot Spring cave: the skulls far behind, the spring and its bench as the ground, the cave in front
@@ -26,6 +29,17 @@ export const SCENES = {
       { src: HS + "cave-bottom.png", depth: 1.2, zoom: 0.275, y: 0.86, repeat: "mirror", front: true },
     ],
     sparks: 70,
+  },
+  // City of Tears, with Quirrel: the city in the rain far behind, the hall and its bench (Quirrel sits on it) as the
+  // ground, a post in front
+  city: {
+    width: 2.56,
+    layers: [
+      { src: CT + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
+      { src: CT + "hall.png", depth: 1, zoom: 1.6, focusY: 0.548 },
+      { src: CT + "post.png", depth: 1.25, x: 1.1, y: 0.39, zoom: 0.42, front: true },
+    ],
+    sparks: 50,
   },
   // Howling Cliffs (dizziness): the shells in the fog far behind, the cliff with its lamp on the right
   cliffs: {
@@ -77,7 +91,11 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
     drawSparks(ctx, W, H, s.sparks, cam, now, d0, l.depth, glow);
     d0 = l.depth;
     const a = l.img.width / l.img.height;
-    if (l.repeat) {
+    if (l.x != null) {
+      const h = l.zoom * H,
+        w = h * a;
+      ctx.drawImage(l.img, (l.x - mid - (cam - mid) * l.depth) * H - w / 2, l.y * H, w, h);
+    } else if (l.repeat) {
       const h = l.zoom * H,
         w = h * a,
         x0 = -cam * l.depth * H;

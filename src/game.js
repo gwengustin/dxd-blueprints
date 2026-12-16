@@ -16,7 +16,9 @@ import { Settings, mountSettings } from "./settings.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 
 // parallax (game.html?parallax, the Parallax track of index.html): the places drawn in parallax (src/parallax.js) instead of the
-// videos, only Hot Spring (refuge) and Howling Cliffs (dizziness), its own saved state (bench-parallax.* keys)
+// videos, its own saved state (bench-parallax.* keys). Refuges: Hot Spring and City of Tears (changed while seated, under
+// the refuge's name); breathing on the bench (and in Hot Spring's fountain); the exercises' places are set on the
+// left, before the exit (only dizziness has one: Howling Cliffs)
 const PARALLAX = new URLSearchParams(location.search).has("parallax");
 const KEY = PARALLAX ? "bench-parallax." : "bench.";
 
@@ -88,6 +90,22 @@ const PLACES = [
     water: { from: 0.26, to: 0.71, depth: 0.035 },
     music: "videos/hk-hs-bg.mp4", // the Hot Spring video's own sound (its picture is not used)
     sky: ["#0b0f22", "#262d52"],
+  },
+  {
+    // parallax: City of Tears, the bench where Quirrel sits; the knight sits on his left, turned towards him
+    id: "city-parallax",
+    name: "City of Tears, with Quirrel",
+    game: "hk",
+    sound: "cave",
+    scene: "city",
+    width: 2.56,
+    ground: 0.74,
+    benchX: 0.66, // the knight's seat, left of Quirrel
+    seat: 0.044,
+    sitDir: 1,
+    ownBench: true,
+    music: null, // no local sound of the city yet: only the guide sound
+    sky: ["#070a16", "#1b2442"],
   },
   {
     id: "cave",
@@ -264,8 +282,14 @@ const benchX = () => place.benchX * worldW;
 const restSpots = () => {
   const spots = [{ id: "bench", x: benchX() }];
   if (place.water) spots.push({ id: "water", x: ((place.water.from + place.water.to) / 2) * worldW });
+  // parallax: the exercises' places are set on the left, just before the exit
+  if (PARALLAX) spots.push({ id: "config", x: CONFIG_X });
   return spots;
 };
+// where the place's main screen is (start, launch check, crisis): the fountain, or else the bench
+const mainSpot = () => restSpots().find((r) => r.id === "water") || restSpots()[0];
+// the spot that opens the settings menu: the bench (In game) or the left before the exit (parallax)
+const CONFIG_ID = PARALLAX ? "config" : "bench";
 const nearSpot = () => restSpots().find((r) => Math.abs(hero.x - r.x) < SIT_RANGE);
 const nearBench = () => !!nearSpot();
 let restAt = null; // "bench" | "water" while resting
@@ -273,7 +297,9 @@ let restAt = null; // "bench" | "water" while resting
 /* ---------- scenes: refuge (fountain + bench), exposure room, fall (dizziness) ---------- */
 let mode = "refuge"; // "refuge" | "expo" | "fall"
 const WALL_X = 0.45; // where the walk stops before the left exit (world units)
+const CONFIG_X = WALL_X + 0.12; // parallax: the settings spot, before the exit
 let wallPassed = false; // reset when walking back to the right
+let configReached = false; // parallax, first visit: the settings' text has shown (the left arrow stops blinking)
 let benchTextDone = false,
   benchReached = false, // first visit: the bench's text has shown (the right arrow stops blinking)
   leftHint = false; // after the bench screen: the left arrow blinks (towards "Face it")
@@ -281,7 +307,8 @@ let wallSeen = false,
   wallDone = !!localStorage.getItem(KEY + "wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
 // first visit: "symptoms" (define them first: only the left arrow) → "bench" (then the bench: only the right arrow)
 // → "done"; from the second visit on the biodata are read at launch to detect a crisis
-const tutorialStep = () => (store.order ? "done" : "bench");
+// parallax: "symptoms" (go left to set the exercises' places: only the left arrow, no exit yet) → "done"
+const tutorialStep = () => (store.order ? "done" : PARALLAX ? "symptoms" : "bench");
 const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
 let detecting = 0, // start time (ms) of the launch check, 0 = not checking
   greeted = 0; // time (ms) the fountain text may fade in
@@ -292,6 +319,17 @@ const SAYINGS = [
   { at: "bench", text: "Here you can set your refuge and the symptoms you want to face" },
   { at: "left", text: "Leaving this room, you can face your symptoms to handle your attacks better" },
 ];
+// parallax: the main spot (fountain or bench), Hot Spring's bench, the settings on the left
+const sayings = () =>
+  PARALLAX
+    ? [
+        { at: "main", text: "This is where you can come back to calm" },
+        ...(mainSpot().id === "water" ? [{ at: "bench", text: "You can also sit here to breathe" }] : []),
+        tutorialStep() === "symptoms"
+          ? { at: "left", text: "Here you choose the places of the exercises" }
+          : SAYINGS[2],
+      ]
+    : SAYINGS;
 const SYMPTOMS = [
   { id: "heart", name: "Pounding / irregular heartbeat" },
   { id: "breath", name: "Short / difficult breathing" },
@@ -341,7 +379,7 @@ function toggleSit() {
   if (mode !== "refuge" || leaving) return;
 
   if (!sitting && !nearBench()) return;
-  if (!sitting && nearSpot().id === "bench") return openMenu();
+  if (!sitting && nearSpot().id === CONFIG_ID) return openMenu();
   sitting = !sitting;
   document.body.classList.toggle("sitting", sitting);
   $("sit").textContent = sitting ? "Get up" : "Rest";
@@ -349,6 +387,7 @@ function toggleSit() {
     const spot = nearSpot();
     restAt = spot.id;
     hero.x = spot.x;
+    if (spot.id === "bench" && place.sitDir) hero.dir = place.sitDir; // turned towards Quirrel
     sitStart = performance.now();
     Bio.start(sitStart); // a session: biodata from now on
     clearTimeout(voiceOff);
@@ -636,13 +675,13 @@ function frame(now) {
     leaveFadeA = smooth(0.1, 0.8, t);
   }
   // at the wall, after lifting the finger: a new press on the left leaves the room
-  else if (!sitting && started && input < 0 && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
+  else if (!sitting && started && input < 0 && tutorialStep() !== "symptoms" && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
     leaving = now;
     if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
   }
   // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
-  else if (!sitting && started && input < 0 && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
+  else if (!sitting && started && input < 0 && tutorialStep() !== "symptoms" && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
     hero.x = WALL_X;
     input = 0;
     $("left").classList.remove("held");
@@ -656,6 +695,8 @@ function frame(now) {
     hero.x = Math.max(edge, Math.min(worldW - edge, hero.x + input * SPEED * dt));
     // first visit: a wall just after the bench (nothing to the right before it has been set up)
     if (tutorialStep() === "bench") hero.x = Math.min(hero.x, benchX() + 0.05);
+    // parallax, first visit: no exit before the exercises' places are set
+    if (tutorialStep() === "symptoms") hero.x = Math.max(hero.x, WALL_X);
     hero.dir = input;
     if (input > 0 && hero.x > WALL_X + 0.1) wallPassed = false; // the wall stops again next time
   }
@@ -663,9 +704,9 @@ function frame(now) {
   hero.state = sitting ? "sit" : input && started ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
     crisis || menuOpen || leaving || (!sitting && !nearBench()) ||
-    // first visit (tutorial): only "Configure" at the bench, no "Train breathing"
-    (!sitting && tutorialStep() === "bench" && nearSpot()?.id !== "bench");
-  if (!sitting) $("sit").textContent = nearSpot()?.id === "bench" ? "Configure" : "Train breathing";
+    // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
+    (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
+  if (!sitting) $("sit").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: guided path (left first to define the symptoms, then right to the bench), labels at the fountain
   const tut = tutorialStep();
   $("left").hidden = tut === "bench";
@@ -673,11 +714,14 @@ function frame(now) {
   const nearBenchText = Math.abs(hero.x - benchX()) < 0.25; // the bench's text is showing
   if (nearBenchText) benchReached = true;
   if (input < 0 || hero.x <= WALL_X + 0.01) leftHint = false;
-  $("left").classList.toggle("blink", leftHint);
+  if (tut === "symptoms" && Math.abs(hero.x - CONFIG_X) < 0.25) configReached = true;
+  $("left").classList.toggle("blink", leftHint || (tut === "symptoms" && !configReached)); // parallax: towards the settings
   $("right").classList.toggle("blink", tut === "bench" && !benchReached); // stops once the text is there
   document.body.classList.toggle("near-bench", nearBenchText);
-  const atFountain = nearSpot()?.id === "water" && !sitting;
-  const nearWater = Math.abs(hero.x - (restSpots().find((r) => r.id === "water")?.x ?? -9)) < 0.25;
+  // the main spot: the fountain (or, in parallax, the bench when there is no fountain)
+  const mainId = PARALLAX ? mainSpot().id : "water";
+  const atFountain = nearSpot()?.id === mainId && !sitting;
+  const nearWater = Math.abs(hero.x - (restSpots().find((r) => r.id === mainId)?.x ?? -9)) < 0.25;
   document.body.classList.toggle("at-fountain", !sitting && !input && !leaving && tut === "done" && nearWater);
   // biodata (crisis detection) only once the exercises are defined, from the second visit on
   if (detecting && !atFountain) detecting = now; // only decided at the centre
@@ -694,9 +738,13 @@ function frame(now) {
   {
     let best = null,
       bd = 9;
-    for (const sy of SAYINGS) {
-      if (sy.at === "bench" && benchTextDone) continue;
-      const x = sy.at === "left" ? WALL_X : sy.at === "bench" ? benchX() : restSpots().find((r) => r.id === "water")?.x;
+    for (const sy of sayings()) {
+      if (sy.at === "bench" && benchTextDone && !PARALLAX) continue;
+      const x =
+        sy.at === "left" ? (PARALLAX ? CONFIG_X : WALL_X)
+        : sy.at === "bench" ? benchX()
+        : sy.at === "main" ? mainSpot().x
+        : restSpots().find((r) => r.id === "water")?.x;
       if (x == null) continue;
       const d = Math.abs(hero.x - x);
       if (d < bd) (bd = d), (best = sy);
@@ -704,6 +752,9 @@ function frame(now) {
     const soft = greeted ? smooth(0, 2.5, (now - greeted) / 1000) : 0; // slow fade-in after the check
     say(best?.text, sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft);
   }
+
+  // parallax, seated: the refuge's name, and under it the refuge can be changed
+  document.body.classList.toggle("seated-refuge", PARALLAX && sitting && !menuOpen && !crisis && !leaving);
 
   // breathe
   const training = sitting && !menuOpen; // seated on the bench with its menu open: no guide
@@ -897,7 +948,10 @@ const SYMPTOM_PLACES = {
 };
 // parallax: only the places drawn in parallax
 const DIZZY_PARALLAX = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
-const REFUGES_PARALLAX = [Z("hot-spring-parallax", "Hot Spring in Deepnest", "refuge_hotspring")];
+const REFUGES_PARALLAX = [
+  Z("hot-spring-parallax", "Hot Spring in Deepnest", "refuge_hotspring"),
+  Z("city-parallax", "City of Tears, with Quirrel", "refuge_quirrel"),
+];
 const dizzyPlaces = () => (PARALLAX ? DIZZY_PARALLAX : DIZZY);
 // refuges of the analysis; only the ones in PLACES can be entered for now
 const REFUGE_ZONES = [
@@ -985,8 +1039,8 @@ function renderMenu() {
     next.onclick = () => (onStep(1), renderMenu());
     return wrap;
   };
-  // refuge (the place for coming back to calm)
-  const refuges = PARALLAX ? REFUGES_PARALLAX : REFUGE_ZONES,
+  // refuge (the place for coming back to calm); parallax: changed while seated instead
+  const refuges = REFUGE_ZONES,
     rz = refuges.find((r) => r.id === place.id) || { name: place.name };
   const r0 = document.createElement("div");
   r0.className = "menu-row";
@@ -996,24 +1050,23 @@ function renderMenu() {
   rp.innerHTML = (rz.img ? `<span class="zone-thumb" style="background-image:url(${rz.img})"></span>` : "") + `<span>${rz.name}</span>`;
   rp.onclick = () => openZones("Refuge", refuges, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
   r0.appendChild(rp);
-  list.appendChild(r0);
-  if (!PARALLAX) {
-    const sep = document.createElement("p");
-    sep.className = "menu-hint";
-    sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
-    list.appendChild(sep);
-  }
-  // symptoms (parallax: dizziness only, nothing to rank)
-  for (const sy of PARALLAX ? SYMPTOMS.filter((y) => y.id === "dizzy") : SYMPTOMS) {
-    const i = PARALLAX ? -2 : draftOrder.indexOf(sy.id),
-      opts = PARALLAX ? DIZZY_PARALLAX : SYMPTOM_PLACES[sy.id],
+  if (!PARALLAX) list.appendChild(r0);
+  const sep = document.createElement("p");
+  sep.className = "menu-hint";
+  sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
+  list.appendChild(sep);
+  // symptoms (parallax: only dizziness has a place, the others are shown greyed)
+  for (const sy of SYMPTOMS) {
+    const playable = !PARALLAX || sy.id === "dizzy",
+      i = playable ? draftOrder.indexOf(sy.id) : -1,
+      opts = PARALLAX && playable ? DIZZY_PARALLAX : SYMPTOM_PLACES[sy.id],
       cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id]));
     const row = document.createElement("div");
-    row.className = "menu-row symptom" + (i === -1 ? " off" : "");
+    row.className = "menu-row symptom" + (i < 0 ? " off" : "") + (playable ? "" : " greyed");
     const name = document.createElement("button");
     name.className = "menu-label rank-name";
     name.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span>${sy.name}`;
-    if (!PARALLAX)
+    if (playable)
       name.onclick = () => {
       if (i < 0) draftOrder.push(sy.id);
       else draftOrder.splice(i, 1);
@@ -1023,7 +1076,7 @@ function renderMenu() {
     const pick = document.createElement("button");
     pick.className = "zone-pick";
     pick.innerHTML = (opts[cur].img ? `<span class="zone-thumb" style="background-image:url(${opts[cur].img})"></span>` : "") + `<span>${opts[cur].name}</span>`;
-    pick.onclick = () => openZones(sy.name, opts, draftPlaces[sy.id], (o) => (draftPlaces[sy.id] = o.id));
+    if (playable) pick.onclick = () => openZones(sy.name, opts, draftPlaces[sy.id], (o) => (draftPlaces[sy.id] = o.id));
     row.appendChild(pick);
     list.appendChild(row);
   }
@@ -1031,14 +1084,14 @@ function renderMenu() {
 }
 function openMenu() {
   menuOpen = true;
-  hero.x = benchX();
-  sitting = true; // seated on the bench while the menu is open (no breathing guide)
-  restAt = "bench";
+  // seated on the bench while the menu is open (no breathing guide); parallax: standing on the left
+  if (!PARALLAX) (hero.x = benchX()), (sitting = true), (restAt = "bench");
   draftOrder = (store.order || (PARALLAX ? ["dizzy"] : [])).slice();
   draftPlaces = { dizzy: store.dizzy, ...placesOf() };
   renderMenu();
   $("menu").classList.add("open");
-  document.body.classList.add("sitting", "panel-open");
+  document.body.classList.add("panel-open");
+  if (!PARALLAX) document.body.classList.add("sitting");
 }
 function closeMenu() {
   benchTextDone = true; // its text does not come back after the menu
@@ -1067,17 +1120,41 @@ async function switchRefuge(id) {
   history.replaceState(null, "", PARALLAX ? "?parallax" : "?place=" + id);
 }
 
+// parallax, seated: the refuge's name and, under it, ‹ › to change the refuge; the knight sits on the new one's bench
+// (a short fade through black), the breathing goes on
+async function changeRefuge(k) {
+  const list = REFUGES_PARALLAX,
+    n = list.length,
+    i = Math.max(0, list.findIndex((r) => r.id === place.id)),
+    next = PLACES.find((p) => p.id === list[(i + k + n) % n].id);
+  if (!next || next === place) return;
+  $("intro").classList.remove("gone");
+  await new Promise((ok) => setTimeout(ok, 700));
+  await setPlace(next);
+  localStorage.setItem(KEY + "refuge", next.id);
+  restAt = "bench";
+  hero.x = benchX();
+  if (place.sitDir) hero.dir = place.sitDir;
+  showRefugeName();
+  requestAnimationFrame(() => $("intro").classList.add("gone"));
+}
+function showRefugeName() {
+  $("seated-name").textContent = (REFUGES_PARALLAX.find((r) => r.id === place.id) || place).name;
+}
+$("seated-prev").onclick = () => changeRefuge(-1);
+$("seated-next").onclick = () => changeRefuge(1);
+
 /* ---------- launch: crisis or free walk ---------- */
 // a crisis comes from the launch check (Bio.crisis); ?crisis=1 in the address, or the K key, forces one
 function startCrisis() {
   detecting = 0;
   crisis = true;
   document.body.classList.add("crisis");
-  const w = restSpots().find((r) => r.id === "water");
+  const w = PARALLAX ? mainSpot() : restSpots().find((r) => r.id === "water");
   if (w) hero.x = w.x;
   if (!sitting) {
     sitting = false;
-    toggleSitAt("water");
+    toggleSitAt(w ? w.id : "water");
   }
 }
 function toggleSitAt(id) {
@@ -1245,9 +1322,9 @@ function leaveFall() {
   leaveExpo();
   greeted = performance.now();
   input = 0;
-  // straight into breathing in the fountain, at the pace of the heart
+  // straight into breathing in the fountain (parallax: the main spot), at the pace of the heart
   if (sitting) toggleSit();
-  toggleSitAt("water");
+  toggleSitAt(PARALLAX ? mainSpot().id : "water");
   paced = { cycles: [] };
 }
 $("fall-back").onclick = () => leaveFall();
@@ -1380,10 +1457,13 @@ function drawFallParallax(now, dt) {
     loadAll(SPRITES.jump),
   ]);
   // the place chosen on the game choice (index.html#game), Hot Spring otherwise; parallax: its parallax Hot Spring
-  const wanted = PARALLAX ? "hot-spring-parallax" : new URLSearchParams(location.search).get("place");
+  const wanted = PARALLAX
+    ? localStorage.getItem(KEY + "refuge") || "hot-spring-parallax"
+    : new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
-  // the main screen: the character in the fountain
-  const w = restSpots().find((r) => r.id === "water");
+  if (PARALLAX) document.body.classList.add("parallax"), showRefugeName();
+  // the main screen: the character in the fountain (parallax: or at the bench)
+  const w = PARALLAX ? mainSpot() : restSpots().find((r) => r.id === "water");
   if (w) hero.x = w.x;
   if (new URLSearchParams(location.search).get("crisis") === "1") startCrisis();
   else if (tutorialStep() === "done") {

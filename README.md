@@ -185,14 +185,29 @@ An optional seated frame can be added as `public/bench/hero/sit.png` (the game h
 
 The same game page with no video picture: its places are flat pictures in layers that scroll at their own depth,
 with glowing sparks drifting up slowly between them (`SCENES` in `src/parallax.js`); the world stops at its edges.
-Only two places: **Hot Spring** for the refuge (the skulls far behind, the spring and its bench as the ground, the
-cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **Howling Cliffs** for dizziness (the
-shells in the fog, the cliff and its lamp). The bench menu offers just these two, there is no corridor of symptoms:
-leaving the refuge, the place fades to black with the character, a short black, then the character stands at the
-right edge of the cliff and the person walks it to the edge themselves; "Jump" appears there. It keeps its own
-saved state (`bench-parallax.*` keys), apart from In game.
+Its places:
+- Refuges: **Hot Spring** (the skulls far behind, the spring and its bench as the ground, the cave's ceiling and
+  rocks in front; its sound is the Hot Spring video's) and **City of Tears, with Quirrel** (the city in the rain far
+  behind, the hall and the bench where Quirrel sits, a post in front; the knight sits on his left, turned towards
+  him; no city sound yet, only the guide sound).
+- Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
+
+How it is used:
+- Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
+  crisis) is the fountain, or the bench where there is none.
+- Seated, the refuge's name shows at the top and, under it, ‹ Change refuge ›: the knight goes to the other
+  refuge's bench through a short black and the breathing goes on. The chosen refuge is kept for the next visit.
+- The exercises' places are set on the left, just before the exit ("Configure"): the same settings as In game
+  (the explanatory text, the symptoms to tap in order) but only dizziness has a place; the others are greyed.
+- First visit (tutorial): only the left arrow, blinking, towards "Here you choose the places of the exercises";
+  the exit stays closed until they are saved. Then the left arrow blinks towards the exit.
+- No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
+  the character stands at the right edge of the cliff and the person walks it to the edge themselves; "Jump"
+  appears there.
+- It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
+
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
-(into `public/bench/places/hot-spring-parallax/` and `cliffs-parallax/`, git-ignored).
+(into `public/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
 
 ## Running
 
