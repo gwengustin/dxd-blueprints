@@ -1174,6 +1174,23 @@ button:focus:not(:focus-visible) {
 #refuge-circle.empty .home-arcs {
   display: none;
 }
+/* "Train your breathing": curved along the outside of the circle, centred at 2 o'clock */
+#refuge-circle .circle-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+#refuge-circle .circle-label text {
+  fill: #fff;
+  opacity: 0.85;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
 #refuge-circle.empty::after {
   display: none;
 }

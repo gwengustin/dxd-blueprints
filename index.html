@@ -59,6 +59,12 @@
             <path id="home-arc-in" class="arc" />
             <path id="home-arc-out" class="arc" />
           </svg>
+          <!-- label following the circle just outside its edge, centred at 2 o'clock (−30°):
+               a half-circle path from −120° to 60°, clockwise, text anchored at its middle -->
+          <svg class="circle-label" viewBox="0 0 300 300" aria-hidden="true">
+            <path id="circle-label-path" d="M 88.5 43.48 A 123 123 0 0 1 211.5 256.52" fill="none" />
+            <text><textPath href="#circle-label-path" startOffset="50%" text-anchor="middle">Train your breathing</textPath></text>
+          </svg>
           <span class="plus" aria-hidden="true"></span>
           <span class="loader" aria-hidden="true"></span>
         </div>
