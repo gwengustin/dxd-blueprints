@@ -312,8 +312,11 @@ let wallSeen = false,
   wallDone = !!localStorage.getItem(KEY + "wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
 // first visit: "symptoms" (define them first: the left arrow blinks) → "bench" (then the bench: the right arrow blinks)
 // → "done"; from the second visit on the biodata are read at launch to detect a crisis
-// parallax: "symptoms" (go left to set the exercises' places: the left arrow blinks, no exit yet) → "done"
-const tutorialStep = () => (store.order ? "done" : PARALLAX ? "symptoms" : "bench");
+// parallax: "calibrate" (no interface, only "Calibrate": the person breathes normally while the resting values are
+// read; then the place's title and the arrows fade in) → "symptoms" (go left to set the exercises' places: the left
+// arrow blinks, no exit yet) → "done"
+const tutorialStep = () =>
+  store.order ? "done" : PARALLAX ? (localStorage.getItem(KEY + "calibrated") ? "symptoms" : "calibrate") : "bench";
 const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
 let detecting = 0, // start time (ms) of the launch check, 0 = not checking
   greeted = 0; // time (ms) the fountain text may fade in
@@ -385,6 +388,7 @@ let arriving = 0; // start time (ms) of the arrival, 0 = not arriving
 function toggleSit() {
   if (menuOpen) return closeMenu();
   if (mode !== "refuge" || leaving) return;
+  if (tutorialStep() === "calibrate") return startCalibration();
 
   if (!sitting && !nearBench()) return;
   if (!sitting && nearSpot().id === CONFIG_ID) return openMenu();
@@ -425,7 +429,7 @@ window.addEventListener("pointerdown", start);
 window.addEventListener("keydown", start);
 
 /* ---------- settings (⚙ or the D key, src/settings.js) ---------- */
-mountSettings({ parent: document.body, gear: $("gear"), veil: $("dim") });
+mountSettings({ parent: document.body, gear: $("gear"), veil: $("dim"), calibration: () => PARALLAX });
 Settings.onSound((st) => BreathVoice.setVolume(st.muted ? 0 : st.guideVolume));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
@@ -666,6 +670,10 @@ function frame(now) {
     worldW = w;
     if (!leaving && !arriving) hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x)); // leaving / arriving walks past the edge
   }
+  // parallax, first visit: no walking before the calibration; while it runs, its progress
+  const calibStep = tutorialStep() === "calibrate";
+  if (calibStep) input = 0;
+  if (calib) stepCalibration(now);
   // leaving: walk left on its own, past the edge, while fading to black
   if (leaving) {
     const t = (now - leaving) / 1000 / LEAVE_S;
@@ -721,14 +729,16 @@ function frame(now) {
   }
   // resting in the water: standing still in it (idle); on the bench: seated
   hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
-  $("sit").hidden =
-    // (first visit too: "Train breathing" is offered before the exercises are set)
-    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
+  $("sit").hidden = calibStep
+    ? !!calib // parallax, first visit: only "Calibrate", until it starts
+    : // (first visit too: "Train breathing" is offered before the exercises are set)
+      crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
     // standing: only once the place's title has fully faded in (after the launch check)
     (!sitting && (detecting || !greeted || (now - greeted) / 1000 < TITLE_IN_S)) ||
     // changing the refuge: gone while the place goes through black, back once the new one is there
     (!sitting && (refugeVeil.to || refugeVeil.a > 0));
-  if (!sitting) $("sit-text").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
+  if (!sitting)
+    $("sit-text").textContent = calibStep ? "Calibrate" : nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
   // the bench), labels at the fountain
   const tut = tutorialStep();
@@ -1191,6 +1201,47 @@ async function changeRefuge(k) {
 $("say-prev").onclick = () => changeRefuge(-1);
 $("say-next").onclick = () => changeRefuge(1);
 
+/* ---------- parallax, first visit: the calibration ---------- */
+// "Save as refuge" opens the place with no interface, only "Calibrate" above the knight. The person breathes normally
+// for the calibration length (settings) while the resting values are read (SimData only, as in "Create your
+// refuge"); then the place's title and the arrows fade in, and the tutorial goes on at the signpost
+let calib = null; // { t0, samples, ts } while it runs
+function startCalibration() {
+  if (calib) return;
+  calib = { t0: performance.now(), samples: [], ts: 0 };
+  Bio.probe(); // connects to SimData if it runs
+  $("calib-bar").firstElementChild.style.width = "0";
+  document.body.classList.add("calibrating");
+}
+function stepCalibration(now) {
+  const k = Math.min(1, (now - calib.t0) / 1000 / Settings.calibS);
+  $("calib-bar").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
+  if (now - calib.ts > 200) {
+    calib.ts = now;
+    const sample = Bio.sample();
+    if (sample) calib.samples.push(sample);
+  }
+  if (k < 1) return;
+  saveBaseline(calib.samples);
+  calib = null;
+  localStorage.setItem(KEY + "calibrated", "1");
+  document.body.classList.remove("calibrate", "calibrating"); // the interface fades in
+  greeted = now; // then the place's title
+}
+// resting values (SimData only, not saved with the simulation); not used yet
+function saveBaseline(samples) {
+  if (!samples.length) return;
+  const mean = (k) => {
+    const v = samples.map((s) => s[k]).filter((x) => typeof x === "number" && !isNaN(x));
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const cycle = mean("cycle");
+  localStorage.setItem(
+    KEY + "baseline",
+    JSON.stringify({ bpm: mean("bpm"), coh: mean("coh"), rmssd: mean("rmssd"), rate: cycle ? 60 / cycle : null, at: Date.now() }),
+  );
+}
+
 /* ---------- launch: crisis or free walk ---------- */
 // a crisis comes from the launch check (Bio.crisis); ?crisis=1 in the address, or the K key, forces one
 function startCrisis() {
@@ -1567,7 +1618,8 @@ function drawFallParallax(now, dt) {
   else if (tutorialStep() === "done") {
     detecting = performance.now();
     Bio.start(detecting, true); // launch check
-  } else greeted = performance.now();
+  } else if (tutorialStep() === "calibrate") document.body.classList.add("calibrate"); // no interface yet
+  else greeted = performance.now();
   $("back").href = "./index.html#" + (PARALLAX ? "parallax/" : "game/") + place.game;
   requestAnimationFrame(frame);
   // lift the black once the picture is there (or after 2.5 s anyway)

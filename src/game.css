@@ -942,6 +942,58 @@ body.parallax.say-main #say-pick {
   }
 }
 
+/* parallax, first visit: no interface before the calibration (only "Calibrate" above the knight), then it fades in */
+#back,
+#reset-app,
+#gear,
+#quick {
+  transition: opacity 1.2s;
+}
+body.calibrate #back,
+body.calibrate #reset-app,
+body.calibrate #gear,
+body.calibrate #quick,
+body.calibrate .pad,
+body.calibrate .pad-label {
+  opacity: 0;
+  pointer-events: none;
+}
+/* while it runs: its text and a thin progress line, where the place's texts are */
+#calib {
+  position: fixed;
+  top: calc(var(--sat) + 5%);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 760px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+  text-shadow: 0 0 12px #000;
+}
+#calib p {
+  font-size: clamp(1.1rem, 4.4vw, 1.7rem);
+  line-height: 1.4;
+}
+body.calibrating #calib {
+  opacity: 1;
+}
+#calib-bar {
+  width: 40%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+#calib-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+
 /* parallax, "Back to the refuge": the exercise's text fades out with the cliff */
 #fall-panel {
   transition: opacity 0.8s;

@@ -143,7 +143,8 @@ the same rules as SimData:
 ⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
 calibration and on the game page), choices saved:
 
-- First, in Create your refuge only (the track with a calibration): the calibration length, whatever the source
+- First, in Create your refuge and on the Parallax game page (the places with a calibration): the calibration
+  length, whatever the source
 - Biodata source (SimData, embedded scenario, manual slider), SimData address; with the embedded scenario only,
   **In crisis** and the scenario length
 - Sound: **sound off** (also the speaker button of the breathing screen), **guide sound** volume (60 % by
@@ -222,11 +223,15 @@ How it is used:
 - The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
-- First visit (tutorial): both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
+- First visit (tutorial): "Save as refuge" opens the place with no interface (no arrows, texts, Back, Reset, ⚙ or
+  quick controls), only "Calibrate" above the knight. Tapping it, "Breathe normally, calmly" and a thin progress line
+  show at the top for the calibration length (settings) while the resting values are read (SimData only, saved as
+  `bench-parallax.baseline`, not used yet). At the end the interface and the arrows fade in, then the place's
+  title. Then both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
   walking left stops at the signpost until they are saved (the exit stays closed). Once saved, the text and
   "Configure" stay there, only the text changes (to the exit's). "Train breathing" is already offered at the
-  fountain and the bench, and the refuge can be changed under the main text. "Train breathing" only shows once the place's title
-  has faded in, and is gone while the refuge changes (through black). Then the left arrow blinks towards the exit.
+  fountain and the bench, and the refuge can be changed under the main text. "Train breathing" only shows once the
+  place's title has faded in, and is gone while the refuge changes (through black). Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, and the cliff fades
   in right after (no black pause): the character stands at the right edge of the cliff and the person walks it to
   the edge themselves; "Jump" appears there. Before jumping, walking right off the cliff's right edge goes back: the
