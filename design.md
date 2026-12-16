@@ -35,3 +35,8 @@ Read this before changing `game.html`, `src/game.js` or `src/game.css`. Other pa
 - Positive feedback only: light and music grow as calm comes, never punish.
 - Guide: lozenge on the circle, 4 s in / 6 s out (or heart-rate paced after an exercise, 40 % inhale).
 - No bells or pitch changes in the guide sound.
+
+## Symptom places (Settings)
+- Each chosen symptom shows its place as a small picture + name. Tapping it opens a full-screen carousel of that symptom's places (swipe or arrows, dots), then "Choose" goes back to the list. "None" is the last slide.
+- Pictures come only from the zone analysis (public/bench/zones). For now every dizziness place leads to the cliff fall exercise.
+- Settings lists 9 symptoms (all of the analysis except fear of dying / losing control). The Refuge row uses the same carousel with the analysis refuges; a refuge that has no playable room yet shows "Not playable yet" and can't be chosen.

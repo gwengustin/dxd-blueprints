@@ -776,3 +776,68 @@ body.hero-hover {
 .q.zero .q-btn .strike {
   display: inline;
 }
+
+/* symptom place: button with a small picture, opens the carousel */
+.zone-pick {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.zone-thumb {
+  width: 48px;
+  height: 27px;
+  background: center/cover;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.menu-row.symptom.off .zone-pick {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .zone-pick:hover {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  }
+}
+#zones {
+  background: #000;
+  z-index: 40;
+  padding-top: calc(var(--sat) + 5vh);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#zones-img {
+  width: min(92vw, 900px);
+  aspect-ratio: 16 / 9;
+  max-height: 55vh;
+  background: #000 center/cover no-repeat;
+  touch-action: pan-y;
+  margin-top: 12px;
+}
+.zones-nav {
+  display: grid;
+  grid-template-columns: 26px minmax(10em, auto) 26px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: clamp(1.1rem, 4.6vw, 1.4rem);
+  text-align: center;
+}
+#zones-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+#zones-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+#zones-dots i.on {
+  background: #fff;
+}

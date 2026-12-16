@@ -269,7 +269,12 @@ const SYMPTOMS = [
   { id: "heart", name: "Pounding / irregular heartbeat" },
   { id: "breath", name: "Short / difficult breathing" },
   { id: "dizzy", name: "Dizziness" },
-  { id: "muscles", name: "Aching body / muscles" },
+  { id: "muscles", name: "Trembling / muscle tension" },
+  { id: "hyper", name: "Fast breathing (hyperventilation)" },
+  { id: "heat", name: "Hot flushes / sweating" },
+  { id: "throat", name: "Tight throat" },
+  { id: "nausea", name: "Nausea" },
+  { id: "dereal", name: "Feeling unreal (derealisation)" },
 ];
 const store = {
   get order() {
@@ -830,12 +835,91 @@ function drawVignette(cx, cy, strength, lungs) {
 /* ---------- bench menu (style of the game's options menu) ---------- */
 let menuOpen = false;
 const REFUGES = PLACES.map((p) => ({ id: p.id, name: p.name }));
+const Z = (id, name, img) => ({ id, name, img: img && "bench/zones/" + img + ".jpg" });
+const NONE = { id: "none", name: "None" };
 const DIZZY = [
-  { id: "howling-cliffs", name: "Howling Cliffs" },
-  { id: "none", name: "None" },
+  Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs"),
+  Z("crown", "Hallownest's Crown", "dizzy_crown2"),
+  Z("abyss", "The Abyss", "dizzy_abyss2"),
+  Z("kingdoms-edge", "Kingdom's Edge", "dizzy_edge2"),
+  Z("watchers-spire", "Watcher's Spire", "dizzy_spire"),
+  NONE,
 ];
-// places of the game for each symptom's exercise (only dizziness has one for now)
-const SYMPTOM_PLACES = { dizzy: DIZZY, heart: [{ id: "none", name: "None" }], breath: [{ id: "none", name: "None" }], muscles: [{ id: "none", name: "None" }] };
+// places of the game for each symptom's exercise (zones from the symptom analysis); all dizzy places use the cliff fall for now
+const SYMPTOM_PLACES = {
+  dizzy: DIZZY,
+  heart: [Z("mantis", "Mantis Lords", "heart_mantis2"), Z("grimm", "Troupe Master Grimm", "heart_grimm2"), Z("colosseum", "Colosseum of Fools", "heart_colosseum"), NONE],
+  breath: [Z("deepnest", "Deepnest tunnels", "breath_tunnels"), Z("waterways", "Royal Waterways", "breath_waterways"), Z("unn", "Lake of Unn", "breath_unn2"), NONE],
+  muscles: [Z("white-palace", "White Palace", "tension_white3"), Z("fungal", "Fungal Wastes", "breath_fungal"), NONE],
+  hyper: [Z("path-of-pain", "Path of Pain", "tension_pop"), Z("nosk", "Nosk", "heart_nosk"), NONE],
+  heat: [Z("crossroads", "Infected Crossroads", "heat_crossroads"), Z("hive", "The Hive", "heat_hive"), Z("crystal-peak", "Crystal Peak", "tension_crystal2"), Z("kingdoms-edge", "Kingdom's Edge", "dizzy_edge"), NONE],
+  throat: [Z("basin", "Ancient Basin", "throat_basin"), Z("abyss", "The Abyss", "throat_abyss"), NONE],
+  nausea: [Z("grubfather", "Grubfather", "nausea_grubs1"), Z("grubfather-2", "Grubfather (Grimmchild)", "nausea_grubs2"), Z("deepnest", "Deepnest", "breath_tunnels"), Z("traitor", "Queen's Gardens", "tension_traitor"), NONE],
+  dereal: [Z("dream", "Dream Realm", "dereal_dream"), Z("godhome", "Godhome", "dereal_godhome"), NONE],
+};
+// refuges of the analysis; only the ones in PLACES can be entered for now
+const REFUGE_ZONES = [
+  Z("hot-spring", "Hot Spring in Deepnest", "refuge_hotspring"),
+  Z("quirrel", "Quirrel's bench, City of Tears", "refuge_quirrel"),
+  Z("greenpath", "Greenpath", "refuge_greenpath"),
+  Z("pleasure-house", "Pleasure House", "refuge_pleasure"),
+  Z("queens-gardens", "Queen's Gardens", "refuge_queens"),
+  Z("blue-lake", "Blue Lake", "refuge_bluelake"),
+];
+// full screen carousel to see and choose the place of one symptom
+// zoneSy = { title, opts, can(o) -> playable?, choose(o) }
+let zoneSy = null,
+  zoneI = 0;
+function openZones(title, opts, curId, choose, can = () => true) {
+  zoneSy = { title, opts, choose, can };
+  zoneI = Math.max(0, opts.findIndex((o) => o.id === curId));
+  renderZone();
+  $("zones").classList.add("open");
+}
+function renderZone() {
+  const { opts, title, can } = zoneSy,
+    o = opts[zoneI];
+  $("zones-title").textContent = title;
+  $("zones-img").style.backgroundImage = o.img ? `url(${o.img})` : "none";
+  $("zones-name").textContent = o.name;
+  $("zones-dots").innerHTML = opts.map((_, i) => `<i class="${i === zoneI ? "on" : ""}"></i>`).join("");
+  const ok = can(o);
+  $("zones-choose").disabled = !ok;
+  $("zones-choose").textContent = ok ? "Choose" : "Not playable yet";
+}
+function stepZone(k) {
+  const n = zoneSy.opts.length;
+  zoneI = (zoneI + k + n) % n;
+  renderZone();
+}
+$("zones-prev").onclick = () => stepZone(-1);
+$("zones-next").onclick = () => stepZone(1);
+$("zones-choose").onclick = () => {
+  const o = zoneSy.opts[zoneI];
+  if (!zoneSy.can(o)) return;
+  zoneSy.choose(o);
+  $("zones").classList.remove("open");
+  zoneSy = null;
+  renderMenu();
+};
+{
+  let sx = null;
+  $("zones-img").addEventListener("pointerdown", (e) => (sx = e.clientX));
+  $("zones-img").addEventListener("pointerup", (e) => {
+    if (sx != null && Math.abs(e.clientX - sx) > 40) stepZone(e.clientX < sx ? 1 : -1);
+    sx = null;
+  });
+}
+addEventListener("keydown", (e) => {
+  if (!zoneSy) return;
+  if (e.key === "ArrowLeft") stepZone(-1);
+  else if (e.key === "ArrowRight") stepZone(1);
+  else if (e.key === "Enter" || e.key === " ") $("zones-choose").click();
+  else if (e.key === "Escape") ($("zones").classList.remove("open"), (zoneSy = null));
+  else return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 let draftOrder = [],
   draftPlaces = {};
 function placesOf() {
@@ -860,11 +944,15 @@ function renderMenu() {
     return wrap;
   };
   // refuge (the place for coming back to calm)
-  const ref = REFUGES.findIndex((r) => r.id === place.id);
+  const rz = REFUGE_ZONES.find((r) => r.id === place.id) || { name: place.name };
   const r0 = document.createElement("div");
   r0.className = "menu-row";
   r0.innerHTML = `<span class="menu-label">Refuge</span>`;
-  r0.appendChild(arrows(REFUGES[ref].name, (k) => switchRefuge(REFUGES[(ref + k + REFUGES.length) % REFUGES.length].id)));
+  const rp = document.createElement("button");
+  rp.className = "zone-pick";
+  rp.innerHTML = (rz.img ? `<span class="zone-thumb" style="background-image:url(${rz.img})"></span>` : "") + `<span>${rz.name}</span>`;
+  rp.onclick = () => openZones("Refuge", REFUGE_ZONES, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
+  r0.appendChild(rp);
   list.appendChild(r0);
   const sep = document.createElement("p");
   sep.className = "menu-hint";
@@ -886,7 +974,11 @@ function renderMenu() {
       renderMenu();
     };
     row.appendChild(name);
-    row.appendChild(arrows(opts[cur].name, (k) => (draftPlaces[sy.id] = opts[(cur + k + opts.length) % opts.length].id)));
+    const pick = document.createElement("button");
+    pick.className = "zone-pick";
+    pick.innerHTML = (opts[cur].img ? `<span class="zone-thumb" style="background-image:url(${opts[cur].img})"></span>` : "") + `<span>${opts[cur].name}</span>`;
+    pick.onclick = () => openZones(sy.name, opts, draftPlaces[sy.id], (o) => (draftPlaces[sy.id] = o.id));
+    row.appendChild(pick);
     list.appendChild(row);
   }
   $("menu-close").disabled = !draftOrder.length;
