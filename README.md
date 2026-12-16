@@ -208,7 +208,9 @@ How it is used:
 - Opening it from the game choice ("Save as refuge" on the Parallax track's Hollow Knight tile, itself drawn in
   parallax) never goes through black: only the interface fades out, the page opens on a snapshot of the tile, which
   cross-fades into the game page's scene while its interface fades in.
-- Wading in the spring, the knight is hidden under the water line (not seen through the water), as on the tile.
+- The knight is drawn a little taller than on the In game track (8 %, here and on the tile). Wading in the spring, it goes
+  under the water line drawn in the picture and its feet reach the spring's bottom: only they show faintly through the
+  water (on the tile it is hidden under the line), with no light ring on the surface.
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to

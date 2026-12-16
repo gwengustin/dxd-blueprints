@@ -87,7 +87,9 @@ const PLACES = [
     benchX: 0.868, // the bench of the ground picture
     seat: 0.03, // its seat, above the ground (share of the screen height; the seated frame sits a little low)
     ownBench: true, // the bench is in the picture: bench.png is not drawn
-    water: { from: 0.26, to: 0.71, depth: 0.035 },
+    // surface: the water line drawn in the picture (a little under the ground), where the knight goes under;
+    // depth: deep enough for its feet to reach the spring's bottom
+    water: { from: 0.26, to: 0.71, depth: 0.049, surface: 0.877 },
     music: "videos/hk-hs-bg.mp4", // the Hot Spring video's own sound (its picture is not used)
     sky: ["#0b0f22", "#262d52"],
   },
@@ -137,6 +139,7 @@ const MUSIC_RISE = 0.05; // per s: the music never rises faster (no sudden entry
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 const FADE_OUT = 1.5; // s: the guide sound fades out when getting up
 const HERO_H = 0.17; // character height × screen height
+const PARALLAX_SCALE = 1.08; // parallax: the knight a little taller (its feet reach the spring's bottom)
 const SIT_SCALE = 0.85; // the seated frame is drawn a little smaller (its image is framed larger)
 const SPEED = 0.38; // walking speed, screen heights per second
 const SIT_RANGE = 0.22; // how close to the bench (screen heights) "Sit down" appears
@@ -866,7 +869,7 @@ function frame(now) {
   }
 
   // hero (seated: raised onto the bench seat)
-  const hh = HERO_H * H;
+  const hh = HERO_H * H * (PARALLAX ? PARALLAX_SCALE : 1);
   // wading: the feet go down in the spring, smoothly from each bank
   const wt = place.water;
   let sink = 0,
@@ -897,7 +900,8 @@ function frame(now) {
     // jumping: already drawn
   } else if (sink > 0) {
     // above the surface: as usual; under it: veiled (drawn again with low alpha, clipped).
-    // parallax: hidden under the surface, as on the game choice's tile (the water picture is opaque)
+    // parallax: only the feet show faintly through the water (it is opaque in the picture), no light ring
+    const sy = (wt.surface || place.ground) * H;
     const draw = () =>
       hero.state === "sit"
         ? drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy + sink, hh * SIT_SCALE, hero.dir, now)
@@ -906,25 +910,25 @@ function frame(now) {
         : drawSprite(img.idle, 6, sx(hero.x), gy + sink, hh, hero.dir, now);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, W, gy);
+    ctx.rect(0, 0, W, sy);
     ctx.clip();
     draw();
     ctx.restore();
-    if (!PARALLAX) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, gy, W, H);
-      ctx.clip();
-      ctx.globalAlpha = 0.25;
-      draw();
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, sy, W, H);
+    ctx.clip();
+    ctx.globalAlpha = PARALLAX ? 0.2 : 0.25;
+    draw();
+    ctx.restore();
     // a soft light ring on the surface around the legs
-    const ring = ctx.createRadialGradient(sx(hero.x), gy, 0, sx(hero.x), gy, hh * 0.5);
-    ring.addColorStop(0, "rgba(235,240,255,0.35)");
-    ring.addColorStop(1, "rgba(235,240,255,0)");
-    ctx.fillStyle = ring;
-    ctx.fillRect(sx(hero.x) - hh * 0.5, gy - hh * 0.08, hh, hh * 0.16);
+    if (!PARALLAX) {
+      const ring = ctx.createRadialGradient(sx(hero.x), gy, 0, sx(hero.x), gy, hh * 0.5);
+      ring.addColorStop(0, "rgba(235,240,255,0.35)");
+      ring.addColorStop(1, "rgba(235,240,255,0)");
+      ctx.fillStyle = ring;
+      ctx.fillRect(sx(hero.x) - hh * 0.5, gy - hh * 0.08, hh, hh * 0.16);
+    }
   } else if (hero.state === "sit") {
     const seat = place.ownBench && world ? place.seat * H : hh * 0.12; // raised onto the seat
     drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy - seat, hh * SIT_SCALE, hero.dir, now);

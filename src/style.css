@@ -1112,6 +1112,15 @@ button:focus:not(:focus-visible) {
   height: 17vh;
   transform: translateX(-50%);
 }
+/* parallax tile: as its game page, the knight 8 % taller (18.4 %), under the picture's water line at 87.7 %,
+   its feet on the spring's bottom (4.9 % under the ground line) */
+.pv-scene ~ .pv-hero {
+  height: 87.7%;
+}
+.pv-scene ~ .pv-hero img {
+  bottom: -4.2vh;
+  height: 18.4vh;
+}
 .game-slide.fountain::after {
   z-index: 0;
 }
