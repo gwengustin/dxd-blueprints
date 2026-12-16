@@ -71,6 +71,14 @@ button:focus:not(:focus-visible) {
 .pad.held {
   background: rgba(255, 255, 255, 0.2);
 }
+/* launch check: no arrows until it is known whether a breathing session starts; they fade back in as the place
+   lightens (--check, src/game.js) */
+.pad {
+  opacity: calc(1 - var(--check, 0));
+}
+body.checking .pad {
+  pointer-events: none;
+}
 body.sitting .pad {
   opacity: 0;
   pointer-events: none;
@@ -506,6 +514,9 @@ body.at-fountain .pad-label {
 body.panel-open .pad-label,
 body.crisis .pad-label {
   display: none;
+}
+body.checking .pad-label {
+  opacity: 0; /* launch check: no labels either */
 }
 
 /* one bench screen: refuge, then each symptom with its order number and its place */

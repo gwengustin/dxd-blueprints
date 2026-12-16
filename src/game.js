@@ -135,6 +135,7 @@ const SPRITES = {
 const IN_S = 4,
   OUT_S = 6; // guide: 6 breaths/min, exhale longer than inhale
 const DARK = 0.35; // darkness of the place before calm starts to come back (a little less on each inhale)
+const CHECK_DARK = 0.3; // added while the launch check runs (no interface yet)
 const MUSIC_RISE = 0.05; // per s: the music never rises faster (no sudden entry), as on the refuges' screen
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 const FADE_OUT = 1.5; // s: the guide sound fades out when getting up
@@ -254,8 +255,8 @@ window.addEventListener("keydown", (e) => {
     return closeMenu();
   }
   // keyboard: only the directions whose arrow is shown
-  if (e.key === "ArrowLeft") input = $("left").hidden ? input : -1;
-  else if (e.key === "ArrowRight") input = $("right").hidden ? input : 1;
+  if (e.key === "ArrowLeft") input = $("left").hidden || detecting ? input : -1;
+  else if (e.key === "ArrowRight") input = $("right").hidden || detecting ? input : 1;
   // ↑, ↓ or Space: sits down on the bench / gets up (jumps from the cliff)
   else if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === " ") mode === "fall" ? jump() : toggleSit();
 });
@@ -323,6 +324,9 @@ const tutorialStep = () =>
 const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
 let detecting = 0, // start time (ms) of the launch check, 0 = not checking
   greeted = 0; // time (ms) the fountain text may fade in
+// while the launch check runs: no text, no arrows and a darker place (only its breathing light), until it is known
+// whether a breathing session starts; 1 → 0 eased after the decision (about the place's title fade-in)
+let checkDark = 0;
 const TITLE_IN_S = 2.5; // the place's title fades in over this time; "Train breathing" only shows after it
 let crisis = false; // launched in a crisis: calm-down in the water, arrows hidden, "Ça va mieux"
 // texts that fade in near a spot of the refuge (x as a share of the world width, or "left" = the left exit)
@@ -769,6 +773,9 @@ function frame(now) {
       else greeted = now;
     }
   }
+  checkDark += ((detecting ? 1 : 0) - checkDark) * Math.min(1, dt / 0.8);
+  document.body.classList.toggle("checking", !!detecting); // the arrows can't be used (game.css)
+  document.body.style.setProperty("--check", checkDark.toFixed(3)); // they fade back in as it lifts
   // texts near the spots (fade with distance), not while resting
   {
     let best = null,
@@ -952,10 +959,11 @@ function frame(now) {
   const clock = sitting ? b.lungs : ambientLungs(now);
   amb += (clock - amb) * Math.min(1, dt / 1.2);
   // darkness lifts as calm is gained, a little more on each inhale; none once fully lit
-  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK - 0.12 * amb) * (1 - glow))})`;
+  // (darker during the launch check: CHECK_DARK)
+  ctx.fillStyle = `rgba(0,0,0,${Math.max(0, (DARK + CHECK_DARK * checkDark - 0.12 * amb) * (1 - glow))})`;
   ctx.fillRect(0, 0, W, H);
   // strong vignette around the character; in a crisis it almost hides the centre, and opens with calm
-  const vig = crisis ? 1 - 0.75 * glow : sitting ? 0.9 - 0.5 * glow : 0.6;
+  const vig = crisis ? 1 - 0.75 * glow : sitting ? 0.9 - 0.5 * glow : 0.6 + 0.25 * checkDark;
   drawVignette(sx(hero.x), gy - hh * 0.5, vig, sitting ? amb * 2 : amb); // opens clearly on each inhale while breathing
   heroScreenX = sx(hero.x) / W;
   // the action ("Train breathing", "Configure", "Get up") floats above the character's head
@@ -1630,6 +1638,7 @@ function drawFallParallax(now, dt) {
   if (new URLSearchParams(location.search).get("crisis") === "1") startCrisis();
   else if (tutorialStep() === "done") {
     detecting = performance.now();
+    checkDark = 1; // dark from the first frame
     Bio.start(detecting, true); // launch check
   } else if (tutorialStep() === "calibrate") document.body.classList.add("calibrate"); // no interface yet
   else greeted = performance.now();

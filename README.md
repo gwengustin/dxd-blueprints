@@ -103,6 +103,8 @@ the same rules as SimData:
 - The simulation (SimData's panic scenario) counts as a crisis, unless **In crisis** is off; the
   manual slider gives the state directly;
   no data (movement the whole time) = no crisis
+- While it runs, nothing shows but the place: no text, no arrows, and the place is darker (`CHECK_DARK`, stronger
+  vignette), with only its breathing light; once decided, the darkness lifts as the place's text and the arrows fade in
 
 ### Score → progress
 
