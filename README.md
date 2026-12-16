@@ -3,9 +3,9 @@
 Web prototype of Virtual refuge: follow a breathing circle while your chosen refuge and its music appear as the
 crisis settles.
 
-## Three tracks
+## Four tracks
 
-The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`):
+The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#v4`, `#v4/hk`):
 
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
 - **Create your refuge**: at first only a white circle on black with a soft glowing "+".
@@ -26,6 +26,9 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
 - **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead
   somewhere for now), then the same circles: the big one opens the game's bench (`game.html?place=…`, whose
   back link comes back here); the small ones are shown but not clickable yet.
+- **v4**: the same game choice as In game (the other games with their videos), but Hollow Knight is drawn in
+  parallax: its tile shows the Hot Spring scene at the fountain (the Hot Spring video only plays for its sound)
+  and opens v4's game page (`game.html?v=4`, see below).
 - Hot Spring comes first on both tile pages (v1 and In game).
 
 ## How it works (v1)

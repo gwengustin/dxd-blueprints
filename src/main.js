@@ -3,6 +3,7 @@ import { Bio, smooth } from "./biodata.js";
 import { Companion } from "./companion.js";
 import { Settings, mountSettings } from "./settings.js";
 import { store } from "./store.js";
+import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 import "./style.css";
 
 /* Virtual refuge – visual prototype
@@ -1059,6 +1060,12 @@ const BENCH = {
 };
 // one Hollow Knight entry (Gwen, 15.12): it opens on Hot Spring in Deepnest, the place can be changed on the bench
 BENCH.hk = BENCH.hks;
+// v4: the same game choice, but Hollow Knight is drawn in parallax (src/parallax.js): its tile shows the Hot Spring
+// scene at the fountain (no video picture; the Hot Spring video only plays for its sound), its game page is v4's
+const BENCH4 = {
+  hk: { page: "./game.html?v=4", scene: "hot-spring", sound: "videos/hk-hs-bg.mp4" },
+};
+let gameTrack = "game"; // "game" (In game) or "v4": the game choice is the same screen
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
 const GAMES = (() => {
   const first = ["mc", "hk"],
@@ -1067,14 +1074,14 @@ const GAMES = (() => {
 })();
 let gameId = null;
 
-// "v1", "create", "game" or "game/<id>"; anything else: the landing
+// "v1", "create", "game", "game/<id>", "v4" or "v4/<id>"; anything else: the landing
 function route(r) {
   const [top, id] = r.split("/");
-  if (top === "game") return openGames(id);
+  if (top === "game" || top === "v4") return openGames(id, top);
   const open = {
     v1: openV1,
     create: () => openRefugeHome("create"),
-    game: openGames,
+    game: () => openGames(),
   }[top];
   (open || openLanding)();
 }
@@ -1140,13 +1147,15 @@ onLeave["screen-choose"] = () => {
 /* In game: game choice, one game per screen (its local video), swipe or the side arrows to change game,
  * "Save as refuge" opens the game page (games with a bench place) or a breathing session in that world */
 let gameIdx = 0;
-function openGames(id) {
+function openGames(id, track = gameTrack) {
+  gameTrack = track;
   const i = GAMES.findIndex((g) => g.id === id);
   if (i >= 0) gameIdx = i;
   show("screen-games");
   const box = $("games");
   box.innerHTML = "";
   GAMES.forEach((g) => {
+    if (track === "v4" && BENCH4[g.id]) return box.appendChild(parallaxSlide(g, BENCH4[g.id]));
     const sl = document.createElement("div");
     sl.className = "game-slide";
     sl.innerHTML = `<img class="bg" alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg">
@@ -1178,6 +1187,40 @@ function openGames(id) {
   });
   goGame(gameIdx);
 }
+// v4: a tile drawn in parallax, as the game page opens (the character in the fountain, sparks drifting up);
+// its <video> stays for the game's sound only (hidden), so the tile plays and fades like the others
+function parallaxSlide(g, b) {
+  const sl = document.createElement("div");
+  sl.className = "game-slide fountain";
+  sl.innerHTML = `<canvas class="bg pv-scene"></canvas>
+    <video class="bg sound-only" muted loop playsinline preload="none" src="${b.sound}"></video>
+    <div class="pv-hero"><img alt="" src="bench/hero/idle_01.png"></div>
+    <h1 class="game-name">${g.name}</h1>
+    <button class="game-save">Save as refuge</button>`;
+  sl.querySelector(".game-save").addEventListener("click", () => saveGame(g));
+  const cv = sl.querySelector("canvas"),
+    ctx = cv.getContext("2d");
+  let scene = null;
+  loadScene(SCENES[b.scene]).then((s) => (scene = s));
+  const draw = (now) => {
+    if (!sl.isConnected) return; // the game choice was left or rebuilt
+    requestAnimationFrame(draw);
+    const W = cv.clientWidth,
+      H = cv.clientHeight,
+      dpr = Math.min(2, devicePixelRatio || 1);
+    if (!scene || !W || !H) return;
+    if (cv.width !== Math.round(W * dpr)) (cv.width = Math.round(W * dpr)), (cv.height = Math.round(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0b0f22";
+    ctx.fillRect(0, 0, W, H);
+    // the camera on the fountain (the middle of the spring), as on the game page
+    const cam = sceneCam(scene, 0.485 * scene.w, W / H);
+    drawScene(ctx, W, H, scene, cam, now, false);
+    drawScene(ctx, W, H, scene, cam, now, true);
+  };
+  requestAnimationFrame(draw);
+  return sl;
+}
 // idle animation of the preview's character (6 frames/s, like the game page)
 setInterval(() => {
   const k = (Math.floor(performance.now() / 166) % 5) + 1;
@@ -1188,7 +1231,7 @@ function goGame(i) {
   gameIdx = Math.max(0, Math.min(GAMES.length - 1, i));
   $("game-prev").style.visibility = gameIdx === 0 ? "hidden" : "";
   $("game-next").style.visibility = gameIdx === GAMES.length - 1 ? "hidden" : "";
-  setRoute("game/" + GAMES[gameIdx].id);
+  setRoute(gameTrack + "/" + GAMES[gameIdx].id);
   const box = $("games");
   box.style.transform = `translateX(${-100 * gameIdx}%)`;
   box.querySelectorAll(".game-slide").forEach((sl, k) => {
@@ -1254,6 +1297,17 @@ function tapForSound() {
   document.body.appendChild(t);
 }
 function saveGame(g) {
+  const b4 = gameTrack === "v4" && BENCH4[g.id];
+  if (b4) {
+    // fade to black, then v4's game page
+    const veil = document.createElement("div");
+    veil.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s ease;z-index:99;pointer-events:none";
+    document.body.appendChild(veil);
+    requestAnimationFrame(() => (veil.style.opacity = 1));
+    stopGameSound(0.6);
+    setTimeout(() => (location.href = b4.page), 650);
+    return;
+  }
   if (BENCH[g.id]) {
     // fade to black, then the fountain picks up the video where the preview was
     const v = document.querySelectorAll(".game-slide video")[gameIdx],
@@ -1880,7 +1934,7 @@ function saveBaseline(samples) {
   });
 }
 
-// first screen: from the address (#v1, #create, #game, #game/hk: the game page comes back there), landing otherwise
+// first screen: from the address (#v1, #create, #game, #game/hk, #v4, #v4/hk: the game page comes back there), landing otherwise
 route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
@@ -1911,8 +1965,9 @@ document.addEventListener("dblclick", (e) => {
     btn.textContent = "Reset";
     const keys = Object.keys(localStorage);
     if (current === "screen-games") {
-      // In game: the refuge page starts over (tutorial, symptoms, places, saved refuge)
-      keys.filter((k) => k.startsWith("bench.") || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
+      // In game (or v4): the refuge page starts over (tutorial, symptoms, places, saved refuge)
+      const pre = gameTrack === "v4" ? "bench4." : "bench.";
+      keys.filter((k) => k.startsWith(pre) || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
     } else {
       // Create your refuge: its video, excerpt, framing and moments
       keys.filter((k) => k.startsWith("breather.") && k.includes("." + MINE.id)).forEach((k) => localStorage.removeItem(k));

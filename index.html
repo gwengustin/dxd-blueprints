@@ -20,7 +20,7 @@
       <!-- Reset of prototypes 2 (Create your refuge) and 3 (In game), top right (main.js) -->
       <button id="reset-proto" hidden>Reset</button>
 
-      <!-- 0. Landing: the three tracks -->
+      <!-- 0. Landing: the four tracks -->
       <section id="screen-home" class="screen active">
         <h1>Virtual refuge</h1>
         <nav id="tracks">
@@ -30,6 +30,9 @@
           </button>
           <button data-go="game">
             <b>In game</b><span>Breathe inside the game</span>
+          </button>
+          <button data-go="v4">
+            <b>v4</b><span>In game, Hollow Knight drawn in parallax</span>
           </button>
         </nav>
       </section>
@@ -42,7 +45,7 @@
         <p id="sim-check" class="sub"></p>
       </section>
 
-      <!-- In game: game choice (only Hollow Knight leads somewhere for now) -->
+      <!-- In game and v4: game choice (only Hollow Knight leads somewhere for now) -->
       <section id="screen-games" class="screen">
         <div id="games"></div>
         <button id="game-prev" class="game-arrow" aria-label="Previous game">‹</button>

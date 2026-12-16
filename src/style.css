@@ -1084,6 +1084,11 @@ button:focus:not(:focus-visible) {
   z-index: 1;
 }
 
+/* v4: the Hollow Knight tile drawn in parallax (a canvas); its video only plays the sound */
+.game-slide video.sound-only {
+  visibility: hidden;
+}
+
 /* the character in the fountain preview: same size (17 % of the height), ground line at 87 %, wading 3.5 % deep */
 .pv-hero {
   position: absolute;
