@@ -16,8 +16,8 @@ import { Settings, mountSettings } from "./settings.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 
 // parallax (game.html?parallax, the Parallax track of index.html): the places drawn in parallax (src/parallax.js) instead of the
-// videos, its own saved state (bench-parallax.* keys). Refuges: Hot Spring and City of Tears (changed while seated, under
-// the refuge's name); breathing on the bench (and in Hot Spring's fountain); the exercises' places are set on the
+// videos, its own saved state (bench-parallax.* keys). Refuges: Hot Spring and City of Tears (changed standing, under
+// the place's text); breathing on the bench (and in Hot Spring's fountain); the exercises' places are set on the
 // left, before the exit (only dizziness has one: Howling Cliffs)
 const PARALLAX = new URLSearchParams(location.search).has("parallax");
 const KEY = PARALLAX ? "bench-parallax." : "bench.";
@@ -760,9 +760,6 @@ function frame(now) {
     );
   }
 
-  // parallax, seated: the refuge's name, and under it the refuge can be changed
-  document.body.classList.toggle("seated-refuge", PARALLAX && sitting && !menuOpen && !crisis && !leaving);
-
   // breathe
   const training = sitting && !menuOpen; // seated on the bench with its menu open: no guide
   const b = training ? breath(now) : { lungs: 0, phase: null, s: 0 };
@@ -1056,7 +1053,7 @@ function renderMenu() {
     next.onclick = () => (onStep(1), renderMenu());
     return wrap;
   };
-  // refuge (the place for coming back to calm); parallax: changed while seated instead
+  // refuge (the place for coming back to calm); parallax: changed standing, under the place's text instead
   const refuges = REFUGE_ZONES,
     rz = refuges.find((r) => r.id === place.id) || { name: place.name };
   const r0 = document.createElement("div");
@@ -1137,10 +1134,9 @@ async function switchRefuge(id) {
   history.replaceState(null, "", PARALLAX ? "?parallax" : "?place=" + id);
 }
 
-// parallax, seated: the refuge's name and, under it, ‹ › to change the refuge; the knight sits on the new one's bench
-// (a short fade through black), the breathing goes on
-// The change is smooth: the place fades to black (eased, REFUGE_FADE_S) with its music and the name above, the guide
-// and its sound go on; the new place, its name and its music fade in the same way
+// parallax, standing: ‹ › under the place's text change the refuge (nothing on screen while breathing seated).
+// The change is smooth: the place fades to black (eased, REFUGE_FADE_S) with its music, the new place and its
+// music fade in the same way; the knight goes to its main spot
 const REFUGE_FADE_S = 1.2;
 const refugeVeil = { a: 0, to: 0 }; // black over the place: current 0 → 1, target
 async function changeRefuge(k) {
@@ -1150,25 +1146,14 @@ async function changeRefuge(k) {
     next = PLACES.find((p) => p.id === list[(i + k + n) % n].id);
   if (!next || next === place || refugeVeil.to) return;
   refugeVeil.to = 1;
-  document.body.classList.add("refuge-change"); // the name fades out
   await new Promise((ok) => setTimeout(ok, REFUGE_FADE_S * 1000 + 150));
   await setPlace(next);
   localStorage.setItem(KEY + "refuge", next.id);
-  // seated: on the new refuge's bench; standing: at its main spot (fountain or bench)
-  if (sitting) {
-    restAt = "bench";
-    hero.x = benchX();
-    if (place.sitDir) hero.dir = place.sitDir;
-  } else hero.x = mainSpot().x;
-  showRefugeName();
+  hero.x = mainSpot().x; // at its main spot (fountain or bench)
   refugeVeil.to = 0;
-  document.body.classList.remove("refuge-change");
 }
-function showRefugeName() {
-  $("seated-name").textContent = (REFUGES_PARALLAX.find((r) => r.id === place.id) || place).name;
-}
-$("seated-prev").onclick = $("say-prev").onclick = () => changeRefuge(-1);
-$("seated-next").onclick = $("say-next").onclick = () => changeRefuge(1);
+$("say-prev").onclick = () => changeRefuge(-1);
+$("say-next").onclick = () => changeRefuge(1);
 
 /* ---------- launch: crisis or free walk ---------- */
 // a crisis comes from the launch check (Bio.crisis); ?crisis=1 in the address, or the K key, forces one
@@ -1487,7 +1472,7 @@ function drawFallParallax(now, dt) {
     ? localStorage.getItem(KEY + "refuge") || "hot-spring-parallax"
     : new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
-  if (PARALLAX) document.body.classList.add("parallax"), showRefugeName();
+  if (PARALLAX) document.body.classList.add("parallax");
   // the main screen: the character in the fountain (parallax: or at the bench)
   const w = PARALLAX ? mainSpot() : restSpots().find((r) => r.id === "water");
   if (w) hero.x = w.x;

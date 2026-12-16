@@ -204,11 +204,9 @@ How it is used:
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
   calm") and under Hot Spring's bench text ("You can also sit here to breathe"), ‹ Change refuge › changes the
-  refuge standing; seated, the refuge's name shows there with the same
-  ‹ Change refuge › under it, and "Get up" is at the bottom of the screen. Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its music
-  and its name, the guide and its sound go on, and the knight goes to the other refuge's main spot
-  (seated: onto its bench). The chosen refuge
-  is kept for the next visit.
+  refuge standing. Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
+  the screen). Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its
+  music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
 - The exercises' places are set on the left, just before the exit ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
@@ -217,7 +215,8 @@ How it is used:
   changed under the main text). Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
   the character stands at the right edge of the cliff and the person walks it to the edge themselves; "Jump"
-  appears there.
+  appears there. Before jumping, walking right off the cliff's right edge goes back: the cliff fades to black and
+  the character walks into the refuge from the left (In game: back into the corridor of symptoms).
 - It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
