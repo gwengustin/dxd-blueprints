@@ -85,7 +85,7 @@ const PLACES = [
     width: 2.67, // until its pictures are loaded (then: the ground picture's width)
     ground: 0.87,
     benchX: 0.868, // the bench of the ground picture
-    seat: 0.045, // its seat, above the ground (share of the screen height)
+    seat: 0.03, // its seat, above the ground (share of the screen height; the seated frame sits a little low)
     ownBench: true, // the bench is in the picture: bench.png is not drawn
     water: { from: 0.26, to: 0.71, depth: 0.035 },
     music: "videos/hk-hs-bg.mp4", // the Hot Spring video's own sound (its picture is not used)
@@ -101,7 +101,7 @@ const PLACES = [
     width: 2.56,
     ground: 0.74,
     benchX: 0.66, // the knight's seat, left of Quirrel
-    seat: 0.044,
+    seat: 0.03,
     sitDir: 1,
     ownBench: true,
     music: null, // no local sound of the city yet: only the guide sound
@@ -704,8 +704,9 @@ function frame(now) {
   hero.state = sitting ? "sit" : input && started ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
     crisis || menuOpen || leaving || (!sitting && !nearBench()) ||
-    // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
-    (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
+    // first visit (In game tutorial): only "Configure" at the bench, no "Train breathing";
+    // parallax: breathing (and changing the refuge, seated) stay possible during the tutorial
+    (!sitting && tutorialStep() === "bench" && nearSpot()?.id !== CONFIG_ID);
   if (!sitting) $("sit").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: guided path (left first to define the symptoms, then right to the bench), labels at the fountain
   const tut = tutorialStep();
@@ -781,8 +782,9 @@ function frame(now) {
   drawGuide(b, guideFade * (1 - smooth(0.85, 0.95, Bio.calm)));
   // music (or the video's own sound): soft while walking, rises with progress
   const snd = place.music ? music : place.video?.sound ? bgVideo : null,
-    vol = Settings.muted ? 0 : Settings.musicVolume * (0.25 + 0.55 * musicLvl);
-  if (started && snd) snd.volume += (vol - snd.volume) * Math.min(1, dt);
+    vol = Settings.muted || refugeVeil.to ? 0 : Settings.musicVolume * (0.25 + 0.55 * musicLvl);
+  // changing the refuge: the music fades out with the place (then rises again as usual)
+  if (started && snd) snd.volume += (vol - snd.volume) * Math.min(1, refugeVeil.to ? (3 * dt) / REFUGE_FADE_S : dt);
 
   // camera centred on the hero
   const unit = H,
@@ -898,8 +900,17 @@ function frame(now) {
   heroScreenX = sx(hero.x) / W;
   // the action ("Train breathing", "Configure", "Get up") floats above the character's head
   heroBox = { x: sx(hero.x), top: gy - hh * (sitting ? 0.95 : 1.05), bottom: gy, w: hh * 0.7 };
-  $("sit").style.left = heroBox.x + "px";
-  $("sit").style.top = heroBox.top + "px";
+  // parallax, seated: "Get up" at the bottom of the screen (out of the guide's way), otherwise above the head
+  const low = PARALLAX && sitting && !menuOpen;
+  $("sit").classList.toggle("low", low);
+  $("sit").style.left = (low ? W / 2 : heroBox.x) + "px";
+  $("sit").style.top = (low ? H : heroBox.top) + "px";
+  // changing the refuge (parallax): only the place goes through black, the guide and its text stay
+  refugeVeil.a = Math.max(0, Math.min(1, refugeVeil.a + (refugeVeil.to ? 1 : -1) * (dt / REFUGE_FADE_S)));
+  if (refugeVeil.a > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${smooth(0, 1, refugeVeil.a)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
   if (leaveFadeA > 0) {
     ctx.fillStyle = `rgba(0,0,0,${leaveFadeA})`;
     ctx.fillRect(0, 0, W, H);
@@ -1122,21 +1133,27 @@ async function switchRefuge(id) {
 
 // parallax, seated: the refuge's name and, under it, ‹ › to change the refuge; the knight sits on the new one's bench
 // (a short fade through black), the breathing goes on
+// The change is smooth: the place fades to black (eased, REFUGE_FADE_S) with its music and the name above, the guide
+// and its sound go on; the new place, its name and its music fade in the same way
+const REFUGE_FADE_S = 1.2;
+const refugeVeil = { a: 0, to: 0 }; // black over the place: current 0 → 1, target
 async function changeRefuge(k) {
   const list = REFUGES_PARALLAX,
     n = list.length,
     i = Math.max(0, list.findIndex((r) => r.id === place.id)),
     next = PLACES.find((p) => p.id === list[(i + k + n) % n].id);
-  if (!next || next === place) return;
-  $("intro").classList.remove("gone");
-  await new Promise((ok) => setTimeout(ok, 700));
+  if (!next || next === place || refugeVeil.to) return;
+  refugeVeil.to = 1;
+  document.body.classList.add("refuge-change"); // the name fades out
+  await new Promise((ok) => setTimeout(ok, REFUGE_FADE_S * 1000 + 150));
   await setPlace(next);
   localStorage.setItem(KEY + "refuge", next.id);
   restAt = "bench";
   hero.x = benchX();
   if (place.sitDir) hero.dir = place.sitDir;
   showRefugeName();
-  requestAnimationFrame(() => $("intro").classList.add("gone"));
+  refugeVeil.to = 0;
+  document.body.classList.remove("refuge-change");
 }
 function showRefugeName() {
   $("seated-name").textContent = (REFUGES_PARALLAX.find((r) => r.id === place.id) || place).name;

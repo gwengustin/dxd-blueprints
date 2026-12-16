@@ -875,6 +875,10 @@ body.seated-refuge #seated .seated-pick {
   color: #ccc;
   letter-spacing: 0.05em;
 }
+/* changing the refuge: the name fades out and back in with the place */
+body.seated-refuge.refuge-change #seated {
+  opacity: 0;
+}
 /* the settings: the symptoms with no place yet are shown greyed */
 #menu .menu-row.greyed {
   opacity: 0.35;
@@ -883,4 +887,8 @@ body.seated-refuge #seated .seated-pick {
 /* the bench is for breathing here, not for the settings: no "Settings" label on the right */
 body.parallax #lbl-right {
   display: none;
+}
+/* seated: "Get up" at the bottom, centred, above the safe area */
+#controls #sit.low {
+  transform: translate(-50%, calc(-100% - 18px - env(safe-area-inset-bottom)));
 }
