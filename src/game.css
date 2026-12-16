@@ -942,17 +942,14 @@ body.parallax.say-main #say-pick {
   }
 }
 
-/* parallax, first visit: no interface before the calibration (only "Calibrate" above the knight), then it fades in */
+/* parallax, first visit: no interface before the calibration (only "Calibrate" above the knight and the options:
+   ⚙ and the quick controls stay), then it fades in */
 #back,
-#reset-app,
-#gear,
-#quick {
+#reset-app {
   transition: opacity 1.2s;
 }
 body.calibrate #back,
 body.calibrate #reset-app,
-body.calibrate #gear,
-body.calibrate #quick,
 body.calibrate .pad,
 body.calibrate .pad-label {
   opacity: 0;

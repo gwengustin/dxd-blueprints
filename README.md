@@ -225,8 +225,8 @@ How it is used:
 - The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
-- First visit (tutorial): "Save as refuge" opens the place with no interface (no arrows, texts, Back, Reset, ⚙ or
-  quick controls), only "Calibrate" above the knight. Tapping it, "Breathe normally, calmly" and a thin progress line
+- First visit (tutorial): "Save as refuge" opens the place with no interface (no arrows, texts, Back or Reset), only
+  "Calibrate" above the knight; the options (⚙ and the quick controls) stay, before and during the calibration. Tapping it, "Breathe normally, calmly" and a thin progress line
   show at the top for the calibration length (settings) while the resting values are read (SimData only, saved as
   `bench-parallax.baseline`, not used yet). At the end the interface and the arrows fade in, then the place's
   title. Then both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
