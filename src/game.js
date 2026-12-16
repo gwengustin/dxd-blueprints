@@ -250,7 +250,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     return closeMenu();
   }
-  // keyboard: only the directions whose arrow is shown (first visit: right only)
+  // keyboard: only the directions whose arrow is shown
   if (e.key === "ArrowLeft") input = $("left").hidden ? input : -1;
   else if (e.key === "ArrowRight") input = $("right").hidden ? input : 1;
   // ↑, ↓ or Space: sits down on the bench / gets up (jumps from the cliff)
@@ -305,9 +305,9 @@ let benchTextDone = false,
   leftHint = false; // after the bench screen: the left arrow blinks (towards "Face it")
 let wallSeen = false,
   wallDone = !!localStorage.getItem(KEY + "wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
-// first visit: "symptoms" (define them first: only the left arrow) → "bench" (then the bench: only the right arrow)
+// first visit: "symptoms" (define them first: the left arrow blinks) → "bench" (then the bench: the right arrow blinks)
 // → "done"; from the second visit on the biodata are read at launch to detect a crisis
-// parallax: "symptoms" (go left to set the exercises' places: only the left arrow, no exit yet) → "done"
+// parallax: "symptoms" (go left to set the exercises' places: the left arrow blinks, no exit yet) → "done"
 const tutorialStep = () => (store.order ? "done" : PARALLAX ? "symptoms" : "bench");
 const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
 let detecting = 0, // start time (ms) of the launch check, 0 = not checking
@@ -675,13 +675,13 @@ function frame(now) {
     leaveFadeA = smooth(0.1, 0.8, t);
   }
   // at the wall, after lifting the finger: a new press on the left leaves the room
-  else if (!sitting && started && input < 0 && tutorialStep() !== "symptoms" && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
+  else if (!sitting && started && input < 0 && tutorialStep() === "done" && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
     leaving = now;
     if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
   }
   // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
-  else if (!sitting && started && input < 0 && tutorialStep() !== "symptoms" && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
+  else if (!sitting && started && input < 0 && tutorialStep() === "done" && !wallPassed && !wallDone && hero.x > WALL_X && hero.x + input * SPEED * dt <= WALL_X) {
     hero.x = WALL_X;
     input = 0;
     $("left").classList.remove("held");
@@ -693,10 +693,8 @@ function frame(now) {
     // with a world video, stop half a screen from its edges so it always fills the screen
     const edge = vw0 ? 0.15 : 0.1;
     hero.x = Math.max(edge, Math.min(worldW - edge, hero.x + input * SPEED * dt));
-    // first visit: a wall just after the bench (nothing to the right before it has been set up)
-    if (tutorialStep() === "bench") hero.x = Math.min(hero.x, benchX() + 0.05);
-    // parallax, first visit: no exit before the exercises' places are set
-    if (tutorialStep() === "symptoms") hero.x = Math.max(hero.x, WALL_X);
+    // first visit: free to walk both ways, but no exit before the exercises are set
+    if (tutorialStep() !== "done") hero.x = Math.max(hero.x, WALL_X);
     hero.dir = input;
     if (input > 0 && hero.x > WALL_X + 0.1) wallPassed = false; // the wall stops again next time
   }
@@ -708,10 +706,10 @@ function frame(now) {
     // (parallax: the refuge can still be changed, under the main spot's text)
     (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
   if (!sitting) $("sit").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
-  // first visit: guided path (left first to define the symptoms, then right to the bench), labels at the fountain
+  // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
+  // the bench), labels at the fountain
   const tut = tutorialStep();
-  $("left").hidden = tut === "bench";
-  $("right").hidden = tut === "symptoms";
+  $("left").hidden = $("right").hidden = false;
   const nearBenchText = Math.abs(hero.x - benchX()) < 0.25; // the bench's text is showing
   if (nearBenchText) benchReached = true;
   if (input < 0 || hero.x <= WALL_X + 0.01) leftHint = false;

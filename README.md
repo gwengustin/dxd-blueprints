@@ -203,7 +203,7 @@ How it is used:
   is kept for the next visit.
 - The exercises' places are set on the left, just before the exit ("Configure"): the same settings as In game
   (the explanatory text, the symptoms to tap in order) but only dizziness has a place; the others are greyed.
-- First visit (tutorial): only the left arrow, blinking, towards "Here you choose the places of the exercises";
+- First visit (tutorial): both arrows, walking either way, the left one blinking towards "Here you choose the places of the exercises";
   the exit stays closed until they are saved, and "Train breathing" is not offered yet (the refuge can still be
   changed under the main text). Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
