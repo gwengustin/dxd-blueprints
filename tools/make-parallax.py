@@ -14,7 +14,7 @@ Hot Spring (public/bench/places/hot-spring-parallax/):
   be repeated (mirrored) along the walk.
 City of Tears, with Quirrel (public/bench/places/city-parallax/):
 - background.jpg  <- city1.jpeg, without its black bands (the city in the rain, far away)
-- hall.png        <- city2.png  (the hall, its bench and Quirrel: the ground layer)
+- hall.png        <- city2-2.png (the hall, its bench and Quirrel, no fountain: the ground layer)
 - post.png        <- city3.png, cut to the post (a post in front)
 Howling Cliffs (public/bench/places/cliffs-parallax/):
 - background.jpg  <- clif1.jpeg (the shells in the fog)
@@ -92,7 +92,7 @@ cave.crop((0, round(h * 0.75), w, h)).save(out("hot-spring-parallax", "cave-bott
 
 bg = Image.open(os.path.join(SRC, "city1.jpeg")).convert("RGB")
 bg.crop((0, 60, bg.width, 759)).save(out("city-parallax", "background.jpg"), quality=92)  # black bands out
-shutil.copyfile(os.path.join(SRC, "city2.png"), out("city-parallax", "hall.png"))
+shutil.copyfile(os.path.join(SRC, "city2-2.png"), out("city-parallax", "hall.png"))
 post = Image.open(os.path.join(SRC, "city3.png")).convert("RGBA")
 x0, y0, x1, y1 = post.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
 post.crop((x0 - 4, y0 - 4, x1 + 4, y1 + 4)).save(out("city-parallax", "post.png"), optimize=True)
