@@ -211,8 +211,8 @@ How it is used:
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
 - First visit (tutorial): both arrows, walking either way, the left one blinking towards "Here you choose the places of the exercises";
-  the exit stays closed until they are saved, and "Train breathing" is not offered yet (the refuge can still be
-  changed under the main text). Then the left arrow blinks towards the exit.
+  the exit stays closed until they are saved, but "Train breathing" is already offered at the fountain and the
+  bench, and the refuge can be changed under the main text. Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
   the character stands at the right edge of the cliff and the person walks it to the edge themselves; "Jump"
   appears there. Before jumping, walking right off the cliff's right edge goes back: the cliff fades to black and

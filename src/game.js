@@ -713,10 +713,8 @@ function frame(now) {
   // resting in the water: standing still in it (idle); on the bench: seated
   hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
-    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
-    // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
-    // (parallax: the refuge can still be changed, under the main spot's text)
-    (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
+    // (first visit too: "Train breathing" is offered before the exercises are set)
+    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench());
   if (!sitting) $("sit-text").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
   // the bench), labels at the fountain
