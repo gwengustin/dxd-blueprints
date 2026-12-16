@@ -497,9 +497,6 @@ body.panel-open #controls {
   pointer-events: none;
   text-shadow: 0 0 8px #000;
 }
-#lbl-left {
-  left: 16px;
-}
 #lbl-right {
   right: 16px;
 }
@@ -640,13 +637,9 @@ body.near-bench #lbl-right {
   color: #fff;
 }
 
-/* "Face it" / "Settings" right above their arrows */
+/* "Settings" right above its arrow (the left arrow has no label) */
 .pad-label {
   bottom: 62px;
-}
-#lbl-left {
-  left: 56px;
-  transform: translateX(-50%);
 }
 #lbl-right {
   right: 56px;
