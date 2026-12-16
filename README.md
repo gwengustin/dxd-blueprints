@@ -178,6 +178,19 @@ sprites from hollow-knight-js by TinTinWinata), for this school project only. Th
 once with `bash tools/copy-bench-assets.sh`. Without them the page still runs with a plain placeholder figure.
 An optional seated frame can be added as `public/bench/hero/sit.png` (the game has no sitting animation).
 
+### v4: the places drawn in parallax (`game.html?v=4`)
+
+The same game page with no video picture: its places are flat pictures in layers that scroll at their own depth,
+with glowing sparks drifting up slowly between them (`SCENES` in `src/parallax.js`); the world stops at its edges.
+Only two places: **Hot Spring** for the refuge (the skulls far behind, the spring and its bench as the ground, the
+cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **Howling Cliffs** for dizziness (the
+shells in the fog, the cliff and its lamp). The bench menu offers just these two, there is no corridor of symptoms:
+leaving the refuge, the place fades to black with the character, a short black, then the character stands at the
+right edge of the cliff and the person walks it to the edge themselves; "Jump" appears there. v4 keeps its own
+saved state (`bench4.*` keys), apart from In game.
+Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
+(into `public/bench/places/hot-spring-v4/` and `cliffs-v4/`, git-ignored).
+
 ## Running
 
 Node 20.19+ or 22.12+.

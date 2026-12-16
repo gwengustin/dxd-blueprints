@@ -1,0 +1,46 @@
+"""Builds the layers of the v4 parallax scenes (src/parallax.js) from the flat pictures of the Parallax folder.
+
+    python tools/make-parallax.py "<Parallax folder>"
+
+Hot Spring (public/bench/places/hot-spring-v4/):
+- background.jpg  <- Hotspring1.jpeg      (the skulls and their falls, far away)
+- water.png       <- Hotspring2-water.png (the spring, the banks and the bench: the ground layer)
+- cave-top.png    <- Hotspring3-v3.png, top rows    (ceiling and left wall, foreground)
+- cave-bottom.png <- Hotspring3-v3.png, bottom rows (rocks, foreground)
+  The cave frame is cut in two so that its ceiling and its rocks can each keep to their edge of the screen and
+  be repeated (mirrored) along the walk.
+Howling Cliffs (public/bench/places/cliffs-v4/):
+- background.jpg  <- clif1.jpeg (the shells in the fog)
+- cliff.png       <- clif2.png  (the cliff and its lamp: the ground layer)
+Both folders are git-ignored.
+"""
+
+import os
+import shutil
+import sys
+
+from PIL import Image
+
+if len(sys.argv) < 2:
+    sys.exit(__doc__)
+SRC = sys.argv[1]
+PLACES = os.path.join(os.path.dirname(__file__), "../public/bench/places")
+
+
+def out(scene, name):
+    d = os.path.join(PLACES, scene)
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, name)
+
+
+shutil.copyfile(os.path.join(SRC, "Hotspring1.jpeg"), out("hot-spring-v4", "background.jpg"))
+shutil.copyfile(os.path.join(SRC, "Hotspring2-water.png"), out("hot-spring-v4", "water.png"))
+cave = Image.open(os.path.join(SRC, "Hotspring3-v3.png")).convert("RGBA")
+w, h = cave.size
+# rows as a share of the picture's height: the ceiling ends above 0.61, the rocks start below 0.75
+cave.crop((0, 0, w, round(h * 0.61))).save(out("hot-spring-v4", "cave-top.png"), optimize=True)
+cave.crop((0, round(h * 0.75), w, h)).save(out("hot-spring-v4", "cave-bottom.png"), optimize=True)
+
+shutil.copyfile(os.path.join(SRC, "clif1.jpeg"), out("cliffs-v4", "background.jpg"))
+shutil.copyfile(os.path.join(SRC, "clif2.png"), out("cliffs-v4", "cliff.png"))
+print("Parallax layers written to", os.path.normpath(PLACES))

@@ -1,0 +1,152 @@
+/* Parallax scenes (v4): flat pictures in layers that scroll at their own depth, and glowing sparks drifting up
+ * between them. Used by the game page (src/game.js) and by the v4 game choice's Hollow Knight tile (src/main.js).
+ * The pictures are the person's local files in public/bench/places/ (git-ignored), built from the Parallax
+ * folder by tools/make-parallax.py. If a file is missing, its layer is left out.
+ *
+ * A scene is a bounded world: the camera stops at its edges. Its layers, far → near:
+ * - depth = parallax (1 = the ground: its width is the world's width, in screen heights)
+ * - zoom = height × screen height, focusY = point of the picture at mid-screen; the layer is centred when the
+ *   camera is in the middle of the walk, and enlarged if it would not cover the screen over the whole walk
+ * - repeat: "mirror" tiles it from the world's left edge instead (every other copy mirrored, so the edges always
+ *   meet), its top at y (share of the screen height)
+ * - front: drawn over the character */
+
+import { smooth } from "./biodata.js";
+
+const HS = "bench/places/hot-spring-v4/",
+  CL = "bench/places/cliffs-v4/";
+export const SCENES = {
+  // the Hot Spring cave: the skulls far behind, the spring and its bench as the ground, the cave in front
+  "hot-spring": {
+    width: 2.67, // until the ground picture is loaded
+    layers: [
+      { src: HS + "background.jpg", depth: 0.45, zoom: 1.3, focusY: 0.55 },
+      { src: HS + "water.png", depth: 1, zoom: 1.5, focusY: 0.617 },
+      { src: HS + "cave-top.png", depth: 1.15, zoom: 0.67, y: -0.04, repeat: "mirror", front: true },
+      { src: HS + "cave-bottom.png", depth: 1.2, zoom: 0.275, y: 0.86, repeat: "mirror", front: true },
+    ],
+    sparks: 70,
+  },
+  // Howling Cliffs (dizziness): the shells in the fog far behind, the cliff with its lamp on the right
+  cliffs: {
+    width: 2.67,
+    layers: [
+      { src: CL + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
+      { src: CL + "cliff.png", depth: 1, zoom: 1.5, focusY: 0.44 },
+    ],
+    sparks: 45,
+    ground: 0.7, // the cliff's top (its rope rim), share of the screen height
+    edge: 0.68, // where its top ends on the left (share of the world width): the jump
+  },
+};
+
+const loadImg = (src) =>
+  new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => ok(null);
+    im.src = src;
+  });
+
+// loads a scene: { layers (with their pictures), sparks, w = world width (screen heights) }
+export async function loadScene(def) {
+  const layers = (await Promise.all(def.layers.map(async (l) => ({ ...l, img: await loadImg(l.src) })))).filter((l) => l.img);
+  const g = layers.find((l) => l.depth === 1);
+  return {
+    def,
+    layers,
+    w: g ? (g.zoom * g.img.width) / g.img.height : def.width,
+    sparks: layers.length ? makeSparks(def.sparks || 0) : [],
+  };
+}
+
+// camera (world units, left edge of the screen) centred on x, stopped at the world's edges (centred if the
+// screen is wider than the world)
+export function sceneCam(s, x, viewW) {
+  return s.w > viewW ? Math.max(0, Math.min(s.w - viewW, x - viewW / 2)) : (s.w - viewW) / 2;
+}
+
+// draws the layers on one side of the character (front = over it), the sparks between them.
+// glow 0 → 1: the place lights up (the sparks shine a little more)
+export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
+  const viewW = W / H,
+    mid = (s.w - viewW) / 2; // the camera in the middle of the walk: the layers are centred there
+  let d0 = front ? 1 : 0;
+  for (const l of s.layers) {
+    if (!!l.front !== front) continue;
+    drawSparks(ctx, W, H, s.sparks, cam, now, d0, l.depth, glow);
+    d0 = l.depth;
+    const a = l.img.width / l.img.height;
+    if (l.repeat) {
+      const h = l.zoom * H,
+        w = h * a,
+        x0 = -cam * l.depth * H;
+      for (let k = Math.floor(-x0 / w), x = x0 + k * w; x < W; k++, x += w) {
+        ctx.save();
+        ctx.translate(k % 2 ? x + w : x, l.y * H);
+        if (k % 2) ctx.scale(-1, 1);
+        ctx.drawImage(l.img, 0, 0, w, h);
+        ctx.restore();
+      }
+    } else {
+      const travel = 2 * Math.max(0, mid) * l.depth,
+        h = Math.max(l.zoom, (viewW + travel) / a) * H,
+        w = h * a,
+        cx = (s.w / 2 - mid - (cam - mid) * l.depth) * H;
+      ctx.drawImage(l.img, cx - w / 2, H / 2 - l.focusY * h, w, h);
+    }
+  }
+  drawSparks(ctx, W, H, s.sparks, cam, now, d0, front ? Infinity : 1, glow);
+}
+
+/* sparks: soft dots of light drifting up slowly at several depths (most far and small, a few near, larger and
+   out of focus); they twinkle slowly, with no flashing */
+let DOT = null;
+function dot() {
+  if (DOT) return DOT;
+  DOT = document.createElement("canvas");
+  DOT.width = DOT.height = 64;
+  const g = DOT.getContext("2d"),
+    r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.15, "rgba(236,242,255,0.95)");
+  r.addColorStop(0.4, "rgba(180,200,255,0.3)");
+  r.addColorStop(1, "rgba(160,180,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return DOT;
+}
+function makeSparks(n) {
+  return Array.from({ length: n }, () => {
+    const z = Math.random() ** 1.6; // 0 = far … 1 = near
+    return {
+      depth: 0.5 + 0.85 * z, // from behind the ground to past the front layers
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.006 + 0.03 * z * z, // glow radius × screen height
+      a: 0.55 + 0.35 * Math.random() - 0.3 * z, // the near ones dimmer (out of focus)
+      rise: 0.006 + 0.012 * Math.random(), // screen heights per second: a minute or more to cross the screen
+      ph: Math.random() * 7,
+      tw: 0.25 + 0.5 * Math.random(), // slow twinkle (rad/s)
+    };
+  }).sort((p, q) => p.depth - q.depth);
+}
+function drawSparks(ctx, W, H, sparks, cam, now, from, to, glow) {
+  const t = now / 1000,
+    span = W + 0.2 * H, // they wrap around just outside the screen
+    im = dot();
+  ctx.globalCompositeOperation = "lighter";
+  for (const p of sparks) {
+    if (p.depth < from || p.depth >= to) continue;
+    const u = (((p.y - t * p.rise) % 1) + 1) % 1, // 1 = bottom → 0 = top
+      sway = Math.sin(t * 0.3 + p.ph) * 0.015 * H,
+      x = ((((p.x * span - cam * H * p.depth + sway) % span) + span) % span) - 0.1 * H,
+      y = (0.08 + 0.92 * u) * H,
+      r = p.r * H;
+    ctx.globalAlpha =
+      p.a * (0.65 + 0.35 * Math.sin(t * p.tw + p.ph)) * smooth(0, 0.2, u) * (1 - smooth(0.9, 1, u)) * (0.8 + 0.2 * glow);
+    ctx.drawImage(im, x - r, y - r, 2 * r, 2 * r);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+}

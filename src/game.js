@@ -13,6 +13,12 @@ import { BreathVoice } from "./ambience.js";
 import { Bio, smooth } from "./biodata.js";
 import { Companion } from "./companion.js";
 import { Settings, mountSettings } from "./settings.js";
+import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
+
+// v4 (game.html?v=4, the v4 track of index.html): the places drawn in parallax (src/parallax.js) instead of the
+// videos, only Hot Spring (refuge) and Howling Cliffs (dizziness), its own saved state (bench4.* keys)
+const V4MODE = new URLSearchParams(location.search).get("v") === "4";
+const KEY = V4MODE ? "bench4." : "bench.";
 
 const HS = "bench/places/hot-spring/";
 // dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
@@ -68,6 +74,22 @@ const PLACES = [
     ],
   },
   {
+    // v4: the same cave drawn in parallax (src/parallax.js), no video picture
+    id: "hot-spring-v4",
+    name: "Hot Spring in Deepnest",
+    game: "hk",
+    sound: "spring",
+    scene: "hot-spring", // SCENES in src/parallax.js
+    width: 2.67, // until its pictures are loaded (then: the ground picture's width)
+    ground: 0.87,
+    benchX: 0.868, // the bench of the ground picture
+    seat: 0.045, // its seat, above the ground (share of the screen height)
+    ownBench: true, // the bench is in the picture: bench.png is not drawn
+    water: { from: 0.26, to: 0.71, depth: 0.035 },
+    music: "videos/hk-hs-bg.mp4", // the Hot Spring video's own sound (its picture is not used)
+    sky: ["#0b0f22", "#262d52"],
+  },
+  {
     id: "cave",
     name: "Cave",
     game: "hk",
@@ -116,6 +138,7 @@ function loadImg(src) {
 }
 const loadAll = (list) => Promise.all(list.map(loadImg)).then((a) => a.filter(Boolean));
 const img = { idle: [], walk: [], sit: [], jump: [], bench: null, layers: [], props: [] };
+let world = null; // the place's parallax scene once loaded (src/parallax.js), null otherwise
 const bgVideo = document.createElement("video");
 bgVideo.muted = true; // unmuted on "Enter" when the place uses the video's sound (video.sound)
 bgVideo.loop = true;
@@ -145,8 +168,10 @@ function resize() {
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  worldW = place.width;
+  worldW = world ? world.w : place.width; // a parallax scene is as wide as its ground picture
 }
+// the camera stops at the world's edges (a world video or a parallax scene) instead of following freely
+const bounded = () => !!(place.video?.world || world);
 window.addEventListener("resize", resize);
 
 let introDone = false;
@@ -172,6 +197,8 @@ async function setPlace(p) {
   img.props = (
     await Promise.all((p.props || []).map(async (l) => ({ ...l, img: await loadImg(l.src) })))
   ).filter((l) => l.img);
+  world = p.scene ? await loadScene(SCENES[p.scene]) : null;
+  if (world && !world.layers.length) world = null; // pictures missing: the plain fallbacks
   resize();
   hero.x = Math.min(0.3, worldW * 0.15);
   if (p.music !== music.dataset.src) {
@@ -251,7 +278,7 @@ let benchTextDone = false,
   benchReached = false, // first visit: the bench's text has shown (the right arrow stops blinking)
   leftHint = false; // after the bench screen: the left arrow blinks (towards "Face it")
 let wallSeen = false,
-  wallDone = !!localStorage.getItem("bench.wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
+  wallDone = !!localStorage.getItem(KEY + "wallDone"); // gone through once: no more stop at the wall // the wall has been reached once (the first visit's blinking arrow stops)
 // first visit: "symptoms" (define them first: only the left arrow) → "bench" (then the bench: only the right arrow)
 // → "done"; from the second visit on the biodata are read at launch to detect a crisis
 const tutorialStep = () => (store.order ? "done" : "bench");
@@ -279,19 +306,19 @@ const SYMPTOMS = [
 const store = {
   get order() {
     try {
-      return JSON.parse(localStorage.getItem("bench.expoOrder")) || null;
+      return JSON.parse(localStorage.getItem(KEY + "expoOrder")) || null;
     } catch {
       return null;
     }
   },
   set order(v) {
-    localStorage.setItem("bench.expoOrder", JSON.stringify(v));
+    localStorage.setItem(KEY + "expoOrder", JSON.stringify(v));
   },
   get dizzy() {
-    return localStorage.getItem("bench.dizzy") || "howling-cliffs";
+    return localStorage.getItem(KEY + "dizzy") || "howling-cliffs";
   },
   set dizzy(v) {
-    localStorage.setItem("bench.dizzy", v);
+    localStorage.setItem(KEY + "dizzy", v);
   },
 };
 const sayEl = $("say");
@@ -491,6 +518,11 @@ function drawBackground(cam, unit, now, lungs) {
     ctx.drawImage(bgVideo, x, y, dw, dh);
   }
 
+  if (world) {
+    drawScene(ctx, W, H, world, cam, now, false, glow);
+    drawProps(cam, unit, false, lungs);
+    return;
+  }
   if (img.layers.length) {
     // image layers: each scrolls at its depth and repeats horizontally
     for (const l of img.layers) {
@@ -593,10 +625,12 @@ function frame(now) {
     hero.x -= SPEED * dt;
     hero.dir = -1;
     input = -1;
-    if (t >= 1 || heroScreenX < 0.25) {
+    if (t >= 1 || (!V4MODE && heroScreenX < 0.25)) {
       leaving = 0;
       leaveFadeA = 0;
-      enterExpo(null, heroScreenX);
+      // v4: no corridor, a short black and the cliff (only dizziness has a place)
+      if (V4MODE) enterFall(null);
+      else enterExpo(null, heroScreenX);
       return requestAnimationFrame(frame);
     }
     leaveFadeA = smooth(0.1, 0.8, t);
@@ -604,7 +638,7 @@ function frame(now) {
   // at the wall, after lifting the finger: a new press on the left leaves the room
   else if (!sitting && started && input < 0 && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
     leaving = now;
-    if (!wallDone) localStorage.setItem("bench.wallDone", "1"); // the wall only stops the first time
+    if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
   }
   // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
@@ -702,17 +736,18 @@ function frame(now) {
   // camera centred on the hero
   const unit = H,
     viewW = W / unit,
-    // the character stays in the middle of the screen; a world video stops scrolling at its edges
-    cam = place.video?.world
-      ? Math.max(0, Math.min(worldW - viewW, hero.x - viewW / 2))
-      : hero.x - viewW / 2;
+    // the character stays in the middle of the screen; a bounded world stops scrolling at its edges
+    // (centred if the screen is wider than it)
+    cam = bounded() ? sceneCam({ w: worldW }, hero.x, viewW) : hero.x - viewW / 2;
   const gy = place.ground * H,
     sx = (wx) => (wx - cam) * unit;
 
   drawBackground(cam, unit, now, b.lungs);
 
-  // bench
-  if (img.bench) {
+  // bench (unless it is part of the place's pictures)
+  if (place.ownBench && world) {
+    // already drawn
+  } else if (img.bench) {
     const bh = HERO_H * H * 0.6,
       bw = (bh * img.bench.width) / img.bench.height;
     ctx.drawImage(img.bench, sx(benchX()) - bw / 2, gy - bh, bw, bh);
@@ -789,12 +824,15 @@ function frame(now) {
     ring.addColorStop(1, "rgba(235,240,255,0)");
     ctx.fillStyle = ring;
     ctx.fillRect(sx(hero.x) - hh * 0.5, gy - hh * 0.08, hh, hh * 0.16);
-  } else if (hero.state === "sit")
-    drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy - hh * 0.12, hh * SIT_SCALE, hero.dir, now);
+  } else if (hero.state === "sit") {
+    const seat = place.ownBench && world ? place.seat * H : hh * 0.12; // raised onto the seat
+    drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy - seat, hh * SIT_SCALE, hero.dir, now);
+  }
   else if (hero.state === "walk") drawSprite(img.walk, 12, sx(hero.x), gy, hh, hero.dir, now);
   else drawSprite(img.idle, 6, sx(hero.x), gy, hh, hero.dir, now);
 
   drawProps(cam, unit, true, b.lungs);
+  if (world) drawScene(ctx, W, H, world, cam, now, true, glow);
 
   // the place's light breathes all the time (4 s in / 6 s out), a little behind (smoothed ~1.2 s);
   // while resting it follows the guide itself
@@ -814,7 +852,7 @@ function frame(now) {
   if (leaveFadeA > 0) {
     ctx.fillStyle = `rgba(0,0,0,${leaveFadeA})`;
     ctx.fillRect(0, 0, W, H);
-    drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now);
+    if (!V4MODE) drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now); // v4: it fades out with the place
   }
 
   requestAnimationFrame(frame);
@@ -857,6 +895,10 @@ const SYMPTOM_PLACES = {
   nausea: [Z("grubfather", "Grubfather", "nausea_grubs1"), Z("grubfather-2", "Grubfather (Grimmchild)", "nausea_grubs2"), Z("deepnest", "Deepnest", "breath_tunnels"), Z("traitor", "Queen's Gardens", "tension_traitor"), NONE],
   dereal: [Z("dream", "Dream Realm", "dereal_dream"), Z("godhome", "Godhome", "dereal_godhome"), NONE],
 };
+// v4: only the places drawn in parallax
+const DIZZY4 = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
+const REFUGES4 = [Z("hot-spring-v4", "Hot Spring in Deepnest", "refuge_hotspring")];
+const dizzyPlaces = () => (V4MODE ? DIZZY4 : DIZZY);
 // refuges of the analysis; only the ones in PLACES can be entered for now
 const REFUGE_ZONES = [
   Z("hot-spring", "Hot Spring in Deepnest", "refuge_hotspring"),
@@ -924,7 +966,7 @@ let draftOrder = [],
   draftPlaces = {};
 function placesOf() {
   try {
-    return JSON.parse(localStorage.getItem("bench.places")) || {};
+    return JSON.parse(localStorage.getItem(KEY + "places")) || {};
   } catch {
     return {};
   }
@@ -944,31 +986,35 @@ function renderMenu() {
     return wrap;
   };
   // refuge (the place for coming back to calm)
-  const rz = REFUGE_ZONES.find((r) => r.id === place.id) || { name: place.name };
+  const refuges = V4MODE ? REFUGES4 : REFUGE_ZONES,
+    rz = refuges.find((r) => r.id === place.id) || { name: place.name };
   const r0 = document.createElement("div");
   r0.className = "menu-row";
   r0.innerHTML = `<span class="menu-label">Refuge</span>`;
   const rp = document.createElement("button");
   rp.className = "zone-pick";
   rp.innerHTML = (rz.img ? `<span class="zone-thumb" style="background-image:url(${rz.img})"></span>` : "") + `<span>${rz.name}</span>`;
-  rp.onclick = () => openZones("Refuge", REFUGE_ZONES, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
+  rp.onclick = () => openZones("Refuge", refuges, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
   r0.appendChild(rp);
   list.appendChild(r0);
-  const sep = document.createElement("p");
-  sep.className = "menu-hint";
-  sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
-  list.appendChild(sep);
-  // symptoms
-  for (const sy of SYMPTOMS) {
-    const i = draftOrder.indexOf(sy.id),
-      opts = SYMPTOM_PLACES[sy.id],
+  if (!V4MODE) {
+    const sep = document.createElement("p");
+    sep.className = "menu-hint";
+    sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
+    list.appendChild(sep);
+  }
+  // symptoms (v4: dizziness only, nothing to rank)
+  for (const sy of V4MODE ? SYMPTOMS.filter((y) => y.id === "dizzy") : SYMPTOMS) {
+    const i = V4MODE ? -2 : draftOrder.indexOf(sy.id),
+      opts = V4MODE ? DIZZY4 : SYMPTOM_PLACES[sy.id],
       cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id]));
     const row = document.createElement("div");
-    row.className = "menu-row symptom" + (i < 0 ? " off" : "");
+    row.className = "menu-row symptom" + (i === -1 ? " off" : "");
     const name = document.createElement("button");
     name.className = "menu-label rank-name";
     name.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span>${sy.name}`;
-    name.onclick = () => {
+    if (!V4MODE)
+      name.onclick = () => {
       if (i < 0) draftOrder.push(sy.id);
       else draftOrder.splice(i, 1);
       renderMenu();
@@ -988,7 +1034,7 @@ function openMenu() {
   hero.x = benchX();
   sitting = true; // seated on the bench while the menu is open (no breathing guide)
   restAt = "bench";
-  draftOrder = (store.order || []).slice();
+  draftOrder = (store.order || (V4MODE ? ["dizzy"] : [])).slice();
   draftPlaces = { dizzy: store.dizzy, ...placesOf() };
   renderMenu();
   $("menu").classList.add("open");
@@ -1005,7 +1051,7 @@ function closeMenu() {
 // Validate: saves the order and the places, then back to the fountain
 $("menu-close").onclick = () => {
   store.order = draftOrder.slice();
-  localStorage.setItem("bench.places", JSON.stringify(draftPlaces));
+  localStorage.setItem(KEY + "places", JSON.stringify(draftPlaces));
   store.dizzy = draftPlaces.dizzy || "howling-cliffs";
   closeMenu(); // stays at the bench
   leftHint = true;
@@ -1018,7 +1064,7 @@ async function switchRefuge(id) {
   await setPlace(p);
   hero.x = place.benchX * worldW;
   void keep;
-  history.replaceState(null, "", "?place=" + id);
+  history.replaceState(null, "", V4MODE ? "?v=4" : "?place=" + id);
 }
 
 /* ---------- launch: crisis or free walk ---------- */
@@ -1179,13 +1225,13 @@ function enterFall(x) {
   fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
   document.body.classList.remove("expo", "air", "still");
   document.body.classList.add("fall");
-  const dz = store.dizzy === "none" ? null : DIZZY.find((d) => d.id === store.dizzy);
+  const dz = store.dizzy === "none" ? null : dizzyPlaces().find((d) => d.id === store.dizzy);
   $("fall-place").textContent = dz ? dz.name : "Dizziness";
-  if (!cliffPic) loadImg(CLIFF.src).then((im) => (cliffPic = im));
+  if (!cliffPic && !(V4MODE && cliffScene)) loadImg(CLIFF.src).then((im) => (cliffPic = im));
 }
 // the person jumps off (button, space or up arrow): once in the air the arrows go
 function jump() {
-  if (!fall || fall.phase !== "cliff") return;
+  if (!fall || fall.phase !== "cliff" || (V4MODE && cliffScene && !fall.near)) return; // v4: from the edge only
   fall.phase = "air";
   fall.vy = -JUMP_V * H;
   fall.vx = -0.25 * H;
@@ -1206,6 +1252,7 @@ function leaveFall() {
 }
 $("fall-back").onclick = () => leaveFall();
 function drawFall(now, dt) {
+  if (V4MODE && cliffScene) return drawFall4(now, dt);
   const hh = HERO_H * H;
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
@@ -1263,7 +1310,68 @@ function drawFall(now, dt) {
   }
 }
 
+/* v4: the cliff drawn in parallax (SCENES.cliffs in src/parallax.js). Leaving the refuge: a short black where the
+   character is gone, then it stands at the right edge of the cliff scene; the person walks it to the edge
+   themselves, "Jump" appears there, then the fall and the exercise as above */
+let cliffScene = null;
+const CLIFF_FADE_S = 0.6; // the scene and the character fade in from black
+function drawFall4(now, dt) {
+  const sc = cliffScene,
+    def = SCENES.cliffs,
+    hh = HERO_H * H;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  if (fall.phase === "gap") {
+    say(null, 0);
+    $("sit").hidden = true;
+    if ((now - fall.t0) / 1000 > GAP_S) {
+      fall.phase = "cliff";
+      fall.t1 = now;
+      fall.x = sc.w - 0.12; // at the right edge of the scene
+      fall.dir = -1;
+      input = 0;
+    }
+    return;
+  }
+  const edgeX = def.edge * sc.w,
+    gy = def.ground * H;
+  let walking = false;
+  if (fall.phase === "cliff" && input) {
+    const x = Math.max(edgeX, Math.min(sc.w - 0.1, fall.x + input * SPEED * dt));
+    walking = x !== fall.x;
+    fall.x = x;
+    fall.dir = input;
+  } else if (fall.phase === "air") {
+    fall.vy += FALL_G * H * dt;
+    fall.y += fall.vy * dt;
+    fall.x += (fall.vx * dt) / H;
+  }
+  const cam = sceneCam(sc, fall.x, W / H),
+    sx = (fall.x - cam) * H;
+  ctx.globalAlpha = Math.min(1, (now - fall.t1) / 1000 / CLIFF_FADE_S);
+  drawScene(ctx, W, H, sc, cam, now, false, glow);
+  if (fall.phase === "cliff") {
+    drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx, gy, hh, fall.dir, now);
+    fall.near = fall.x - edgeX < 0.12;
+    $("sit").hidden = !fall.near;
+    $("sit").textContent = "Jump";
+    $("sit").style.left = sx + "px";
+    $("sit").style.top = gy - hh * 1.05 + "px";
+  } else if (fall.phase === "air") {
+    const frames = img.jump.length ? (fall.vy < 0 ? img.jump.slice(0, -3) : img.jump.slice(-3)) : img.idle;
+    drawSprite(frames, 10, sx, gy + fall.y, hh, -1, now);
+    // gone below: the scene stays and the exercise appears
+    if (gy + fall.y - hh > H) {
+      fall.phase = "still";
+      document.body.classList.add("still");
+    }
+  }
+  drawScene(ctx, W, H, sc, cam, now, true, glow);
+  ctx.globalAlpha = 1;
+}
+
 (async () => {
+  if (V4MODE) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
   [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),
     loadAll(SPRITES.walk),
@@ -1271,8 +1379,8 @@ function drawFall(now, dt) {
     loadImg(SPRITES.bench),
     loadAll(SPRITES.jump),
   ]);
-  // the place chosen on the game choice (index.html#game), Hot Spring otherwise
-  const wanted = new URLSearchParams(location.search).get("place");
+  // the place chosen on the game choice (index.html#game), Hot Spring otherwise; v4: its parallax Hot Spring
+  const wanted = V4MODE ? "hot-spring-v4" : new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
   // the main screen: the character in the fountain
   const w = restSpots().find((r) => r.id === "water");
@@ -1282,7 +1390,7 @@ function drawFall(now, dt) {
     detecting = performance.now();
     Bio.start(detecting, true); // launch check
   } else greeted = performance.now();
-  $("back").href = "./index.html#game/" + place.game;
+  $("back").href = "./index.html#" + (V4MODE ? "v4/" : "game/") + place.game;
   requestAnimationFrame(frame);
   // lift the black once the picture is there (or after 2.5 s anyway)
   const lift = () => {
