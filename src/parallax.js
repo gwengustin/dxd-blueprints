@@ -11,7 +11,9 @@
  *   meet), its top at y (share of the screen height)
  * - x: a single object instead (a post…): its centre at x (world units) when the camera is in the middle of the
  *   walk, height zoom, its top at y, or standing on the screen's bottom edge without y (so it never floats)
- * - front: drawn over the character */
+ * - front: drawn over the character
+ * - falls: parts of the picture animated in place (its waterfalls): each one a strip of frames (one loop, played
+ *   with a blend from frame to frame), box = [x, y, w, h] in pixels of the picture */
 
 import { smooth } from "./biodata.js";
 
@@ -23,7 +25,19 @@ export const SCENES = {
   "hot-spring": {
     width: 2.67, // until the ground picture is loaded
     layers: [
-      { src: HS + "background.jpg", depth: 0.45, zoom: 1.3, focusY: 0.55 },
+      {
+        src: HS + "background.jpg",
+        depth: 0.45,
+        zoom: 1.3,
+        focusY: 0.55,
+        // the water flows down, the spray shimmers (boxes as FALLS in tools/make-parallax.py)
+        falls: {
+          src: [1, 2, 3, 4].map((i) => HS + `falls-${i}.jpg`),
+          boxes: [[160, 352, 88, 200], [296, 376, 136, 248], [664, 520, 144, 236], [952, 400, 112, 224]],
+          frames: 16,
+          loop: 2.4, // seconds
+        },
+      },
       { src: HS + "water.png", depth: 1, zoom: 1.5, focusY: 0.617 },
       { src: HS + "cave-top.png", depth: 1.15, zoom: 0.67, y: -0.04, repeat: "mirror", front: true },
       { src: HS + "cave-bottom.png", depth: 1.2, zoom: 0.275, y: 0.86, repeat: "mirror", front: true },
@@ -64,7 +78,15 @@ const loadImg = (src) =>
 
 // loads a scene: { layers (with their pictures), sparks, w = world width (screen heights) }
 export async function loadScene(def) {
-  const layers = (await Promise.all(def.layers.map(async (l) => ({ ...l, img: await loadImg(l.src) })))).filter((l) => l.img);
+  const layers = (
+    await Promise.all(
+      def.layers.map(async (l) => ({
+        ...l,
+        img: await loadImg(l.src),
+        parts: l.falls && (await Promise.all(l.falls.src.map(loadImg))).map((img, i) => img && { img, box: l.falls.boxes[i] }),
+      })),
+    )
+  ).filter((l) => l.img);
   const g = layers.find((l) => l.depth === 1);
   return {
     def,
@@ -112,9 +134,27 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
         w = h * a,
         cx = (s.w / 2 - mid - (cam - mid) * l.depth) * H;
       ctx.drawImage(l.img, cx - w / 2, H / 2 - l.focusY * h, w, h);
+      if (l.parts) drawFalls(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
     }
   }
   drawSparks(ctx, W, H, s.sparks, cam, now, d0, front ? Infinity : 1, glow);
+}
+
+// the animated parts of a layer drawn at (x, y), scale = screen pixels per pixel of the picture
+function drawFalls(ctx, l, x, y, scale, now) {
+  const { frames, loop } = l.falls,
+    f = ((now / 1000 / loop) % 1) * frames,
+    k = Math.floor(f);
+  for (const fall of l.parts) {
+    if (!fall) continue;
+    const [bx, by, bw, bh] = fall.box,
+      dx = x + bx * scale,
+      dy = y + by * scale;
+    ctx.drawImage(fall.img, k * bw, 0, bw, bh, dx, dy, bw * scale, bh * scale);
+    ctx.globalAlpha = f - k; // blended into the next frame
+    ctx.drawImage(fall.img, ((k + 1) % frames) * bw, 0, bw, bh, dx, dy, bw * scale, bh * scale);
+    ctx.globalAlpha = 1;
+  }
 }
 
 /* sparks: soft dots of light drifting up slowly at several depths (most far and small, a few near, larger and
