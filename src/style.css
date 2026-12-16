@@ -45,8 +45,10 @@ body {
   border-radius: 28px;
   box-shadow: 0 0 0 1px #1a1a1a;
 }
+/* on a phone the page fills the screen: no 420 px cap either (a screen of ~440 px got black bands on both sides) */
 @media (max-width: 480px) {
   #phone {
+    max-width: none;
     border-radius: 0;
     max-height: none;
     box-shadow: none;
