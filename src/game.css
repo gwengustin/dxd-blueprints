@@ -910,3 +910,62 @@ body.parallax.say-main #say-pick {
   visibility: visible;
   pointer-events: auto;
 }
+
+/* the action above the character, framed like the game's prompt: a fleur, the label in capitals, the scrolls,
+   and under them the arrow that slowly bobs up and down (public/bench/ui/prompt-*.png, tools/make-prompt.py) */
+#controls #sit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 22px;
+  text-transform: uppercase;
+  animation: prompt-in 0.5s ease-out;
+}
+#controls #sit[hidden] {
+  display: none;
+}
+#sit img {
+  display: block;
+  pointer-events: none;
+}
+#sit .prompt-top {
+  width: 94px;
+}
+#sit .prompt-bottom {
+  position: relative;
+  width: 120px;
+}
+#sit .prompt-bottom img {
+  width: 100%;
+}
+#sit .prompt-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: prompt-bob 1.6s ease-in-out infinite alternate;
+}
+@keyframes prompt-bob {
+  to {
+    transform: translateY(7px);
+  }
+}
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+  }
+}
+/* "Get up" at the bottom of the screen (parallax, seated): the word alone */
+#controls #sit.low {
+  padding: 14px 22px;
+  text-transform: none;
+}
+#sit.low img {
+  display: none;
+}
+@media (hover: hover) {
+  #sit:hover img,
+  #sit.glow img {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+  }
+}

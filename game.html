@@ -116,7 +116,15 @@
       <span id="lbl-left" class="pad-label">Face it</span>
       <span id="lbl-right" class="pad-label">Settings</span>
       <button id="left" class="pad" aria-label="Walk left"><img src="bench/ui/pointer.png" alt="" /></button>
-      <button id="sit" class="action" hidden>Rest</button>
+      <!-- the action, framed like the game's prompt: fleur, label, scrolls and an arrow that bobs up and down -->
+      <button id="sit" class="action" hidden>
+        <img class="prompt-top" src="bench/ui/prompt-top.png" alt="" />
+        <span id="sit-text">Rest</span>
+        <span class="prompt-bottom">
+          <img src="bench/ui/prompt-bottom.png" alt="" />
+          <img class="prompt-arrow" src="bench/ui/prompt-arrow.png" alt="" />
+        </span>
+      </button>
       <button id="right" class="pad" aria-label="Walk right"><img src="bench/ui/pointer.png" alt="" /></button>
     </div>
 

@@ -382,7 +382,7 @@ function toggleSit() {
   if (!sitting && nearSpot().id === CONFIG_ID) return openMenu();
   sitting = !sitting;
   document.body.classList.toggle("sitting", sitting);
-  $("sit").textContent = sitting ? "Get up" : "Rest";
+  $("sit-text").textContent = sitting ? "Get up" : "Rest";
   if (sitting) {
     const spot = nearSpot();
     restAt = spot.id;
@@ -707,7 +707,7 @@ function frame(now) {
     // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
     // (parallax: the refuge can still be changed, under the main spot's text)
     (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
-  if (!sitting) $("sit").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
+  if (!sitting) $("sit-text").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
   // the bench), labels at the fountain
   const tut = tutorialStep();
@@ -1392,7 +1392,7 @@ function drawFall(now, dt) {
     if (mv < 0 && fall.ix <= CLIFF.edge) input = 0; // the edge: no further
     const nearEdge = fall.ix - CLIFF.edge < 0.08;
     $("sit").hidden = !nearEdge;
-    $("sit").textContent = "Jump";
+    $("sit-text").textContent = "Jump";
     $("sit").style.left = px(fall.ix) + "px";
     $("sit").style.top = gy - hk * 1.05 + "px";
     drawSprite(mv ? img.walk : img.idle, mv ? 12 : 6, px(fall.ix), gy, hk, -1, now);
@@ -1457,7 +1457,7 @@ function drawFallParallax(now, dt) {
     drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx, gy, hh, fall.dir, now);
     fall.near = fall.x - edgeX < 0.12;
     $("sit").hidden = !fall.near;
-    $("sit").textContent = "Jump";
+    $("sit-text").textContent = "Jump";
     $("sit").style.left = sx + "px";
     $("sit").style.top = gy - hh * 1.05 + "px";
   } else if (fall.phase === "air") {

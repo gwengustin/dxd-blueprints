@@ -172,6 +172,9 @@ each with a depth), music, ground line and bench position; with no layers, a gen
 
 - The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `game.html?place=…`.
 - The guide circle is the same as on the other screens (size and centre of the screen).
+- The action above the character ("Train breathing", "Configure"…) is framed like the game's prompt: a fleur, the
+  label in capitals, the scrolls and an arrow under them that slowly bobs up and down. The pieces are cut from the
+  game's `prompt_idle0000.png` by `tools/make-prompt.py` (run by `tools/copy-bench-assets.sh`).
 - Light: a veil of 35 % before calm comes back (a little less on each inhale), gone once fully lit
   (progress 0.1 → 0.8). Music: rises with progress 0.05 → 0.9, at most 5 %/s.
 - Settings: the same panel as everywhere (see above).

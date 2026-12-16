@@ -39,3 +39,5 @@ FL="${2:-../Hollow Knight sprites 1.5.12459}/Inventory & UI/Fleurs"
 cp "$FL/Warning_Fleur0008.png" public/bench/ui/fleur-top.png
 cp "$FL/bottom_fleur0008.png" public/bench/ui/fleur-bottom.png
 cp "$FL/credits fleur.png" public/bench/ui/fleur-line.png
+# the interaction prompt, split so that its arrow can bob on its own
+python tools/make-prompt.py "${2:-../Hollow Knight sprites 1.5.12459}"
