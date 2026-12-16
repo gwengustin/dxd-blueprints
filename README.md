@@ -89,7 +89,8 @@ the same rules as SimData:
 - On opening the refuge home (Create your refuge) and at the bench's fountain, 8 s of biodata are read
 - State = the calm score averaged over that time, without tonic EDA (its drop from the session peak means
   nothing yet) and without the progress rules below (which keep calm at 0 at the start of every session)
-- Crisis if the state is under 0.35 (`CRISIS`): straight into a breathing session; otherwise the calm path
+- Crisis if the state is under 0.35 (`CRISIS`): straight into a breathing session (its **Finish** button then
+  reads **I feel better**, as on the game page); otherwise the calm path
 - The simulation (SimData's panic scenario) counts as a crisis; the manual slider gives the state directly;
   no data (movement the whole time) = no crisis
 

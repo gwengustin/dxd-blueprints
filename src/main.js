@@ -931,7 +931,8 @@ function playWorldVideo(fromGesture = true) {
 // from: where "Finish" goes back to
 let origin = "v1";
 $("start-btn").addEventListener("click", () => startSession("v1"));
-function startSession(from) {
+// crisis: opened by the refuge home's check, "Finish" then reads "I feel better" (as on the game page)
+function startSession(from, crisis = false) {
   const w = currentWorld();
   if (!ytInfoFor(w)) {
     alertField();
@@ -945,6 +946,7 @@ function startSession(from) {
   layer.style.opacity = 0;
   void layer.offsetWidth;
   layer.style.transition = "";
+  $("stop-btn").textContent = crisis ? "I feel better" : "Finish";
   show("screen-breathe");
   pan = 0;
   layoutWorld();
@@ -1462,7 +1464,7 @@ function homeCheck() {
     endHomeCheck();
     if (crisis) {
       // wait for the session's video if it is still buffering
-      const go = () => (startLoading ? setTimeout(go, 300) : startSession("create"));
+      const go = () => (startLoading ? setTimeout(go, 300) : startSession("create", true));
       go();
     }
   }, 200);
