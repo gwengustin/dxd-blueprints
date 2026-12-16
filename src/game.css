@@ -941,3 +941,12 @@ body.parallax.say-main #say-pick {
     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
   }
 }
+
+/* parallax, "Back to the refuge": the exercise's text fades out with the cliff */
+#fall-panel {
+  transition: opacity 0.8s;
+}
+body.fall-out #fall-panel {
+  opacity: 0;
+  pointer-events: none;
+}

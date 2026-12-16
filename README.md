@@ -228,9 +228,12 @@ How it is used:
   fountain and the bench, and the refuge can be changed under the main text. "Train breathing" only shows once the place's title
   has faded in, and is gone while the refuge changes (through black). Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, and the cliff fades
-  in right after (1.2 s, eased, no black pause): the character stands at the right edge of the cliff and the person
-  walks it to the edge themselves; "Jump" appears there. Before jumping, walking right off the cliff's right edge goes back: the cliff fades to black and
-  the character walks into the refuge from the left (In game: back into the corridor of symptoms).
+  in right after (no black pause): the character stands at the right edge of the cliff and the person walks it to
+  the edge themselves; "Jump" appears there. Before jumping, walking right off the cliff's right edge goes back: the
+  cliff fades to black and the character walks into the refuge from the left (In game: back into the corridor of
+  symptoms). After the exercise, "Back to the refuge" fades the cliff and its text to black, then the refuge fades
+  in with the knight breathing in the fountain. The cliff fades in and out like the refuge (1.4 s, eased, a black
+  veil over the scene).
 - It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`

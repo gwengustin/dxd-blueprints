@@ -1374,10 +1374,20 @@ function leaveFall() {
   toggleSitAt(PARALLAX ? mainSpot().id : "water");
   paced = { cycles: [] };
 }
-$("fall-back").onclick = () => leaveFall();
+// parallax: the cliff and the exercise's text fade to black first, then the refuge fades in (as leaving the refuge)
+$("fall-back").onclick = () => {
+  if (!(PARALLAX && cliffScene && fall)) return leaveFall();
+  if (fall.out) return;
+  fall.out = performance.now();
+  document.body.classList.add("fall-out");
+};
 // walking right off the cliff's right edge (before jumping): back where the person came from, through black
 const BACK_S = 0.9;
-const backFade = (now) => (fall.back ? 1 - smooth(0, 1, (now - fall.back) / 1000 / BACK_S) : 1);
+// parallax: the same fade as leaving the refuge (LEAVE_S, eased)
+const backFade = (now) =>
+  !fall.back ? 1
+  : PARALLAX ? 1 - smooth(0.1, 1, (now - fall.back) / 1000 / LEAVE_S)
+  : 1 - smooth(0, 1, (now - fall.back) / 1000 / BACK_S);
 function backFromFall() {
   document.body.classList.remove("fall", "still", "air");
   const from = fall.from;
@@ -1462,7 +1472,8 @@ function drawFall(now, dt) {
    character is gone, then it stands at the right edge of the cliff scene; the person walks it to the edge
    themselves, "Jump" appears there, then the fall and the exercise as above */
 let cliffScene = null;
-const CLIFF_FADE_S = 1.2; // the scene and the character fade in from black (eased, like the refuge's fade-out)
+// the scene and the character fade in from black, and out (back, "Back to the refuge"), as the refuge does:
+// a black veil over it (its own drawing resets the canvas' alpha), LEAVE_S, eased
 function drawFallParallax(now, dt) {
   const sc = cliffScene,
     def = SCENES.cliffs,
@@ -1500,7 +1511,6 @@ function drawFallParallax(now, dt) {
   }
   const cam = sceneCam(sc, fall.x, W / H),
     sx = (fall.x - cam) * H;
-  ctx.globalAlpha = smooth(0, 1, (now - fall.t1) / 1000 / CLIFF_FADE_S) * backFade(now);
   drawScene(ctx, W, H, sc, cam, now, false, glow);
   if (fall.phase === "cliff") {
     drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx, gy, hh, fall.dir, now);
@@ -1519,8 +1529,19 @@ function drawFallParallax(now, dt) {
     }
   }
   drawScene(ctx, W, H, sc, cam, now, true, glow);
-  ctx.globalAlpha = 1;
+  const shown = smooth(0, 1, (now - fall.t1) / 1000 / LEAVE_S),
+    out = fall.out ? smooth(0.1, 1, (now - fall.out) / 1000 / LEAVE_S) : 0,
+    veil = 1 - shown * backFade(now) * (1 - out);
+  if (veil > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${veil})`;
+    ctx.fillRect(0, 0, W, H);
+  }
   if (backFade(now) <= 0) backFromFall();
+  else if (out >= 1) {
+    document.body.classList.remove("fall-out");
+    leaveFall();
+    refugeVeil.a = 1; // the refuge fades in from black (REFUGE_FADE_S, eased)
+  }
 }
 
 (async () => {
