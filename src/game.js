@@ -753,8 +753,11 @@ function frame(now) {
     const soft = greeted ? smooth(0, 2.5, (now - greeted) / 1000) : 0; // slow fade-in after the check
     const a = sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft;
     say(best?.text, a);
-    // parallax: under the main spot's text, ‹ Change refuge › (usable once the text is there)
-    document.body.classList.toggle("say-main", PARALLAX && best?.at === "main" && a > 0.5 && !leaving);
+    // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
+    document.body.classList.toggle(
+      "say-main",
+      PARALLAX && (best?.at === "main" || best?.at === "bench") && a > 0.5 && !leaving,
+    );
   }
 
   // parallax, seated: the refuge's name, and under it the refuge can be changed

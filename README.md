@@ -199,7 +199,8 @@ How it is used:
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
-  calm"), ‹ Change refuge › changes the refuge standing; seated, the refuge's name shows there with the same
+  calm") and under Hot Spring's bench text ("You can also sit here to breathe"), ‹ Change refuge › changes the
+  refuge standing; seated, the refuge's name shows there with the same
   ‹ Change refuge › under it, and "Get up" is at the bottom of the screen. Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its music
   and its name, the guide and its sound go on, and the knight goes to the other refuge's main spot
   (seated: onto its bench). The chosen refuge
