@@ -187,7 +187,7 @@ each with a depth), music, ground line and bench position; with no layers, a gen
 
 - The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `game.html?place=…`.
 - The guide circle is the same as on the other screens (size and centre of the screen).
-- The action above the character ("Train breathing", "Configure"…) is framed like the game's prompt: a fleur, the
+- The action above the character ("Guided breathing", "Configure"…) is framed like the game's prompt: a fleur, the
   label in capitals, the scrolls and an arrow under them that slowly bobs up and down. The pieces are cut from the
   game's `prompt_idle0000.png` by `tools/make-prompt.py` (run by `tools/copy-bench-assets.sh`).
 - Light: a veil of 35 % before calm comes back (a little less on each inhale), gone once fully lit
@@ -228,7 +228,7 @@ How it is used:
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
   calm") and under Hot Spring's bench text ("You can also sit here to breathe"), ‹ Change refuge › changes the
-  refuge standing; it fades in and out with that text (and "Train breathing"). Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
+  refuge standing; it fades in and out with that text (and "Guided breathing"). Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
   the screen). Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its
   music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
 - On the left, the camera stops with a signpost in the middle of the screen (Hollow Knight's `sign_post_03`,
@@ -244,8 +244,8 @@ How it is used:
   `bench-parallax.baseline`, not used yet). At the end the interface and the arrows fade in, then the place's
   title. Then both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
   walking left stops at the signpost until they are saved (the exit stays closed). Once saved, the text and
-  "Configure" stay there, only the text changes (to the exit's). "Train breathing" is already offered at the
-  fountain and the bench, and the refuge can be changed under the main text. "Train breathing" only shows once the
+  "Configure" stay there, only the text changes (to the exit's). "Guided breathing" is already offered at the
+  fountain and the bench, and the refuge can be changed under the main text. "Guided breathing" only shows once the
   place's title has faded in; it fades out together with the place's text, walking away and when the refuge
   changes (through black), and comes back with it. Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, and the cliff fades

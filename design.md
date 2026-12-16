@@ -18,13 +18,13 @@ Read this before changing `game.html`, `src/game.js` or `src/game.css`. Other pa
 
 ## Character and actions
 - The character is always centred (the camera stops at the video's edges), slightly smaller than the game's scale (HERO_H 0.17).
-- The action ("Train breathing", "Configure", "Get up", "Jump") floats above the character's head; the whole word and the character can be tapped.
+- The action ("Guided breathing", "Configure", "Get up", "Jump") floats above the character's head; the whole word and the character can be tapped.
 - "Face it" / "Settings" labels sit right above their arrows, only at the fountain and only when not moving; "Settings" is hidden at the bench.
 - Showing or hiding an action must never move the arrows.
 - Arrows hide while a panel is open, in a crisis, and once the character is in the air.
 
 ## Flow
-- First visit: only the right arrow blinks (stops when the bench text appears); an invisible wall just past the bench; no "Train breathing"; the bench screen ("Settings": refuge, symptoms in order with their place, warning right above Save) must be saved.
+- First visit: only the right arrow blinks (stops when the bench text appears); an invisible wall just past the bench; no "Guided breathing"; the bench screen ("Settings": refuge, symptoms in order with their place, warning right above Save) must be saved.
 - After Save: stay at the bench, the left arrow blinks.
 - Left wall: stops only the very first time (lift and press again), then walking left leads straight on.
 - Transitions are continuous: the character keeps walking at the same height; only short blacks, no cuts or reloads without a fade.

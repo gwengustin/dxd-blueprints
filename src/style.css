@@ -1226,7 +1226,7 @@ button:focus:not(:focus-visible) {
 #refuge-circle.empty .home-arcs {
   display: none;
 }
-/* "Train your breathing": curved along the outside of the circle, centred at 2 o'clock */
+/* "Guided breathing": curved along the outside of the circle, centred at 2 o'clock */
 #refuge-circle .circle-label {
   position: absolute;
   left: 50%;

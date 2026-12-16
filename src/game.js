@@ -340,7 +340,7 @@ let seatCalm = 0; // 0 → 1 this session: out of the crisis state (lifts the da
 const CUE_CALM_S = [30, 45]; // s breathing out of crisis: the text fades out between these
 let calmTime = 0,
   cueGone = 0; // 0 → 1 this session, never back
-const TITLE_IN_S = 2.5; // the place's title fades in over this time; "Train breathing" only shows after it
+const TITLE_IN_S = 2.5; // the place's title fades in over this time; "Guided breathing" only shows after it
 let crisis = false; // launched in a crisis: calm-down in the water, arrows hidden, "Ça va mieux"
 // texts that fade in near a spot of the refuge (x as a share of the world width, or "left" = the left exit)
 const SAYINGS = [
@@ -763,14 +763,14 @@ function frame(now) {
   hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden = calibStep
     ? !!calib // parallax, first visit: only "Calibrate", until it starts
-    : // (first visit too: "Train breathing" is offered before the exercises are set)
+    : // (first visit too: "Guided breathing" is offered before the exercises are set)
       crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
     // standing: only once the place's title has fully faded in (after the launch check)
     (!sitting && (detecting || !greeted || (now - greeted) / 1000 < TITLE_IN_S)) ||
     // changing the refuge: fades out with the place's text as the place goes through black, back with it
     (!sitting && refugeVeil.a >= 1);
   if (!sitting)
-    $("sit-text").textContent = calibStep ? "Calibrate" : nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
+    $("sit-text").textContent = calibStep ? "Calibrate" : nearSpot()?.id === CONFIG_ID ? "Configure" : "Guided breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
   // the bench), labels at the fountain
   const tut = tutorialStep();
@@ -823,7 +823,7 @@ function frame(now) {
     // changing the refuge (parallax): the text fades out and in with the place
     const veilK = 1 - smooth(0, 1, refugeVeil.a);
     say(best?.text, a * veilK);
-    // standing, the action above the head ("Train breathing", "Configure") fades away with the text, at the same
+    // standing, the action above the head ("Guided breathing", "Configure") fades away with the text, at the same
     // pace: walking off (same distance fade) and changing the refuge
     const spot = nearSpot();
     const spotNear =
@@ -1004,7 +1004,7 @@ function frame(now) {
   const vig = crisis ? 1 - 0.75 * light : sitting ? 0.9 - 0.5 * light : 0.6 + 0.25 * checkDark;
   drawVignette(sx(hero.x), gy - hh * 0.5, vig, (sitting ? amb * 2 : amb) * ambK); // opens on each inhale while breathing
   heroScreenX = sx(hero.x) / W;
-  // the action ("Train breathing", "Configure", "Get up") floats above the character's head
+  // the action ("Guided breathing", "Configure", "Get up") floats above the character's head
   heroBox = { x: sx(hero.x), top: gy - hh * (sitting ? 0.95 : 1.05), bottom: gy, w: hh * 0.7 };
   // parallax, seated: "Get up" at the bottom of the screen (out of the guide's way), otherwise above the head
   const low = PARALLAX && sitting && !menuOpen;
