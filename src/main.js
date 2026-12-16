@@ -1060,12 +1060,12 @@ const BENCH = {
 };
 // one Hollow Knight entry (Gwen, 15.12): it opens on Hot Spring in Deepnest, the place can be changed on the bench
 BENCH.hk = BENCH.hks;
-// v4: the same game choice, but Hollow Knight is drawn in parallax (src/parallax.js): its tile shows the Hot Spring
-// scene at the fountain (no video picture; the Hot Spring video only plays for its sound), its game page is v4's
-const BENCH4 = {
-  hk: { page: "./game.html?v=4", scene: "hot-spring", sound: "videos/hk-hs-bg.mp4" },
+// parallax: the same game choice, but Hollow Knight is drawn in parallax (src/parallax.js): its tile shows the Hot Spring
+// scene at the fountain (no video picture; the Hot Spring video only plays for its sound), it opens the parallax game page
+const BENCH_PARALLAX = {
+  hk: { page: "./game.html?parallax", scene: "hot-spring", sound: "videos/hk-hs-bg.mp4" },
 };
-let gameTrack = "game"; // "game" (In game) or "v4": the game choice is the same screen
+let gameTrack = "game"; // "game" (In game) or "parallax": the game choice is the same screen
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
 const GAMES = (() => {
   const first = ["mc", "hk"],
@@ -1074,10 +1074,10 @@ const GAMES = (() => {
 })();
 let gameId = null;
 
-// "v1", "create", "game", "game/<id>", "v4" or "v4/<id>"; anything else: the landing
+// "v1", "create", "game", "game/<id>", "parallax" or "parallax/<id>"; anything else: the landing
 function route(r) {
   const [top, id] = r.split("/");
-  if (top === "game" || top === "v4") return openGames(id, top);
+  if (top === "game" || top === "parallax") return openGames(id, top);
   const open = {
     v1: openV1,
     create: () => openRefugeHome("create"),
@@ -1155,7 +1155,7 @@ function openGames(id, track = gameTrack) {
   const box = $("games");
   box.innerHTML = "";
   GAMES.forEach((g) => {
-    if (track === "v4" && BENCH4[g.id]) return box.appendChild(parallaxSlide(g, BENCH4[g.id]));
+    if (track === "parallax" && BENCH_PARALLAX[g.id]) return box.appendChild(parallaxSlide(g, BENCH_PARALLAX[g.id]));
     const sl = document.createElement("div");
     sl.className = "game-slide";
     sl.innerHTML = `<img class="bg" alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg">
@@ -1187,7 +1187,7 @@ function openGames(id, track = gameTrack) {
   });
   goGame(gameIdx);
 }
-// v4: a tile drawn in parallax, as the game page opens (the character in the fountain, sparks drifting up);
+// parallax: a tile drawn in parallax, as the game page opens (the character in the fountain, sparks drifting up);
 // its <video> stays for the game's sound only (hidden), so the tile plays and fades like the others
 function parallaxSlide(g, b) {
   const sl = document.createElement("div");
@@ -1297,15 +1297,15 @@ function tapForSound() {
   document.body.appendChild(t);
 }
 function saveGame(g) {
-  const b4 = gameTrack === "v4" && BENCH4[g.id];
-  if (b4) {
-    // fade to black, then v4's game page
+  const bp = gameTrack === "parallax" && BENCH_PARALLAX[g.id];
+  if (bp) {
+    // fade to black, then the parallax game page
     const veil = document.createElement("div");
     veil.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s ease;z-index:99;pointer-events:none";
     document.body.appendChild(veil);
     requestAnimationFrame(() => (veil.style.opacity = 1));
     stopGameSound(0.6);
-    setTimeout(() => (location.href = b4.page), 650);
+    setTimeout(() => (location.href = bp.page), 650);
     return;
   }
   if (BENCH[g.id]) {
@@ -1934,7 +1934,7 @@ function saveBaseline(samples) {
   });
 }
 
-// first screen: from the address (#v1, #create, #game, #game/hk, #v4, #v4/hk: the game page comes back there), landing otherwise
+// first screen: from the address (#v1, #create, #game, #game/hk, #parallax, #parallax/hk: the game page comes back there), landing otherwise
 route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
@@ -1965,8 +1965,8 @@ document.addEventListener("dblclick", (e) => {
     btn.textContent = "Reset";
     const keys = Object.keys(localStorage);
     if (current === "screen-games") {
-      // In game (or v4): the refuge page starts over (tutorial, symptoms, places, saved refuge)
-      const pre = gameTrack === "v4" ? "bench4." : "bench.";
+      // In game (or Parallax): the refuge page starts over (tutorial, symptoms, places, saved refuge)
+      const pre = gameTrack === "parallax" ? "bench-parallax." : "bench.";
       keys.filter((k) => k.startsWith(pre) || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
     } else {
       // Create your refuge: its video, excerpt, framing and moments

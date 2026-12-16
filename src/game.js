@@ -15,10 +15,10 @@ import { Companion } from "./companion.js";
 import { Settings, mountSettings } from "./settings.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 
-// v4 (game.html?v=4, the v4 track of index.html): the places drawn in parallax (src/parallax.js) instead of the
-// videos, only Hot Spring (refuge) and Howling Cliffs (dizziness), its own saved state (bench4.* keys)
-const V4MODE = new URLSearchParams(location.search).get("v") === "4";
-const KEY = V4MODE ? "bench4." : "bench.";
+// parallax (game.html?parallax, the Parallax track of index.html): the places drawn in parallax (src/parallax.js) instead of the
+// videos, only Hot Spring (refuge) and Howling Cliffs (dizziness), its own saved state (bench-parallax.* keys)
+const PARALLAX = new URLSearchParams(location.search).has("parallax");
+const KEY = PARALLAX ? "bench-parallax." : "bench.";
 
 const HS = "bench/places/hot-spring/";
 // dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
@@ -74,8 +74,8 @@ const PLACES = [
     ],
   },
   {
-    // v4: the same cave drawn in parallax (src/parallax.js), no video picture
-    id: "hot-spring-v4",
+    // parallax: the same cave drawn in parallax (src/parallax.js), no video picture
+    id: "hot-spring-parallax",
     name: "Hot Spring in Deepnest",
     game: "hk",
     sound: "spring",
@@ -625,11 +625,11 @@ function frame(now) {
     hero.x -= SPEED * dt;
     hero.dir = -1;
     input = -1;
-    if (t >= 1 || (!V4MODE && heroScreenX < 0.25)) {
+    if (t >= 1 || (!PARALLAX && heroScreenX < 0.25)) {
       leaving = 0;
       leaveFadeA = 0;
-      // v4: no corridor, a short black and the cliff (only dizziness has a place)
-      if (V4MODE) enterFall(null);
+      // parallax: no corridor, a short black and the cliff (only dizziness has a place)
+      if (PARALLAX) enterFall(null);
       else enterExpo(null, heroScreenX);
       return requestAnimationFrame(frame);
     }
@@ -852,7 +852,7 @@ function frame(now) {
   if (leaveFadeA > 0) {
     ctx.fillStyle = `rgba(0,0,0,${leaveFadeA})`;
     ctx.fillRect(0, 0, W, H);
-    if (!V4MODE) drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now); // v4: it fades out with the place
+    if (!PARALLAX) drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now); // parallax: it fades out with the place
   }
 
   requestAnimationFrame(frame);
@@ -895,10 +895,10 @@ const SYMPTOM_PLACES = {
   nausea: [Z("grubfather", "Grubfather", "nausea_grubs1"), Z("grubfather-2", "Grubfather (Grimmchild)", "nausea_grubs2"), Z("deepnest", "Deepnest", "breath_tunnels"), Z("traitor", "Queen's Gardens", "tension_traitor"), NONE],
   dereal: [Z("dream", "Dream Realm", "dereal_dream"), Z("godhome", "Godhome", "dereal_godhome"), NONE],
 };
-// v4: only the places drawn in parallax
-const DIZZY4 = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
-const REFUGES4 = [Z("hot-spring-v4", "Hot Spring in Deepnest", "refuge_hotspring")];
-const dizzyPlaces = () => (V4MODE ? DIZZY4 : DIZZY);
+// parallax: only the places drawn in parallax
+const DIZZY_PARALLAX = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
+const REFUGES_PARALLAX = [Z("hot-spring-parallax", "Hot Spring in Deepnest", "refuge_hotspring")];
+const dizzyPlaces = () => (PARALLAX ? DIZZY_PARALLAX : DIZZY);
 // refuges of the analysis; only the ones in PLACES can be entered for now
 const REFUGE_ZONES = [
   Z("hot-spring", "Hot Spring in Deepnest", "refuge_hotspring"),
@@ -986,7 +986,7 @@ function renderMenu() {
     return wrap;
   };
   // refuge (the place for coming back to calm)
-  const refuges = V4MODE ? REFUGES4 : REFUGE_ZONES,
+  const refuges = PARALLAX ? REFUGES_PARALLAX : REFUGE_ZONES,
     rz = refuges.find((r) => r.id === place.id) || { name: place.name };
   const r0 = document.createElement("div");
   r0.className = "menu-row";
@@ -997,23 +997,23 @@ function renderMenu() {
   rp.onclick = () => openZones("Refuge", refuges, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
   r0.appendChild(rp);
   list.appendChild(r0);
-  if (!V4MODE) {
+  if (!PARALLAX) {
     const sep = document.createElement("p");
     sep.className = "menu-hint";
     sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
     list.appendChild(sep);
   }
-  // symptoms (v4: dizziness only, nothing to rank)
-  for (const sy of V4MODE ? SYMPTOMS.filter((y) => y.id === "dizzy") : SYMPTOMS) {
-    const i = V4MODE ? -2 : draftOrder.indexOf(sy.id),
-      opts = V4MODE ? DIZZY4 : SYMPTOM_PLACES[sy.id],
+  // symptoms (parallax: dizziness only, nothing to rank)
+  for (const sy of PARALLAX ? SYMPTOMS.filter((y) => y.id === "dizzy") : SYMPTOMS) {
+    const i = PARALLAX ? -2 : draftOrder.indexOf(sy.id),
+      opts = PARALLAX ? DIZZY_PARALLAX : SYMPTOM_PLACES[sy.id],
       cur = Math.max(0, opts.findIndex((o) => o.id === draftPlaces[sy.id]));
     const row = document.createElement("div");
     row.className = "menu-row symptom" + (i === -1 ? " off" : "");
     const name = document.createElement("button");
     name.className = "menu-label rank-name";
     name.innerHTML = `<span class="rank-num">${i < 0 ? "" : i + 1}</span>${sy.name}`;
-    if (!V4MODE)
+    if (!PARALLAX)
       name.onclick = () => {
       if (i < 0) draftOrder.push(sy.id);
       else draftOrder.splice(i, 1);
@@ -1034,7 +1034,7 @@ function openMenu() {
   hero.x = benchX();
   sitting = true; // seated on the bench while the menu is open (no breathing guide)
   restAt = "bench";
-  draftOrder = (store.order || (V4MODE ? ["dizzy"] : [])).slice();
+  draftOrder = (store.order || (PARALLAX ? ["dizzy"] : [])).slice();
   draftPlaces = { dizzy: store.dizzy, ...placesOf() };
   renderMenu();
   $("menu").classList.add("open");
@@ -1064,7 +1064,7 @@ async function switchRefuge(id) {
   await setPlace(p);
   hero.x = place.benchX * worldW;
   void keep;
-  history.replaceState(null, "", V4MODE ? "?v=4" : "?place=" + id);
+  history.replaceState(null, "", PARALLAX ? "?parallax" : "?place=" + id);
 }
 
 /* ---------- launch: crisis or free walk ---------- */
@@ -1227,11 +1227,11 @@ function enterFall(x) {
   document.body.classList.add("fall");
   const dz = store.dizzy === "none" ? null : dizzyPlaces().find((d) => d.id === store.dizzy);
   $("fall-place").textContent = dz ? dz.name : "Dizziness";
-  if (!cliffPic && !(V4MODE && cliffScene)) loadImg(CLIFF.src).then((im) => (cliffPic = im));
+  if (!cliffPic && !(PARALLAX && cliffScene)) loadImg(CLIFF.src).then((im) => (cliffPic = im));
 }
 // the person jumps off (button, space or up arrow): once in the air the arrows go
 function jump() {
-  if (!fall || fall.phase !== "cliff" || (V4MODE && cliffScene && !fall.near)) return; // v4: from the edge only
+  if (!fall || fall.phase !== "cliff" || (PARALLAX && cliffScene && !fall.near)) return; // parallax: from the edge only
   fall.phase = "air";
   fall.vy = -JUMP_V * H;
   fall.vx = -0.25 * H;
@@ -1252,7 +1252,7 @@ function leaveFall() {
 }
 $("fall-back").onclick = () => leaveFall();
 function drawFall(now, dt) {
-  if (V4MODE && cliffScene) return drawFall4(now, dt);
+  if (PARALLAX && cliffScene) return drawFallParallax(now, dt);
   const hh = HERO_H * H;
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
@@ -1310,12 +1310,12 @@ function drawFall(now, dt) {
   }
 }
 
-/* v4: the cliff drawn in parallax (SCENES.cliffs in src/parallax.js). Leaving the refuge: a short black where the
+/* parallax: the cliff drawn in parallax (SCENES.cliffs in src/parallax.js). Leaving the refuge: a short black where the
    character is gone, then it stands at the right edge of the cliff scene; the person walks it to the edge
    themselves, "Jump" appears there, then the fall and the exercise as above */
 let cliffScene = null;
 const CLIFF_FADE_S = 0.6; // the scene and the character fade in from black
-function drawFall4(now, dt) {
+function drawFallParallax(now, dt) {
   const sc = cliffScene,
     def = SCENES.cliffs,
     hh = HERO_H * H;
@@ -1371,7 +1371,7 @@ function drawFall4(now, dt) {
 }
 
 (async () => {
-  if (V4MODE) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
+  if (PARALLAX) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
   [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),
     loadAll(SPRITES.walk),
@@ -1379,8 +1379,8 @@ function drawFall4(now, dt) {
     loadImg(SPRITES.bench),
     loadAll(SPRITES.jump),
   ]);
-  // the place chosen on the game choice (index.html#game), Hot Spring otherwise; v4: its parallax Hot Spring
-  const wanted = V4MODE ? "hot-spring-v4" : new URLSearchParams(location.search).get("place");
+  // the place chosen on the game choice (index.html#game), Hot Spring otherwise; parallax: its parallax Hot Spring
+  const wanted = PARALLAX ? "hot-spring-parallax" : new URLSearchParams(location.search).get("place");
   await setPlace(PLACES.find((p) => p.id === wanted) || PLACES[0]);
   // the main screen: the character in the fountain
   const w = restSpots().find((r) => r.id === "water");
@@ -1390,7 +1390,7 @@ function drawFall4(now, dt) {
     detecting = performance.now();
     Bio.start(detecting, true); // launch check
   } else greeted = performance.now();
-  $("back").href = "./index.html#" + (V4MODE ? "v4/" : "game/") + place.game;
+  $("back").href = "./index.html#" + (PARALLAX ? "parallax/" : "game/") + place.game;
   requestAnimationFrame(frame);
   // lift the black once the picture is there (or after 2.5 s anyway)
   const lift = () => {

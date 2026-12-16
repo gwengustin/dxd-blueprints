@@ -1084,7 +1084,7 @@ button:focus:not(:focus-visible) {
   z-index: 1;
 }
 
-/* v4: the Hollow Knight tile drawn in parallax (a canvas); its video only plays the sound */
+/* parallax: the Hollow Knight tile drawn in parallax (a canvas); its video only plays the sound */
 .game-slide video.sound-only {
   visibility: hidden;
 }

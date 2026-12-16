@@ -5,7 +5,7 @@ crisis settles.
 
 ## Four tracks
 
-The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#v4`, `#v4/hk`):
+The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#parallax`, `#parallax/hk`):
 
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
 - **Create your refuge**: at first only a white circle on black with a soft glowing "+".
@@ -26,9 +26,9 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
 - **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead
   somewhere for now), then the same circles: the big one opens the game's bench (`game.html?place=…`, whose
   back link comes back here); the small ones are shown but not clickable yet.
-- **v4**: the same game choice as In game (the other games with their videos), but Hollow Knight is drawn in
+- **Parallax**: the same game choice as In game (the other games with their videos), but Hollow Knight is drawn in
   parallax: its tile shows the Hot Spring scene at the fountain (the Hot Spring video only plays for its sound)
-  and opens v4's game page (`game.html?v=4`, see below).
+  and opens its own game page (`game.html?parallax`, see below).
 - Hot Spring comes first on both tile pages (v1 and In game).
 
 ## How it works (v1)
@@ -181,7 +181,7 @@ sprites from hollow-knight-js by TinTinWinata), for this school project only. Th
 once with `bash tools/copy-bench-assets.sh`. Without them the page still runs with a plain placeholder figure.
 An optional seated frame can be added as `public/bench/hero/sit.png` (the game has no sitting animation).
 
-### v4: the places drawn in parallax (`game.html?v=4`)
+### Parallax: the places drawn in layers (`game.html?parallax`)
 
 The same game page with no video picture: its places are flat pictures in layers that scroll at their own depth,
 with glowing sparks drifting up slowly between them (`SCENES` in `src/parallax.js`); the world stops at its edges.
@@ -189,10 +189,10 @@ Only two places: **Hot Spring** for the refuge (the skulls far behind, the sprin
 cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **Howling Cliffs** for dizziness (the
 shells in the fog, the cliff and its lamp). The bench menu offers just these two, there is no corridor of symptoms:
 leaving the refuge, the place fades to black with the character, a short black, then the character stands at the
-right edge of the cliff and the person walks it to the edge themselves; "Jump" appears there. v4 keeps its own
-saved state (`bench4.*` keys), apart from In game.
+right edge of the cliff and the person walks it to the edge themselves; "Jump" appears there. It keeps its own
+saved state (`bench-parallax.*` keys), apart from In game.
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
-(into `public/bench/places/hot-spring-v4/` and `cliffs-v4/`, git-ignored).
+(into `public/bench/places/hot-spring-parallax/` and `cliffs-parallax/`, git-ignored).
 
 ## Running
 

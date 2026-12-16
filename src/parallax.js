@@ -1,5 +1,5 @@
-/* Parallax scenes (v4): flat pictures in layers that scroll at their own depth, and glowing sparks drifting up
- * between them. Used by the game page (src/game.js) and by the v4 game choice's Hollow Knight tile (src/main.js).
+/* Parallax scenes (the Parallax track): flat pictures in layers that scroll at their own depth, and glowing sparks drifting up
+ * between them. Used by the game page (src/game.js) and by the Parallax game choice's Hollow Knight tile (src/main.js).
  * The pictures are the person's local files in public/bench/places/ (git-ignored), built from the Parallax
  * folder by tools/make-parallax.py. If a file is missing, its layer is left out.
  *
@@ -13,8 +13,8 @@
 
 import { smooth } from "./biodata.js";
 
-const HS = "bench/places/hot-spring-v4/",
-  CL = "bench/places/cliffs-v4/";
+const HS = "bench/places/hot-spring-parallax/",
+  CL = "bench/places/cliffs-parallax/";
 export const SCENES = {
   // the Hot Spring cave: the skulls far behind, the spring and its bench as the ground, the cave in front
   "hot-spring": {
