@@ -374,6 +374,8 @@ let leaving = 0; // start time (ms) of the exit, 0 = not leaving
 const LEAVE_S = 1.4;
 let leaveFadeA = 0, // black over the scene while leaving (the character stays drawn on top)
   heroScreenX = 0.5; // where the character is on the screen (share of the width)
+// coming back from the cliff: walks in from the left edge while the black fades away
+let arriving = 0; // start time (ms) of the arrival, 0 = not arriving
 function toggleSit() {
   if (menuOpen) return closeMenu();
   if (mode !== "refuge" || leaving) return;
@@ -656,7 +658,7 @@ function frame(now) {
     // (e.g. the fountain) instead of jumping when resting snaps it to the spot
     if (w !== worldW) hero.x *= w / worldW;
     worldW = w;
-    if (!leaving) hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x)); // leaving walks past the edge
+    if (!leaving && !arriving) hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x)); // leaving / arriving walks past the edge
   }
   // leaving: walk left on its own, past the edge, while fading to black
   if (leaving) {
@@ -673,6 +675,14 @@ function frame(now) {
       return requestAnimationFrame(frame);
     }
     leaveFadeA = smooth(0.1, 0.8, t);
+  }
+  // arriving (back from the cliff): walks in on its own from the left while the black fades away
+  else if (arriving) {
+    const t = (now - arriving) / 1000 / LEAVE_S;
+    hero.x += SPEED * dt;
+    hero.dir = 1;
+    leaveFadeA = 1 - smooth(0.2, 1, t);
+    if (t >= 1) (arriving = 0), (leaveFadeA = 0);
   }
   // at the wall, after lifting the finger: a new press on the left leaves the room
   else if (!sitting && started && input < 0 && tutorialStep() === "done" && (wallPassed || wallDone) && hero.x <= WALL_X + 0.01) {
@@ -701,9 +711,9 @@ function frame(now) {
     if (input > 0 && hero.x > WALL_X + 0.1) wallPassed = false; // the wall stops again next time
   }
   // resting in the water: standing still in it (idle); on the bench: seated
-  hero.state = sitting ? "sit" : input && started ? "walk" : "idle"; // seated on the bench or in the water
+  hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
-    crisis || menuOpen || leaving || (!sitting && !nearBench()) ||
+    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
     // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
     // (parallax: the refuge can still be changed, under the main spot's text)
     (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
@@ -756,7 +766,7 @@ function frame(now) {
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
     document.body.classList.toggle(
       "say-main",
-      PARALLAX && (best?.at === "main" || best?.at === "bench") && a > 0.5 && !leaving,
+      PARALLAX && (best?.at === "main" || best?.at === "bench") && a > 0.5 && !leaving && !arriving,
     );
   }
 
@@ -917,7 +927,7 @@ function frame(now) {
   if (leaveFadeA > 0) {
     ctx.fillStyle = `rgba(0,0,0,${leaveFadeA})`;
     ctx.fillRect(0, 0, W, H);
-    if (!PARALLAX) drawSprite(img.walk, 12, sx(hero.x), gy, hh, -1, now); // parallax: it fades out with the place
+    if (!PARALLAX) drawSprite(img.walk, 12, sx(hero.x), gy, hh, hero.dir, now); // parallax: it fades out / in with the place
   }
 
   requestAnimationFrame(frame);
@@ -1319,7 +1329,7 @@ function enterFall(x) {
 }
 // the person jumps off (button, space or up arrow): once in the air the arrows go
 function jump() {
-  if (!fall || fall.phase !== "cliff" || (PARALLAX && cliffScene && !fall.near)) return; // parallax: from the edge only
+  if (!fall || fall.phase !== "cliff" || fall.back || (PARALLAX && cliffScene && !fall.near)) return; // parallax: from the edge only
   fall.phase = "air";
   fall.vy = -JUMP_V * H;
   fall.vx = -0.25 * H;
@@ -1339,6 +1349,27 @@ function leaveFall() {
   paced = { cycles: [] };
 }
 $("fall-back").onclick = () => leaveFall();
+// walking right off the cliff's right edge (before jumping): back where the person came from, through black
+const BACK_S = 0.9;
+const backFade = (now) => (fall.back ? 1 - smooth(0, 1, (now - fall.back) / 1000 / BACK_S) : 1);
+function backFromFall() {
+  document.body.classList.remove("fall", "still", "air");
+  const from = fall.from;
+  fall = null;
+  input = 0;
+  // In game: back into the corridor, just right of the dizziness spot
+  if (from != null) {
+    enterExpo(from + 0.05);
+    hero.dir = 1;
+    return;
+  }
+  // parallax (no corridor): back into the refuge, walking in from the left edge
+  leaveExpo();
+  hero.x = 0; // just past the exit once in (about the speed × the arrival's length)
+  arriving = performance.now();
+  leaveFadeA = 1;
+  greeted = performance.now();
+}
 function drawFall(now, dt) {
   if (PARALLAX && cliffScene) return drawFallParallax(now, dt);
   const hh = HERO_H * H;
@@ -1362,7 +1393,7 @@ function drawFall(now, dt) {
     ox = Math.min(0, Math.max(W - pw * k, W / 2 - CLIFF.focusX * pw * k)),
     oy = (H - ph * k) / 2,
     a = Math.min(1, (now - fall.t1) / 1000 / 0.5);
-  ctx.globalAlpha = a;
+  ctx.globalAlpha = a * backFade(now);
   ctx.drawImage(cliffPic, ox, oy, pw * k, ph * k);
   const px = (ix) => ox + ix * pw * k,
     gy = oy + CLIFF.ground * ph * k,
@@ -1372,16 +1403,19 @@ function drawFall(now, dt) {
   if (fall.phase === "still") return (ctx.globalAlpha = 1);
   // 2. on the cliff: the person walks (left / right), up to the edge, and jumps when ready
   if (fall.phase === "cliff") {
-    const mv = input || (a < 1 ? -1 : 0); // keeps walking on its own while it appears
-    fall.ix = Math.max(CLIFF.edge, Math.min(ixRight, fall.ix + (mv * SPEED * H * dt) / (pw * k)));
+    const mv = fall.back ? 1 : input || (a < 1 ? -1 : 0); // keeps walking on its own while it appears
+    if (mv > 0 && !fall.back && fall.ix >= ixRight - 1e-6) fall.back = now; // the right edge: going back
+    fall.ix = Math.max(CLIFF.edge, fall.back ? fall.ix + (SPEED * H * dt) / (pw * k) : Math.min(ixRight, fall.ix + (mv * SPEED * H * dt) / (pw * k)));
     if (mv < 0 && fall.ix <= CLIFF.edge) input = 0; // the edge: no further
-    const nearEdge = fall.ix - CLIFF.edge < 0.08;
+    const nearEdge = !fall.back && fall.ix - CLIFF.edge < 0.08;
     $("sit").hidden = !nearEdge;
     $("sit-text").textContent = "Jump";
     $("sit").style.left = px(fall.ix) + "px";
     $("sit").style.top = gy - hk * 1.05 + "px";
-    drawSprite(mv ? img.walk : img.idle, mv ? 12 : 6, px(fall.ix), gy, hk, -1, now);
+    ctx.globalAlpha = backFade(now);
+    drawSprite(mv ? img.walk : img.idle, mv ? 12 : 6, px(fall.ix), gy, hk, mv > 0 ? 1 : -1, now);
     ctx.globalAlpha = 1;
+    if (backFade(now) <= 0) backFromFall();
     return;
   }
   ctx.globalAlpha = 1;
@@ -1424,7 +1458,12 @@ function drawFallParallax(now, dt) {
   const edgeX = def.edge * sc.w,
     gy = def.ground * H;
   let walking = false;
-  if (fall.phase === "cliff" && input) {
+  if (fall.phase === "cliff" && input > 0 && !fall.back && fall.x >= sc.w - 0.1 - 1e-6) fall.back = now; // going back
+  if (fall.back) {
+    fall.x += SPEED * dt; // walks off the right edge while everything fades to black
+    fall.dir = 1;
+    walking = true;
+  } else if (fall.phase === "cliff" && input) {
     const x = Math.max(edgeX, Math.min(sc.w - 0.1, fall.x + input * SPEED * dt));
     walking = x !== fall.x;
     fall.x = x;
@@ -1436,11 +1475,11 @@ function drawFallParallax(now, dt) {
   }
   const cam = sceneCam(sc, fall.x, W / H),
     sx = (fall.x - cam) * H;
-  ctx.globalAlpha = Math.min(1, (now - fall.t1) / 1000 / CLIFF_FADE_S);
+  ctx.globalAlpha = Math.min(1, (now - fall.t1) / 1000 / CLIFF_FADE_S) * backFade(now);
   drawScene(ctx, W, H, sc, cam, now, false, glow);
   if (fall.phase === "cliff") {
     drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx, gy, hh, fall.dir, now);
-    fall.near = fall.x - edgeX < 0.12;
+    fall.near = !fall.back && fall.x - edgeX < 0.12;
     $("sit").hidden = !fall.near;
     $("sit-text").textContent = "Jump";
     $("sit").style.left = sx + "px";
@@ -1456,6 +1495,7 @@ function drawFallParallax(now, dt) {
   }
   drawScene(ctx, W, H, sc, cam, now, true, glow);
   ctx.globalAlpha = 1;
+  if (backFade(now) <= 0) backFromFall();
 }
 
 (async () => {
