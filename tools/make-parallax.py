@@ -16,6 +16,10 @@ City of Tears, with Quirrel (public/bench/places/city-parallax/):
 - background.jpg  <- city1.jpeg, without its black bands (the city in the rain, far away)
 - hall.png        <- city2-2.png (the hall, its bench and Quirrel, no fountain: the ground layer)
 - post.png        <- city3.png, cut to the post (a post in front)
+- rain-outside.png <- rain/ruin_glow_rain0000…0005.png (the game's frames) as a strip: the rain outside, seen
+  through the windows; each frame faded out to a disc (its corners have stray streaks)
+- rain-window.png  <- rain/window_rain0000…0008.png as a strip: drops running down the glass, only their light
+  pixels (a few frames carry dark bits of window frame)
 Howling Cliffs (public/bench/places/cliffs-parallax/):
 - background.jpg  <- clif1.jpeg (the shells in the fog)
 - cliff.png       <- clif2.png  (the cliff and its lamp: the ground layer)
@@ -94,6 +98,32 @@ shutil.copyfile(os.path.join(SRC, "city2-2.png"), out("city-parallax", "hall.png
 post = Image.open(os.path.join(SRC, "city3.png")).convert("RGBA")
 x0, y0, x1, y1 = post.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
 post.crop((x0 - 4, y0 - 4, x1 + 4, y1 + 4)).save(out("city-parallax", "post.png"), optimize=True)
+
+
+def strip(pattern, keep):
+    """The frames side by side, each one's alpha multiplied by keep(rgba array) (0 → 1)."""
+    ims = [Image.open(f).convert("RGBA") for f in sorted(glob.glob(os.path.join(SRC, "rain", pattern)))]
+    w, h = max(im.width for im in ims), max(im.height for im in ims)  # a pixel more or less from frame to frame
+    frames = []
+    for im in ims:
+        f = np.zeros((h, w, 4))
+        f[: im.height, : im.width] = np.asarray(im, float)
+        f[..., 3] *= keep(f)
+        frames.append(f)
+    return Image.fromarray(np.hstack(frames).round().astype(np.uint8))
+
+
+def disc(f):
+    h, w = f.shape[:2]
+    y, x = np.mgrid[:h, :w]
+    r = np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2))
+    return 1 - np.clip((r - 0.8) / 0.2, 0, 1)  # unchanged inside, gone at the edge of the disc
+
+
+strip("ruin_glow_rain*.png", disc).save(out("city-parallax", "rain-outside.png"), optimize=True)
+strip("window_rain*.png", lambda f: np.clip((f[..., :3].mean(axis=2) - 110) / 60, 0, 1)).save(
+    out("city-parallax", "rain-window.png"), optimize=True
+)
 
 shutil.copyfile(os.path.join(SRC, "clif1.jpeg"), out("cliffs-parallax", "background.jpg"))
 shutil.copyfile(os.path.join(SRC, "clif2.png"), out("cliffs-parallax", "cliff.png"))

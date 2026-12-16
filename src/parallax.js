@@ -13,7 +13,11 @@
  *   walk, height zoom, its top at y, or standing on the screen's bottom edge without y (so it never floats)
  * - front: drawn over the character
  * - falls: parts of the picture animated in place (its waterfalls): each one a strip of frames (one loop, played
- *   with a blend from frame to frame), box = [x, y, w, h] in pixels of the picture */
+ *   with a blend from frame to frame), box = [x, y, w, h] in pixels of the picture
+ * - rain: the picture is a strip of frames tiled over the screen at its depth (size and step × screen height,
+ *   rows from top), each tile on its own frame, played at fps
+ * - glass: a strip of frames tiled under the layer over box (pixels of the picture, frames shown at scale × the
+ *   picture's pixels): only the layer's transparent parts (window panes) show it */
 
 import { smooth } from "./biodata.js";
 
@@ -51,10 +55,19 @@ export const SCENES = {
     openRight: 0.08, // the character walks towards the hall's right edge: it stops this far from it (a step back from the drop)
     layers: [
       { src: CT + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
-      { src: CT + "hall.png", depth: 1, zoom: 1.6, focusY: 0.548 },
+      // the rain outside, behind the hall: seen through its windows and past its right edge
+      { src: CT + "rain-outside.png", depth: 0.8, rain: { frames: 6, fps: 12, size: 0.55, step: 0.3, top: -0.08, rows: 2, alpha: 0.85 } },
+      {
+        src: CT + "hall.png",
+        depth: 1,
+        zoom: 1.6,
+        focusY: 0.548,
+        // drops running down the glass: drawn under the hall over its windows' rows, so only the panes show them
+        glass: { src: CT + "rain-window.png", frames: 9, fps: 10, scale: 0.67, alpha: 0.55, box: [80, 150, 1070, 412] },
+      },
       { src: CT + "post.png", depth: 1.25, x: 1.1, zoom: 0.42, front: true },
     ],
-    sparks: 50,
+    sparks: 0, // no floating lights here: the rain instead
   },
   // Howling Cliffs (dizziness): the shells in the fog far behind, the cliff with its lamp on the right
   cliffs: {
@@ -85,6 +98,7 @@ export async function loadScene(def) {
         ...l,
         img: await loadImg(l.src),
         parts: l.falls && (await Promise.all(l.falls.src.map(loadImg))).map((img, i) => img && { img, box: l.falls.boxes[i] }),
+        glassImg: l.glass && (await loadImg(l.glass.src)),
       })),
     )
   ).filter((l) => l.img);
@@ -122,7 +136,8 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
     drawSparks(ctx, W, H, s.sparks, cam, now, d0, l.depth, glow);
     d0 = l.depth;
     const a = l.img.width / l.img.height;
-    if (l.x != null) {
+    if (l.rain) drawRain(ctx, W, H, l, cam, now);
+    else if (l.x != null) {
       const h = l.zoom * H,
         w = h * a;
       ctx.drawImage(l.img, (l.x - mid - (cam - mid) * l.depth) * H - w / 2, l.y != null ? l.y * H : H - h, w, h);
@@ -143,6 +158,7 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
         h = (l.depth === 1 ? l.zoom : Math.max(l.zoom, (viewW + travel) / a)) * H,
         w = h * a,
         cx = (s.w / 2 - mid - (cam - mid) * l.depth) * H;
+      if (l.glassImg) drawGlass(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
       ctx.drawImage(l.img, cx - w / 2, H / 2 - l.focusY * h, w, h);
       if (l.parts) drawFalls(ctx, l, cx - w / 2, H / 2 - l.focusY * h, h / l.img.height, now);
     }
@@ -165,6 +181,49 @@ function drawFalls(ctx, l, x, y, scale, now) {
     ctx.drawImage(fall.img, ((k + 1) % frames) * bw, 0, bw, bh, dx, dy, bw * scale, bh * scale);
     ctx.globalAlpha = 1;
   }
+}
+
+// the game's rain frames, played as they are (no blend between frames: the streaks would double)
+const frameAt = (now, fps, frames, offset) => (Math.floor((now / 1000) * fps) + offset) % frames;
+
+// rain layer: its frames tiled over the screen, overlapping (their edges fade out), scrolling at the layer's depth
+function drawRain(ctx, W, H, l, cam, now) {
+  const { frames, fps, size, step, top, rows, alpha } = l.rain,
+    fw = l.img.width / frames,
+    fh = l.img.height,
+    s = size * H,
+    d = step * H,
+    x0 = -cam * l.depth * H;
+  ctx.globalAlpha = alpha;
+  for (let k = Math.floor((-x0 - s) / d); x0 + k * d < W; k++)
+    for (let j = 0; j < rows; j++) {
+      const n = k * 7 + j * 3, // each tile on its own frame, a little shifted so the tiling does not show
+        x = x0 + k * d + (((n * 37) % 11) / 11 - 0.5) * 0.25 * d,
+        y = (top + j * step * 1.4) * H + (((n * 53) % 7) / 7 - 0.5) * 0.2 * d,
+        f = frameAt(now, fps, frames, ((n % frames) + frames) % frames);
+      ctx.drawImage(l.img, f * fw, 0, fw, fh, x, y, s, s);
+    }
+  ctx.globalAlpha = 1;
+}
+
+// drops on the glass, tiled over the layer's box (x, y: the layer's top left, scale: screen px per picture px)
+function drawGlass(ctx, l, x, y, scale, now) {
+  const { frames, fps, scale: fs, alpha, box } = l.glass,
+    im = l.glassImg,
+    fw = im.width / frames,
+    fh = im.height,
+    tw = fw * fs * scale,
+    th = fh * fs * scale,
+    [bx, by, bw, bh] = box.map((v) => v * scale);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x + bx, y + by, bw, bh);
+  ctx.clip();
+  ctx.globalAlpha = alpha;
+  for (let i = 0, tx = x + bx; tx < x + bx + bw; i++, tx += tw)
+    for (let j = 0, ty = y + by; ty < y + by + bh; j++, ty += th)
+      ctx.drawImage(im, frameAt(now, fps, frames, (i * 4 + j * 5) % frames) * fw, 0, fw, fh, tx, ty, tw + 0.5, th + 0.5);
+  ctx.restore();
 }
 
 /* sparks: soft dots of light drifting up slowly at several depths (most far and small, a few near, larger and

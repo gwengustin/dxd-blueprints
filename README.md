@@ -188,12 +188,15 @@ An optional seated frame can be added as `public/bench/hero/sit.png` (the game h
 ### Parallax: the places drawn in layers (`game.html?parallax`)
 
 The same game page with no video picture: its places are flat pictures in layers that scroll at their own depth,
-with glowing sparks drifting up slowly between them (`SCENES` in `src/parallax.js`); the world stops at its edges.
+with glowing sparks drifting up slowly between them (not in City of Tears: the rain there) (`SCENES` in
+`src/parallax.js`); the world stops at its edges.
 Its places:
 - Refuges: **Hot Spring** (the skulls far behind with their four waterfalls animated with the game's 8 waterfall
   frames, a 1 s loop blended from frame to frame, kept behind the rocks in front of them; the spring and its bench as the
   ground, the cave's ceiling and rocks in front; its sound is the Hot Spring video's) and **City of Tears, with Quirrel** (the city in the rain far
-  behind, the hall and the bench where Quirrel sits, a post in front; the knight sits on his left, turned towards
+  behind, the hall and the bench where Quirrel sits, a post in front; the rain falls outside, seen through the
+  windows (the game's 6 `ruin_glow_rain` frames, tiled at 12 frames/s) and runs down the glass (its 9 `window_rain`
+  frames, 10 frames/s, only on the panes); the knight sits on his left, turned towards
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
   rain fills the other half; no city sound
   yet, only the guide sound).
@@ -229,7 +232,8 @@ How it is used:
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
 (into `public/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
-The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`).
+The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`), the rain frames in its
+`rain/` subfolder (`ruin_glow_rain0000…0005.png`, `window_rain0000…0008.png`).
 It needs Pillow and NumPy; the waterfalls' boxes are `FALLS` in the tool and `falls.boxes` in `src/parallax.js`.
 
 ## Running
