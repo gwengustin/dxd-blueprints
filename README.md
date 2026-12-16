@@ -215,7 +215,7 @@ How it is used:
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
   calm") and under Hot Spring's bench text ("You can also sit here to breathe"), ‹ Change refuge › changes the
-  refuge standing. Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
+  refuge standing; it fades in and out with that text (and "Train breathing"). Seated, while breathing, nothing shows at the top (only the guide, and "Get up" at the bottom of
   the screen). Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its
   music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
 - On the left, the camera stops with a signpost in the middle of the screen (Hollow Knight's `sign_post_03`,

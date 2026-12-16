@@ -878,8 +878,11 @@ body.parallax #say-pick {
   display: inline-flex;
   visibility: hidden;
 }
+/* it fades with the text it is in; tappable once the text is mostly there */
 body.parallax.say-main #say-pick {
   visibility: visible;
+}
+body.parallax.say-main.say-pick-on #say-pick {
   pointer-events: auto;
 }
 

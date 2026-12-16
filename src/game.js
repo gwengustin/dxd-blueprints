@@ -798,10 +798,10 @@ function frame(now) {
       !spot || spot.range ? 1 : 1 - smooth(0.1, 0.25, Math.abs(hero.x - spot.x)); // ("Configure": as its text)
     $("sit").style.opacity = sitting || calibStep ? "" : (spotNear * veilK).toFixed(3);
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
-    document.body.classList.toggle(
-      "say-main",
-      PARALLAX && (best?.at === "main" || best?.at === "bench") && a > 0.5 && !leaving && !arriving,
-    );
+    // it fades with the text (inside it), and can be tapped once the text is mostly there
+    const pick = PARALLAX && (best?.at === "main" || best?.at === "bench") && !leaving && !arriving;
+    document.body.classList.toggle("say-main", pick);
+    document.body.classList.toggle("say-pick-on", pick && a > 0.5 && !refugeVeil.to);
   }
 
   // breathe
