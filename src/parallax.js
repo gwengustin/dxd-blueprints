@@ -10,7 +10,7 @@
  * - repeat: "mirror" tiles it from the world's left edge instead (every other copy mirrored, so the edges always
  *   meet), its top at y (share of the screen height)
  * - x: a single object instead (a post…): its centre at x (world units) when the camera is in the middle of the
- *   walk, its top at y, height zoom
+ *   walk, height zoom, its top at y, or standing on the screen's bottom edge without y (so it never floats)
  * - front: drawn over the character */
 
 import { smooth } from "./biodata.js";
@@ -37,7 +37,7 @@ export const SCENES = {
     layers: [
       { src: CT + "background.jpg", depth: 0.4, zoom: 1.3, focusY: 0.5 },
       { src: CT + "hall.png", depth: 1, zoom: 1.6, focusY: 0.548 },
-      { src: CT + "post.png", depth: 1.25, x: 1.1, y: 0.39, zoom: 0.42, front: true },
+      { src: CT + "post.png", depth: 1.25, x: 1.1, zoom: 0.42, front: true },
     ],
     sparks: 50,
   },
@@ -94,7 +94,7 @@ export function drawScene(ctx, W, H, s, cam, now, front, glow = 0) {
     if (l.x != null) {
       const h = l.zoom * H,
         w = h * a;
-      ctx.drawImage(l.img, (l.x - mid - (cam - mid) * l.depth) * H - w / 2, l.y * H, w, h);
+      ctx.drawImage(l.img, (l.x - mid - (cam - mid) * l.depth) * H - w / 2, l.y != null ? l.y * H : H - h, w, h);
     } else if (l.repeat) {
       const h = l.zoom * H,
         w = h * a,
