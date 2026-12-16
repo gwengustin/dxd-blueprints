@@ -200,6 +200,7 @@ Its places:
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp).
 
 How it is used:
+- Wading in the spring, the knight is hidden under the water line (not seen through the water), as on the tile.
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.
 - The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
@@ -213,7 +214,7 @@ How it is used:
 - The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
-- First visit (tutorial): both arrows, walking either way, the left one blinking towards "Here you choose the places of the exercises";
+- First visit (tutorial): both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
   the exit stays closed until they are saved, but "Train breathing" is already offered at the fountain and the
   bench, and the refuge can be changed under the main text. Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then

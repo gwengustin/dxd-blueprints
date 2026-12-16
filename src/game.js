@@ -876,7 +876,8 @@ function frame(now) {
   if (sink < 0) {
     // jumping: already drawn
   } else if (sink > 0) {
-    // above the surface: as usual; under it: veiled (drawn again with low alpha, clipped)
+    // above the surface: as usual; under it: veiled (drawn again with low alpha, clipped).
+    // parallax: hidden under the surface, as on the game choice's tile (the water picture is opaque)
     const draw = () =>
       hero.state === "sit"
         ? drawSprite(img.sit.length ? img.sit : img.idle, 5, sx(hero.x), gy + sink, hh * SIT_SCALE, hero.dir, now)
@@ -889,13 +890,15 @@ function frame(now) {
     ctx.clip();
     draw();
     ctx.restore();
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, gy, W, H);
-    ctx.clip();
-    ctx.globalAlpha = 0.25;
-    draw();
-    ctx.restore();
+    if (!PARALLAX) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, gy, W, H);
+      ctx.clip();
+      ctx.globalAlpha = 0.25;
+      draw();
+      ctx.restore();
+    }
     // a soft light ring on the surface around the legs
     const ring = ctx.createRadialGradient(sx(hero.x), gy, 0, sx(hero.x), gy, hh * 0.5);
     ring.addColorStop(0, "rgba(235,240,255,0.35)");
