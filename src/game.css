@@ -867,7 +867,8 @@ body.seated-refuge #seated .seated-pick {
   font-size: clamp(1.2rem, 4.5vw, 1.8rem);
   margin: 8px 0 4px;
 }
-#seated .seated-pick {
+#seated .seated-pick,
+#say-pick {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -891,4 +892,21 @@ body.parallax #lbl-right {
 /* seated: "Get up" at the bottom, centred, above the safe area */
 #controls #sit.low {
   transform: translate(-50%, calc(-100% - 18px - env(safe-area-inset-bottom)));
+}
+/* parallax: the place's texts higher (where the seated title is), with ‹ Change refuge › under the main one */
+body.parallax #say {
+  top: calc(var(--sat) + 5%);
+  transform: translateX(-50%);
+}
+#say-pick {
+  display: none;
+  margin-top: 6px;
+}
+body.parallax #say-pick {
+  display: inline-flex;
+  visibility: hidden;
+}
+body.parallax.say-main #say-pick {
+  visibility: visible;
+  pointer-events: auto;
 }

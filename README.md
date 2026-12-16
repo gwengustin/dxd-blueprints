@@ -195,15 +195,17 @@ Its places:
 How it is used:
 - Breathing is always on the bench, and in the fountain at Hot Spring. The main spot (start, launch check,
   crisis) is the fountain, or the bench where there is none.
-- Seated, the refuge's name shows at the top and, under it, ‹ Change refuge ›; "Get up" is at the bottom of the
-  screen. Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its music
-  and its name, the guide and its sound go on, and the knight sits on the other refuge's bench. The chosen refuge
+- The place's texts are high on the screen. Under the main spot's text ("This is where you can come back to
+  calm"), ‹ Change refuge › changes the refuge standing; seated, the refuge's name shows there with the same
+  ‹ Change refuge › under it, and "Get up" is at the bottom of the screen. Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its music
+  and its name, the guide and its sound go on, and the knight goes to the other refuge's main spot
+  (seated: onto its bench). The chosen refuge
   is kept for the next visit.
 - The exercises' places are set on the left, just before the exit ("Configure"): the same settings as In game
   (the explanatory text, the symptoms to tap in order) but only dizziness has a place; the others are greyed.
 - First visit (tutorial): only the left arrow, blinking, towards "Here you choose the places of the exercises";
-  the exit stays closed until they are saved. Breathing (and changing the refuge, seated) stays possible
-  meanwhile. Then the left arrow blinks towards the exit.
+  the exit stays closed until they are saved, and "Train breathing" is not offered yet (the refuge can still be
+  changed under the main text). Then the left arrow blinks towards the exit.
 - No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
   the character stands at the right edge of the cliff and the person walks it to the edge themselves; "Jump"
   appears there.

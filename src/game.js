@@ -704,9 +704,9 @@ function frame(now) {
   hero.state = sitting ? "sit" : input && started ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
     crisis || menuOpen || leaving || (!sitting && !nearBench()) ||
-    // first visit (In game tutorial): only "Configure" at the bench, no "Train breathing";
-    // parallax: breathing (and changing the refuge, seated) stay possible during the tutorial
-    (!sitting && tutorialStep() === "bench" && nearSpot()?.id !== CONFIG_ID);
+    // first visit (tutorial): only "Configure" (at the bench, or on the left in parallax), no "Train breathing"
+    // (parallax: the refuge can still be changed, under the main spot's text)
+    (!sitting && tutorialStep() !== "done" && nearSpot()?.id !== CONFIG_ID);
   if (!sitting) $("sit").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: guided path (left first to define the symptoms, then right to the bench), labels at the fountain
   const tut = tutorialStep();
@@ -751,7 +751,10 @@ function frame(now) {
       if (d < bd) (bd = d), (best = sy);
     }
     const soft = greeted ? smooth(0, 2.5, (now - greeted) / 1000) : 0; // slow fade-in after the check
-    say(best?.text, sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft);
+    const a = sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft;
+    say(best?.text, a);
+    // parallax: under the main spot's text, ‹ Change refuge › (usable once the text is there)
+    document.body.classList.toggle("say-main", PARALLAX && best?.at === "main" && a > 0.5 && !leaving);
   }
 
   // parallax, seated: the refuge's name, and under it the refuge can be changed
@@ -1148,9 +1151,12 @@ async function changeRefuge(k) {
   await new Promise((ok) => setTimeout(ok, REFUGE_FADE_S * 1000 + 150));
   await setPlace(next);
   localStorage.setItem(KEY + "refuge", next.id);
-  restAt = "bench";
-  hero.x = benchX();
-  if (place.sitDir) hero.dir = place.sitDir;
+  // seated: on the new refuge's bench; standing: at its main spot (fountain or bench)
+  if (sitting) {
+    restAt = "bench";
+    hero.x = benchX();
+    if (place.sitDir) hero.dir = place.sitDir;
+  } else hero.x = mainSpot().x;
   showRefugeName();
   refugeVeil.to = 0;
   document.body.classList.remove("refuge-change");
@@ -1158,8 +1164,8 @@ async function changeRefuge(k) {
 function showRefugeName() {
   $("seated-name").textContent = (REFUGES_PARALLAX.find((r) => r.id === place.id) || place).name;
 }
-$("seated-prev").onclick = () => changeRefuge(-1);
-$("seated-next").onclick = () => changeRefuge(1);
+$("seated-prev").onclick = $("say-prev").onclick = () => changeRefuge(-1);
+$("seated-next").onclick = $("say-next").onclick = () => changeRefuge(1);
 
 /* ---------- launch: crisis or free walk ---------- */
 // a crisis comes from the launch check (Bio.crisis); ?crisis=1 in the address, or the K key, forces one
