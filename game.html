@@ -16,11 +16,19 @@
     <div id="intro"></div>
     <script>
       // parallax, arriving from the game choice: the tile's last picture instead of black (src/main.js, tileSnapshot),
-      // set before the first paint; it cross-fades into the scene while the interface fades in
+      // set before the first paint, at the same place and size as the tile was (no zoom); it cross-fades into the
+      // scene while the interface fades in
       try {
-        const snap = sessionStorage.getItem("parallax-snap");
+        const snap = JSON.parse(sessionStorage.getItem("parallax-snap") || "null");
         sessionStorage.removeItem("parallax-snap");
-        if (snap && location.search.includes("parallax")) document.getElementById("intro").style.backgroundImage = `url(${snap})`;
+        if (snap && location.search.includes("parallax")) {
+          const st = document.getElementById("intro").style;
+          st.backgroundImage = `url(${snap.src})`;
+          if (snap.vw === innerWidth && snap.vh === innerHeight) {
+            st.backgroundSize = `${snap.w}px ${snap.h}px`;
+            st.backgroundPosition = `${snap.x}px ${snap.y}px`;
+          }
+        }
       } catch {}
     </script>
 

@@ -1364,7 +1364,14 @@ function saveGame(g) {
       const sl = document.querySelectorAll(".game-slide")[gameIdx],
         snap = sl && tileSnapshot(sl);
       try {
-        if (snap) sessionStorage.setItem("parallax-snap", snap);
+        // with where the tile was in the window (on a computer the game choice is a phone-sized frame, the game
+        // page fills the window): the game page puts the picture back at the same place and size, so nothing zooms
+        const r = sl.getBoundingClientRect();
+        if (snap)
+          sessionStorage.setItem(
+            "parallax-snap",
+            JSON.stringify({ src: snap, x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight }),
+          );
       } catch {}
       location.href = bp.page;
     }, 550);
