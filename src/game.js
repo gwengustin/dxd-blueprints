@@ -317,6 +317,7 @@ const tutorialStep = () => (store.order ? "done" : PARALLAX ? "symptoms" : "benc
 const DETECT_S = 8; // s of biodata read at launch before deciding (crisis: Bio.crisis, src/biodata.js)
 let detecting = 0, // start time (ms) of the launch check, 0 = not checking
   greeted = 0; // time (ms) the fountain text may fade in
+const TITLE_IN_S = 2.5; // the place's title fades in over this time; "Train breathing" only shows after it
 let crisis = false; // launched in a crisis: calm-down in the water, arrows hidden, "Ça va mieux"
 // texts that fade in near a spot of the refuge (x as a share of the world width, or "left" = the left exit)
 const SAYINGS = [
@@ -719,7 +720,11 @@ function frame(now) {
   hero.state = sitting ? "sit" : (input && started) || arriving ? "walk" : "idle"; // seated on the bench or in the water
   $("sit").hidden =
     // (first visit too: "Train breathing" is offered before the exercises are set)
-    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench());
+    crisis || menuOpen || leaving || arriving || (!sitting && !nearBench()) ||
+    // standing: only once the place's title has fully faded in (after the launch check)
+    (!sitting && (detecting || !greeted || (now - greeted) / 1000 < TITLE_IN_S)) ||
+    // changing the refuge: gone while the place goes through black, back once the new one is there
+    (!sitting && (refugeVeil.to || refugeVeil.a > 0));
   if (!sitting) $("sit-text").textContent = nearSpot()?.id === CONFIG_ID ? "Configure" : "Train breathing";
   // first visit: both arrows, the one towards the next step blinks (left to define the symptoms, then right to
   // the bench), labels at the fountain
@@ -763,7 +768,7 @@ function frame(now) {
       const d = Math.abs(hero.x - x);
       if (d < bd) (bd = d), (best = sy);
     }
-    const soft = greeted ? smooth(0, 2.5, (now - greeted) / 1000) : 0; // slow fade-in after the check
+    const soft = greeted ? smooth(0, TITLE_IN_S, (now - greeted) / 1000) : 0; // slow fade-in after the check
     const a = sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft;
     say(best?.text, a);
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
