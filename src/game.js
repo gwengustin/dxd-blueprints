@@ -246,15 +246,15 @@ hold($("left"), -1);
 hold($("right"), 1);
 window.addEventListener("keydown", (e) => {
   // keyboard: any move / rest key, or Escape, gets down from the bench menu
-  if (menuOpen && ["ArrowLeft", "ArrowRight", "ArrowDown", " ", "Escape"].includes(e.key)) {
+  if (menuOpen && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Escape"].includes(e.key)) {
     e.preventDefault();
     return closeMenu();
   }
   // keyboard: only the directions whose arrow is shown (first visit: right only)
   if (e.key === "ArrowLeft") input = $("left").hidden ? input : -1;
   else if (e.key === "ArrowRight") input = $("right").hidden ? input : 1;
-  else if (e.key === "ArrowUp" && mode === "fall") jump();
-  else if (e.key === "ArrowDown" || e.key === " ") mode === "fall" ? jump() : toggleSit();
+  // ↑, ↓ or Space: sits down on the bench / gets up (jumps from the cliff)
+  else if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === " ") mode === "fall" ? jump() : toggleSit();
 });
 window.addEventListener("keyup", (e) => {
   if ((e.key === "ArrowLeft" && input < 0) || (e.key === "ArrowRight" && input > 0)) input = 0;

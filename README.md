@@ -163,8 +163,8 @@ Their sound is brought to the same loudness (-23 LUFS): the original videos diff
 
 ## Game page (prototype, `game.html`)
 
-A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench ("Sit down",
-↓ or Space), then breathe with a 4 s in / 6 s out guide and its guide sound (`cave` / `spring` presets).
+A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench and get up ("Sit down",
+↑, ↓ or Space), then breathe with a 4 s in / 6 s out guide and its guide sound (`cave` / `spring` presets).
 The place lights up and the music rises with the same biodata and rules as the breathing screen (SimData, the
 simulation or the manual slider); this never goes back down, and if calm drops only the guide comes back.
 A place (`PLACES` in `src/game.js`) = parallax layers (far → near,
