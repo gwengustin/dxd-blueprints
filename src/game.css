@@ -696,6 +696,18 @@ body.hero-hover {
 }
 
 /* top: Reset and ⚙ side by side in the middle; quick controls at the top right */
+/* one row: Back, Reset, ⚙ and the quick controls share the same 32px line, centred vertically */
+#back,
+#reset-app,
+#gear {
+  top: calc(var(--sat) + 8px);
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
 #gear {
   left: calc(50% + 8px);
   right: auto;
