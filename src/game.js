@@ -900,7 +900,7 @@ function frame(now) {
     // jumping: already drawn
   } else if (sink > 0) {
     // above the surface: as usual; under it: veiled (drawn again with low alpha, clipped).
-    // parallax: the legs show through the water, half veiled (it is opaque in the picture), no light ring
+    // parallax: the legs show dimly through the water (it is opaque in the picture), no light ring
     const sy = (wt.surface || place.ground) * H;
     const draw = () =>
       hero.state === "sit"
@@ -918,7 +918,7 @@ function frame(now) {
     ctx.beginPath();
     ctx.rect(0, sy, W, H);
     ctx.clip();
-    ctx.globalAlpha = PARALLAX ? 0.5 : 0.25;
+    ctx.globalAlpha = PARALLAX ? 0.3 : 0.25;
     draw();
     ctx.restore();
     // a soft light ring on the surface around the legs
