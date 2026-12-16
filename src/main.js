@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const WORLDS = [
   {
     id: "hks",
-    name: "Hollow Knight Hot Spring",
+    name: "Hollow Knight: Hot Spring in Deepnest",
     video: "Brhhv4O7H7E", // 1:44, looped whole; the knight on the bench, right of centre
     focus: { x: 0.575, y: 0.6 },
     zoom: 1,
@@ -367,6 +367,9 @@ const onLeave = {},
 let current = "screen-home";
 let show = function (screen) {
   if (screen !== current) onLeave[current]?.();
+  // nothing of the game choice keeps playing on another screen
+  if (screen !== "screen-games")
+    document.querySelectorAll(".game-slide video").forEach((v) => (v.pause(), (v.muted = true)));
   current = screen;
   $("phone").dataset.screen = screen; // style.css: the ⚙ is easier to see over the calibration's video
   document
@@ -375,10 +378,25 @@ let show = function (screen) {
   $(screen).classList.add("active");
   $("back-btn").hidden = !backTo[screen];
   // settings (⚙ / D): only while breathing or calibrating
-  const gear = screen === "screen-breathe" || screen === "screen-calibrate";
+  let create = false;
+  try {
+    create = mode === "create"; // (mode is declared further down)
+  } catch {}
+  // settings: while breathing or calibrating, and on the screens of "Create your refuge" (prototype 2)
+  const gear =
+    screen === "screen-breathe" ||
+    screen === "screen-calibrate" ||
+    (create && ["screen-refuge", "screen-define", "screen-settings"].includes(screen)) ||
+    screen === "screen-games"; // v3 in game
   $("gear").hidden = !gear;
+  $("quick").hidden = !gear;
+  document.querySelectorAll("#quick .q.open").forEach((q) => q.classList.remove("open"));
   if (!gear) Settings.el?.classList.remove("show");
   if (screen === "screen-choose") checkSimData(); // the refuge choice shows whether SimData runs
+  // Reset: on the refuge home of "Create your refuge" (2) and on the game choice (3)
+  try {
+    $("reset-proto").hidden = !(screen === "screen-games" || (screen === "screen-refuge" && mode === "create"));
+  } catch {} // (mode is declared further down)
 };
 $("back-btn").addEventListener("click", () => backTo[current]?.());
 
@@ -665,6 +683,10 @@ function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
   $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
 }
 /* Adaptive guide: the ball starts from the person's measured pace, a little slower,
  * then slows down cycle after cycle towards the target (inspS / expS), lengthening
@@ -1020,16 +1042,28 @@ const previews = new Set(); // circle and calibration players, laid out again on
 // In game: the v0 games; the two Hollow Knight ones lead to the game page (src/game.js), the others not yet.
 // bench: its place there, and the circle's framing (on the knight) on the game's home
 const BENCH = {
-  hks: { place: "hot-spring", circle: { x: 0.575, y: 0.7, z: 2.4 } },
-  hk: { place: "cave", circle: { x: 0.705, y: 0.55, z: 2.4 } },
+  // preview: the game page's opening framing (same video, zoom, ground line, fountain in the middle),
+  // so that "Save as refuge" flows into the fountain screen
+  hks: {
+    place: "hot-spring",
+    circle: { x: 0.575, y: 0.7, z: 2.4 },
+    preview: { src: "videos/hk-hs-bg.mp4", zoom: 1.5, focusY: 0.553, focusX: 0.48 },
+  },
 };
-const GAMES = WORLDS.filter((w) => !w.custom);
+// one Hollow Knight entry (Gwen, 15.12): it opens on Hot Spring in Deepnest, the place can be changed on the bench
+BENCH.hk = BENCH.hks;
+// game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
+const GAMES = (() => {
+  const first = ["mc", "hk"],
+    g = WORLDS.filter((w) => !w.custom && w.id !== "hks");
+  return [...first.map((id) => g.find((w) => w.id === id)).filter(Boolean), ...g.filter((w) => !first.includes(w.id))];
+})();
 let gameId = null;
 
 // "v1", "create", "game" or "game/<id>"; anything else: the landing
 function route(r) {
   const [top, id] = r.split("/");
-  if (top === "game" && BENCH[id]) return openRefugeHome("game", id);
+  if (top === "game") return openGames(id);
   const open = {
     v1: openV1,
     create: () => openRefugeHome("create"),
@@ -1096,29 +1130,156 @@ onLeave["screen-choose"] = () => {
   }
 };
 
-/* In game: game choice */
-function openGames() {
-  setRoute("game");
+/* In game: game choice, one game per screen (its local video), swipe or the side arrows to change game,
+ * "Save as refuge" opens the game page (games with a bench place) or a breathing session in that world */
+let gameIdx = 0;
+function openGames(id) {
+  const i = GAMES.findIndex((g) => g.id === id);
+  if (i >= 0) gameIdx = i;
   show("screen-games");
   const box = $("games");
   box.innerHTML = "";
-  for (const g of GAMES) {
-    const el = document.createElement("button");
-    el.className = "world tile" + (BENCH[g.id] ? "" : " soon");
-    el.disabled = !BENCH[g.id];
-    el.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg"><span class="name">${g.name}</span>`;
-    el.addEventListener("click", () => openRefugeHome("game", g.id));
-    box.appendChild(el);
+  GAMES.forEach((g) => {
+    const sl = document.createElement("div");
+    sl.className = "game-slide";
+    sl.innerHTML = `<img class="bg" alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg">
+      <video class="bg" muted loop playsinline preload="none" src="videos/${g.id}.mp4"></video>
+      <h1 class="game-name">${g.name}</h1>
+      <button class="game-save">Save as refuge</button>`;
+    const pv = BENCH[g.id]?.preview;
+    if (pv) {
+      // same framing as the fountain: video height = zoom × screen height, its focus point in the middle
+      const v = sl.querySelector("video");
+      v.src = pv.src;
+      v.classList.add("framed");
+      Object.assign(v.style, {
+        height: pv.zoom * 100 + "%",
+        top: `calc(50% - ${pv.focusY * pv.zoom * 100}%)`,
+        transform: `translateX(-${pv.focusX * 100}%)`,
+      });
+      sl.querySelector("img.bg").remove();
+      sl.classList.add("fountain");
+      // the character standing in the fountain, as on the game page (the person's idle sprite files,
+      // public/bench/hero): feet just under the water line, the part below it hidden
+      const hero = document.createElement("div");
+      hero.className = "pv-hero";
+      hero.innerHTML = `<img alt="" src="bench/hero/idle_01.png">`;
+      sl.appendChild(hero);
+    }
+    sl.querySelector(".game-save").addEventListener("click", () => saveGame(g));
+    box.appendChild(sl);
+  });
+  goGame(gameIdx);
+}
+// idle animation of the preview's character (6 frames/s, like the game page)
+setInterval(() => {
+  const k = (Math.floor(performance.now() / 166) % 5) + 1;
+  document.querySelectorAll(".pv-hero img").forEach((im) => (im.src = `bench/hero/idle_0${k}.png`));
+}, 166);
+function goGame(i) {
+  // no wrap-around: the first and last games stop there (their arrow is hidden)
+  gameIdx = Math.max(0, Math.min(GAMES.length - 1, i));
+  $("game-prev").style.visibility = gameIdx === 0 ? "hidden" : "";
+  $("game-next").style.visibility = gameIdx === GAMES.length - 1 ? "hidden" : "";
+  setRoute("game/" + GAMES[gameIdx].id);
+  const box = $("games");
+  box.style.transform = `translateX(${-100 * gameIdx}%)`;
+  box.querySelectorAll(".game-slide").forEach((sl, k) => {
+    const v = sl.querySelector("video");
+    if (k === gameIdx) {
+      // each game plays with its own sound (its video's), faded in; the others fade out
+      v.muted = false;
+      fadeVol(v, gameVol(), 1.2);
+      v.play().then(() => sl.classList.add("playing")).catch(() => {
+        // no sound allowed yet (no touch on this page): play muted, sound on the first touch
+        v.muted = true;
+        tapForSound();
+        v.play().then(() => sl.classList.add("playing")).catch(() => {});
+      });
+    } else fadeVol(v, 0, 0.6, () => v.pause());
+  });
+}
+// volume fades of the game choice's videos
+const GAME_VOL = 1;
+const gameVol = () => (Settings.muted ? 0 : GAME_VOL * Settings.musicVolume); // the "video sound" setting
+Settings.onSound(() => {
+  const v = document.querySelectorAll(".game-slide video")[gameIdx];
+  if (v && !v.paused && current === "screen-games") v.volume = gameVol();
+});
+function fadeVol(v, to, s, done) {
+  cancelAnimationFrame(v._fade);
+  const from = v.volume,
+    t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / 1000 / s);
+    v.volume = from + (to - from) * k;
+    if (k < 1) v._fade = requestAnimationFrame(step);
+    else done && done();
+  };
+  if (to > 0 && v.paused) v.volume = 0, (v._fade = requestAnimationFrame(step));
+  else v._fade = requestAnimationFrame(step);
+}
+function stopGameSound(s = 0.6) {
+  document.querySelectorAll(".game-slide video").forEach((v) => fadeVol(v, 0, s, () => v.pause()));
+}
+// browsers refuse sound before the first touch / click / key on the page (autoplay rule):
+// the video then plays muted with a "Tap for sound" hint, and the first touch turns the sound on
+const soundOn = () => {
+  const v = document.querySelectorAll(".game-slide video")[gameIdx];
+  document.getElementById("tap-sound")?.remove();
+  if (v && v.muted && current === "screen-games") {
+    v.muted = false;
+    v.volume = 0;
+    v.play().catch(() => {});
+    fadeVol(v, gameVol(), 1.2);
   }
-  requestAnimationFrame(() =>
-    box
-      .querySelectorAll(".tile")
-      .forEach((el, i) =>
-        fitImage(el, el.querySelector("img"), framing(GAMES[i])),
-      ),
-  );
+};
+window.addEventListener("pointerdown", soundOn, true);
+window.addEventListener("keydown", soundOn, true);
+function tapForSound() {
+  if (document.getElementById("tap-sound")) return;
+  const t = document.createElement("div");
+  t.id = "tap-sound";
+  t.textContent = "Tap for sound";
+  t.style.cssText =
+    "position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);z-index:20;" +
+    "font-size:.85rem;color:#ddd;letter-spacing:.05em;opacity:.8;pointer-events:none;text-shadow:0 0 8px #000";
+  document.body.appendChild(t);
+}
+function saveGame(g) {
+  if (BENCH[g.id]) {
+    // fade to black, then the fountain picks up the video where the preview was
+    const v = document.querySelectorAll(".game-slide video")[gameIdx],
+      t = v && BENCH[g.id].preview ? "&t=" + v.currentTime.toFixed(2) : "";
+    const veil = document.createElement("div");
+    veil.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s ease;z-index:99;pointer-events:none";
+    document.body.appendChild(veil);
+    requestAnimationFrame(() => (veil.style.opacity = 1));
+    stopGameSound(0.6);
+    localStorage.setItem("refuge.bench", BENCH[g.id].place); // next launches open it directly
+    setTimeout(() => (location.href = "./game.html?place=" + BENCH[g.id].place + t), 650);
+    return;
+  }
+  store.set("world", g.id);
+  worldId = g.id;
+  startSession("v1");
+}
+$("game-prev").addEventListener("click", () => goGame(gameIdx - 1));
+$("game-next").addEventListener("click", () => goGame(gameIdx + 1));
+{
+  // swipe
+  let x0 = null;
+  const sc = $("screen-games");
+  sc.addEventListener("pointerdown", (e) => (x0 = e.clientX));
+  sc.addEventListener("pointerup", (e) => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 40) goGame(gameIdx + (dx < 0 ? 1 : -1));
+  });
 }
 backTo["screen-games"] = openLanding;
+onLeave["screen-games"] = () => (stopGameSound(0.4), document.getElementById("tap-sound")?.remove()); // leaving the game choice (back, or a session): its sound fades
 
 /* Create your refuge: the saved refuge (big circle) and moments (small circles) */
 function savedRefuge() {
@@ -1156,7 +1317,7 @@ const frameOf = (s) => ({
 const moments = () => store.get("moments." + MINE.id, []);
 
 /* A looped excerpt of a YouTube video framed in a box (circles, calibration), muted: the caller may unmute it */
-function circlePlayer(box, v, onReady, fit = fitCircle) {
+function circlePlayer(box, v, onReady, fit = fitCircle, coverDelay = CIRCLE_COVER_DELAY) {
   const pv = box.querySelector(".pv"),
     cover = box.querySelector(".yt-cover");
   pv.innerHTML = "<div></div>";
@@ -1202,7 +1363,7 @@ function circlePlayer(box, v, onReady, fit = fitCircle) {
           onReady?.(p);
         },
         onStateChange: (e) => {
-          updateCover(cover, e.data, CIRCLE_COVER_DELAY);
+          updateCover(cover, e.data, coverDelay);
           if (e.data === PS.ENDED) {
             p.seek(p.v.start || 0);
             e.target.playVideo();
@@ -1250,6 +1411,7 @@ function videoPreview(box, w, f) {
  * (hold it to change the video) and up to 4 moments can be added. In game: the circle opens the game. */
 let homePv = null;
 function openRefugeHome(m, game) {
+  const from = current;
   mode = m;
   if (m === "game") gameId = game;
   setRoute(m === "game" ? "game/" + game : "create");
@@ -1280,6 +1442,38 @@ function openRefugeHome(m, game) {
   }
   setStartLoading(startLoading);
   renderMoments(m, refuge);
+  // like the in-game refuge: opening it from the landing first reads the biodata (loading);
+  // calm → the rest of the interface appears, crisis → straight into a breathing session
+  if (m === "create" && refuge && from === "screen-home") homeCheck();
+}
+const HOME_CHECK_S = 8; // s of biodata read on opening (crisis: Bio.crisis, src/biodata.js)
+let homeChecking = null;
+function homeCheck() {
+  clearInterval(homeChecking);
+  const scr = $("screen-refuge");
+  scr.classList.add("checking");
+  document.body.classList.add("home-checking");
+  const t0 = performance.now();
+  Bio.start(t0);
+  homeChecking = setInterval(() => {
+    if (current !== "screen-refuge") return endHomeCheck(); // left meanwhile
+    Bio.step(0.2);
+    if ((performance.now() - t0) / 1000 < HOME_CHECK_S) return;
+    const crisis = Bio.crisis;
+    endHomeCheck();
+    if (crisis) {
+      // wait for the session's video if it is still buffering
+      const go = () => (startLoading ? setTimeout(go, 300) : startSession("create"));
+      go();
+    }
+  }, 200);
+}
+function endHomeCheck() {
+  clearInterval(homeChecking);
+  homeChecking = null;
+  Bio.stop();
+  $("screen-refuge").classList.remove("checking");
+  document.body.classList.remove("home-checking");
 }
 onLeave["screen-refuge"] = () => {
   homePv?.destroy();
@@ -1293,11 +1487,17 @@ function renderMoments(m, refuge) {
   if (m === "create" && !refuge) return; // moments come once the refuge is set
   const list = m === "create" ? moments() : [];
   // defined moments: shown only for now (not clickable)
-  for (const mo of list) {
+  list.forEach((mo, i) => {
     const info = parseYouTube(mo.url);
-    if (!info) continue;
+    if (!info) return;
     const el = document.createElement("div");
-    el.className = "small-circle";
+    el.className = "small-circle filled";
+    // its picture is clipped in an inner circle so that the caption can sit under it
+    const clip = document.createElement("div");
+    clip.className = "clip";
+    const cap = document.createElement("span");
+    cap.className = "caption";
+    cap.textContent = i === 0 ? "Dizziness" : "Moment " + (i + 1);
     el.style.setProperty("--slot", box.children.length); // place on the arc
     const img = document.createElement("img");
     img.alt = "";
@@ -1307,10 +1507,11 @@ function renderMoments(m, refuge) {
       img.src = `https://i.ytimg.com/vi/${info.id}/mqdefault.jpg`;
     };
     img.src = `https://i.ytimg.com/vi/${info.id}/mq2.jpg`;
-    el.appendChild(img);
+    clip.appendChild(img);
+    el.append(clip, cap);
     box.appendChild(el);
     requestAnimationFrame(() => fitCircle(el, img, frameOf(mo)));
-  }
+  });
   if (list.length < MAX_MOMENTS) {
     const add = document.createElement("button");
     add.className = "small-circle add";
@@ -1373,6 +1574,8 @@ function openDefine(kind, index) {
   $("define-q").textContent =
     kind === "refuge"
       ? "What is your virtual refuge?"
+      : index === 0
+      ? "Which moment of a game made you feel dizzy? (vertigo, heights, spinning…)" // first moment: dizziness
       : "Which part took your breath away?";
   $("define-url").value = draft.url;
   $("define-err").textContent = "";
@@ -1583,6 +1786,7 @@ function openCalibration() {
       p.player.setVolume(0);
     },
     fitImage,
+    800, // calibration: the picture comes in quickly (no long black at the start)
   ); // in full, like the breathing screen
   c.timer = setInterval(() => calTick(c), 200);
   cal = c;
@@ -1649,5 +1853,85 @@ function saveBaseline(samples) {
 }
 
 // first screen: from the address (#v1, #create, #game, #game/hk: the game page comes back there), landing otherwise
-route(location.hash.slice(1));
+// a game refuge already saved ("Save as refuge"): opening the app goes straight into it
+// (the address without #…; its "Back" link comes back here with #game/…, which stays on the game choice)
+const savedBench = localStorage.getItem("refuge.bench");
+if (!location.hash.slice(1) && savedBench) location.replace("./game.html?place=" + savedBench);
+else route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
+
+// demo shortcut: a double-click on a YouTube link field fills it with Gwen's video
+const DEMO_URL = "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U",
+  DEMO_DIZZY_URL = "https://www.youtube.com/watch?v=AmxcaboMzbU&list=RDAmxcaboMzbU";
+document.addEventListener("dblclick", (e) => {
+  const inp = e.target.closest?.("#define-url, input.url");
+  if (!inp) return;
+  // the first moment (dizziness) gets its own video
+  inp.value = inp.id === "define-url" && draft?.kind === "moment" && draft.index === 0 ? DEMO_DIZZY_URL : DEMO_URL;
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
+/* Reset of prototype 2 or 3 (first tap asks, second tap within 3 s resets), settings kept */
+{
+  const btn = $("reset-proto");
+  let armed = 0;
+  btn.addEventListener("click", () => {
+    if (performance.now() - armed > 3000) {
+      armed = performance.now();
+      btn.textContent = "Reset? Tap again";
+      setTimeout(() => (btn.textContent = "Reset"), 3000);
+      return;
+    }
+    armed = 0;
+    btn.textContent = "Reset";
+    const keys = Object.keys(localStorage);
+    if (current === "screen-games") {
+      // In game: the refuge page starts over (tutorial, symptoms, places, saved refuge)
+      keys.filter((k) => k.startsWith("bench.") || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
+    } else {
+      // Create your refuge: its video, excerpt, framing and moments
+      keys.filter((k) => k.startsWith("breather.") && k.includes("." + MINE.id)).forEach((k) => localStorage.removeItem(k));
+      openRefugeHome("create");
+    }
+  });
+}
+
+/* quick controls (top right): they drive the settings panel's own inputs, so both stay in step */
+{
+  const panel = (id) => Settings.el?.querySelector("#" + id);
+  const vibe = $("q-vibe");
+  const syncVibe = () => vibe.classList.toggle("on", !!panel("opt-vibe")?.checked);
+  vibe.addEventListener("click", () => {
+    const box = panel("opt-vibe");
+    if (!box) return;
+    box.checked = !box.checked;
+    box.dispatchEvent(new Event("change"));
+    syncVibe();
+  });
+  syncVibe();
+  for (const [q, id] of [
+    ["q-music", "music-vol"],
+    ["q-guide", "guide-vol"],
+  ]) {
+    const wrap = $(q),
+      slider = wrap.querySelector("input");
+    slider.value = panel(id)?.value ?? 0.6;
+    const zero = () => wrap.classList.toggle("zero", +slider.value === 0); // icon struck through at 0
+    zero();
+    wrap.querySelector("button").addEventListener("click", () => {
+      const open = !wrap.classList.contains("open");
+      document.querySelectorAll("#quick .q.open").forEach((o) => o.classList.remove("open"));
+      wrap.classList.toggle("open", open);
+      slider.value = panel(id)?.value ?? slider.value;
+    });
+    slider.addEventListener("input", () => {
+      const inp = panel(id);
+      if (!inp) return;
+      inp.value = slider.value;
+      zero();
+      inp.dispatchEvent(new Event("input"));
+      if (+slider.value > 0 && Settings.muted) Settings.setMuted(false);
+    });
+  }
+}

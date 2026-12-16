@@ -210,6 +210,13 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  /* no blue flash, selection or focus ring on a tap (the keyboard ring stays) */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:focus:not(:focus-visible) {
+  outline: none;
 }
 .primary {
   border: 1px solid #fff;
@@ -976,5 +983,406 @@ button {
   .stop {
     right: calc(24px + var(--sar));
     bottom: calc(16px + var(--sab));
+  }
+}
+
+/* In game: game choice carousel (one game per screen) */
+#screen-games {
+  padding: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+#screen-games #games {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s ease;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  grid-template-columns: none;
+}
+.game-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.game-slide .bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game-slide video {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.game-slide.playing video {
+  opacity: 1;
+}
+.game-name {
+  position: absolute;
+  top: calc(var(--sat) + 48px);
+  width: 100%;
+  text-align: center;
+  font-weight: 400;
+  text-shadow: 0 0 12px #000;
+}
+.game-save {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sab) + 36px);
+  transform: translateX(-50%);
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.05rem;
+  text-shadow: 0 0 10px #000;
+}
+.game-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 10px;
+  z-index: 2;
+}
+#game-prev {
+  left: 4px;
+}
+#game-next {
+  right: 4px;
+}
+.game-arrow img {
+  width: 34px;
+  filter: drop-shadow(0 0 6px #000);
+}
+.game-arrow.next img {
+  transform: scaleX(-1);
+}
+
+/* preview framed like the game page's fountain screen (same video, zoom, ground line, vignette) */
+.game-slide video.framed {
+  inset: auto;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  object-fit: fill;
+}
+.game-slide.fountain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 62%, transparent 26%, rgba(0, 0, 0, 0.82) 80%);
+}
+.game-slide .game-name,
+.game-slide .game-save {
+  z-index: 1;
+}
+
+/* the character in the fountain preview: same size (17 % of the height), ground line at 87 %, wading 3.5 % deep */
+.pv-hero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 87%;
+  width: 20vh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.pv-hero img {
+  position: absolute;
+  left: 50%;
+  bottom: -3.5vh;
+  height: 17vh;
+  transform: translateX(-50%);
+}
+.game-slide.fountain::after {
+  z-index: 0;
+}
+.pv-hero {
+  z-index: 0;
+}
+
+/* game choice: plain arrows */
+.game-arrow {
+  color: #fff;
+  font-size: 3rem;
+  line-height: 1;
+  text-shadow: 0 0 8px #000;
+}
+
+/* refuge home: the video is not cut to the circle, it fills the screen under a very strong vignette
+   (clear inside the circle, almost black at the edges) */
+#refuge-circle {
+  overflow: visible;
+  background: transparent;
+}
+#refuge-circle .pv {
+  overflow: visible;
+}
+#refuge-circle::after {
+  content: "";
+  position: absolute;
+  inset: -200vmax;
+  pointer-events: none;
+  z-index: 1;
+  /* while the video loads: the same dimming everywhere (the loader shows well on it) */
+  background: rgba(5, 5, 5, 0.7);
+}
+/* once it plays: the centre clears (vignette inside the circle, dimmed outside as in the framing editor) */
+#refuge-circle:has(.yt-cover.off)::after {
+  background: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent calc(var(--g) * 115 / 300 * 0.45),
+    rgba(5, 5, 5, 0.7) calc(var(--g) * 115 / 300),
+    rgba(5, 5, 5, 0.7) 100%
+  );
+}
+/* no black cache over the video on the refuge home */
+#refuge-circle .yt-cover {
+  opacity: 0 !important;
+}
+#refuge-circle .loader {
+  z-index: 2;
+}
+/* no full circle on the refuge home: the breathing screen's arcs (no ball), on top of the vignette */
+#refuge-circle {
+  border-color: transparent;
+  box-shadow: none;
+}
+#refuge-circle .home-arcs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+#refuge-circle .home-arcs .arc {
+  stroke-width: 1;
+  opacity: 0.85;
+}
+#refuge-circle.empty .home-arcs {
+  display: none;
+}
+#refuge-circle.empty::after {
+  display: none;
+}
+#moments {
+  z-index: 2;
+}
+#refuge-circle.empty {
+  border-color: #fff; /* no video yet: the plain circle with its "+" */
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px rgba(255, 255, 255, 0.08);
+}
+
+/* filled moments: a small caption under the circle */
+#moments .small-circle.filled {
+  overflow: visible;
+}
+#moments .small-circle .clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+#moments .small-circle .caption {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #ccc;
+  pointer-events: none;
+}
+/* framing editor: same look as the refuge home (vignette inside the circle, dimmed outside, breathing arcs) */
+#set-circle .ring {
+  border-color: transparent;
+  box-shadow: 0 0 0 200vmax rgba(5, 5, 5, 0.7);
+  background: radial-gradient(circle closest-side, transparent 45%, rgba(5, 5, 5, 0.7) 100%);
+}
+#set-circle .home-arcs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+#set-circle .home-arcs .arc {
+  stroke-width: 1;
+  opacity: 0.85;
+}
+/* refuge home: the black cover while the video loads stays round (the circle no longer clips it) */
+#refuge-circle .yt-cover {
+  border-radius: 50%;
+}
+
+/* Reset of prototypes 2 and 3, top right */
+#reset-proto {
+  position: absolute;
+  top: calc(16px + var(--sat));
+  right: 16px;
+  z-index: 6;
+  background: none;
+  border: none;
+  color: #999;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+#reset-proto[hidden] {
+  display: none;
+}
+
+/* top: Reset and ⚙ side by side in the middle */
+#gear {
+  top: calc(12px + var(--sat));
+  left: calc(50% + 6px);
+  right: auto;
+  color: #999;
+}
+#reset-proto {
+  top: calc(15px + var(--sat));
+  right: calc(50% + 6px);
+}
+/* quick controls, top right */
+#quick {
+  position: absolute;
+  top: calc(10px + var(--sat));
+  right: calc(10px + var(--sar));
+  display: flex;
+  gap: 4px;
+  z-index: 6;
+}
+#quick[hidden],
+#mute-btn {
+  display: none;
+}
+.q {
+  position: relative;
+}
+.q-btn {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: none;
+  border: none;
+  color: #999;
+}
+.q-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#q-vibe.on,
+.q.open .q-btn {
+  color: #fff;
+}
+.q input[type="range"] {
+  display: none;
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-lr;
+  direction: rtl; /* up = louder */
+  height: 120px;
+  width: 24px;
+}
+.q.open input[type="range"] {
+  display: block;
+}
+/* these three are now outside the settings panel */
+#debug .row:has(#guide-vol),
+#debug .row:has(#music-vol),
+#debug label:has(#opt-vibe) {
+  display: none;
+}
+
+/* a sound at 0: its icon is struck through */
+.q-btn .strike {
+  display: none;
+}
+.q.zero .q-btn .strike {
+  display: inline;
+}
+
+/* homes of v2 and v3: the vignette breathes at the guide's target pace, 4 s in (opens) / 6 s out (closes) = 6/min,
+   the same as the Hollow Knight refuge page (one duration everywhere) */
+@keyframes home-breath {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+#refuge-circle:has(.yt-cover.off)::after {
+  animation: home-breath 10s ease-in-out infinite;
+}
+.game-slide::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.75) 70%);
+  animation: home-breath 10s ease-in-out infinite;
+}
+.game-slide .game-name,
+.game-slide .game-save,
+.game-slide .pv-hero {
+  z-index: 2;
+}
+
+/* v2 home while the biodata are read: only the refuge and a loader, the rest of the interface comes after */
+#screen-refuge.checking #moments,
+body.home-checking #reset-proto,
+body.home-checking #gear,
+body.home-checking #quick,
+body.home-checking #back-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+#screen-refuge #moments,
+#reset-proto,
+#gear,
+#quick,
+#back-btn {
+  transition: opacity 1.2s ease;
+}
+#screen-refuge.checking #refuge-circle {
+  pointer-events: none;
+}
+/* a single loader, in the middle of the circle: the video's one, kept while the biodata are read */
+#screen-refuge.checking #refuge-circle .loader {
+  display: block;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
