@@ -249,7 +249,12 @@ function updateTarget(dt) {
   }
   validFor += dt;
   const now = performance.now();
-  stabWin.push({ t: now, v: watchScore(dt, d, rate), c: d.coh ?? 0 });
+  stabWin.push({
+    t: now,
+    v: watchScore(dt, d, rate),
+    a: trend.abs,
+    c: d.coh ?? 0,
+  });
   while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
     stabWin.shift();
   if (validFor <= STAB_WINDOW) return;
@@ -281,6 +286,7 @@ const COH_MIN = 0.4, // average coherence below this: the refuge stays dark
   COH_FULL = 0.7; // from this coherence on, the progress counts fully
 const GLOW = 0.35; // max progress from improvement alone (a faint glow, before coherence is high)
 const DARK_BREATHS = 3; // full breaths in the dark at the start of a session
+const CRISIS = 0.35; // launch checks: a state under this is a crisis
 const W = {
   coh: 0.35,
   rmssd: 0.2,
@@ -293,6 +299,7 @@ const stabWin = [];
 const trend = {
   edaPeak: 0,
   parts: null,
+  abs: null,
   worst: 1,
   breaths: 0,
   lastPhase: null,
@@ -326,13 +333,31 @@ function watchScore(dt, d, rate) {
   }
   trend.parts.coh = parts.coh;
   let sum = 0,
-    wsum = 0;
+    wsum = 0,
+    asum = 0,
+    awsum = 0;
   for (const key in W)
     if (trend.parts[key] !== null && trend.parts[key] !== undefined) {
       sum += W[key] * trend.parts[key];
       wsum += W[key];
+      // absolute state (launch checks): the drop from the session's EDA peak means nothing yet
+      if (key !== "edaTonic") {
+        asum += W[key] * trend.parts[key];
+        awsum += W[key];
+      }
     }
+  trend.abs = awsum ? asum / awsum : null;
   return wsum ? sum / wsum : 0;
+}
+/* State right now (0 = crisis, 1 = calm), for the launch checks (refuge home, bench): the watch score averaged
+ * over the artefact-free data read so far, without the progress rules (10 s wait, first breaths in the dark,
+ * gain since the worst moment) that keep `calm` at 0 at the start of every session. null = no data yet.
+ * The simulation is SimData's panic scenario: it counts as a crisis. */
+function state() {
+  if (src === "manual") return manual;
+  if (usingSim()) return 0;
+  const vals = stabWin.map((s) => s.a).filter((a) => a !== null);
+  return vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
 }
 export const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -355,6 +380,7 @@ function start(now) {
   Object.assign(trend, {
     edaPeak: 0,
     parts: null,
+    abs: null,
     worst: 1,
     breaths: 0,
     lastPhase: null,
@@ -414,7 +440,7 @@ function readout() {
     `\nBreathing ${(60 / ub.cycle).toFixed(1)}/min → goal 6/min` +
     `\nCoherence ${f2(d.coh)}, 10 s mean ${f2(dbg.coh)} → glow from 0.4, refuge fully open at 0.7` +
     `\nHeart ${Math.round(d.bpm) || "–"} bpm → 75  ·  RMSSD ${Math.round(d.rmssd) || "–"} ms → 55  ·  sweat (EDA) −${pct(Math.max(0, drop))} from peak → −30 %` +
-    `\nCalm score ${f2(dbg.avg)} → 1  ·  gain since worst moment ${pct(dbg.gain)}` +
+    `\nCalm score ${f2(dbg.avg)} → 1  ·  gain since worst moment ${pct(dbg.gain)}  ·  state now ${f2(state())} (crisis under ${CRISIS})` +
     `\nCheck: ${dbg.moving ? "MOVEMENT, data ignored" : validFor > STAB_WINDOW ? "stable" : `stable ${Math.floor(validFor)}/${STAB_WINDOW} s`}  ·  breaths ${trend.breaths}${trend.breaths <= DARK_BREATHS ? ` (the first ${DARK_BREATHS} stay dark)` : ""}` +
     `\nProgress ${f2(stab)}  ·  calm now ${f2(calm)}, aims at ${f2(target)}` +
     (src === "simdata" && !simdataLive()
@@ -455,12 +481,24 @@ export const Bio = {
   set manual(v) {
     manual = v;
   },
+  get state() {
+    return state();
+  },
+  // launch check: a crisis if the state is under CRISIS (no data = no crisis)
+  get crisis() {
+    const s = state();
+    return s !== null && s < CRISIS;
+  },
   start, // session start (now = performance.now())
   stop: () => (active = false),
   step, // every frame of a session (dt in s)
   live: simdataLive,
   probe,
   readout,
+  // heart rate now (bpm): SimData, or the simulation when it is not running
+  get bpm() {
+    return (usingSim() ? simFrame(0).bpm : last.bpm) || null;
+  },
   userBreath, // the person's breathing: measured, or the simulation's
   simFrame, // moves the simulation to now (its simulated breathing included)
   // resting values right now (SimData only), for the calibration
