@@ -216,17 +216,19 @@ How it is used:
   music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
 - On the left, the camera stops with a signpost in the middle of the screen (Hollow Knight's `sign_post_03`,
   copied by `tools/copy-bench-assets.sh`); the knight walks on alone to the screen's left edge, where the exit is
-  ("Configure" only shows near the signpost).
+  (no wall: reaching the edge leaves). "Configure" and the signpost's text only show near the signpost, and come
+  and go together.
 - The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
   settings as In game (the explanatory text, the symptoms to tap in order, none chosen at first), but only
   dizziness has a place to choose; the others can be put in the order with no place yet.
 - First visit (tutorial): both arrows, walking either way, the left one blinking towards "Choose where each exercise takes place";
-  the exit stays closed until they are saved, but "Train breathing" is already offered at the fountain and the
-  bench, and the refuge can be changed under the main text. "Train breathing" only shows once the place's title
+  walking left stops at the signpost until they are saved (the exit stays closed). Once saved, the text and
+  "Configure" stay there, only the text changes (to the exit's). "Train breathing" is already offered at the
+  fountain and the bench, and the refuge can be changed under the main text. "Train breathing" only shows once the place's title
   has faded in, and is gone while the refuge changes (through black). Then the left arrow blinks towards the exit.
-- No corridor of symptoms: leaving the refuge, the place fades to black with the character, a short black, then
-  the character stands at the right edge of the cliff and the person walks it to the edge themselves; "Jump"
-  appears there. Before jumping, walking right off the cliff's right edge goes back: the cliff fades to black and
+- No corridor of symptoms: leaving the refuge, the place fades to black with the character, and the cliff fades
+  in right after (1.2 s, eased, no black pause): the character stands at the right edge of the cliff and the person
+  walks it to the edge themselves; "Jump" appears there. Before jumping, walking right off the cliff's right edge goes back: the cliff fades to black and
   the character walks into the refuge from the left (In game: back into the corridor of symptoms).
 - It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
 

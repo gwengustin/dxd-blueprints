@@ -680,7 +680,8 @@ function frame(now) {
       else enterExpo(null, heroScreenX);
       return requestAnimationFrame(frame);
     }
-    leaveFadeA = smooth(0.1, 0.8, t);
+    // parallax: black right at the end, and the cliff fades in straight away (no black pause)
+    leaveFadeA = PARALLAX ? smooth(0.1, 1, t) : smooth(0.1, 0.8, t);
   }
   // arriving (back from the cliff): walks in on its own from the left while the black fades away
   else if (arriving) {
@@ -690,14 +691,15 @@ function frame(now) {
     leaveFadeA = 1 - smooth(0.2, 1, t);
     if (t >= 1) (arriving = 0), (leaveFadeA = 0);
   }
-  // at the wall, after lifting the finger: a new press on the left leaves the room
-  else if (!sitting && started && input < 0 && tutorialStep() === "done" && (wallPassed || wallDone) && hero.x <= wallX() + 0.01) {
+  // at the wall, after lifting the finger: a new press on the left leaves the room (parallax: no wall,
+  // reaching the screen's left edge leaves)
+  else if (!sitting && started && input < 0 && tutorialStep() === "done" && (PARALLAX || wallPassed || wallDone) && hero.x <= wallX() + 0.01) {
     leaving = now;
     if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
   }
   // the wall before the left exit: walking left stops there, the finger must be lifted and put back to go on
-  else if (!sitting && started && input < 0 && tutorialStep() === "done" && !wallPassed && !wallDone && hero.x > wallX() && hero.x + input * SPEED * dt <= wallX()) {
+  else if (!PARALLAX && !sitting && started && input < 0 && tutorialStep() === "done" && !wallPassed && !wallDone && hero.x > wallX() && hero.x + input * SPEED * dt <= wallX()) {
     hero.x = wallX();
     input = 0;
     $("left").classList.remove("held");
@@ -712,7 +714,8 @@ function frame(now) {
       right = world?.def.openRight || edge;
     hero.x = Math.max(edge, Math.min(worldW - right, hero.x + input * SPEED * dt));
     // first visit: free to walk both ways, but no exit before the exercises are set
-    if (tutorialStep() !== "done") hero.x = Math.max(hero.x, wallX());
+    // (parallax: the walk stops at the signpost, where they are set)
+    if (tutorialStep() !== "done") hero.x = Math.max(hero.x, PARALLAX ? CONFIG_X : wallX());
     hero.dir = input;
     if (input > 0 && hero.x > wallX() + 0.1) wallPassed = false; // the wall stops again next time
   }
@@ -769,7 +772,9 @@ function frame(now) {
       if (d < bd) (bd = d), (best = sy);
     }
     const soft = greeted ? smooth(0, TITLE_IN_S, (now - greeted) / 1000) : 0; // slow fade-in after the check
-    const a = sitting || menuOpen || detecting || crisis ? 0 : (1 - smooth(0.1, 0.25, bd)) * soft;
+    // parallax: the signpost's text comes and goes with "Configure" (same range)
+    const near = PARALLAX && best?.at === "left" ? (bd < CONFIG_RANGE ? 1 : 0) : 1 - smooth(0.1, 0.25, bd);
+    const a = sitting || menuOpen || detecting || crisis ? 0 : near * soft;
     say(best?.text, a);
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
     document.body.classList.toggle(
@@ -1152,7 +1157,8 @@ $("menu-close").onclick = () => {
   store.dizzy = draftPlaces.dizzy || "howling-cliffs";
   closeMenu(); // stays at the bench
   leftHint = true;
-  greeted = performance.now();
+  // parallax: the signpost's text (now the exit's) and "Configure" stay, no slow fade-in again
+  if (!PARALLAX) greeted = performance.now();
 };
 async function switchRefuge(id) {
   const p = PLACES.find((q) => q.id === id);
@@ -1456,7 +1462,7 @@ function drawFall(now, dt) {
    character is gone, then it stands at the right edge of the cliff scene; the person walks it to the edge
    themselves, "Jump" appears there, then the fall and the exercise as above */
 let cliffScene = null;
-const CLIFF_FADE_S = 0.6; // the scene and the character fade in from black
+const CLIFF_FADE_S = 1.2; // the scene and the character fade in from black (eased, like the refuge's fade-out)
 function drawFallParallax(now, dt) {
   const sc = cliffScene,
     def = SCENES.cliffs,
@@ -1466,13 +1472,12 @@ function drawFallParallax(now, dt) {
   if (fall.phase === "gap") {
     say(null, 0);
     $("sit").hidden = true;
-    if ((now - fall.t0) / 1000 > GAP_S) {
-      fall.phase = "cliff";
-      fall.t1 = now;
-      fall.x = sc.w - 0.12; // at the right edge of the scene
-      fall.dir = -1;
-      input = 0;
-    }
+    // no black pause: the cliff fades in right after the refuge's fade-out
+    fall.phase = "cliff";
+    fall.t1 = now;
+    fall.x = sc.w - 0.12; // at the right edge of the scene
+    fall.dir = -1;
+    input = 0;
     return;
   }
   const edgeX = def.edge * sc.w,
@@ -1495,7 +1500,7 @@ function drawFallParallax(now, dt) {
   }
   const cam = sceneCam(sc, fall.x, W / H),
     sx = (fall.x - cam) * H;
-  ctx.globalAlpha = Math.min(1, (now - fall.t1) / 1000 / CLIFF_FADE_S) * backFade(now);
+  ctx.globalAlpha = smooth(0, 1, (now - fall.t1) / 1000 / CLIFF_FADE_S) * backFade(now);
   drawScene(ctx, W, H, sc, cam, now, false, glow);
   if (fall.phase === "cliff") {
     drawSprite(walking ? img.walk : img.idle, walking ? 12 : 6, sx, gy, hh, fall.dir, now);
