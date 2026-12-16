@@ -331,7 +331,7 @@ const sayings = () =>
         { at: "main", text: "This is where you can come back to calm" },
         ...(mainSpot().id === "water" ? [{ at: "bench", text: "You can also sit here to breathe" }] : []),
         tutorialStep() === "symptoms"
-          ? { at: "left", text: "Here you choose the places of the exercises" }
+          ? { at: "left", text: "Choose where each exercise takes place" }
           : SAYINGS[2],
       ]
     : SAYINGS;
