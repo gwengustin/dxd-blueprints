@@ -30,12 +30,12 @@ export const SCENES = {
         depth: 0.45,
         zoom: 1.3,
         focusY: 0.55,
-        // the water flows down, the spray shimmers (boxes as FALLS in tools/make-parallax.py)
+        // the falls play the game's waterfall frames (boxes as FALLS in tools/make-parallax.py)
         falls: {
           src: [1, 2, 3, 4].map((i) => HS + `falls-${i}.jpg`),
           boxes: [[160, 352, 88, 200], [296, 376, 136, 248], [664, 520, 144, 236], [952, 400, 112, 224]],
-          frames: 16,
-          loop: 2.4, // seconds
+          frames: 8,
+          loop: 1, // seconds
         },
       },
       { src: HS + "water.png", depth: 1, zoom: 1.5, focusY: 0.617 },
