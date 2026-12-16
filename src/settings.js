@@ -1,4 +1,5 @@
-/* Settings panel (⚙ or the D key), the same on every page: biodata source and simulation, calibration length,
+/* Settings panel (⚙ or the D key), the same on every page: biodata source and simulation (its length and calm
+ * "In crisis": shown only when it is chosen), calibration length (only where there is a calibration),
  * sound, and the guide's companions (brightness, vibration, flashlight, Glyph). Choices are saved (store.js). */
 import { Bio } from "./biodata.js";
 import { Companion, glyphSupported, torchSupported } from "./companion.js";
@@ -6,14 +7,18 @@ import { store } from "./store.js";
 import "./settings.css";
 
 const HTML = `
+  <!-- first: the same whatever the biodata source -->
+  <div class="row" id="cal-row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Biodata source</b></div>
   <label><input id="src-simdata" type="radio" name="src" value="simdata" /> SimData <span id="sim-state"></span></label>
-  <label><input type="radio" name="src" value="auto" /> Simulation (SimData panic scenario)</label>
+  <label><input type="radio" name="src" value="auto" /> Embedded scenario (SimData panic scenario)</label>
   <label><input type="radio" name="src" value="manual" /> Manual slider</label>
   <input id="ws-url" aria-label="SimData address" />
-  <div class="row">Simulation length <input id="sim-len" type="range" min="1" max="8" step="0.5" /><span id="sim-len-v"></span></div>
+  <div id="sim-opts" class="group">
+    <label><input type="checkbox" id="sim-crisis" /> In crisis (off: calm at launch, the refuge home opens)</label>
+    <div class="row">Scenario length <input id="sim-len" type="range" min="1" max="8" step="0.5" /><span id="sim-len-v"></span></div>
+  </div>
   <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0" /></div>
-  <div class="row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Sound</b></div>
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>
@@ -61,8 +66,9 @@ export const Settings = {
 };
 
 /* parent: where the panel goes; gear: its button; veil: the brightness companion's veil (browser);
- * canOpen: whether the panel may open on the current screen */
-export function mountSettings({ parent, gear, veil, canOpen = () => true }) {
+ * canOpen: whether the panel may open on the current screen; calibration: whether the calibration length is
+ * shown (only in the track that has a calibration) */
+export function mountSettings({ parent, gear, veil, canOpen = () => true, calibration = () => false }) {
   const el = document.createElement("div");
   el.id = "debug";
   el.innerHTML = HTML;
@@ -70,7 +76,9 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true }) {
   Settings.el = el;
   const $ = (id) => el.querySelector("#" + id);
   const toggle = () => {
-    if (canOpen() && el.classList.toggle("show")) Settings.probe(); // opening re-checks SimData
+    if (!canOpen() || !el.classList.toggle("show")) return;
+    $("cal-row").hidden = !calibration();
+    Settings.probe(); // opening re-checks SimData
   };
   gear.addEventListener("click", toggle);
   document.addEventListener("keydown", (e) => {
@@ -82,6 +90,7 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true }) {
   const showSource = () => {
     el.querySelector(`input[name=src][value=${Bio.src}]`).checked = true;
     $("calm-row").style.display = Bio.src === "manual" ? "" : "none"; // the Calm slider only drives manual mode
+    $("sim-opts").hidden = Bio.src !== "auto"; // length and demo: only with the simulation
   };
   el.querySelectorAll("input[name=src]").forEach((r) =>
     r.addEventListener("change", () => {
@@ -108,6 +117,9 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true }) {
     Bio.wsUrl = $("ws-url").value;
     Settings.probe(); // new address: check it (and switch to it if the source is still SimData)
   });
+  // "In crisis" (on by default): off, the launch checks find a calm person
+  $("sim-crisis").checked = !Bio.simCalmStart;
+  $("sim-crisis").addEventListener("change", () => (Bio.simCalmStart = !$("sim-crisis").checked));
   $("stab-slider").addEventListener(
     "input",
     () => (Bio.manual = +$("stab-slider").value),

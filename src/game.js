@@ -1188,7 +1188,7 @@ function drawFall(now, dt) {
   if (new URLSearchParams(location.search).get("crisis") === "1") startCrisis();
   else if (tutorialStep() === "done") {
     detecting = performance.now();
-    Bio.start(detecting);
+    Bio.start(detecting, true); // launch check
   } else greeted = performance.now();
   $("back").href = "./index.html#game/" + place.game;
   requestAnimationFrame(frame);

@@ -16,7 +16,9 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     calmly" for 1 min (shorter in the settings, for testing) → back to the circle. With SimData the resting
     values are saved (not used yet).
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
-    session with it; holding it changes the video. **Finish** comes back here.
+    session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
+    the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.
+    Holding it changes the video. **Finish** comes back here.
   - A small "+" adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4,
     in small circles along the arc under the big one (beside it in landscape). They are only shown for now.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
@@ -61,7 +63,7 @@ the feedback levels (`src/main.js`, same rules in `src/game.js`).
 
 ### Simulation (no SimData)
 
-Used when SimData is not running, or when **Simulation** is chosen in the settings. It follows SimData's
+Used when SimData is not running, or when **Embedded scenario** is chosen in the settings. It follows SimData's
 `panic_attack_recovery` playlist (`datastreamer/assets/playlists`), with keyframes every 5 s taken from its
 recordings `panic_1…5` (`SIM_KEYS`, including its 3 movement moments, `SIM_MOVES`), and goes through exactly
 the same rules as SimData:
@@ -75,6 +77,9 @@ the same rules as SimData:
 | 5. Stable calm      | 60 s    | 25 %    | ~0.82       | ~71 bpm      | 6 /min       |
 
 - Length: 4 min by default, 1 to 8 min in the settings (`simMin`); each phase keeps its share
+- **In crisis** (settings, with the embedded scenario, on by default): off, the launch checks read the
+  scenario's stable-calm values (no crisis, the calm path opens); the sessions still follow the scenario from
+  its start
 - The simulated breathing keeps its real rate (only the course is stretched): below ~2 min, the 10 s
   validation and the first 3 breaths take a larger part of the session
 
@@ -91,7 +96,8 @@ the same rules as SimData:
   nothing yet) and without the progress rules below (which keep calm at 0 at the start of every session)
 - Crisis if the state is under 0.35 (`CRISIS`): straight into a breathing session (its **Finish** button then
   reads **I feel better**, as on the game page); otherwise the calm path
-- The simulation (SimData's panic scenario) counts as a crisis; the manual slider gives the state directly;
+- The simulation (SimData's panic scenario) counts as a crisis, unless **In crisis** is off; the
+  manual slider gives the state directly;
   no data (movement the whole time) = no crisis
 
 ### Score → progress
@@ -133,7 +139,9 @@ the same rules as SimData:
 ⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
 calibration and on the game page), choices saved:
 
-- Biodata source (SimData, simulation, manual slider), SimData address, simulation length, calibration length
+- First, in Create your refuge only (the track with a calibration): the calibration length, whatever the source
+- Biodata source (SimData, embedded scenario, manual slider), SimData address; with the embedded scenario only,
+  **In crisis** and the scenario length
 - Sound: **sound off** (also the speaker button of the breathing screen), **guide sound** volume (60 % by
   default), **music** volume (the refuge's music or video sound at its fullest, 100 % by default)
 - With the guide: **brightness** that follows the breathing, **vibration** at each breath and, in the Android

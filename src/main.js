@@ -1000,6 +1000,11 @@ mountSettings({
   gear: $("gear"),
   veil: $("dim"),
   canOpen: () => !$("gear").hidden, // while breathing or calibrating
+  // calibration length: only in "Create your refuge", the track that has a calibration
+  calibration: () =>
+    (mode === "create" &&
+      ["screen-refuge", "screen-define", "screen-settings", "screen-calibrate"].includes(current)) ||
+    (current === "screen-breathe" && origin === "create"),
 });
 // mute button of the breathing screen and the guide sound's volume follow the settings
 Settings.onSound((st) => {
@@ -1455,7 +1460,7 @@ function homeCheck() {
   scr.classList.add("checking");
   document.body.classList.add("home-checking");
   const t0 = performance.now();
-  Bio.start(t0);
+  Bio.start(t0, true); // launch check
   homeChecking = setInterval(() => {
     if (current !== "screen-refuge") return endHomeCheck(); // left meanwhile
     Bio.step(0.2);
@@ -1464,7 +1469,7 @@ function homeCheck() {
     endHomeCheck();
     if (crisis) {
       // wait for the session's video if it is still buffering
-      const go = () => (startLoading ? setTimeout(go, 300) : startSession("create", true));
+      const go = () => (startLoading ? setTimeout(go, 300) : enterSession(true));
       go();
     }
   }, 200);
@@ -1479,7 +1484,29 @@ function endHomeCheck() {
 onLeave["screen-refuge"] = () => {
   homePv?.destroy();
   homePv = null;
+  clearTimeout(entering);
+  entering = null;
+  $("screen-refuge").classList.remove("entering");
+  document.body.classList.remove("home-entering");
 };
+/* From the refuge home to the exercise, without a cut: the dimming around the circle darkens to black and its
+ * clear centre closes, the rest of the interface fades out, only the arcs stay (they become the guide), then
+ * the breathing screen starts from black (style.css: #screen-refuge.entering) */
+const ENTER_S = 1.6;
+let entering = null;
+function enterSession(crisis = false) {
+  if (entering) return;
+  // video still buffering or missing: no transition, startSession waits or shows its hint
+  if (startLoading || !ytInfoFor(currentWorld())) return startSession("create", crisis);
+  const scr = $("screen-refuge");
+  scr.style.setProperty("--enter", ENTER_S + "s");
+  scr.classList.add("entering");
+  document.body.classList.add("home-entering");
+  entering = setTimeout(() => {
+    entering = null;
+    if (current === "screen-refuge") startSession("create", crisis);
+  }, ENTER_S * 1000);
+}
 backTo["screen-refuge"] = () => (mode === "game" ? openGames() : openLanding());
 
 function renderMoments(m, refuge) {
@@ -1549,7 +1576,7 @@ function renderMoments(m, refuge) {
       location.href = "./game.html?place=" + BENCH[gameId].place;
       return;
     }
-    if (savedRefuge()) startSession("create");
+    if (savedRefuge()) enterSession();
     else openDefine("refuge");
   });
   circle.addEventListener("keydown", (e) => {

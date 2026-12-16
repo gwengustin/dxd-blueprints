@@ -179,11 +179,18 @@ const SIM_MOVES = [
   [196.4, 198.2],
 ];
 let simMin = store.get("simMin", 4); // chosen length of the simulation, in minutes
+// "In crisis" off (settings): the launch checks (refuge home, bench) find a calm person (the scenario's last, stable-calm values),
+// so the calm path can be tested; the sessions still follow the panic scenario from its start
+let simCalmStart = store.get("simCalmStart", false),
+  checking = false; // the current read is a launch check (start(now, true))
 const sim = { t: 0, phase: 0, breath: 0, d: {} };
 // SimData-like frame at the current point of the simulation (time stretched to the chosen length)
 function simFrame(dt) {
   const real = Math.max(0, (performance.now() - sessionStart) / 1000);
-  const t = Math.min(SIM_LEN, (real * SIM_LEN) / (simMin * 60));
+  const t =
+    checking && simCalmStart
+      ? SIM_LEN
+      : Math.min(SIM_LEN, (real * SIM_LEN) / (simMin * 60));
   let i = 0;
   while (i < SIM_KEYS.length - 2 && SIM_KEYS[i + 1][0] <= t) i++;
   const a = SIM_KEYS[i],
@@ -352,10 +359,10 @@ function watchScore(dt, d, rate) {
 /* State right now (0 = crisis, 1 = calm), for the launch checks (refuge home, bench): the watch score averaged
  * over the artefact-free data read so far, without the progress rules (10 s wait, first breaths in the dark,
  * gain since the worst moment) that keep `calm` at 0 at the start of every session. null = no data yet.
- * The simulation is SimData's panic scenario: it counts as a crisis. */
+ * The simulation is SimData's panic scenario: it counts as a crisis (unless "In crisis" is off). */
 function state() {
   if (src === "manual") return manual;
-  if (usingSim()) return 0;
+  if (usingSim() && !(checking && simCalmStart)) return 0;
   const vals = stabWin.map((s) => s.a).filter((a) => a !== null);
   return vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
 }
@@ -374,7 +381,9 @@ function step(dt) {
   if (src === "manual") calm = target;
   stab = Math.max(stab, calm);
 }
-function start(now) {
+// check: a launch check (crisis or not) rather than a breathing session
+function start(now, check = false) {
+  checking = check;
   stab = calm = target = validFor = 0;
   stabWin.length = 0;
   Object.assign(trend, {
@@ -435,7 +444,9 @@ function readout() {
         : 0;
   return (
     (sim
-      ? `Source: simulation, ${simInfo()}`
+      ? checking && simCalmStart
+      ? "Source: embedded scenario, launch check (calm)"
+      : `Source: simulation, ${simInfo()}`
       : `Source: SimData (${d.state || "live"})`) +
     `\nBreathing ${(60 / ub.cycle).toFixed(1)}/min → goal 6/min` +
     `\nCoherence ${f2(d.coh)}, 10 s mean ${f2(dbg.coh)} → glow from 0.4, refuge fully open at 0.7` +
@@ -478,6 +489,13 @@ export const Bio = {
       ws = null;
     }
   },
+  get simCalmStart() {
+    return simCalmStart;
+  },
+  set simCalmStart(v) {
+    simCalmStart = v;
+    store.set("simCalmStart", v);
+  },
   set manual(v) {
     manual = v;
   },
@@ -489,7 +507,7 @@ export const Bio = {
     const s = state();
     return s !== null && s < CRISIS;
   },
-  start, // session start (now = performance.now())
+  start, // session start (now = performance.now(); true after it: a launch check)
   stop: () => (active = false),
   step, // every frame of a session (dt in s)
   live: simdataLive,

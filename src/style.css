@@ -1126,6 +1126,18 @@ button:focus:not(:focus-visible) {
 #refuge-circle .pv {
   overflow: visible;
 }
+/* --dim: darkness around the circle; --hole: size of its clear centre (1 = the circle). Registered so that
+   they can be animated: towards the exercise both go to black (#screen-refuge.entering, main.js) */
+@property --dim {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.7;
+}
+@property --hole {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 #refuge-circle::after {
   content: "";
   position: absolute;
@@ -1133,17 +1145,36 @@ button:focus:not(:focus-visible) {
   pointer-events: none;
   z-index: 1;
   /* while the video loads: the same dimming everywhere (the loader shows well on it) */
-  background: rgba(5, 5, 5, 0.7);
+  background: rgba(5, 5, 5, var(--dim));
+  transition:
+    --dim var(--enter, 1.6s) ease-in,
+    --hole var(--enter, 1.6s) ease-in-out;
 }
 /* once it plays: the centre clears (vignette inside the circle, dimmed outside as in the framing editor) */
 #refuge-circle:has(.yt-cover.off)::after {
   background: radial-gradient(
     circle at center,
     transparent 0,
-    transparent calc(var(--g) * 115 / 300 * 0.45),
-    rgba(5, 5, 5, 0.7) calc(var(--g) * 115 / 300),
-    rgba(5, 5, 5, 0.7) 100%
+    transparent calc(var(--g) * 115 / 300 * 0.45 * var(--hole)),
+    rgba(5, 5, 5, var(--dim)) calc(var(--g) * 115 / 300 * var(--hole)),
+    rgba(5, 5, 5, var(--dim)) 100%
   );
+}
+/* click on the centre: the black rises and the clear centre closes, then the breathing screen starts from black */
+#screen-refuge.entering #refuge-circle::after {
+  --dim: 1;
+  --hole: 0;
+}
+#screen-refuge.entering #refuge-circle {
+  pointer-events: none;
+}
+#screen-refuge.entering #moments,
+#screen-refuge.entering #refuge-circle .circle-label {
+  opacity: 0;
+  pointer-events: none;
+}
+#refuge-circle .circle-label {
+  transition: opacity 0.8s ease;
 }
 /* no black cache over the video on the refuge home */
 #refuge-circle .yt-cover {
@@ -1380,7 +1411,11 @@ button:focus:not(:focus-visible) {
 body.home-checking #reset-proto,
 body.home-checking #gear,
 body.home-checking #quick,
-body.home-checking #back-btn {
+body.home-checking #back-btn,
+body.home-entering #reset-proto,
+body.home-entering #gear,
+body.home-entering #quick,
+body.home-entering #back-btn {
   opacity: 0;
   pointer-events: none;
 }
