@@ -927,7 +927,6 @@ async function switchRefuge(id) {
   hero.x = place.benchX * worldW;
   void keep;
   history.replaceState(null, "", "?place=" + id);
-  if (localStorage.getItem("refuge.bench")) localStorage.setItem("refuge.bench", id); // opens there next time
 }
 
 /* ---------- launch: crisis or free walk ---------- */

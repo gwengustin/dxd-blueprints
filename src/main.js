@@ -1256,7 +1256,6 @@ function saveGame(g) {
     document.body.appendChild(veil);
     requestAnimationFrame(() => (veil.style.opacity = 1));
     stopGameSound(0.6);
-    localStorage.setItem("refuge.bench", BENCH[g.id].place); // next launches open it directly
     setTimeout(() => (location.href = "./game.html?place=" + BENCH[g.id].place + t), 650);
     return;
   }
@@ -1853,11 +1852,7 @@ function saveBaseline(samples) {
 }
 
 // first screen: from the address (#v1, #create, #game, #game/hk: the game page comes back there), landing otherwise
-// a game refuge already saved ("Save as refuge"): opening the app goes straight into it
-// (the address without #…; its "Back" link comes back here with #game/…, which stays on the game choice)
-const savedBench = localStorage.getItem("refuge.bench");
-if (!location.hash.slice(1) && savedBench) location.replace("./game.html?place=" + savedBench);
-else route(location.hash.slice(1));
+route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
 
 // demo shortcut: a double-click on a YouTube link field fills it with Gwen's video
