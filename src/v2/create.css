@@ -1030,7 +1030,9 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  margin-bottom: 18px;
+  margin: -28px 0 18px; /* close under the circle (Gwen 17.12), above the picture's fading edge */
+  position: relative;
+  z-index: 2;
   font-size: var(--fs-small);
   color: #aaa;
 }
