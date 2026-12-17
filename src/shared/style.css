@@ -1663,11 +1663,12 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #refuge-circle.staged::after {
   display: none !important;
 }
-/* the breathing screen's own texts and buttons: out while it is the home's stage, in when the session starts */
-#screen-breathe #stop-btn,
-#screen-breathe #arc-cues,
-#screen-breathe #ball,
-#screen-breathe #cue {
+/* the breathing screen's own texts and buttons: out while it is the home's stage, in when the session starts
+   (only then: coming back to the staged home from another screen, they are hidden at once, no flash) */
+#screen-breathe.stage.active #stop-btn,
+#screen-breathe.stage.active #arc-cues,
+#screen-breathe.stage.active #ball,
+#screen-breathe.stage.active #cue {
   transition: opacity 0.8s ease;
 }
 #screen-breathe.stage:not(.active) #stop-btn,
@@ -1677,6 +1678,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #screen-breathe.stage:not(.active) #mute-btn {
   opacity: 0 !important;
   pointer-events: none;
+  transition: none !important;
 }
 #pic-voice-mute .cross,
 #pic-voice-mute.muted .waves {

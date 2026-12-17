@@ -72,7 +72,8 @@ let show = function (screen) {
     screen === "screen-breathe" ||
     screen === "screen-calibrate" ||
     (create && ["screen-refuge", "screen-define", "screen-settings"].includes(screen)) ||
-    screen === "screen-games"; // v3 in game
+    screen === "screen-games" || // v4 in game parallax
+    screen === "screen-choose"; // v1 (the settings also change the version)
   $("gear").hidden = !gear;
   $("quick").hidden = !gear;
   // v2: the settings panel leaves the phone (#phone clips it) so that on desktop it sits on the screen's right

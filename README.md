@@ -5,7 +5,9 @@ crisis settles.
 
 ## Three tracks
 
-The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create`, `#parallax`, `#parallax/hk`):
+The app opens on a choice of three tracks (the address keeps it: `#v1`, `#v2`, `#v4`, `#v4/hk`). The settings
+panel (⚙) also changes it (**Version**, first row; on every page, the game page included): the Android app has no
+address bar.
 
 - **YouTube video (v1)**: the refuge choice below (game videos or a YouTube link), then the breathing.
 - **Create your refuge (v2)**: at first only the breathing arcs (with their gaps) on black, a soft glowing "+" and
@@ -206,6 +208,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
   `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
   `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the
   picture, the circle and the particles stay where they are.
+  Coming back to the staged home from another screen (Face my symptoms, the refuge choice…), the session's
+  texts ("Breathe in / out", I feel good) are hidden at once: their fade only runs when a session starts.
   No jump either: the browser's brightness veil (`#dim`, the companion) comes in over 4 s instead of at 45 % at once,
   and eases out with the rest on **I feel good**; the home coming back has no screen fade-in (`calm-return`).
 

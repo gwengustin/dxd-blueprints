@@ -7,6 +7,12 @@ import { store } from "./store.js";
 import "./settings.css";
 
 const HTML = `
+  <!-- the prototype (the Android app has no address bar to change it, Gwen 17.12) -->
+  <div class="row">Version <select id="version">
+    <option value="v1">YouTube video (v1)</option>
+    <option value="v2">Create your refuge (v2)</option>
+    <option value="v4">In game parallax (v4)</option>
+  </select></div>
   <!-- first: the same whatever the biodata source -->
   <div class="row" id="cal-row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Biodata source</b></div>
@@ -96,6 +102,19 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
     if (e.key === "d" && e.target.tagName !== "INPUT") toggle();
   });
   el.addEventListener("pointerdown", (e) => e.stopPropagation()); // the page underneath keeps its own gestures
+
+  // version: the prototype shown (index.html#v1 / #v2 / #v4; the game page belongs to v4)
+  const top = location.hash.slice(1).split("/")[0];
+  $("version").value = /game\.html$/.test(location.pathname)
+    ? "v4"
+    : { create: "v2", parallax: "v4", game: "v4" }[top] || top || "v2";
+  $("version").addEventListener("change", (e) => {
+    if (/game\.html$/.test(location.pathname)) location.href = "./index.html#" + e.target.value;
+    else {
+      location.hash = e.target.value;
+      location.reload(); // the router reads the address on load
+    }
+  });
 
   // biodata source
   const showSource = () => {
