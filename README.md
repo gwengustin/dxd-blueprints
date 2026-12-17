@@ -182,8 +182,9 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Create your refuge: the particles picked under its picture win over the settings' style (home and session show
   what the picture screen showed, also when no chip was tapped: the game's preset, else fireflies); the settings
   can still turn them off. In the game list, the selected game shows (and reopens with) its saved particles.
-- They follow the guide (rise a little on the inhale, sink on the exhale, glow with it), slow down as calm comes
-  (−55 % at calm 1) and thin out with progress (−65 % at progress 1).
+- They follow the guide (rise a little on the inhale, sink on the exhale, glow with it). In a session, a tense
+  body shows many fast particles: 2.5 × the preset's number at 2.6 × its speed, down to 0.3 × (progress 1) and
+  0.4 × its speed (calm 1). The refuge home keeps the preset's quiet number and pace.
 
 ### Breathing guide
 
@@ -409,3 +410,9 @@ npm run preview  # test the build locally
 ```
 
 On HTTPS, the SimData address must use `wss://`.
+
+### Crisis visibility (17.12)
+
+- Breathing screen (Create your refuge): the refuge shows from the start, dim (at least 60 % opacity) and grey / blurred,
+  inside a dark vignette whose clear opening hugs the circle: it opens with the circle's size (breathing rate), up to the whole screen.
+- Rain: 4 × its drops in a crisis (`panic` in the preset) and longer, brighter, thicker streaks when fast; a drizzle once calm.

@@ -5,12 +5,16 @@
 const PRESETS = {
   fireflies: { n: 36, color: "255,232,160", size: [1.4, 2.8], vx: [-7, 7], vy: [-7, 7], glow: true, wander: 9 },
   orbs: { n: 28, color: "190,225,255", size: [2, 4.5], vx: [-4, 4], vy: [-12, -4], glow: true, wander: 5 },
-  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [-40, -25], vy: [520, 720], rain: true },
+  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [-40, -25], vy: [520, 720], rain: true, panic: 4 }, // heavy downpour in a crisis
   leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14 },
   sparks: { n: 40, color: "255,160,70", size: [1, 2.2], vx: [-8, 8], vy: [-45, -20], glow: true, wander: 14 },
   snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8 },
   bubbles: { n: 30, color: "140,240,230", size: [1.5, 4], vx: [-4, 4], vy: [-32, -12], ring: true, wander: 5 },
 };
+const PANIC_COUNT = 2.5, // × the preset's number of particles at the start of a session (tense body)
+  CALM_COUNT = 0.3, // … once progress is full
+  PANIC_SPEED = 2.6, // × the preset's speed when calm is 0
+  CALM_SPEED = 0.4; // … when calm is 1
 export const PARTICLE_STYLES = Object.keys(PRESETS);
 // the prefilled games' places → their particles (Hollow Knight: glowing orbs; City of Tears would be rain)
 export const WORLD_PARTICLES = { hks: "orbs", hk: "orbs", hkc: "rain", lis: "leaves", fw: "fireflies", mc: "rain", ow: "sparks", sn: "bubbles", sk: "snow", tld: "snow" };
@@ -49,8 +53,8 @@ export function createParticles() {
       cv.height = cv.clientHeight;
       g = cv.getContext("2d");
       if (!P) return;
-      for (let i = 0; i < P.n; i++) {
-        const p = { a: 0 };
+      for (let i = 0; i < Math.ceil(P.n * (P.panic || PANIC_COUNT)); i++) {
+        const p = { a: i < P.n ? 1 : 0 }; // the usual number shows at once; the extra ones fade in
         spawn(p, true);
         parts.push(p);
       }
@@ -60,16 +64,19 @@ export function createParticles() {
       P = null;
       if (g && cv) g.clearRect(0, 0, cv.width, cv.height);
     },
-    // dt in s; calm 0 → 1 (current), stab 0 → 1 (progress, only rises), fill 0 → 1 (lungs, from the guide)
-    update(dt, calm, stab, fill) {
+    // dt in s; calm 0 → 1 (current), stab 0 → 1 (progress, only rises), fill 0 → 1 (lungs, from the guide);
+    // session: a breathing session, where a tense body shows many fast particles (the home stays quiet)
+    update(dt, calm, stab, fill, session = false) {
       if (!g || !cv) return;
       g.clearRect(0, 0, cv.width, cv.height);
       if (!P) return;
       t += dt;
       const W = cv.width,
         H = cv.height,
-        speed = 1 - 0.55 * calm, // slower as calm comes
-        count = Math.round(P.n * (1 - 0.65 * stab)), // fewer as progress grows
+        // session: panic = PANIC_COUNT × the preset's number at PANIC_SPEED × its speed, down to CALM_COUNT /
+        // CALM_SPEED as the body calms (speed follows calm now, number follows progress, which only rises)
+        speed = session ? PANIC_SPEED + (CALM_SPEED - PANIC_SPEED) * calm : 1 - 0.55 * calm,
+        count = Math.round(P.n * (session ? (P.panic || PANIC_COUNT) + (CALM_COUNT - (P.panic || PANIC_COUNT)) * stab : 1 - 0.65 * stab)),
         lift = (0.5 - fill) * 14, // px: up on the inhale, down on the exhale
         glow = 0.55 + 0.45 * fill;
       g.globalCompositeOperation = P.rain ? "source-over" : "lighter";
@@ -86,11 +93,14 @@ export function createParticles() {
         const y = P.rain ? p.y : p.y + lift,
           col = `rgba(${P.color},`;
         if (P.rain) {
-          g.strokeStyle = col + 0.35 * p.a + ")";
-          g.lineWidth = p.s;
+          // faster = longer, brighter, thicker streaks (a downpour in a crisis, a drizzle once calm)
+          const k = Math.max(0.5, speed),
+            len = 0.022 * (0.6 + 0.6 * k);
+          g.strokeStyle = col + Math.min(0.75, 0.2 + 0.18 * k) * p.a + ")";
+          g.lineWidth = p.s * (0.7 + 0.35 * k);
           g.beginPath();
           g.moveTo(p.x, y);
-          g.lineTo(p.x + p.vx * 0.03, y + p.vy * 0.03);
+          g.lineTo(p.x + p.vx * len, y + p.vy * len);
           g.stroke();
         } else if (P.leaf) {
           g.fillStyle = col + 0.75 * p.a + ")";

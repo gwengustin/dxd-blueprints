@@ -651,10 +651,16 @@ function layoutWorld() {
 /* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
  * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
  * Eased stops make a long, gradual falloff instead of a hard ring. */
-function drawVignette(edges) {
+function drawVignette(edges, r0 = null) {
   const { x, y, d } = reveal;
-  const outer = d * (0.45 + 0.85 * edges),
+  let outer = d * (0.45 + 0.85 * edges),
     inner = outer * (0.1 + 0.7 * edges);
+  // Create your refuge: the opening follows the circle (r0 = its radius): small circle = dark all around it,
+  // the clear area grows with the circle up to the whole screen
+  if (r0 !== null) {
+    inner = r0 * 1.05 + (d * 0.9 - r0 * 1.05) * edges;
+    outer = inner + d * (0.2 + 0.5 * edges);
+  }
   const dark = 0.95 - 0.35 * edges,
     at = (k) => (inner + (outer - inner) * k).toFixed(1) + "px";
   $("vignette").style.background =
@@ -852,15 +858,23 @@ function step(now) {
   // the centre shows up first, then the edges; never during the first seconds,
   // while YouTube may still be drawing its play / pause icons
   const intro = smooth(VIDEO_DELAY, VIDEO_DELAY + 2, (now - sessionT0) / 1000);
-  const world = smooth(0.1, 0.5, stab) * intro;
+  // Create your refuge: the refuge shows from the start, dim, in a small clear centre (grey and blurred by the
+  // window's colour / sharpness), and the vignette opens as the window's channels grow (Gwen 17.12: not late)
+  const create = origin === "create",
+    wAvg = create ? (Bio.win.size + Bio.win.color + Bio.win.sharp) / 3 : 0;
+  const world = (create ? Math.max(0.6, smooth(0.1, 0.5, stab), wAvg) : smooth(0.1, 0.5, stab)) * intro;
   // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
-  const open = smooth(0.1, 0.8, stab),
+  // (Create your refuge: the opening follows the circle's size, Bio.win.size, Gwen 17.12)
+  const open = create ? Math.pow(Bio.win.size, 1.3) : smooth(0.1, 0.8, stab),
     fill =
       b.phase === "in"
         ? (1 - Math.cos(b.u * Math.PI)) / 2
         : (1 + Math.cos(b.u * Math.PI)) / 2;
   drawVignette(
-    Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)),
+    create
+      ? Math.max(0, open + 0.08 * (fill - 0.5))
+      : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)),
+    create ? $("guide").getBoundingClientRect().width / 2 : null,
   );
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
@@ -886,7 +900,7 @@ function step(now) {
     guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
   Companion.update(b, guideFade, $("dim"));
-  Particles.update(dt, calm, stab, fill);
+  Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(
