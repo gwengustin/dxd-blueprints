@@ -1947,10 +1947,12 @@ $("symptoms-save").addEventListener("click", () => {
   if (symptomsTutorial) afterSymptoms();
   else openRefugeHome("create");
 });
-// tutorial: what comes after the symptoms
+// tutorial: after the symptoms, how the exercise works and its goal, then the calibration, then the exercise
 function afterSymptoms() {
-  endTutorial();
+  show("screen-explain");
 }
+backTo["screen-explain"] = () => openSymptoms(true);
+$("explain-next").addEventListener("click", () => openCalibration());
 
 /* A symptom's exercise, read over the refuge: the rest of the home fades out and the refuge shows in full,
  * softly dimmed under the text; "Breathe" then starts the guided breathing in that refuge */
@@ -2252,10 +2254,31 @@ function openCalibration() {
   black.style.opacity = 0;
   $("cal-bar").firstElementChild.style.width = "0";
   Bio.probe(); // connects to SimData if it runs, for the resting values
-  const c = { t0: performance.now(), samples: [], ending: false };
+  const c = { t0: performance.now(), samples: [], ending: false },
+    refuge = playable(savedRefuge()),
+    pic = !refuge && savedPicture();
+  // a picture refuge (a game's place or your own): the picture, and its music softly
+  if (pic) {
+    const pv = $("screen-calibrate").querySelector(".pv");
+    pv.innerHTML = `<img class="pic" alt="" src="${pic.img}">`;
+    $("screen-calibrate").querySelector(".yt-cover")?.classList.add("off");
+    playPicMusic();
+    c.p = {
+      ready: true,
+      player: null,
+      destroy: () => {
+        pv.innerHTML = "";
+        picAudio?.pause();
+        picAudio = null;
+      },
+    };
+    c.timer = setInterval(() => calTick(c), 200);
+    cal = c;
+    return;
+  }
   c.p = circlePlayer(
     $("screen-calibrate"),
-    playable(savedRefuge()),
+    refuge,
     (p) => {
       p.player.unMute();
       p.player.setVolume(0);
@@ -2270,7 +2293,9 @@ function calTick(c) {
   const t = (performance.now() - c.t0) / 1000,
     k = Math.min(1, t / Settings.calibS);
   $("cal-bar").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
-  if (c.p.ready && !c.ending)
+  if (picAudio && !c.p.player && !c.ending)
+    picAudio.volume = Settings.muted ? 0 : (CAL_VOL / 100) * Settings.musicVolume * Math.min(1, t / CAL_RISE);
+  if (c.p.ready && c.p.player && !c.ending)
     c.p.player.setVolume(
       Settings.muted
         ? 0
@@ -2289,15 +2314,21 @@ function endCalibration(c) {
   const black = $("cal-black");
   black.style.transition = `opacity ${FADE_OUT}s linear`;
   black.style.opacity = 1;
-  const from = c.p.ready ? c.p.player.getVolume() : 0,
+  const from = c.p.ready && c.p.player ? c.p.player.getVolume() : 0,
+    picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
   const fade = setInterval(() => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (cal !== c) return clearInterval(fade); // left meanwhile
-    if (c.p.ready) c.p.player.setVolume(Math.round(from * (1 - k)));
+    if (c.p.ready && c.p.player) c.p.player.setVolume(Math.round(from * (1 - k)));
+    if (picAudio && !c.p.player) picAudio.volume = picFrom * (1 - k);
     if (k < 1) return;
     clearInterval(fade);
-    openRefugeHome("create");
+    // the tutorial's calibration: then straight into the first exercise, through the refuge home
+    if (!tutorialDone()) {
+      endTutorial();
+      setTimeout(() => current === "screen-refuge" && enterSession(), 900);
+    } else openRefugeHome("create");
   }, 50);
 }
 function stopCalibration() {
@@ -2406,11 +2437,7 @@ function openSource() {
     b.addEventListener("click", onClick);
     box.appendChild(b);
   };
-  for (const w of WORLDS) {
-    if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
-    add("game", gamePhoto(w), w.name.replace(/^Hollow Knight: /, "Hollow Knight<br>").replace(", with Quirrel", ""), curGame === w.id, () => pickGame(w));
-  }
-  // your own: its picture in the circle once there is one, a "+" otherwise
+  // your own first (Gwen 17.12): its picture in the circle once there is one, a "+" otherwise
   const own = cur && !cur.game ? cur : null;
   add("own", own?.img || null, own ? "Your own" : "Create your own", !!own, () => {
     picDraft = {
@@ -2422,6 +2449,10 @@ function openSource() {
     };
     openPicture();
   });
+  for (const w of WORLDS) {
+    if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
+    add("game", gamePhoto(w), w.name.replace(/^Hollow Knight: /, "Hollow Knight<br>").replace(", with Quirrel", ""), curGame === w.id, () => pickGame(w));
+  }
 }
 // an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)
 function pickGame(w) {

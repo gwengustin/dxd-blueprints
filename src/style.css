@@ -894,6 +894,69 @@ button:focus:not(:focus-visible) {
   overflow: hidden;
   pointer-events: none;
 }
+/* as the exercise will start: the refuge dim, grey and blurred (reaching it is the goal) */
+#screen-calibrate .pv {
+  filter: saturate(0.2) blur(6px);
+  opacity: 0.7;
+}
+#screen-calibrate .pv .pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cal-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #aaa;
+}
+/* tutorial: how it works (three short points) */
+#screen-explain {
+  gap: 22px;
+}
+#screen-explain h1 {
+  margin: 0;
+}
+.explain {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.explain li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 14px;
+  align-items: start;
+}
+.explain li::before {
+  content: counter(step);
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #555;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #ccc;
+}
+.explain b {
+  font-weight: 400;
+  font-size: 15px;
+}
+.explain span {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.45;
+}
 #screen-calibrate .pv iframe {
   position: absolute;
   border: 0;
