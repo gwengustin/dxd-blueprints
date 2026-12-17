@@ -264,6 +264,8 @@ function openRefugeHome(m) {
   stopMenuMusic();
   // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
   if (m === "create" && !tutorialDone() && !playable(savedRefuge()) && !savedPicture()) return openWelcome();
+  // a refuge already defined once: the tutorial is never shown again (Gwen 17.12)
+  if (m === "create" && !tutorialDone()) store.set("tutorial." + MINE.id, true);
   const from = current;
   setMode(m);
   setRoute("v2");
