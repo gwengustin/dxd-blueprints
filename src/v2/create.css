@@ -875,9 +875,7 @@
 }
 #explain-demo .pv {
   overflow: hidden;
-  transition:
-    filter 0.6s ease,
-    opacity 0.6s ease;
+  transition: opacity 0.6s ease; /* no filter transition: the loop's jump back to grey/blur is immediate (Gwen 17.12) */
 }
 /* the breathing step: only the circle, no picture behind it (Gwen 17.12) */
 #screen-explain[data-step="1"] #explain-demo .pv {
