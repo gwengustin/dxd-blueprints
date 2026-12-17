@@ -46,8 +46,8 @@ address bar.
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
-    Layout (Gwen 17.12): **Particles** above the circle (shown and changeable from the start, even before a
-    picture), then under it the hint, **Breathing sound**, Music and Save, the area around the circle darkened
+    Layout (Gwen 17.12): **Particles** above the circle with the hint (drag, pinch, tap) just under them (shown and changeable from the start, even before a
+    picture), then under the circle **Breathing sound**, Music and Save, the area around the circle darkened
     (86 %) so that they read clearly. Breathing sound = the guide's sound for this refuge, one chip per
     sound of `src/shared/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
     aurora). Saved as `voice` in `breather.pic.mine` and used by the session (a game refuge keeps its game's sound).
