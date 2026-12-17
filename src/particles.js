@@ -167,8 +167,11 @@ export function createParticles() {
         p.dx = vx;
         p.dy = vy;
         p.rot += dt * 0.8 * speed;
-        if (p.x < -20) p.x = W + 20;
-        if (p.x > W + 20) p.x = -20;
+        // leaving by a side: back on the other side, except the ones born on the circle (born again there,
+        // never coming in from the screen's edges)
+        const fromCircle = origin && !P.flow;
+        if (p.x < -20) fromCircle ? spawn(p, false) : (p.x = W + 20);
+        if (p.x > W + 20) fromCircle ? spawn(p, false) : (p.x = -20);
         if (p.y < -20 || p.y > H + 20) spawn(p, false);
         // out of the circle: fade with the distance from its edge, then born again on it
         let far = 1;

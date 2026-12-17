@@ -50,7 +50,8 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     Without a refuge it reads **Define virtual refuge** the same way (no "+", no label on the edge).
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
     size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, the stops of `drawVignette` at
-    edges 0), on black. Entering and **I feel good** have no black and no flash: on the way back, the session's
+    edges 0), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
+    vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash: on the way back, the session's
     look eases back to its start (1.5 s) before the home shows.
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
     top (**Refuge**, its photo; next to the sound and settings buttons) instead of "Change refuge" on the circle,
@@ -223,7 +224,8 @@ of the cue in the middle; the one not under way is at 30 % opacity. They keep th
 Create your refuge (Gwen 17.12, to link them with the system): the particles come **out of the circle's line**
 (the breathing guide's, or the home's arcs): born on its edge, moving outwards (rain falls from there) and fading
 as they get far, then born again on the edge (`createParticles().start(canvas, style, origin)`, `circleOrigin` in
-main.js). Elsewhere they still fill the whole screen.
+main.js). Leaving by a side of the screen, they are born again on the circle (they never come in from the
+edges). Elsewhere they still fill the whole screen.
 Exception: **rain and snow** (`flow`) still come from the top of the screen; the circle is a wall for them: they
 slide just outside its line (a small sideways push as they leave it), never cross it, except through the gaps between
 the arcs (6 o'clock, and between inhale and exhale), then they stay inside until they leave by a gap. Rain streaks

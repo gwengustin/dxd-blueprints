@@ -837,6 +837,13 @@ const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
   WIN_BLUR = 10; // px of blur before the sharpness rises
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const VIDEO_DELAY = 3; // s before the refuge may start to show
+// the refuge's grey and blur on the picture / video only, not on the vignette over it: a blurred vignette lets
+// the picture show through along the screen's edges (a glow on the sides, Gwen 17.12)
+function setWorldFilter(f) {
+  $("pic-layer").style.filter = f;
+  $("yt-wrap").style.filter = f;
+  $("world-layer").style.filter = "";
+}
 let lastLook = null; // Create your refuge: the session's last look, eased back to its start on "I feel good"
 let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
@@ -893,12 +900,12 @@ function step(now) {
   // colour = coherence + RMSSD, sharpness = tonic EDA (paused by phasic peaks); each only grows
   if (origin === "create") {
     const wv = Bio.win;
-    $("world-layer").style.filter = `saturate(${(0.15 + 0.85 * wv.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - wv.sharp)).toFixed(2)}px)`;
+    setWorldFilter(`saturate(${(0.15 + 0.85 * wv.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - wv.sharp)).toFixed(2)}px)`);
     const sc = WIN_MIN + (1 - WIN_MIN) * wv.size;
     $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
     $("guide").style.setProperty("--cue-k", (1 / sc).toFixed(3)); // the arcs' cues keep their size
   } else {
-    $("world-layer").style.filter = "";
+    setWorldFilter("");
     $("guide").style.transform = "";
   }
   // once calm has fully come back, the breathing circle goes away completely (it returns if calm drops)
@@ -1112,7 +1119,7 @@ $("stop-btn").addEventListener("click", () => {
       $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
       drawVignette(L.edges * e, $("guide").getBoundingClientRect().width / 2);
       $("world-layer").style.opacity = 0.6 + (L.world - 0.6) * e;
-      $("world-layer").style.filter = `saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`;
+      setWorldFilter(`saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`);
     }
     if (k < 1) return;
     clearInterval(tick);
