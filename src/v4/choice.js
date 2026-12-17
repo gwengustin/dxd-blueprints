@@ -54,7 +54,7 @@ function parallaxSlide(g, b) {
   sl.className = "game-slide fountain";
   sl.innerHTML = `<canvas class="bg pv-scene"></canvas>
     <audio class="snd" muted loop preload="none" src="${b.sound}"></audio>
-    <div class="pv-hero"><img alt="" src="v4/bench/hero/idle_01.png"></div>
+    <div class="pv-hero"><img alt="" src="v4/assets/hero/idle_01.png"></div>
     <h1 class="game-name">${g.name}</h1>
     <button class="game-save">Save as refuge</button>`;
   sl.querySelector(".game-save").addEventListener("click", () => saveGame(g));
@@ -138,7 +138,7 @@ function tileSnapshot(sl) {
 // idle animation of the preview's character (6 frames/s, like the game page)
 setInterval(() => {
   const k = (Math.floor(performance.now() / 166) % 5) + 1;
-  document.querySelectorAll(".pv-hero img").forEach((im) => (im.src = `v4/bench/hero/idle_0${k}.png`));
+  document.querySelectorAll(".pv-hero img").forEach((im) => (im.src = `v4/assets/hero/idle_0${k}.png`));
 }, 166);
 function goGame(i) {
   // no wrap-around: the first and last games stop there (their arrow is hidden)

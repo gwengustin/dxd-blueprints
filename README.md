@@ -335,15 +335,15 @@ each with a depth), music, ground line and bench position; with no layers, a gen
 - The guide circle is the same as on the other screens (size and centre of the screen).
 - The action above the character ("Guided breathing", "Configure"…) is framed like the game's prompt: a fleur, the
   label in capitals, the scrolls and an arrow under them that slowly bobs up and down. The pieces are cut from the
-  game's `prompt_idle0000.png` by `tools/make-prompt.py` (run by `tools/copy-bench-assets.sh`).
+  game's `prompt_idle0000.png` by `tools/make-prompt.py` (run by `tools/copy-v4-assets.sh`).
 - Light: a veil of 35 % before calm comes back (a little less on each inhale), gone once fully lit
   (progress 0.1 → 0.8). Music: rises with progress 0.05 → 0.9, at most 5 %/s.
 - Settings: the same panel as everywhere (see above).
 
 The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
 sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them
-once with `bash tools/copy-bench-assets.sh`. Without them the page still runs with a plain placeholder figure.
-An optional seated frame can be added as `public/v4/bench/hero/sit.png` (the game has no sitting animation).
+once with `bash tools/copy-v4-assets.sh`. Without them the page still runs with a plain placeholder figure.
+An optional seated frame can be added as `public/v4/assets/hero/sit.png` (the game has no sitting animation).
 
 ### Parallax: the places drawn in layers (`game.html?parallax`)
 
@@ -361,8 +361,9 @@ Its places:
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
   rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/shared/audio/hk-city.mp3`).
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp; its sound is an ambience recording,
-  `public/v1/videos/hk-cliffs.m4a`: it fades in and out with the cliff's picture, while the refuge's sound fades out
-  with the black and comes back with the refuge).
+  `public/shared/audio/hk-cliffs.mp3`: it fades in and out with the cliff's picture, while the refuge's sound fades out
+  with the black and comes back with the refuge). Without the cliffs-parallax files there is no dizziness exercise
+  (the old flat cliff montage and `tools/make-cliff.py` were set aside on 17.12).
 
 How it is used:
 - Opening it from the game choice ("Save as refuge" on the Parallax track's Hollow Knight tile, itself drawn in
@@ -379,7 +380,7 @@ How it is used:
   the screen). Changing the refuge is smooth: only the place fades through black (1.2 s each way, eased) with its
   music, and the knight goes to the other refuge's main spot. The chosen refuge is kept for the next visit.
 - On the left, the camera stops with a signpost in the middle of the screen (Hollow Knight's `sign_post_03`,
-  copied by `tools/copy-bench-assets.sh`); the knight walks on alone to the screen's left edge, where the exit is
+  copied by `tools/copy-v4-assets.sh`); the knight walks on alone to the screen's left edge, where the exit is
   (no wall: reaching the edge leaves). "Configure" and the signpost's text only show near the signpost, and come
   and go together.
 - The exercises' places are set at that signpost ("Configure"), in the "Face it" panel: the same
@@ -405,7 +406,7 @@ How it is used:
 - It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
-(into `public/v4/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
+(into `public/v4/assets/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
 The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`), the rain frames in its
 `rain/` subfolder (`ruin_glow_rain0000…0005.png`, `window_rain0000…0008.png`).
 It needs Pillow and NumPy; the waterfalls' boxes are `FALLS` in the tool and `falls.boxes` in `src/v4/parallax.js`.
@@ -500,10 +501,11 @@ Each prototype has its own folder for its code and its assets; what they share i
 - `public/shared/audio/<id>.mp3`: the games' music and ambiences (v2, v4), made by `tools/extract-audio.sh`,
   git-ignored
 - `public/v1/videos/<id>.mp4`: the local game videos, only for v1 (`tools/fetch-videos.sh`), git-ignored
-- `public/v4/bench/`: the game page's sprites, places and UI (`tools/copy-bench-assets.sh`, `tools/make-*.py`),
+- `public/v4/assets/`: the game page's sprites, places and UI (`tools/copy-v4-assets.sh`, `tools/make-*.py`),
   git-ignored. `zones/` holds only the 3 zone pictures the parallax menu shows (refuge_hotspring, refuge_quirrel,
-  dizzy_cliffs). The In game track's leftovers (Hot Spring video-place pieces, sheets, previews, home.mp3, other
-  zone pictures) were set aside in `public/v4/_to_delete/` (git-ignored) on 17.12, to delete by hand.
+  dizzy_cliffs). The folder was called `public/v4/bench/` before 17.12: rename yours to `public/v4/assets/`.
+  The In game track's leftovers (Hot Spring video-place pieces, sheets, previews, home.mp3, other zone pictures,
+  the cliff montage) were set aside in `public/v4/_to_delete/` (git-ignored) on 17.12, to delete by hand.
 - `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `TorchPlugin`, `SmoothLight`)
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 

@@ -6,7 +6,7 @@ Read this before changing `game.html`, `src/v4/game.js` or `src/v4/game.css`. Ot
 ## Assets
 - Only the game's own assets that Gwen has (sprite dump, her videos, her `sit.png`). Credit Team Cherry and TinTinWinata.
 - Never draw new pictures of the Knight, never rebuild a game room piece by piece, never download music.
-- Montages (e.g. the cliff, `tools/make-cliff.py`) are free arrangements of existing pieces, not copies of a real room.
+- Montages (e.g. the parallax places, `tools/make-parallax.py`) are free arrangements of existing pieces, not copies of a real room.
 
 ## Look
 - Font: Trajan stack; texts in English; white with a soft dark shadow.
@@ -38,7 +38,7 @@ Read this before changing `game.html`, `src/v4/game.js` or `src/v4/game.css`. Ot
 
 ## Symptom places (Settings)
 - Each chosen symptom shows its place as a small picture + name. Tapping it opens a full-screen carousel of that symptom's places (swipe or arrows, dots), then "Choose" goes back to the list. "None" is the last slide.
-- Pictures come only from the zone analysis (public/v4/bench/zones). For now every dizziness place leads to the cliff fall exercise.
+- Pictures come only from the zone analysis (public/v4/assets/zones). For now every dizziness place leads to the cliff fall exercise.
 - Settings lists 9 symptoms (all of the analysis except fear of dying / losing control). The Refuge row uses the same carousel with the analysis refuges; a refuge that has no playable room yet shows "Not playable yet" and can't be chosen.
 
 ## Design system — Create your refuge (index.html, Gwen 17.12)

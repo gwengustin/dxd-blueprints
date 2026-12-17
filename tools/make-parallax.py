@@ -2,7 +2,7 @@
 
     python tools/make-parallax.py "<Parallax folder>"
 
-Hot Spring (public/v4/bench/places/hot-spring-parallax/):
+Hot Spring (public/v4/assets/places/hot-spring-parallax/):
 - background.jpg  <- Hotspring1.jpeg      (the skulls and their dim falls, far away)
 - falls-1…4.jpg   <- waterfalls/waterfall_spa0000…0007.png (the game's frames) over Hotspring1.jpeg: each
   waterfall as a strip of its frames (one loop), where Hotspring1-1.jpeg shows its water. Their boxes are FALLS
@@ -12,7 +12,7 @@ Hot Spring (public/v4/bench/places/hot-spring-parallax/):
 - cave-bottom.png <- Hotspring3-v3.png, bottom rows (rocks, foreground)
   The cave frame is cut in two so that its ceiling and its rocks can each keep to their edge of the screen and
   be repeated (mirrored) along the walk.
-City of Tears, with Quirrel (public/v4/bench/places/city-parallax/):
+City of Tears, with Quirrel (public/v4/assets/places/city-parallax/):
 - background.jpg  <- city1.jpeg, without its black bands (the city in the rain, far away)
 - hall.png        <- city2-2.png (the hall, its bench and Quirrel, no fountain: the ground layer)
 - post.png        <- city3.png, cut to the post (a post in front)
@@ -22,7 +22,7 @@ City of Tears, with Quirrel (public/v4/bench/places/city-parallax/):
   pixels (a few frames carry dark bits of window frame)
 - rain-glass-mask.png <- hall.png over GLASS_BOX: the pale glass column on the right, painted in the picture
   (not see-through), without its dark bars: the drops are drawn over the hall there, through this mask
-Howling Cliffs (public/v4/bench/places/cliffs-parallax/):
+Howling Cliffs (public/v4/assets/places/cliffs-parallax/):
 - background.jpg  <- clif1.jpeg (the shells in the fog)
 - cliff.png       <- clif2.png  (the cliff and its lamp: the ground layer)
 Both folders are git-ignored.
@@ -39,7 +39,7 @@ from PIL import Image, ImageFilter
 if len(sys.argv) < 2:
     sys.exit(__doc__)
 SRC = sys.argv[1]
-PLACES = os.path.join(os.path.dirname(__file__), "../public/v4/bench/places")
+PLACES = os.path.join(os.path.dirname(__file__), "../public/v4/assets/places")
 
 
 def out(scene, name):

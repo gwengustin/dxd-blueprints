@@ -4,8 +4,8 @@ dist
 # v1: refuge videos downloaded locally (not redistributed): see README
 public/v1/videos/
 
-# v4: bench refuge sprites and music, copied from the local hollow-knight-js folder (not redistributed)
-public/v4/bench/
+# v4: the game page's sprites, places and UI, copied from the local hollow-knight-js folder (not redistributed)
+public/v4/assets/
 # unused files set aside after In game was removed, to delete by hand
 public/v4/_to_delete/
 

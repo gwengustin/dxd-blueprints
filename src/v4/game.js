@@ -6,7 +6,7 @@
  * - Settings (⚙ or the D key): the same panel as the refuges' screen (src/settings.js).
  * - A place = parallax layers + music + where the bench and the ground are (PLACES below), chosen on the game
  *   choice (index.html#v4) and passed as ?place=…
- * The images and the music are the person's local files in public/v4/bench/ (git-ignored, see README).
+ * The images and the music are the person's local files in public/v4/assets/ (git-ignored, see README).
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
 import { BreathVoice } from "../shared/ambience.js";
@@ -62,11 +62,11 @@ const PLACES = [
 ];
 
 const SPRITES = {
-  idle: [1, 2, 3, 4, 5].map((i) => `v4/bench/hero/idle_0${i}.png`),
-  walk: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `v4/bench/hero/walk_0${i}.png`),
-  jump: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `v4/bench/hero/jump_${String(i).padStart(2, "0")}.png`),
-  sit: ["v4/bench/hero/sit.png"], // optional: drop a seated frame here; otherwise idle is used on the bench
-  bench: "v4/bench/bench.png",
+  idle: [1, 2, 3, 4, 5].map((i) => `v4/assets/hero/idle_0${i}.png`),
+  walk: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `v4/assets/hero/walk_0${i}.png`),
+  jump: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `v4/assets/hero/jump_${String(i).padStart(2, "0")}.png`),
+  sit: ["v4/assets/hero/sit.png"], // optional: drop a seated frame here; otherwise idle is used on the bench
+  bench: "v4/assets/bench.png",
 };
 
 const IN_S = 4,
@@ -919,7 +919,7 @@ function drawVignette(cx, cy, strength, lungs) {
 
 /* ---------- bench menu (style of the game's options menu) ---------- */
 let menuOpen = false;
-const Z = (id, name, img) => ({ id, name, img: img && "v4/bench/zones/" + img + ".jpg" });
+const Z = (id, name, img) => ({ id, name, img: img && "v4/assets/zones/" + img + ".jpg" });
 // parallax: only the places drawn in parallax
 const DIZZY_PARALLAX = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
 const REFUGES_PARALLAX = [
@@ -996,9 +996,9 @@ function renderMenu() {
   const arrows = (value, onStep) => {
     const wrap = document.createElement("span");
     wrap.className = "menu-pick";
-    wrap.innerHTML = `<button class="menu-arrow" aria-label="Previous"><img src="v4/bench/ui/pointer.png" alt="" /></button>
+    wrap.innerHTML = `<button class="menu-arrow" aria-label="Previous"><img src="v4/assets/ui/pointer.png" alt="" /></button>
       <span class="menu-value">${value}</span>
-      <button class="menu-arrow next" aria-label="Next"><img src="v4/bench/ui/pointer.png" alt="" /></button>`;
+      <button class="menu-arrow next" aria-label="Next"><img src="v4/assets/ui/pointer.png" alt="" /></button>`;
     const [prev, next] = wrap.querySelectorAll("button");
     prev.onclick = () => (onStep(-1), renderMenu());
     next.onclick = () => (onStep(1), renderMenu());
@@ -1274,18 +1274,9 @@ $("rank-reset").onclick = () => {
 };
 
 /* ---------- fall (dizziness exercise) ----------
-   walk on a few steps in the dark, the cliff appears (Gwen's picture, mirrored), the character
+   walk on a few steps in the dark, the cliff appears (Howling Cliffs parallax scene), the character
    walks off its edge and falls, then the picture freezes and the exercise is explained */
-const CLIFF = {
-  src: "v4/bench/places/cliff/cliff-montage.png", // montage of Howling Cliffs pieces (tools/make-cliff.py)
-  focusX: 0.62, // kept in view on a narrow screen (the edge and the character)
-  ground: 0.495, // top of the cliff (share of the picture height)
-  edge: 0.56, // its left edge (share of the picture width)
-  start: 0.74, // where the character appears
-  hero: 0.15, // character height (share of the picture height)
-};
 const DARK_S = 1.3, FADE_S = 0.7, FALL_G = 2.2; // dark walk (s), fade in (s), gravity (× screen height / s²)
-let cliffPic = null;
 let fall = null;
 const GAP_S = 0.6, // short black between the corridor and the cliff (the character keeps walking)
   JUMP_V = 1.1; // jump speed up (× screen height / s)
@@ -1313,7 +1304,6 @@ function enterFall(x) {
   $("sit").style.opacity = ""; // ("Jump": not faded with the place's texts)
   const dz = store.dizzy === "none" ? null : dizzyPlaces().find((d) => d.id === store.dizzy);
   $("fall-place").textContent = dz ? dz.name : "Dizziness";
-  if (!cliffPic && !(PARALLAX && cliffScene)) loadImg(CLIFF.src).then((im) => (cliffPic = im));
 }
 // the person jumps off (button, space or up arrow): once in the air the arrows go
 function jump() {
@@ -1368,68 +1358,11 @@ function backFromFall() {
   leaveFadeA = 1;
   greeted = performance.now();
 }
+// the cliff is the Howling Cliffs parallax scene (public/v4/assets/places/cliffs-parallax/); without it, no exercise
 function drawFall(now, dt) {
-  if (PARALLAX && cliffScene) return drawFallParallax(now, dt);
-  const hh = HERO_H * H;
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, W, H);
-  // 1. a short black: the character walks on to the left and fades out
-  fall.shown = 0;
-  if (fall.phase === "gap") {
-    const t = (now - fall.t0) / 1000;
-    say(null, 0);
-    ctx.globalAlpha = 1 - smooth(0, 0.35, t);
-    drawSprite(img.walk, 12, W / 2 - t * SPEED * H, place.ground * H, hh, -1, now);
-    ctx.globalAlpha = 1;
-    $("sit").hidden = true;
-    if (t > GAP_S && cliffPic) (fall.phase = "cliff"), (fall.t1 = now);
-    return;
-  }
-  // the picture, covering the screen, kept around the cliff's edge
-  const pw = cliffPic.width,
-    ph = cliffPic.height,
-    k = Math.max(W / pw, H / ph),
-    ox = Math.min(0, Math.max(W - pw * k, W / 2 - CLIFF.focusX * pw * k)),
-    oy = (H - ph * k) / 2,
-    a = Math.min(1, (now - fall.t1) / 1000 / 0.5);
-  fall.shown = a * backFade(now);
-  ctx.globalAlpha = a * backFade(now);
-  ctx.drawImage(cliffPic, ox, oy, pw * k, ph * k);
-  const px = (ix) => ox + ix * pw * k,
-    gy = oy + CLIFF.ground * ph * k,
-    hk = CLIFF.hero * ph * k,
-    ixRight = (W * 0.85 - ox) / (pw * k);
-  if (fall.ix == null) fall.ix = Math.min(CLIFF.start, ixRight); // comes in on the right, walking
-  if (fall.phase === "still") return (ctx.globalAlpha = 1);
-  // 2. on the cliff: the person walks (left / right), up to the edge, and jumps when ready
-  if (fall.phase === "cliff") {
-    const mv = fall.back ? 1 : input || (a < 1 ? -1 : 0); // keeps walking on its own while it appears
-    if (mv > 0 && !fall.back && fall.ix >= ixRight - 1e-6) fall.back = now; // the right edge: going back
-    fall.ix = Math.max(CLIFF.edge, fall.back ? fall.ix + (SPEED * H * dt) / (pw * k) : Math.min(ixRight, fall.ix + (mv * SPEED * H * dt) / (pw * k)));
-    if (mv < 0 && fall.ix <= CLIFF.edge) input = 0; // the edge: no further
-    const nearEdge = !fall.back && fall.ix - CLIFF.edge < 0.08;
-    $("sit").hidden = !nearEdge;
-    $("sit-text").textContent = "Jump";
-    $("sit").style.left = px(fall.ix) + "px";
-    $("sit").style.top = gy - hk * 1.05 + "px";
-    ctx.globalAlpha = backFade(now);
-    drawSprite(mv ? img.walk : img.idle, mv ? 12 : 6, px(fall.ix), gy, hk, mv > 0 ? 1 : -1, now);
-    ctx.globalAlpha = 1;
-    if (backFade(now) <= 0) backFromFall();
-    return;
-  }
-  ctx.globalAlpha = 1;
-  // 3. in the air: up, then down into the void
-  fall.vy += FALL_G * H * dt;
-  fall.y += fall.vy * dt;
-  fall.ix += (fall.vx * dt) / (pw * k);
-  const frames = img.jump.length ? (fall.vy < 0 ? img.jump.slice(0, -3) : img.jump.slice(-3)) : img.idle;
-  drawSprite(frames.length ? frames : img.jump, 10, px(fall.ix), gy + fall.y, hk, -1, now);
-  // 4. gone below: the picture stays still and the exercise appears
-  if (gy + fall.y - hk > H) {
-    fall.phase = "still";
-    document.body.classList.add("still");
-  }
+  if (cliffScene) return drawFallParallax(now, dt);
+  fall = null;
+  leaveFall();
 }
 
 /* parallax: the cliff drawn in parallax (SCENES.cliffs in src/parallax.js). Leaving the refuge: a short black where the
@@ -1510,7 +1443,7 @@ function drawFallParallax(now, dt) {
 }
 
 (async () => {
-  if (PARALLAX) loadImg("v4/bench/places/sign-post.png").then((im) => (img.sign = im));
+  if (PARALLAX) loadImg("v4/assets/places/sign-post.png").then((im) => (img.sign = im));
   if (PARALLAX) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
   [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),

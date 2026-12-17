@@ -158,7 +158,7 @@ body.sitting .pad {
     display: none;
   }
 }
-/* walking pads: the menu pointer image (public/v4/bench/ui/pointer.png), mirrored for the right pad */
+/* walking pads: the menu pointer image (public/v4/assets/ui/pointer.png), mirrored for the right pad */
 .pad {
   background: none;
   border: none;
@@ -906,7 +906,7 @@ body.parallax.say-main.say-pick-on #say-pick {
 }
 
 /* the action above the character, framed like the game's prompt: a fleur, the label in capitals, the scrolls,
-   and under them the arrow that slowly bobs up and down (public/v4/bench/ui/prompt-*.png, tools/make-prompt.py) */
+   and under them the arrow that slowly bobs up and down (public/v4/assets/ui/prompt-*.png, tools/make-prompt.py) */
 #controls #sit {
   display: flex;
   flex-direction: column;
