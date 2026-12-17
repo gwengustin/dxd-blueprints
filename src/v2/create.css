@@ -733,7 +733,7 @@
   --line: rgba(255, 255, 255, 0.45);
 }
 #home-refuge {
-  --line: #444;
+  --line: rgba(255, 255, 255, 0.45); /* light, as Face my symptoms: #444 looked black on light refuges */
 }
 
 /* the refuge's name, above its music (Gwen 17.12) */
