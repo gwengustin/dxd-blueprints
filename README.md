@@ -24,7 +24,7 @@ address bar.
   - **Tutorial (first time only)**: welcome → refuge → calibration → How it works → symptoms → reminders →
     home. Done once (`breather.tutorial.mine`, set by the reminders' **Done**, cleared by Reset). **Welcome**
     (`#screen-welcome`, shown by `openRefugeHome` while there is no refuge and no tutorial done): black with
-    fireflies all over (`#welcome-fx`), "Your virtual refuge", **Choose my refuge**. The calibration comes right after the refuge, so
+    fireflies all over (`#welcome-fx`), one big title in the middle ("Your virtual refuge. Come back whenever you want."), **Choose my refuge**. The calibration comes right after the refuge, so
     the resting values are read before the person learns to slow down. **How it works** (2 steps, Next / Back,
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
     picture in the circle, a 16 s calming loop, one sign lit at a time: size = breathing, colour = heart

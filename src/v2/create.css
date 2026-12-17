@@ -1017,10 +1017,9 @@
   position: relative;
   margin: 0;
 }
-#screen-welcome p {
-  max-width: 300px;
-  font-size: var(--fs-text);
-  line-height: 1.5;
+#screen-welcome h1 {
+  max-width: 320px;
+  line-height: 1.35;
 }
 #welcome-fx {
   position: absolute !important;
