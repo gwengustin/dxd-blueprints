@@ -57,7 +57,7 @@ const WORLDS = [
   },
   {
     id: "ow",
-    name: "Outer Wilds: Timber Hearth campfire",
+    name: "Outer Wilds: Riebeck, Brittle Hollow",
     video: "R-6XroUmtSE",
     focus: { x: 0.5, y: 0.5 },
     zoom: 1,
