@@ -1455,7 +1455,21 @@ function openSource() {
     b.addEventListener("click", onClick);
     box.appendChild(b);
   };
-  // one's own refuges first (Gwen 17.12: several, each with a name), then "Create a refuge" ("+")
+  // "Create a refuge" ("+") always first, top left (Gwen 17.12)
+  add("own new", null, "Create a refuge", false, () => {
+    picDraft = {
+      img: null,
+      sound: NO_MUSIC, // "No music" preselected (Gwen 17.12)
+      frame: null,
+      particles: null,
+      voice: null,
+      game: null,
+      name: OWN_NAME,
+      ownId: null,
+    };
+    openPicture();
+  });
+  // then one's own refuges (Gwen 17.12: several, each with a name)
   for (const r of ownRefuges())
     add("own", r.img || null, escapeHtml(r.name || OWN_NAME), !curGame && cur?.ownId === r.id, () => {
       picDraft = {
@@ -1470,19 +1484,6 @@ function openSource() {
       };
       openPicture();
     });
-  add("own new", null, "Create a refuge", false, () => {
-    picDraft = {
-      img: null,
-      sound: NO_MUSIC, // "No music" preselected (Gwen 17.12)
-      frame: null,
-      particles: null,
-      voice: null,
-      game: null,
-      name: OWN_NAME,
-      ownId: null,
-    };
-    openPicture();
-  });
   for (const w of WORLDS) {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
     add("game", gamePhoto(w), w.name.replace(": ", "<br>"), curGame === w.id, () => pickGame(w));
