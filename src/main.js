@@ -398,6 +398,8 @@ let show = function (screen) {
   try {
     create = mode === "create"; // (mode is declared further down)
   } catch {}
+  // the refuge home of Create your refuge: no back arrow (Gwen 17.12: a developer's one; the URL does it)
+  if (create && screen === "screen-refuge") $("back-btn").hidden = true;
   // settings: while breathing or calibrating, and on the screens of "Create your refuge" (prototype 2)
   const gear =
     screen === "screen-breathe" ||

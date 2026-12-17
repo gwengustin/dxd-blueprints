@@ -1325,8 +1325,10 @@ button:focus:not(:focus-visible) {
 }
 #home-refuge {
   position: absolute;
-  top: calc(12px + var(--sat));
-  left: calc(56px + var(--sal));
+  top: calc(10px + var(--sat));
+  height: 32px;
+  box-sizing: border-box;
+  left: calc(12px + var(--sal));
   z-index: 6;
   display: flex;
   align-items: center;
@@ -1340,8 +1342,8 @@ button:focus:not(:focus-visible) {
   transition: opacity 0.6s ease;
 }
 #home-refuge .ph {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   overflow: hidden;
   background: #222;
@@ -1600,6 +1602,20 @@ button:focus:not(:focus-visible) {
 #reset-proto {
   top: calc(15px + var(--sat));
   right: calc(50% + 6px);
+}
+/* one row at the top (Gwen 17.12): every item centred on the quick buttons' line (top 10 px, 32 px high) */
+#reset-proto,
+#gear {
+  top: calc(10px + var(--sat));
+  height: 32px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+#reset-proto[hidden],
+#gear[hidden] {
+  display: none;
 }
 /* quick controls, top right */
 #quick {

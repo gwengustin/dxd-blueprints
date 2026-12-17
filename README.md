@@ -50,6 +50,8 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     and the symptoms from **Face my symptoms** at the bottom: their own section lists the chosen symptoms with
     their exercise (a tap opens it over the refuge, then **Breathe**) and **Change my symptoms**. The small
     symptom circles around the big one are no longer shown in Create your refuge.
+    No back arrow on this home (go back through the URL); the top items (Refuge, Reset, ⚙, sound buttons) share
+    one line.
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
     session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
     the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.
