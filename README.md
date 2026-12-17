@@ -37,8 +37,8 @@ address bar.
     home's look (dimmer, greyer, blurred, its dark vignette around the circle, `#screen-calibrate.ending`) and the
     arcs go back to the guide's split → in the tutorial, the symptoms screen (one instruction, "Choose the symptoms
     you feel during a panic attack", **Next**; later changed from the exercises with **Save**) → the reminders
-    (`#screen-reminders`: every day / every other day / once a week / own days (day chips) / only when opened,
-    plus morning / midday / evening; saved as `breather.reminders.mine`, no notification sent yet) → home; otherwise
+    (`#screen-reminders`: every day / 3 times a week / once a week, and a time (`<input type="time">`, 20:00 by
+    default); saved as `breather.reminders.mine` {every, time}, no notification sent yet) → home; otherwise
     the refuge home opens as it was left, its buttons and labels fading in
     (as after a session; no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest

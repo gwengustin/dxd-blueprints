@@ -209,13 +209,17 @@
   margin-top: 10px;
 }
 
-/* Reminders: the days and the time of day as chips under the rows */
-#screen-reminders .chips {
-  justify-content: center;
-  max-width: 340px;
-}
-#screen-reminders .chips[hidden] {
-  display: none;
+/* Reminders: the time under the rows, a large, simple time field */
+#reminder-time {
+  font: inherit;
+  font-size: var(--fs-text);
+  color: #fff;
+  background: none;
+  border: 1px solid #444;
+  border-radius: 999px;
+  padding: 10px 18px;
+  color-scheme: dark;
+  text-align: center;
 }
 /* Calibration: the refuge in full, a short text and a thin progress line at the bottom */
 #screen-calibrate {

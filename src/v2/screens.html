@@ -74,13 +74,14 @@
   <button id="symptoms-save" class="primary">Save</button>
 </section>
 
-<!-- Create your refuge, tutorial's last step: when to be invited to practise (Gwen 17.12; the brief: daily, weekly or
-     a rhythm the person sets). One choice, as the symptoms' rows; with "My own days", the days as chips -->
+<!-- Create your refuge, tutorial's last step, after the symptoms (Gwen 17.12): how often (one choice, as the
+     symptoms' rows) and at what time the refuge invites the person to breathe -->
 <section id="screen-reminders" class="screen list-screen">
   <p class="question">When should your refuge invite you to breathe?</p>
   <div id="reminder-list" class="list"></div>
-  <div id="reminder-days" class="chips" hidden></div>
-  <div id="reminder-times" class="chips"></div>
+  <label class="field" id="reminder-time-field">At
+    <input id="reminder-time" type="time" value="20:00" />
+  </label>
   <button id="reminders-save" class="primary">Done</button>
 </section>
 
