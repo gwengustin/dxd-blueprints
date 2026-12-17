@@ -1021,3 +1021,14 @@ body.fall-out #fall-panel {
   opacity: 0;
   pointer-events: none;
 }
+
+/* the settings icon: a line icon (iOS drew the ⚙ character as a colour emoji) */
+#gear svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
