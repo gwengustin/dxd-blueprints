@@ -7,6 +7,13 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Virtual refuge – prototype</title>
+    <!-- Elms Sans (Google Fonts), the refuge pages' font (style.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Elms+Sans:wght@100..900&display=swap"
+    />
   </head>
   <body>
     <div id="phone">
@@ -62,11 +69,12 @@
             <path id="home-arc-in" class="arc" />
             <path id="home-arc-out" class="arc" />
           </svg>
-          <!-- label following the circle just outside its edge, centred at 2 o'clock (−30°):
-               a half-circle path from −120° to 60°, clockwise, text anchored at its middle -->
+          <!-- label following the circle just inside its edge (r 115), starting with the exhale arc (~11 o'clock):
+               a clockwise half-circle path set by drawArcs() in main.js (clockwise, the letters stand outward
+               of the path: r 102 keeps them inside the edge) -->
           <svg class="circle-label" viewBox="0 0 300 300" aria-hidden="true">
-            <path id="circle-label-path" d="M 88.5 43.48 A 123 123 0 0 1 211.5 256.52" fill="none" />
-            <text><textPath href="#circle-label-path" startOffset="50%" text-anchor="middle">Guided breathing</textPath></text>
+            <path id="circle-label-path" d="M 107.63 57.21 A 102 102 0 0 1 192.37 242.79" fill="none" />
+            <text><textPath href="#circle-label-path">Guided breathing</textPath></text>
           </svg>
           <!-- "Change refuge" just outside the edge, centred at 4 o'clock: a counter-clockwise half-circle
                from 7 o'clock to 1 o'clock so it reads left to right; the letters stand inward of the path,

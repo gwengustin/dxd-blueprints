@@ -8,8 +8,9 @@ crisis settles.
 The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#parallax`, `#parallax/hk`):
 
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
-- **Create your refuge**: at first only a white circle on black with a soft glowing "+" and the label
-  "Define virtual refuge" (it reads "Guided breathing" once a refuge is set); once a refuge is set, "Change
+- **Create your refuge**: at first only the breathing arcs (with their gaps) on black, a soft glowing "+" and
+  the label "Define virtual refuge" (it reads "Guided breathing" once a refuge is set). Both labels follow the
+  inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
   - "+" → _What is your virtual refuge?_ → **A video** or **A picture and music**.
   - **A picture and music**: a picture from the phone, framed like a video: shown in the circle with the rest

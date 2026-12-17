@@ -688,21 +688,26 @@ const ARC = { cx: 150, cy: 150, r: 115 };
 const GAP = 0.2; // half-gap in radians (~11°)
 // share of the circle for the inhale (4 s / 6 s → 40 %): the inhale arc is shorter
 const inRatio = () => inspS / (inspS + expS);
-const arcPt = (phi) => [
-  ARC.cx - ARC.r * Math.sin(phi),
-  ARC.cy + ARC.r * Math.cos(phi),
+// phi: angle from 6 o'clock, clockwise
+const arcPt = (phi, r = ARC.r) => [
+  ARC.cx - r * Math.sin(phi),
+  ARC.cy + r * Math.cos(phi),
 ];
-function arcPath(a, b) {
-  const [x1, y1] = arcPt(a),
-    [x2, y2] = arcPt(b);
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${ARC.r} ${ARC.r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+function arcPath(a, b, r = ARC.r) {
+  const [x1, y1] = arcPt(a, r),
+    [x2, y2] = arcPt(b, r);
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
+// "Guided breathing" on the refuge home: just inside the edge (clockwise, the letters stand outward of the
+// path), starting where the exhale arc starts (~11 o'clock)
+const LABEL_R = 102;
 function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
   $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("circle-label-path")?.setAttribute("d", arcPath(m + GAP, m + GAP + Math.PI, LABEL_R));
   $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("pic-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
