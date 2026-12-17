@@ -2339,9 +2339,9 @@ function openGamePick() {
   }
 }
 backTo["screen-gamepick"] = () => openSource();
-// photo of each game's place: Gwen's screenshots for Hollow Knight, a frame of the game's video otherwise
-const GAME_PHOTOS = { hkc: "./bench/zones/refuge_quirrel.jpg", hks: "./bench/zones/refuge_hotspring.jpg" };
-const gamePhoto = (w) => GAME_PHOTOS[w.id] || `https://i.ytimg.com/vi/${w.video}/${w.thumb || "maxresdefault"}.jpg`;
+// photo of each game's place: public/games/<id>.jpg (in the repo, replace a file to change it):
+// Gwen's screenshots for Hollow Knight (hkc, hks), a frame of the game's local video otherwise
+const gamePhoto = (w) => `./games/${w.id}.jpg`;
 // music preset for a game (mock Spotify; City of Tears plays its local recording)
 const GAME_MUSIC = {
   hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./videos/hk-city.m4a" },

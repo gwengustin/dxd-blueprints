@@ -23,8 +23,8 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
   - **A game**: a list of the prefilled games, City of Tears with Quirrel in place of the Hollow Knight cave,
-    each with its particles. A tap opens the picture screen with a photo of that place (Gwen's screenshots for
-    Hollow Knight, a frame of the game's video otherwise), its particles (under the **Particles** title, short
+    each with its particles. A tap opens the picture screen with a photo of that place `public/games/<id>.jpg`, in the repo: Gwen's
+    screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a file to change it), its particles (under the **Particles** title, short
     chips that all show at once: fireflies, orbs, rain, leaves, sparks, snow, bubbles, none; the chosen ones move
     over the whole screen as a preview, following a slow breath) and a music preset
     (City of Tears: the mock Spotify track, else the app's calm sounds) → **Save**. The game's guide sound stays.
