@@ -30,7 +30,7 @@ const HTML = `
     <div class="row">Scenario length <input id="sim-len" type="range" min="1" max="8" step="0.5" /><span id="sim-len-v"></span></div>
   </div>
   <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0" /></div>
-  <div class="row"><b>Sound</b></div>
+  <div class="row" id="sound-head"><b>Sound</b></div>
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>
   <div class="row">Music <input id="music-vol" type="range" min="0" max="1" step="0.05" /><span id="music-vol-v"></span></div>

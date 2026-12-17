@@ -876,11 +876,8 @@ mountSettings({
   gear: $("gear"),
   veil: $("dim"),
   canOpen: () => !$("gear").hidden, // while breathing or calibrating
-  // calibration length: only in "Create your refuge", the track that has a calibration
-  calibration: () =>
-    (mode === "create" &&
-      ["screen-refuge", "screen-define", "screen-settings", "screen-calibrate"].includes(current)) ||
-    (current === "screen-breathe" && origin === "create"),
+  // calibration length: on every screen of "Create your refuge", the track that has a calibration (Gwen 17.12)
+  calibration: () => mode === "create" || (current === "screen-breathe" && origin === "create"),
 });
 // mute button of the breathing screen and the guide sound's volume follow the settings
 Settings.onSound((st) => {

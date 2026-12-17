@@ -1190,7 +1190,9 @@ button:focus:not(:focus-visible) {
     margin-right: 488px; /* the panel, 24 px on each side */
   }
 }
-/* these three are now outside the settings panel */
+/* these are now outside the settings panel (sound: the top bar's buttons, Gwen 17.12) */
+#debug #sound-head,
+#debug label:has(#opt-mute),
 #debug .row:has(#guide-vol),
 #debug .row:has(#music-vol),
 #debug label:has(#opt-vibe) {
