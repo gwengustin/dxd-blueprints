@@ -1,7 +1,7 @@
 # Design rules — refuge page (game.html)
 
 Rules for the Hollow Knight refuge page, gathered from Gwen's feedback (Dec 2026).
-Read this before changing `game.html`, `src/game.js` or `src/game.css`. Other pages are not covered yet.
+Read this before changing `game.html`, `src/v4/game.js` or `src/v4/game.css`. Other pages are not covered yet.
 
 ## Assets
 - Only the game's own assets that Gwen has (sprite dump, her videos, her `sit.png`). Credit Team Cherry and TinTinWinata.
@@ -38,14 +38,14 @@ Read this before changing `game.html`, `src/game.js` or `src/game.css`. Other pa
 
 ## Symptom places (Settings)
 - Each chosen symptom shows its place as a small picture + name. Tapping it opens a full-screen carousel of that symptom's places (swipe or arrows, dots), then "Choose" goes back to the list. "None" is the last slide.
-- Pictures come only from the zone analysis (public/bench/zones). For now every dizziness place leads to the cliff fall exercise.
+- Pictures come only from the zone analysis (public/v4/bench/zones). For now every dizziness place leads to the cliff fall exercise.
 - Settings lists 9 symptoms (all of the analysis except fear of dying / losing control). The Refuge row uses the same carousel with the analysis refuges; a refuge that has no playable room yet shows "Not playable yet" and can't be chosen.
 
 ## Design system — Create your refuge (index.html, Gwen 17.12)
 - Shapes are round, like the breathing circle: circles for choices (refuge choice), pills for buttons.
 - **Pill buttons have two cuts in their outline**, like the gaps between the circle's arcs: one in the top edge
   near the left (18–30 % of the width), one in the bottom edge near the right (70–82 %). The outline is drawn by
-  `::before` with `--line` as its colour and a mask (style.css, end of file). Applies to `.primary`, the session's
+  `::before` with `--line` as its colour and a mask (src/shared/style.css). Applies to `.primary`, the session's
   end button, "Face my symptoms", the Refuge chip and the particle chips; a new pill button gets the same rule.
 - Texts in English, white, light weight; the UI sits apart from the visual: settings at the top, symptoms at the
   bottom, only "Start breathing" in the circle.

@@ -2,7 +2,7 @@ import os, random
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 random.seed(7)
 SRC=os.path.join(os.path.dirname(__file__),'../../Hollow Knight sprites 1.5.12459/Architecture & Environment/Area specfic architecture/Howling Cliffs/')
-OUT=os.path.join(os.path.dirname(__file__),'../public/bench/places/cliff/cliff-montage.png')
+OUT=os.path.join(os.path.dirname(__file__),'../public/v4/bench/places/cliff/cliff-montage.png')
 W,H=1600,1000; TOP=int(.5*H); EDGE=int(.56*W)
 def L(n):
     # keep only the main shape: other sprites' slivers on the cut-out's edges are not connected to it

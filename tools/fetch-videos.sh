@@ -1,13 +1,14 @@
 #!/bin/bash
-# Downloads each game refuge's looped excerpt into public/videos/<refuge id>.mp4 (720p H.264 + AAC,
+# Downloads each game refuge's looped excerpt into public/v1/videos/<refuge id>.mp4 (only v1 plays them) (720p H.264 + AAC,
 # audio brought to the same loudness, -23 LUFS, as the videos' own levels differ by more than 20 dB;
-# short audio fades at both ends so the loop doesn't click). The files stay local: public/videos/
+# short audio fades at both ends so the loop doesn't click). The files stay local: public/v1/videos/
 # is git-ignored, the videos belong to their authors. Needs yt-dlp and ffmpeg on the PATH.
 # Usage, from the project root: bash tools/fetch-videos.sh   (existing files are kept)
 # Keep the list in step with WORLDS in src/main.js: refuge id, YouTube id, excerpt start and end (s);
 # refuges without an end use the first 10 minutes of their excerpt.
 set -u
-OUT="public/videos"
+OUT="public/v1/videos"
+AUD="public/shared/audio" # the sound-only recordings
 DL="$(mktemp -d)"
 mkdir -p "$OUT"
 while read -r id yt from to; do
@@ -39,10 +40,11 @@ fw  du-C9cIhZcA 0 608
 sn  X-013Dz_JVM 0 600
 sk  MF-WuQBhLOc 2105 2370
 LIST
-# Sound only (the game page's parallax places): public/videos/<name>.m4a, the whole recording, at the
+# Sound only (the game page's parallax places): public/shared/audio/<name>.m4a, the whole recording, at the
 # Hot Spring video's loudness (-21 LUFS), same fades. City of Tears (Quirrel's bench) and the Howling Cliffs.
 while read -r id yt; do
-  if [ -s "$OUT/$id.m4a" ]; then
+  mkdir -p "$AUD"
+  if [ -s "$AUD/$id.m4a" ]; then
     echo "$id: already there"
     continue
   fi
@@ -54,8 +56,8 @@ while read -r id yt; do
   len=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src" | cut -d. -f1)
   ffmpeg -nostdin -loglevel error -y -i "$src" -vn -t "$len" -c:a aac -b:a 128k -ar 48000 \
     -af "loudnorm=I=-21:TP=-2:LRA=11,afade=t=in:d=0.5,afade=t=out:st=$((len - 1)):d=1" \
-    -movflags +faststart "$OUT/$id.m4a" &&
-    echo "$id: $(du -h "$OUT/$id.m4a" | cut -f1)" || echo "$id: encode failed"
+    -movflags +faststart "$AUD/$id.m4a" &&
+    echo "$id: $(du -h "$AUD/$id.m4a" | cut -f1)" || echo "$id: encode failed"
 done <<'LIST'
 hk-city   v_s-zg1gLLk
 hk-cliffs AmxcaboMzbU

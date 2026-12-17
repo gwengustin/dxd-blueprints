@@ -1,0 +1,738 @@
+/* Create your refuge (v2): its screens (src/v2/screens.html) */
+/* Circles: the refuge (big) and the moments (small), a thin white edge with a soft glow */
+.big-circle,
+.small-circle {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px rgba(255, 255, 255, 0.08);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.big-circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--g) * 230 / 300);
+  transform: translate(-50%, -50%);
+}
+/* "+": two thin glowing strokes, breathing very slowly */
+.plus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: none;
+  animation: glow 5s ease-in-out infinite;
+}
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.75px) 0;
+  background: #fff;
+  border-radius: 1px;
+  box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.7);
+}
+.plus::after {
+  transform: rotate(90deg);
+}
+/* moments: small circles hugging the big one along the arc under it (beside it in landscape);
+ * --slot (0 → 3, left → right) is set in main.js */
+#moments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --rot: 0deg; /* landscape: the arc turns to the right of the circle */
+}
+.small-circle {
+  --d: calc(var(--g) * 230 / 300 * 0.25); /* a quarter of the big circle */
+  --a: calc(128deg - var(--slot) * 25deg + var(--rot));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-width: 1px;
+  pointer-events: auto;
+  transform: rotate(var(--a))
+    translateX(calc(var(--g) * 115 / 300 + 10px + var(--d) / 2))
+    rotate(calc(-1 * var(--a)));
+}
+
+/* titles and questions: plain text, never framed */
+.question {
+  max-width: 240px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  color: #888;
+  font-size: 13px;
+}
+.field input {
+  background: #000;
+  color: #ddd;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+}
+#define-err {
+  color: #e9a23b;
+  min-height: 1.2em;
+}
+
+/* Create your refuge: excerpt and framing */
+/* the whole video shows through around the circle, dimmed: the ring draws the edge and the veil */
+#set-circle,
+#pic-circle {
+  overflow: visible;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+#set-controls,
+#pic-controls {
+  position: absolute;
+  left: calc(24px + var(--sal));
+  right: calc(24px + var(--sar));
+  top: calc(50% + var(--g) * 115 / 300 + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.set-row {
+  width: 100%;
+  max-width: 320px;
+}
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+.times span:nth-child(2) {
+  color: #555;
+}
+/* two handles on one line: start and end of the looped excerpt */
+.range2 {
+  position: relative;
+  height: 24px;
+}
+.range2::before,
+.range2 .sel {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: #444;
+}
+.range2 .sel {
+  background: #fff;
+}
+.range2 input {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  height: 24px;
+  margin: 0;
+}
+.range2 input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none; /* only the handles catch the finger */
+}
+.range2 input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.range2 input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+}
+.range2 input:disabled::-webkit-slider-thumb {
+  background: #444;
+}
+.range2 input:disabled::-moz-range-thumb {
+  background: #444;
+}
+#set-controls,
+#pic-controls {
+  cursor: default;
+}
+#set-hint,
+#pic-hint {
+  font-size: 12px;
+  color: #777;
+}
+#set-save {
+  margin-top: 10px;
+}
+
+/* Calibration: the refuge in full, a short text and a thin progress line at the bottom */
+#screen-calibrate {
+  padding: 0;
+  background: #000;
+}
+.cal-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #aaa;
+}
+#cal-guide {
+  position: absolute;
+  width: 88%;
+  max-width: 360px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.55); /* the breathing screen's starting size (WIN_MIN) */
+  overflow: visible;
+  z-index: 1;
+}
+#cal-ball {
+  fill: #fff;
+}
+/* tutorial: how it works (three short points) */
+#screen-explain {
+  gap: 22px;
+}
+#screen-explain h1 {
+  margin: 0;
+}
+.explain {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.explain li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 14px;
+  align-items: start;
+}
+.explain li::before {
+  content: counter(step);
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #555;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #ccc;
+}
+.explain b {
+  font-weight: 400;
+  font-size: 15px;
+}
+.explain span {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#cal-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(48px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 6px #000;
+}
+#cal-bar {
+  width: 40%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+#cal-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+#cal-black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+#home-refuge {
+  position: absolute;
+  top: calc(10px + var(--sat));
+  height: 32px;
+  box-sizing: border-box;
+  left: calc(12px + var(--sal));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #ccc;
+  font-size: 12px;
+  transition: opacity 0.6s ease;
+}
+#home-refuge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#home-face {
+  position: absolute;
+  left: 50%;
+  bottom: calc(40px + var(--sab));
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 10px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #eee;
+  font-size: 14px;
+  transition: opacity 0.6s ease;
+}
+#home-refuge[hidden],
+#home-face[hidden] {
+  display: none;
+}
+#face-change {
+  margin-top: 8px;
+}
+#change-refuge {
+  cursor: pointer;
+  outline: none;
+}
+#change-refuge .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 24;
+  pointer-events: stroke;
+}
+#change-refuge text {
+  pointer-events: auto;
+}
+#change-refuge:focus-visible text {
+  text-decoration: underline;
+}
+#moments {
+  z-index: 2;
+}
+
+/* filled moments: a small caption inside the circle */
+#moments .small-circle.filled {
+  overflow: visible;
+}
+/* the symptom's name curved along the inside of the edge, centred at 12 o'clock (viewBox 100: edge r 50,
+ * path r 35, the letters standing outward of it) */
+#moments .small-circle .caption {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); /* readable over the video */
+}
+#moments .small-circle .caption text {
+  fill: #ddd;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+/* no black background: the small circles are only their edge, over the video */
+#moments .small-circle {
+  background: transparent;
+}
+#set-circle .home-arcs,
+#pic-circle .home-arcs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+/* the picture's framing screen: the circle as on the video's one (no picture yet: an edge and a "+") */
+#pic-circle {
+  cursor: pointer;
+  outline: none;
+}
+#pic-save:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* a row: badge, name (+ small note), chevron */
+.row-btn {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.row-btn .chev {
+  color: #666;
+  font-size: 20px;
+  line-height: 1;
+}
+#pic-sound {
+  margin-top: 8px;
+}
+.badge {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #555;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #ddd;
+}
+/* lists (music sources, playlists): scroll if they don't fit */
+.list-screen {
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+.list-screen > :first-child {
+  margin-top: auto;
+}
+.list-screen > :last-child {
+  margin-bottom: auto;
+}
+.list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#connect-title {
+  text-align: center;
+}
+#connect-text {
+  max-width: 300px;
+}
+.badge svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* while searching, the list starts under the field instead of the screen being centred */
+#screen-connect.searching > :first-child {
+  margin-top: 0;
+}
+.row-btn .dur {
+  color: #777;
+  font-size: 13px;
+}
+
+/* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge),
+ * drifting over the page like fireflies (src/fireflies.js sets their translate): they come in slowly and
+ * their warm glow comes and goes, each at its own pace */
+#moments .small-circle.symptom {
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform: none;
+  will-change: transform;
+  cursor: pointer;
+  animation:
+    firefly-in 2.4s ease both,
+    firefly 6s ease-in-out var(--glow-delay, 0s) infinite;
+}
+/* the symptom list: tapped to choose, a soft glowing dot in the badge */
+#screen-symptoms .question {
+  max-width: 320px;
+  text-align: center;
+}
+#symptoms-hint,
+#symptoms-warning {
+  max-width: 320px;
+}
+#symptoms-warning {
+  font-size: 12px;
+  color: #666;
+}
+/* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
+   (at 6 o'clock, and between inhale and exhale: 144° on, clockwise), drawn by ::before so that the dot stays whole */
+.row-btn.symptom {
+  border: none;
+  padding: 8px 4px;
+}
+.row-btn.symptom .badge {
+  position: relative;
+  border: none;
+}
+.row-btn.symptom .badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #666;
+  border-radius: 50%;
+  -webkit-mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
+  mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
+}
+#exercise {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(56px + var(--sat)) calc(32px + var(--sar)) calc(32px + var(--sab)) calc(32px + var(--sal));
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+#exercise[hidden] {
+  display: none;
+}
+#exercise > p {
+  max-width: 340px;
+  margin: 0;
+}
+#ex-symptom {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #999;
+}
+#ex-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+#ex-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #eee;
+}
+#ex-after {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #bbb;
+}
+#ex-warning {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #777;
+}
+#ex-breathe {
+  margin-top: 10px;
+}
+/* The refuge choice: circles (a game's place, or your own), two per row, scrolling */
+#screen-source {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding-top: calc(64px + var(--sat));
+}
+#screen-source h1 {
+  margin: 0;
+}
+.refuge-pick {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+  padding: 8px 0 24px;
+}
+.rp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #bbb;
+  text-align: center;
+}
+.rp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+/* Create your refuge: preselected games (two columns of video frames) */
+.gamepick {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gp {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid #222;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: left;
+}
+.gp img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+}
+.gp::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+/* particle choice under the picture: a title and short chips that all fit (wrapped on two rows) */
+#pic-pick {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#pic-pick[hidden] {
+  display: none;
+}
+.pick-title {
+  font-size: 12px;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+/* their preview over the picture: the whole screen, above the circle's veil (as on the breathing screen),
+   under the controls */
+#pic-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* the refuge home's particles: around its circle, under its vignette */
+#home-fx {
+  z-index: 2; /* over the vignette: the particles show from the first moment, also during the opening check */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#home-face {
+  --line: rgba(255, 255, 255, 0.45);
+}
+#home-refuge {
+  --line: #444;
+}
+
+/* breathing sound choice (Create your own): as the particle choice, a speaker to stop / replay the preview */
+#pic-voice-pick {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#pic-voice-pick .pick-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#pic-voice-mute {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #bbb;
+  cursor: pointer;
+}
+#pic-voice-mute svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the particle choice above the circle (Gwen 17.12), the other settings under it */
+#screen-picture #pic-pick {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(50% + var(--g) * 115 / 300 + 24px);
+  width: calc(100% - 48px - var(--sal) - var(--sar));
+}

@@ -1,8 +1,8 @@
 """Splits the game's interaction prompt (Pointers/prompt_idle0000.png) into its three pieces, so that its arrow can
 move on its own (it bobs up and down under the label, as in the game):
-  public/bench/ui/prompt-top.png     the small fleur above the label
-  public/bench/ui/prompt-bottom.png  the scrolls under the label
-  public/bench/ui/prompt-arrow.png   the arrow, same size and place as prompt-bottom.png (laid over it)
+  public/v4/bench/ui/prompt-top.png     the small fleur above the label
+  public/v4/bench/ui/prompt-bottom.png  the scrolls under the label
+  public/v4/bench/ui/prompt-arrow.png   the arrow, same size and place as prompt-bottom.png (laid over it)
 Usage: python tools/make-prompt.py ["<Hollow Knight sprites folder>"]
 """
 import os, sys
@@ -13,7 +13,7 @@ from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPRITES = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "../../Hollow Knight sprites 1.5.12459")
 SRC = os.path.join(SPRITES, "Inventory & UI/Pointers/prompt_idle0000.png")
-OUT = os.path.join(HERE, "../public/bench/ui/")
+OUT = os.path.join(HERE, "../public/v4/bench/ui/")
 
 im = np.array(Image.open(SRC).convert("RGBA"))
 a = im[..., 3]

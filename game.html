@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
     <title>Virtual refuge – bench</title>
-    <link rel="stylesheet" href="./src/game.css" />
+    <link rel="stylesheet" href="./src/v4/game.css" />
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -47,14 +47,14 @@
 
     <!-- texts that fade in near a spot (fountain, bench, exit, symptoms) -->
     <div id="say">
-      <img class="fleur" src="bench/ui/fleur-top.png" alt="" />
+      <img class="fleur" src="v4/bench/ui/fleur-top.png" alt="" />
       <p id="say-text"></p>
-      <img class="fleur small" src="bench/ui/fleur-bottom.png" alt="" />
+      <img class="fleur small" src="v4/bench/ui/fleur-bottom.png" alt="" />
       <!-- parallax: under the main spot's text, the refuge can be changed standing too -->
       <div id="say-pick">
-        <button id="say-prev" class="menu-arrow" aria-label="Previous refuge"><img src="bench/ui/pointer.png" alt="" /></button>
+        <button id="say-prev" class="menu-arrow" aria-label="Previous refuge"><img src="v4/bench/ui/pointer.png" alt="" /></button>
         <span>Change refuge</span>
-        <button id="say-next" class="menu-arrow next" aria-label="Next refuge"><img src="bench/ui/pointer.png" alt="" /></button>
+        <button id="say-next" class="menu-arrow next" aria-label="Next refuge"><img src="v4/bench/ui/pointer.png" alt="" /></button>
       </div>
     </div>
 
@@ -67,7 +67,7 @@
     <!-- bench menu: which place of the game for which exercise -->
     <div id="menu" class="panel">
       <h2>Face it</h2>
-      <img class="fleur" src="bench/ui/fleur-line.png" alt="" />
+      <img class="fleur" src="v4/bench/ui/fleur-line.png" alt="" />
       <div id="menu-rows"></div>
       <p class="warning">
         These exercises deliberately bring on physical sensations. Do not do them without a doctor's advice
@@ -82,9 +82,9 @@
       <h2 id="zones-title"></h2>
       <div id="zones-img"></div>
       <div class="zones-nav">
-        <button id="zones-prev" class="menu-arrow" aria-label="Previous"><img src="bench/ui/pointer.png" alt="" /></button>
+        <button id="zones-prev" class="menu-arrow" aria-label="Previous"><img src="v4/bench/ui/pointer.png" alt="" /></button>
         <span id="zones-name"></span>
-        <button id="zones-next" class="menu-arrow next" aria-label="Next"><img src="bench/ui/pointer.png" alt="" /></button>
+        <button id="zones-next" class="menu-arrow next" aria-label="Next"><img src="v4/bench/ui/pointer.png" alt="" /></button>
       </div>
       <div id="zones-dots"></div>
       <button id="zones-choose" class="text-btn bottom">Choose</button>
@@ -92,7 +92,7 @@
 
     <!-- exposure room: rank the symptoms to train -->
     <div id="rank" class="panel">
-      <img class="fleur" src="bench/ui/fleur-top.png" alt="" />
+      <img class="fleur" src="v4/bench/ui/fleur-top.png" alt="" />
       <p class="lead">
         Which symptoms do you have during a panic attack? Rank them in the order you would like to train
         them (feel free to start with the one that scares you least).
@@ -111,7 +111,7 @@
     <!-- fall: the dizziness exercise -->
     <div id="fall-panel">
       <h3 id="fall-place"></h3>
-      <img class="fleur" src="bench/ui/fleur-line.png" alt="" />
+      <img class="fleur" src="v4/bench/ui/fleur-line.png" alt="" />
       <p class="lead">Spin on a chair</p>
       <p>
         Sit on a swivel chair and spin around for about a minute, until you feel dizzy. Stop, stay seated
@@ -126,21 +126,21 @@
 
     <div id="controls">
       <span id="lbl-right" class="pad-label">Settings</span>
-      <button id="left" class="pad" aria-label="Walk left"><img src="bench/ui/pointer.png" alt="" /></button>
+      <button id="left" class="pad" aria-label="Walk left"><img src="v4/bench/ui/pointer.png" alt="" /></button>
       <!-- the action, framed like the game's prompt: fleur, label, scrolls and an arrow that bobs up and down -->
       <button id="sit" class="action" hidden>
-        <img class="prompt-top" src="bench/ui/prompt-top.png" alt="" />
+        <img class="prompt-top" src="v4/bench/ui/prompt-top.png" alt="" />
         <span id="sit-text">Rest</span>
         <span class="prompt-bottom">
-          <img src="bench/ui/prompt-bottom.png" alt="" />
-          <img class="prompt-arrow" src="bench/ui/prompt-arrow.png" alt="" />
+          <img src="v4/bench/ui/prompt-bottom.png" alt="" />
+          <img class="prompt-arrow" src="v4/bench/ui/prompt-arrow.png" alt="" />
         </span>
       </button>
-      <button id="right" class="pad" aria-label="Walk right"><img src="bench/ui/pointer.png" alt="" /></button>
+      <button id="right" class="pad" aria-label="Walk right"><img src="v4/bench/ui/pointer.png" alt="" /></button>
     </div>
 
-    <a id="back" href="./index.html#game/hk">‹ Back</a>
-    <!-- the place (Hot Spring / Cave) is chosen on the game choice (index.html#game): ?place=… -->
+    <a id="back" href="./index.html#v4/hk">‹ Back</a>
+    <!-- the place (Hot Spring / Cave) is chosen on the game choice (index.html#v4): ?place=… -->
     <!-- settings (⚙ or the D key): the same panel as the refuges' screen (src/settings.js) -->
     <button id="gear" title="Settings (D key)" aria-label="Settings">⚙</button>
     <button id="reset-app" title="Reset the app (as on the first launch)">Reset</button>
@@ -171,6 +171,6 @@
       School project (ECAL), not for distribution.</small
     >
 
-    <script type="module" src="./src/game.js"></script>
+    <script type="module" src="./src/v4/game.js"></script>
   </body>
 </html>

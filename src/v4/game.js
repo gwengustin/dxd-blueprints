@@ -5,15 +5,15 @@
  *   src/biodata.js); this progress never goes back down (positive feedback only).
  * - Settings (⚙ or the D key): the same panel as the refuges' screen (src/settings.js).
  * - A place = parallax layers + music + where the bench and the ground are (PLACES below), chosen on the game
- *   choice (index.html#game) and passed as ?place=…
- * The images and the music are the person's local files in public/bench/ (git-ignored, see README).
+ *   choice (index.html#v4) and passed as ?place=…
+ * The images and the music are the person's local files in public/v4/bench/ (git-ignored, see README).
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
-import { BreathVoice } from "./ambience.js";
-import { SYMPTOMS } from "./symptoms.js";
-import { Bio, smooth } from "./biodata.js";
-import { Companion } from "./companion.js";
-import { Settings, mountSettings } from "./settings.js";
+import { BreathVoice } from "../shared/ambience.js";
+import { SYMPTOMS } from "../shared/symptoms.js";
+import { Bio, smooth } from "../shared/biodata.js";
+import { Companion } from "../shared/companion.js";
+import { Settings, mountSettings } from "../shared/settings.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 
 // parallax (game.html?parallax, the Parallax track of index.html): the places drawn in parallax (src/parallax.js) instead of the
@@ -23,7 +23,7 @@ import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 const PARALLAX = true; // the In game track (video places) was removed 17.12: only the parallax places remain
 const KEY = PARALLAX ? "bench-parallax." : "bench.";
 
-const HS = "bench/places/hot-spring/";
+const HS = "v4/bench/places/hot-spring/";
 // dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
 const STALACTITES = [
   "roof_FG_rock_07_0003_03", "roof_FG_rock_07_0004_02", "roof_FG_rock_07_0005_01",
@@ -61,7 +61,7 @@ const PLACES = [
     // surface: the water line drawn in the picture (a little under the ground), where the knight goes under;
     // depth: deep enough for its feet to reach the spring's bottom
     water: { from: 0.26, to: 0.71, depth: 0.049, surface: 0.877 },
-    music: "audio/hk-hs-bg.mp3", // the Hot Spring video's sound (tools/extract-audio.sh)
+    music: "shared/audio/hk-hs-bg.mp3", // the Hot Spring video's sound (tools/extract-audio.sh)
     sky: ["#0b0f22", "#262d52"],
   },
   {
@@ -77,7 +77,7 @@ const PLACES = [
     seat: 0.03,
     sitDir: 1,
     ownBench: true,
-    music: "audio/hk-city.mp3", // an ambience recording at Quirrel's bench (tools/fetch-videos.sh, extract-audio.sh)
+    music: "shared/audio/hk-city.mp3", // an ambience recording at Quirrel's bench (tools/fetch-videos.sh, extract-audio.sh)
     sky: ["#070a16", "#1b2442"],
   },
   {
@@ -91,16 +91,16 @@ const PLACES = [
     width: 2.2, // world width × screen height (how far you can walk)
     ground: 0.8, // ground line, share of the screen height
     benchX: 0.62, // bench position, share of the world width
-    music: "bench/home.mp3",
+    music: "v4/bench/home.mp3",
   },
 ];
 
 const SPRITES = {
-  idle: [1, 2, 3, 4, 5].map((i) => `bench/hero/idle_0${i}.png`),
-  walk: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `bench/hero/walk_0${i}.png`),
-  jump: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `bench/hero/jump_${String(i).padStart(2, "0")}.png`),
-  sit: ["bench/hero/sit.png"], // optional: drop a seated frame here; otherwise idle is used on the bench
-  bench: "bench/bench.png",
+  idle: [1, 2, 3, 4, 5].map((i) => `v4/bench/hero/idle_0${i}.png`),
+  walk: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `v4/bench/hero/walk_0${i}.png`),
+  jump: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `v4/bench/hero/jump_${String(i).padStart(2, "0")}.png`),
+  sit: ["v4/bench/hero/sit.png"], // optional: drop a seated frame here; otherwise idle is used on the bench
+  bench: "v4/bench/bench.png",
 };
 
 const IN_S = 4,
@@ -954,7 +954,7 @@ function drawVignette(cx, cy, strength, lungs) {
 /* ---------- bench menu (style of the game's options menu) ---------- */
 let menuOpen = false;
 const REFUGES = PLACES.map((p) => ({ id: p.id, name: p.name }));
-const Z = (id, name, img) => ({ id, name, img: img && "bench/zones/" + img + ".jpg" });
+const Z = (id, name, img) => ({ id, name, img: img && "v4/bench/zones/" + img + ".jpg" });
 const NONE = { id: "none", name: "None" };
 const DIZZY = [
   Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs"),
@@ -1061,9 +1061,9 @@ function renderMenu() {
   const arrows = (value, onStep) => {
     const wrap = document.createElement("span");
     wrap.className = "menu-pick";
-    wrap.innerHTML = `<button class="menu-arrow" aria-label="Previous"><img src="bench/ui/pointer.png" alt="" /></button>
+    wrap.innerHTML = `<button class="menu-arrow" aria-label="Previous"><img src="v4/bench/ui/pointer.png" alt="" /></button>
       <span class="menu-value">${value}</span>
-      <button class="menu-arrow next" aria-label="Next"><img src="bench/ui/pointer.png" alt="" /></button>`;
+      <button class="menu-arrow next" aria-label="Next"><img src="v4/bench/ui/pointer.png" alt="" /></button>`;
     const [prev, next] = wrap.querySelectorAll("button");
     prev.onclick = () => (onStep(-1), renderMenu());
     next.onclick = () => (onStep(1), renderMenu());
@@ -1354,7 +1354,7 @@ $("rank-reset").onclick = () => {
    walk on a few steps in the dark, the cliff appears (Gwen's picture, mirrored), the character
    walks off its edge and falls, then the picture freezes and the exercise is explained */
 const CLIFF = {
-  src: "bench/places/cliff/cliff-montage.png", // montage of Howling Cliffs pieces (tools/make-cliff.py)
+  src: "v4/bench/places/cliff/cliff-montage.png", // montage of Howling Cliffs pieces (tools/make-cliff.py)
   focusX: 0.62, // kept in view on a narrow screen (the edge and the character)
   ground: 0.495, // top of the cliff (share of the picture height)
   edge: 0.56, // its left edge (share of the picture width)
@@ -1383,7 +1383,7 @@ function cliffSound(dt) {
 }
 function enterFall(x) {
   mode = "fall";
-  if (!cliffSnd.src) cliffSnd.src = "audio/hk-cliffs.mp3"; // an ambience recording (tools/fetch-videos.sh, extract-audio.sh)
+  if (!cliffSnd.src) cliffSnd.src = "shared/audio/hk-cliffs.mp3"; // an ambience recording (tools/fetch-videos.sh, extract-audio.sh)
   fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
   document.body.classList.remove("expo", "air", "still");
   document.body.classList.add("fall");
@@ -1587,7 +1587,7 @@ function drawFallParallax(now, dt) {
 }
 
 (async () => {
-  if (PARALLAX) loadImg("bench/places/sign-post.png").then((im) => (img.sign = im));
+  if (PARALLAX) loadImg("v4/bench/places/sign-post.png").then((im) => (img.sign = im));
   if (PARALLAX) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
   [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),
@@ -1596,7 +1596,7 @@ function drawFallParallax(now, dt) {
     loadImg(SPRITES.bench),
     loadAll(SPRITES.jump),
   ]);
-  // the place chosen on the game choice (index.html#game), Hot Spring otherwise; parallax: its parallax Hot Spring
+  // the place chosen on the game choice (index.html#v4), Hot Spring otherwise; parallax: its parallax Hot Spring
   const wanted = PARALLAX
     ? localStorage.getItem(KEY + "refuge") || "hot-spring-parallax"
     : new URLSearchParams(location.search).get("place");
@@ -1612,7 +1612,7 @@ function drawFallParallax(now, dt) {
     Bio.start(detecting, true); // launch check
   } else if (tutorialStep() === "calibrate") document.body.classList.add("calibrate"); // no interface yet
   else greeted = performance.now();
-  $("back").href = "./index.html#" + (PARALLAX ? "parallax/" : "game/") + place.game;
+  $("back").href = "./index.html#v4/" + place.game;
   requestAnimationFrame(frame);
   // lift the black once the picture is there (or after 2.5 s anyway)
   const lift = () => {

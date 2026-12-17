@@ -13,10 +13,10 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
   inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
   - "+" → **Choose your refuge**: one screen of circles, two per row. The existing refuges are the prefilled
-    games' places (City of Tears with Quirrel in place of the Hollow Knight cave), photo `public/games/<id>.jpg`
+    games' places (City of Tears with Quirrel in place of the Hollow Knight cave), photo `public/shared/games/<id>.jpg`
     (in the repo: Gwen's screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a
     file to change it). A tap saves it at once, with no settings: the game's own music (the sound of its local
-    recording `public/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
+    recording `public/v1/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
     The first circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
   - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (one instruction,
@@ -32,13 +32,13 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
     Apple Music, YouTube Music, Tidal, Deezer (a "Connect your … account" step, then a search field:
     **mock-ups**, nothing is connected; a double tap on the field searches "hollow knight" and lists the
-    soundtrack; only City of Tears plays, from the local `public/videos/hk-city.m4a`), a file on this phone (plays for real,
+    soundtrack; only City of Tears plays, from the local `public/v1/videos/hk-city.m4a`), a file on this phone (plays for real,
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
     Layout (Gwen 17.12): **Particles** above the circle (shown and changeable from the start, even before a
     picture), then under it the hint, Music, **Breathing sound** and Save. Breathing sound = the guide's sound for this refuge, one chip per
-    sound of `src/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
+    sound of `src/shared/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
     aurora); a tap picks it and plays it over a slow breath (4 s in / 6 s out); the speaker next to the title
     stops or replays it; leaving the screen stops it. Saved as `voice` in `breather.pic.mine` and used by the
     session (a game refuge keeps its game's sound).
@@ -72,11 +72,11 @@ The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create
     Holding it changes the video. **I feel good** comes back here.
   - A small circle under the big one, "My symptoms" (its caption at the bottom, drifting a little around its
     place), chooses the symptoms to work on (_Which
-    symptoms do you want to work on?_): the same list as the game page (`src/symptoms.js`), as many as wanted
+    symptoms do you want to work on?_): the same list as the game page (`src/shared/symptoms.js`), as many as wanted
     (a tap chooses one, a soft glowing dot shows it, a second tap takes it out), with the doctor's warning.
     Each one becomes a small circle, its short name curved along the inside of its edge (at the top or at the
     bottom, in turn), with no black background (only its edge over the video), that drifts slowly over the page
-    like a firefly (`src/fireflies.js`): half of them above the big circle, half under it, each staying in its
+    like a firefly (`src/v2/fireflies.js`): half of them above the big circle, half under it, each staying in its
     half; around the big circle and its labels, never over them, the top buttons or each other (measured on
     every frame, as the big circle's size follows the biodata: one it grows into is kept outside and bounces
     off slowly), its warm glow coming and going; it stops under the pointer so that it can be tapped (and only
@@ -109,8 +109,8 @@ on the left and the YouTube link on the right of the refuge choice.
 
 ## Rules (data in → feedback out)
 
-The same everywhere (breathing screen and game page): all values are constants in `src/biodata.js`, except
-the feedback levels (`src/main.js`, same rules in `src/game.js`).
+The same everywhere (breathing screen and game page): all values are constants in `src/shared/biodata.js`, except
+the feedback levels (`src/shared/app.js`, same rules in `src/v4/game.js`).
 
 ### Input data (SimData WebSocket, watch only)
 
@@ -194,7 +194,7 @@ the same rules as SimData:
 
 ### Breathing window (Create your refuge)
 
-Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`), from the 4th breath on:
+Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodata.js`), from the 4th breath on:
 - Circle size ← breathing rate: 20 /min → 55 % of its size (`WIN_MIN`), 6 /min → full size
 - Colour (saturation of the refuge) ← 10 s mean HRV coherence 0.3 → 0.7 (60 %) + RMSSD 15 → 55 ms (40 %)
 - Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
@@ -234,16 +234,16 @@ of the cue in the middle; the one not under way is at 30 % opacity. They keep th
 Create your refuge (Gwen 17.12, to link them with the system): the particles come **out of the circle's line**
 (the breathing guide's, or the home's arcs): born on its edge, moving outwards (rain falls from there) and fading
 as they get far, then born again on the edge (`createParticles().start(canvas, style, origin)`, `circleOrigin` in
-main.js). Leaving by a side of the screen, they are born again on the circle (they never come in from the
+src/v2/create.js). Leaving by a side of the screen, they are born again on the circle (they never come in from the
 edges). Elsewhere they still fill the whole screen.
 Exception: **rain and snow** (`flow`) still come from the top of the screen; the circle is a wall for them: they
 slide just outside its line (a small sideways push as they leave it), never cross it, except through the gaps between
 the arcs (6 o'clock, and between inhale and exhale), then they stay inside until they leave by a gap. Rain streaks
 are drawn behind the drop, so they never reach into the circle.
 
-- A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
+- A light layer over the refuge (`src/shared/particles.js`), on by default; settings → **Particles**: on / off and the style.
 - Also on the refuge home (Create your refuge, under its vignette) and over the picture being chosen, following
-  the homes' slow breath (4 s in / 6 s out) as at the start of a session (`fxPreview` in `src/main.js`). The picture
+  the homes' slow breath (4 s in / 6 s out) as at the start of a session (`fxPreview` in `src/v2/create.js`). The picture
   screen's preview is the same animation as the home (out of its circle, rain and snow sliding around it, the
   home's calm state), only more intense so that it shows clearly: 3 × as many, a little brighter (`boost`).
 - Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange leaves, Firewatch fireflies, Minecraft
@@ -272,7 +272,7 @@ are drawn behind the drop, so they never reach into the circle.
 
 ### Settings panel
 
-⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
+⚙ or the `D` key, the same panel on every page (`src/shared/settings.js`: on the breathing screen, during the
 calibration and on the game page). In Create your refuge on a computer (mouse, not touch), it
 opens on the right of the screen and pushes the phone frame to the left, so they never overlap. Choices saved:
 
@@ -291,7 +291,7 @@ and gain, validation (movement, 10 s, first 3 breaths), refuge, music and guide 
 
 ## Local videos
 
-The game refuges play `public/videos/<refuge id>.mp4` when it exists, YouTube otherwise. These copies
+The game refuges play `public/v1/videos/<refuge id>.mp4` when it exists, YouTube otherwise. These copies
 are git-ignored (the videos belong to their authors): fetch them once with `bash tools/fetch-videos.sh`
 (needs `yt-dlp` and `ffmpeg`, e.g. `winget install yt-dlp.yt-dlp Gyan.FFmpeg`).
 Their sound is brought to the same loudness (-23 LUFS): the original videos differ by more than 20 dB.
@@ -300,10 +300,10 @@ The same script fetches two ambience recordings, sound only, for the game page's
 loudness (-21 LUFS).
 
 Only v1 plays the videos. The other tracks only need their sound: `sh tools/extract-audio.sh` (ffmpeg) writes
-`public/audio/<id>.mp3` from every file in `public/videos` (first 20 minutes, they loop; ~115 MB instead of
+`public/shared/audio/<id>.mp3` from every file in `public/v1/videos` (first 20 minutes, they loop; ~115 MB instead of
 ~850 MB, much lighter on a phone), also git-ignored. Create your refuge (v2) plays the games' music from there,
 In game parallax (v4) its places' sounds and its game choice's music (each game shows its photo,
-`public/games/<id>.jpg`). Picture refuges saved before 17.12 still point at `videos/…`: they are read from `audio/`.
+`public/shared/games/<id>.jpg`). Picture refuges saved before 17.12 still point at `videos/…`: they are read from `audio/`.
 
 ## Game page (prototype, `game.html`)
 
@@ -321,7 +321,7 @@ from silence. A calm enough state (neutral) is not darkened: the place stays as 
 light breathing on its own) and lights up with progress.
 The "Breathe in / out" text leaves for good with progress (0.5 → 0.9, as there) or after 30 → 45 s of breathing
 out of the crisis state (`CUE_CALM_S`): with an average coherence (neutral), progress never gets that high.
-A place (`PLACES` in `src/game.js`) = parallax layers (far → near,
+A place (`PLACES` in `src/v4/game.js`) = parallax layers (far → near,
 each with a depth), music, ground line and bench position; with no layers, a generated cave is drawn.
 
 - The place (Hot Spring or Cave) comes from its tile on the game choice (`#game`), as `game.html?place=…`.
@@ -336,13 +336,13 @@ each with a depth), music, ground line and bench position; with no layers, a gen
 The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
 sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them
 once with `bash tools/copy-bench-assets.sh`. Without them the page still runs with a plain placeholder figure.
-An optional seated frame can be added as `public/bench/hero/sit.png` (the game has no sitting animation).
+An optional seated frame can be added as `public/v4/bench/hero/sit.png` (the game has no sitting animation).
 
 ### Parallax: the places drawn in layers (`game.html?parallax`)
 
 The same game page with no video picture: its places are flat pictures in layers that scroll at their own depth,
 with glowing sparks drifting up slowly between them (not in City of Tears: the rain there) (`SCENES` in
-`src/parallax.js`); the world stops at its edges.
+`src/v4/parallax.js`); the world stops at its edges.
 Its places:
 - Refuges: **Hot Spring** (the skulls far behind with their four waterfalls animated with the game's 8 waterfall
   frames, a 1 s loop blended from frame to frame, kept behind the rocks in front of them; the spring and its bench as the
@@ -352,9 +352,9 @@ Its places:
   frames, 10 frames/s, only on the panes, and on the painted glass column at the right end through its mask, not on
   its bars); the knight sits on his left, turned towards
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
-  rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/videos/hk-city.m4a`).
+  rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/v1/videos/hk-city.m4a`).
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp; its sound is an ambience recording,
-  `public/videos/hk-cliffs.m4a`: it fades in and out with the cliff's picture, while the refuge's sound fades out
+  `public/v1/videos/hk-cliffs.m4a`: it fades in and out with the cliff's picture, while the refuge's sound fades out
   with the black and comes back with the refuge).
 
 How it is used:
@@ -398,10 +398,10 @@ How it is used:
 - It keeps its own saved state (`bench-parallax.*` keys), apart from In game.
 
 Build the layers once from the Parallax folder: `python tools/make-parallax.py "<Parallax folder>"`
-(into `public/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
+(into `public/v4/bench/places/hot-spring-parallax/`, `city-parallax/` and `cliffs-parallax/`, git-ignored).
 The waterfall frames go in its `waterfalls/` subfolder (`waterfall_spa0000…0007.png`), the rain frames in its
 `rain/` subfolder (`ruin_glow_rain0000…0005.png`, `window_rain0000…0008.png`).
-It needs Pillow and NumPy; the waterfalls' boxes are `FALLS` in the tool and `falls.boxes` in `src/parallax.js`.
+It needs Pillow and NumPy; the waterfalls' boxes are `FALLS` in the tool and `falls.boxes` in `src/v4/parallax.js`.
 
 ## Running
 
@@ -459,24 +459,43 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 
 ## Files
 
-- `src/particles.js`: particles over the refuge (presets per game, fireflies by default)
-- `index.html`: the screens (three tracks, refuge choice, Create your refuge, game choice, breathing)
-- `src/main.js`: refuges, the three tracks, breathing guide, framing
-- `src/biodata.js`: SimData, simulation and calm score, shared with the game page
-- `src/settings.js`, `src/settings.css`: the settings panel, shared with the game page
-- `src/store.js`: saved settings (localStorage)
-- `src/ambience.js`: generated guide sounds, one preset per refuge
-- `src/sounds/*.scene.json`: guide sounds made with [blueprint-sound](https://www.npmjs.com/package/blueprint-sound)
-  (Layers Scenes from its player). Hollow Knight Hot Spring uses one: its `"from": "breath"` mappings follow the guide
-  (0 = empty lungs, 1 = full), not SimData's breath. To change it, open the file in the blueprint-sound player,
-  edit, **Save Scene**, and replace the file; keep its loudness close to the other presets (`level` in `PRESETS`).
-- `src/companion.js`: brightness, vibration and Glyph lights that accompany the guide
+Each prototype has its own folder for its code and its assets; what they share is outside them
+(refactor of 17.12, Gwen):
+
+- `index.html`: the page shell: landing (the three tracks), back arrow, Reset, the shared breathing screen,
+  settings and quick controls. Each prototype puts its own screens in it (its `screens.html`, before the
+  breathing screen).
+- `src/main.js`: the landing, the router (`#v1`, `#v2`, `#v4`, `#v4/<game>`; older `#create`, `#parallax`,
+  `#game` links still work), Reset and the quick controls.
+- `src/shared/`: what the prototypes share
+  - `app.js`: the app shell (screens, back arrow, address) and the breathing screen (YouTube / picture layer,
+    vignette, breathing guide, session loop, end of a session, settings panel mounting). It never imports a
+    prototype: the functions of v1 / v2 it calls are in the registry `tracks.js` (`T`), filled by each one.
+  - `worlds.js`: the game refuges (`WORLDS`, `MINE`, `gamePhoto`); `dom.js`: `$`
+  - `biodata.js`: SimData, simulation and calm score (also the game page)
+  - `settings.js`, `settings.css`: the settings panel (also the game page); `store.js`: saved settings (localStorage)
+  - `ambience.js`: generated guide sounds, one preset per refuge; `sounds/*.scene.json`: guide sounds made with
+    [blueprint-sound](https://www.npmjs.com/package/blueprint-sound) (Layers Scenes from its player). Hollow Knight
+    Hot Spring uses one: its `"from": "breath"` mappings follow the guide (0 = empty lungs, 1 = full), not SimData's
+    breath. To change it, open the file in the blueprint-sound player, edit, **Save Scene**, and replace the file;
+    keep its loudness close to the other presets (`level` in `PRESETS`).
+  - `companion.js`: brightness, vibration and Glyph lights that accompany the guide
+  - `particles.js`: particles over the refuge (presets per game, fireflies by default)
+  - `symptoms.js`: the symptoms and their exercises (v2 and the game page)
+  - `style.css`: the shared styles (imported first; each prototype's own styles come after them)
+- `src/v1/` YouTube video: `v1.js` (refuge choice on tiles, own YouTube link), `screens.html`, `v1.css`
+- `src/v2/` Create your refuge: `create.js` (refuge home, refuge choice, picture + music, symptoms, exercises,
+  calibration), `screens.html`, `create.css`, `fireflies.js` (the symptoms' drifting circles)
+- `src/v4/` In game parallax: `choice.js` (game choice), `screens.html`, `choice.css`, and the game page
+  (`game.html` at the root, `game.js`, `game.css`, `parallax.js`)
+- `public/shared/games/<id>.jpg`: each game's photo (v2 refuges, v4 game choice), in the repo
+- `public/shared/audio/<id>.mp3`: the games' music and ambiences (v2, v4), made by `tools/extract-audio.sh`,
+  git-ignored
+- `public/v1/videos/<id>.mp4`: the local game videos, only for v1 (`tools/fetch-videos.sh`), git-ignored
+- `public/v4/bench/`: the game page's sprites, places and UI (`tools/copy-bench-assets.sh`, `tools/make-*.py`),
+  git-ignored
 - `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `TorchPlugin`, `SmoothLight`)
-- `tools/fetch-videos.sh`: downloads the local video copies
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
-- `src/style.css`: styles
-- `game.html`, `src/game.js`, `src/game.css`: the game page prototype
-- `tools/copy-bench-assets.sh`: copies its sprites and music from `../hollow-knight-js`
 
 ## Production build
 

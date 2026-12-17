@@ -1,11 +1,16 @@
 node_modules
 dist
 
-# refuge videos downloaded locally (not redistributed): see README
+# v1: refuge videos downloaded locally (not redistributed): see README
+public/v1/videos/
+
+# v4: bench refuge sprites and music, copied from the local hollow-knight-js folder (not redistributed)
+public/v4/bench/
+
+# refuge music extracted from the videos (tools/extract-audio.sh) and sound-only recordings
+public/shared/audio/
+
+# before the 17.12 refactor (can be deleted)
 public/videos/
-
-# bench refuge sprites and music, copied from the local hollow-knight-js folder (not redistributed)
 public/bench/
-
-# refuge music extracted from the videos (tools/extract-audio.sh)
 public/audio/
