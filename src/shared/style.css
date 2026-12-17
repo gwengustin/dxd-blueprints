@@ -81,10 +81,12 @@ body {
   visibility: hidden;
   z-index: -1;
 }
-/* no lone word on the last line, in the whole app (Gwen 17.12) */
+/* titles and texts: lines of even length; the rest: no lone word on the last line (Gwen 17.12) */
 h1,
 h2,
-p,
+p {
+  text-wrap: balance;
+}
 li,
 label,
 small,
