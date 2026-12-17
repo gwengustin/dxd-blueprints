@@ -541,8 +541,7 @@ function openExercise(id) {
   const sy = SYMPTOMS.find((s) => s.id === id);
   $("ex-symptom").textContent = sy.name;
   $("ex-title").textContent = sy.exercise.title;
-  $("ex-text").textContent = sy.exercise.text;
-  $("ex-after").textContent = EXERCISE_AFTER;
+  $("ex-text").textContent = `${sy.exercise.text} ${EXERCISE_AFTER}`;
   $("ex-warning").textContent = EXERCISE_WARNING;
   $("exercise").hidden = false;
   void $("exercise").offsetWidth; // fades in

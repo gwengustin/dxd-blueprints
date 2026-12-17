@@ -579,6 +579,11 @@
   max-width: 340px;
   margin: 0;
 }
+/* the exercise centred in the space above the warning, the warning at the bottom of the page */
+#exercise > #ex-symptom,
+#exercise > #ex-warning {
+  margin-top: auto;
+}
 #ex-symptom {
   font-size: var(--fs-xs);
   letter-spacing: 0.08em;
@@ -594,11 +599,6 @@
   font-size: var(--fs-m);
   line-height: 1.5;
   color: #eee;
-}
-#ex-after {
-  font-size: var(--fs-s);
-  line-height: 1.5;
-  color: #bbb;
 }
 #ex-warning {
   font-size: var(--fs-xs);

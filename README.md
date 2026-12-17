@@ -98,8 +98,9 @@ address bar.
     every frame, as the big circle's size follows the biodata: one it grows into is kept outside and bounces
     off slowly), its warm glow coming and going; it stops under the pointer so that it can be tapped (and only
     moves aside, without wandering, with reduced motion). Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
-    on a chair, breathe through a straw…): the rest of the home fades out and the refuge shows in full, dimmed
-    under the text. **Breathe** then starts the
+    on a chair, breathe through a straw…): the rest of the home fades out, the breathing circle too, and the
+    refuge shows in full, dimmed under the text (the exercise and what to do after it in one paragraph, the
+    doctor's warning at the bottom of the page). **Breathe** then starts the
     breathing session in the refuge, Back returns to the home.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).

@@ -1475,6 +1475,14 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #screen-refuge.exercise #exercise {
   opacity: 1;
 }
+/* a picture refuge (the breathing screen as the home's stage): its circle goes too, under the exercise's text,
+   and comes back on "Breathe" */
+#screen-breathe.stage:not(.active) #guide {
+  transition: opacity 0.8s ease;
+}
+body:has(#screen-refuge.exercise:not(.entering)) #screen-breathe.stage:not(.active) #guide {
+  opacity: 0 !important; /* over the inline opacity set by setStage */
+}
 #screen-refuge.entering #exercise {
   opacity: 0;
   transition-duration: 0.6s;
