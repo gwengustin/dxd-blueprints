@@ -866,8 +866,7 @@
   border-radius: 50%;
 }
 /* the picture and the particles melt into the black at the box's edge */
-#explain-demo .pv,
-#explain-fx {
+#explain-demo .pv {
   position: absolute;
   inset: 0;
   -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
@@ -903,10 +902,15 @@
     #050505 100% /* the phone's background (style.css #phone) */
   );
 }
+/* the particles: beyond the demo's box, unmasked, so that they show around the circle (Gwen 17.12) */
 #explain-fx {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  left: -30%;
+  top: -30%;
+  width: 160%;
+  height: 160%;
   pointer-events: none;
+  z-index: 1;
 }
 #explain-demo .home-arcs {
   position: absolute;

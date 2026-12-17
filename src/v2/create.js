@@ -647,6 +647,7 @@ function explainPicture() {
 const exFx = fxPreview("explain-fx", {
   origin: (cv) => circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
   state: () => exLook.part,
+  boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
 });
 let exLook = { size: 0.55, color: 0, sharp: 0, part: 0, open: 0 };
 // the demo's look: circle scale, saturation, blur, the dark around the circle opening up (open 0 → 1)
