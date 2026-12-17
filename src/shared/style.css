@@ -915,7 +915,7 @@ button:focus:not(:focus-visible) {
 }
 #screen-refuge.entering #refuge-circle .start-text,
 #screen-refuge.returning #refuge-circle .start-text,
-#screen-refuge.exercise #refuge-circle .start-text {
+#screen-refuge.veiled #refuge-circle .start-text {
   opacity: 0;
 }
 /* the refuge is changed from the top (#home-refuge), not on the circle */
@@ -933,8 +933,8 @@ button:focus:not(:focus-visible) {
 #screen-refuge.entering #home-face,
 #screen-refuge.returning #home-refuge,
 #screen-refuge.returning #home-face,
-#screen-refuge.exercise #home-refuge,
-#screen-refuge.exercise #home-face {
+#screen-refuge.veiled #home-refuge,
+#screen-refuge.veiled #home-face {
   opacity: 0;
   pointer-events: none;
 }
@@ -1453,34 +1453,64 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   box-shadow: 0 0 8px 2px rgba(255, 232, 160, 0.55);
 }
 
-/* a symptom's exercise over the refuge: the rest of the home fades out, the refuge shows in full, dimmed */
-#screen-refuge.exercise:not(.entering) #refuge-circle::after {
-  --dim: 0.72;
-  --hole: 0;
-}
-#screen-refuge.exercise #moments,
-#screen-refuge.exercise #refuge-circle .circle-label,
-#screen-refuge.exercise #refuge-circle .home-arcs {
+/* the symptoms and their exercises over the refuge (create.js veilHome): the rest of the home fades out and the
+   vignette closes in around the circle into a dark background, the same under both; it opens again on Back, and
+   into the session's start on "Breathe" (.entering) */
+#screen-refuge.veiled #moments,
+#screen-refuge.veiled #refuge-circle .circle-label,
+#screen-refuge.veiled #refuge-circle .home-arcs {
   opacity: 0;
   pointer-events: none;
 }
-#screen-refuge.exercise #refuge-circle {
+#screen-refuge.veiled #refuge-circle {
   pointer-events: none;
+}
+body.home-veiled #reset-proto,
+body.home-veiled #gear,
+body.home-veiled #quick {
+  opacity: 0;
+  pointer-events: none;
+}
+/* --shut: 0 = the home (no veil), 1 = closed (the dark background); --r: the home's clear radius, --cx / --cy:
+   the circle's centre (create.js veilGeometry) */
+@property --shut {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+#face-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(0, 0, 0, 0) calc(var(--r, 0px) * (1 - var(--shut))),
+    rgba(0, 0, 0, calc(0.75 * var(--shut))) calc(var(--r, 0px) * (1 - var(--shut)) * 2.5 + 1px)
+  );
+  transition: --shut 1.2s ease-in-out;
+}
+#screen-refuge.veiled:not(.entering) #face-veil {
+  --shut: 1;
+}
+#screen-refuge.entering #face-veil {
+  transition-duration: var(--enter, 1.6s);
 }
 #screen-refuge #refuge-circle .home-arcs {
   transition:
     opacity 1.2s ease,
     width var(--enter, 1.6s) ease-in-out;
 }
-#screen-refuge.exercise #exercise {
+#screen-refuge.exercise #exercise,
+#screen-refuge.face #face {
   opacity: 1;
 }
-/* a picture refuge (the breathing screen as the home's stage): its circle goes too, under the exercise's text,
-   and comes back on "Breathe" */
+/* a picture refuge (the breathing screen as the home's stage): its circle goes too, under the symptoms and their
+   exercises, and comes back on "Breathe" */
 #screen-breathe.stage:not(.active) #guide {
   transition: opacity 0.8s ease;
 }
-body:has(#screen-refuge.exercise:not(.entering)) #screen-breathe.stage:not(.active) #guide {
+body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active) #guide {
   opacity: 0 !important; /* over the inline opacity set by setStage */
 }
 #screen-refuge.entering #exercise {

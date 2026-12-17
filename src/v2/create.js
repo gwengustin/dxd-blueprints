@@ -227,12 +227,14 @@ const HOME_TENSE = 0.3,
 /* The home's vignette = the breathing screen's first one (circleVignette at edges 0, around the circle at its
  * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
-  const L = homeLook(),
-    arcs = circle.querySelector(".home-arcs").getBoundingClientRect(); // viewBox 300, as the guide
-  // the clear area as the session's circle at the size read on the home
-  const r = (arcs.width / 300) * ARC.r * ((WIN_MIN + (1 - WIN_MIN) * L.size) / WIN_MIN);
-  circle.style.setProperty("--vig", circleVignette(r, lookEdges(L.size)));
+  const L = homeLook();
+  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), lookEdges(L.size)));
 }
+// the home's clear area: the session's circle at the size read on the home (its arcs: viewBox 300, as the guide)
+const homeClearR = (circle) =>
+  (circle.querySelector(".home-arcs").getBoundingClientRect().width / 300) *
+  ARC.r *
+  ((WIN_MIN + (1 - WIN_MIN) * homeLook().size) / WIN_MIN);
 function applyHomeState(st) {
   const circle = $("refuge-circle"),
     pv = circle.querySelector(".pv");
@@ -379,7 +381,7 @@ onLeave["screen-refuge"] = () => {
   entering = null;
   $("screen-refuge").classList.remove("entering");
   document.body.classList.remove("home-entering");
-  closeExercise();
+  unveilHome(true);
 };
 /* From the refuge home to the exercise, without a cut: the dimming around the circle darkens to black and its
  * clear centre closes, the rest of the interface fades out, only the arcs stay (they become the guide), then
@@ -402,7 +404,8 @@ function enterSession(crisis = false) {
     if (current === "screen-refuge") startSession("create", crisis);
   }, (startLook() ? ENTER_LOOK_S : ENTER_S) * 1000);
 }
-backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : openLanding());
+// (no back arrow on the home itself: veilHome shows it over the symptoms and their exercises)
+backTo["screen-refuge"] = () => (inExercise() ? openFace() : inFace() ? unveilHome() : openLanding());
 
 // a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock, or at
 // 6 o'clock (low), still upright (the letters then stand inward of the path, so it runs closer to the edge)
@@ -506,9 +509,16 @@ $("symptoms-save").addEventListener("click", () => {
   if (symptomsTutorial) afterSymptoms();
   else openFace(); // changed from the symptoms' section: back there
 });
-/* The symptoms' section: the chosen symptoms, each opening its exercise over the refuge, and their change */
+/* The symptoms' section, over the refuge home (Gwen 17.12): the chosen symptoms, each opening its exercise, and
+ * their change. Opening it, the vignette closes in around the circle into a dark background (veilHome), the same
+ * under the list and the exercises; Back opens it again. */
 function openFace() {
-  show("screen-face");
+  const from = current;
+  if (from !== "screen-refuge") openRefugeHome("create");
+  renderFace();
+  showOverHome("face", from !== "screen-refuge");
+}
+function renderFace() {
   const list = $("face-list"),
     ids = chosenSymptoms();
   list.innerHTML = ids.length ? "" : '<p class="sub">No symptoms chosen yet.</p>';
@@ -517,14 +527,10 @@ function openFace() {
       b = document.createElement("button");
     b.className = "row-btn";
     b.innerHTML = `<span class="k">${sy.name}</span><span class="v">${sy.exercise.title}</span><span class="chev">›</span>`;
-    b.addEventListener("click", () => {
-      openRefugeHome("create");
-      openExercise(id);
-    });
+    b.addEventListener("click", () => openExercise(id));
     list.appendChild(b);
   }
 }
-backTo["screen-face"] = () => openRefugeHome("create");
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
@@ -535,23 +541,77 @@ function afterSymptoms() {
 backTo["screen-explain"] = () => openSymptoms(true);
 $("explain-next").addEventListener("click", () => openCalibration());
 
-/* A symptom's exercise, read over the refuge: the rest of the home fades out and the refuge shows in full,
- * softly dimmed under the text; "Breathe" then starts the guided breathing in that refuge */
+/* A symptom's exercise, read over the refuge on the symptoms' dark background; "Breathe" then starts the guided
+ * breathing in that refuge (the vignette opening again into the session's start), Back returns to the symptoms */
 function openExercise(id) {
   const sy = SYMPTOMS.find((s) => s.id === id);
   $("ex-symptom").textContent = sy.name;
   $("ex-title").textContent = sy.exercise.title;
   $("ex-text").textContent = `${sy.exercise.text} ${EXERCISE_AFTER}`;
   $("ex-warning").textContent = EXERCISE_WARNING;
-  $("exercise").hidden = false;
-  void $("exercise").offsetWidth; // fades in
-  $("screen-refuge").classList.add("exercise");
+  showOverHome("exercise");
 }
-function closeExercise() {
-  $("screen-refuge").classList.remove("exercise");
-  $("exercise").hidden = true;
+const inExercise = () => $("screen-refuge").classList.contains("exercise"),
+  inFace = () => $("screen-refuge").classList.contains("face");
+// "face" (the symptoms) or "exercise" over the veiled home; atOnce: already veiled (coming from another screen)
+function showOverHome(which, atOnce = false) {
+  const scr = $("screen-refuge"),
+    other = which === "face" ? "exercise" : "face";
+  scr.classList.remove(other);
+  $(other).hidden = true;
+  $(which).hidden = false;
+  $(which).scrollTop = 0;
+  void $(which).offsetWidth; // fades in
+  scr.classList.add(which);
+  veilHome(atOnce);
 }
-const inExercise = () => $("screen-refuge").classList.contains("exercise");
+/* The dark background of the symptoms and their exercises: the home's vignette closing in around the circle
+ * (#face-veil, style.css), over the refuge (its video, or the breathing screen as a picture refuge's stage) */
+function veilGeometry() {
+  const scr = $("screen-refuge"),
+    circle = $("refuge-circle"),
+    staged = circle.classList.contains("staged"),
+    b = (staged ? $("guide") : circle.querySelector(".home-arcs")).getBoundingClientRect(),
+    s = scr.getBoundingClientRect(),
+    v = $("face-veil").style;
+  v.setProperty("--cx", (b.left + b.width / 2 - s.left).toFixed(1) + "px");
+  v.setProperty("--cy", (b.top + b.height / 2 - s.top).toFixed(1) + "px");
+  v.setProperty("--r", (staged ? guideR() : homeClearR(circle)).toFixed(1) + "px");
+}
+function veilHome(atOnce = false) {
+  const scr = $("screen-refuge"),
+    veil = $("face-veil");
+  if (!scr.classList.contains("veiled")) veilGeometry();
+  if (atOnce) veil.style.transition = "none";
+  scr.classList.add("veiled");
+  document.body.classList.add("home-veiled");
+  $("back-btn").hidden = false;
+  if (atOnce) {
+    void veil.offsetWidth;
+    veil.style.transition = "";
+  }
+}
+// back to the home: the vignette opens again (at once when the home is left)
+function unveilHome(atOnce = false) {
+  const scr = $("screen-refuge"),
+    veil = $("face-veil");
+  if (!scr.classList.contains("veiled")) return;
+  if (!atOnce) veilGeometry();
+  if (atOnce) veil.style.transition = "none";
+  scr.classList.remove("veiled", "face", "exercise");
+  document.body.classList.remove("home-veiled");
+  // the texts fade out with the vignette opening (at once when the home is left)
+  const hide = () => {
+    if (!scr.classList.contains("veiled")) $("face").hidden = $("exercise").hidden = true;
+  };
+  if (atOnce) hide();
+  else setTimeout(hide, 1200);
+  if (current === "screen-refuge") $("back-btn").hidden = true;
+  if (atOnce) {
+    void veil.offsetWidth;
+    veil.style.transition = "";
+  }
+}
 $("ex-breathe").addEventListener("click", () => enterSession());
 
 // big circle: a tap opens (game), starts a session or adds the refuge; holding it changes the refuge

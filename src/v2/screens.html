@@ -41,7 +41,17 @@
     <span class="ph"></span><span>Refuge</span>
   </button>
   <button id="home-face" class="pill" hidden>Face my symptoms</button>
-  <!-- Create your refuge: a symptom's exercise, read over the refuge (main.js: openExercise) -->
+  <!-- Create your refuge: the vignette closing in around the circle into a dark background, the same under the
+       symptoms and their exercises (create.js: veilHome) -->
+  <div id="face-veil" aria-hidden="true"></div>
+  <!-- Create your refuge: the symptoms and their exercises (changed here too), over the refuge (openFace) -->
+  <div id="face" class="list-screen" hidden>
+    <h1>Face my symptoms</h1>
+    <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
+    <div id="face-list" class="list"></div>
+    <button id="face-change" class="link">Change my symptoms</button>
+  </div>
+  <!-- Create your refuge: a symptom's exercise, read over the refuge (create.js: openExercise) -->
   <div id="exercise" hidden>
     <p id="ex-symptom"></p>
     <h2 id="ex-title"></h2>
@@ -62,14 +72,6 @@
   <div id="symptom-list" class="list"></div>
   <p class="sub" id="symptoms-warning"></p>
   <button id="symptoms-save" class="primary">Save</button>
-</section>
-
-<!-- Create your refuge: the symptoms and their exercises (changed here too) -->
-<section id="screen-face" class="screen list-screen">
-  <h1>Face my symptoms</h1>
-  <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
-  <div id="face-list" class="list"></div>
-  <button id="face-change" class="link">Change my symptoms</button>
 </section>
 
 <!-- Create your refuge, tutorial: how the breathing exercise works and its goal, before the calibration -->
