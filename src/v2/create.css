@@ -817,15 +817,15 @@
 }
 /* tutorial: how it works, 3 steps around one live demo circle (create.js explain) */
 #screen-explain {
-  gap: 16px;
+  gap: 28px;
   justify-content: flex-start;
-  padding-top: calc(60px + var(--sat));
+  padding-top: calc(72px + var(--sat));
 }
 #explain-demo {
   --k: 0.55;
   --open: 0;
   position: relative;
-  width: min(280px, 70vw);
+  width: min(360px, 88vw, 46vh);
   aspect-ratio: 1;
   flex: none;
   border-radius: 50%;
@@ -906,6 +906,7 @@
 .explain-titles,
 .explain-steps {
   display: grid;
+  flex: none;
   width: 100%;
   max-width: 330px;
 }
@@ -928,7 +929,7 @@
 }
 .explain-titles h1 {
   margin: 0;
-  align-self: end;
+  align-self: start; /* the titles' tops aligned, whatever their number of lines */
 }
 .explain-step p {
   margin: 0;
