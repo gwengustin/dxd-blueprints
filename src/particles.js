@@ -27,12 +27,44 @@ export function createParticles() {
     g = null,
     P = null,
     parts = [],
-    t = 0;
+    t = 0,
+    origin = null; // () => { x, y, r } in canvas px: the circle the particles come out of (null: everywhere)
 
+  // out of the circle's line (Gwen 17.12: the particles belong to the system, not a filter): born on the edge,
+  // moving outwards (rain: falls from there), fading as they get far; anywhere = already on their way
+  function emit(p, anywhere) {
+    const o = origin(),
+      th = Math.random() * 6.283,
+      D = Math.max(cv.width, cv.height),
+      falls = P.rain;
+    p.x = o.x + Math.cos(th) * o.r;
+    p.y = o.y + Math.sin(th) * o.r;
+    if (falls) {
+      p.vx = rnd(P.vx);
+      p.vy = rnd(P.vy);
+    } else {
+      const mag = Math.max(14, Math.hypot((P.vx[0] + P.vx[1]) / 2, (P.vy[0] + P.vy[1]) / 2, P.wander || 0) * 1.4);
+      p.vx = Math.cos(th) * mag * rnd([0.7, 1.3]) + rnd(P.vx) * 0.35;
+      p.vy = Math.sin(th) * mag * rnd([0.7, 1.3]) + rnd(P.vy) * 0.35;
+    }
+    if (anywhere) {
+      const k = Math.random() * (falls ? 0.5 : (0.45 * D) / Math.hypot(p.vx, p.vy));
+      p.x += p.vx * k;
+      p.y += p.vy * k;
+    }
+    p.ox = o.x;
+    p.oy = o.y;
+    p.or = o.r;
+  }
   function spawn(p, anywhere) {
     const W = cv.width,
       H = cv.height,
       falls = P.vy[0] > 0;
+    p.s = rnd(P.size);
+    p.ph = Math.random() * 6.28;
+    p.rot = Math.random() * 6.28;
+    p.a = p.a ?? 0;
+    if (origin) return emit(p, anywhere);
     p.x = Math.random() * W;
     p.y = anywhere ? Math.random() * H : falls ? -10 : H + 10;
     p.vx = rnd(P.vx);
@@ -43,8 +75,9 @@ export function createParticles() {
     p.a = p.a ?? 0;
   }
   return {
-    start(canvas, style) {
+    start(canvas, style, from = null) {
       cv = canvas;
+      origin = from;
       P = PRESETS[style] || null;
       parts = [];
       t = 0;
@@ -89,33 +122,45 @@ export function createParticles() {
         if (p.x < -20) p.x = W + 20;
         if (p.x > W + 20) p.x = -20;
         if (p.y < -20 || p.y > H + 20) spawn(p, false);
-        if (p.a < 0.01) return;
+        // out of the circle: fade with the distance from its edge, then born again on it
+        let far = 1;
+        if (origin) {
+          const d = Math.hypot(p.x - p.ox, p.y - p.oy) - p.or,
+            D = Math.max(W, H);
+          far = d < 0 ? 0 : Math.min(1, d / 30) * (1 - Math.min(1, Math.max(0, (d - 0.25 * D) / (0.25 * D))));
+          if (d > 0.5 * D || p.x < -20 || p.x > W + 20) {
+            spawn(p, false);
+            far = 0;
+          }
+        }
+        if (p.a * far < 0.01) return;
+        const A = p.a * far;
         const y = P.rain ? p.y : p.y + lift,
           col = `rgba(${P.color},`;
         if (P.rain) {
           // faster = longer, brighter, thicker streaks (a downpour in a crisis, a drizzle once calm)
           const k = Math.max(0.5, speed),
             len = 0.022 * (0.6 + 0.6 * k);
-          g.strokeStyle = col + Math.min(0.75, 0.2 + 0.18 * k) * p.a + ")";
+          g.strokeStyle = col + Math.min(0.75, 0.2 + 0.18 * k) * A + ")";
           g.lineWidth = p.s * (0.7 + 0.35 * k);
           g.beginPath();
           g.moveTo(p.x, y);
           g.lineTo(p.x + p.vx * len, y + p.vy * len);
           g.stroke();
         } else if (P.leaf) {
-          g.fillStyle = col + 0.75 * p.a + ")";
+          g.fillStyle = col + 0.75 * A + ")";
           g.beginPath();
           g.ellipse(p.x, y, p.s, p.s * 0.45 * Math.abs(Math.cos(p.rot)) + 0.6, p.rot, 0, 6.28);
           g.fill();
         } else if (P.ring) {
-          g.strokeStyle = col + 0.5 * p.a * glow + ")";
+          g.strokeStyle = col + 0.5 * A * glow + ")";
           g.lineWidth = 1;
           g.beginPath();
           g.arc(p.x, y, p.s, 0, 6.28);
           g.stroke();
         } else {
           const flick = P.glow ? 0.6 + 0.4 * Math.sin(t * 1.3 + p.ph * 3) : 1,
-            a = p.a * glow * flick;
+            a = A * glow * flick;
           if (P.glow) {
             g.fillStyle = col + 0.12 * a + ")";
             g.beginPath();

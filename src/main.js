@@ -1058,7 +1058,8 @@ function refugeParticles(create) {
   return style === "none" ? null : style;
 }
 function startParticles() {
-  Particles.start($("particles"), refugeParticles(origin === "create"));
+  // Create your refuge: they come out of the guide's circle (its size follows the breathing window)
+  Particles.start($("particles"), refugeParticles(origin === "create"), origin === "create" ? circleOrigin($("particles"), () => $("guide")) : null);
 }
 particleListeners.push(() => {
   if (current === "screen-breathe" && running) startParticles();
@@ -1664,6 +1665,14 @@ let homePv = null;
 /* A preview of the particles outside a session (picture screen, refuge home): the breathing screen's layer,
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
  * (no calm, no progress yet). style null: no particles. */
+// the circle particles come out of, in a canvas's px: centre and radius of el()'s box (its drawn circle: r 115/300)
+function circleOrigin(cv, el) {
+  return () => {
+    const c = cv.getBoundingClientRect(),
+      r = el().getBoundingClientRect();
+    return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top, r: (r.width * 115) / 300 };
+  };
+}
 function fxPreview(id, opts = {}) {
   const fx = createParticles();
   let style = null,
@@ -1681,14 +1690,14 @@ function fxPreview(id, opts = {}) {
       if (s === style && raf) return;
       const cv = $(id);
       style = s;
-      fx.start(cv, s);
+      fx.start(cv, s, opts.origin?.(cv) || null);
       if (raf) return;
       let last = performance.now();
       const t0 = last;
       const tick = (now) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) fx.start(cv, style); // resized
+        if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) fx.start(cv, style, opts.origin?.(cv) || null); // resized
         const t = ((now - t0) / 1000) % 10,
           fill = t < 4 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 4) : 0.5 + 0.5 * Math.cos((Math.PI * (t - 4)) / 6);
         // the refuge home: the biodata rules as in a session (opts.state: 0 = tense → 1 = calm)
@@ -1707,6 +1716,8 @@ function fxPreview(id, opts = {}) {
  * after it (no data yet, or back from a session: calm). Same ranges as the session (WIN_MIN, WIN_BLUR). */
 let homeState = 1;
 const homeFx = fxPreview("home-fx", {
+  // out of the home circle's arcs, as on the breathing screen
+  origin: (cv) => circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
   state: () => {
     if (mode !== "create") return null;
     // manual slider: followed live on the home (the other sources: the opening check's reading)
