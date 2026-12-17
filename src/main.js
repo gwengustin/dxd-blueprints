@@ -4,7 +4,7 @@ import { Companion } from "./companion.js";
 import { Settings, mountSettings, particleListeners } from "./settings.js";
 import { store } from "./store.js";
 import { SYMPTOMS, EXERCISE_AFTER, EXERCISE_WARNING } from "./symptoms.js";
-import { Particles, WORLD_PARTICLES } from "./particles.js";
+import { Particles, WORLD_PARTICLES, PARTICLE_STYLES, createParticles } from "./particles.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 import "./style.css";
 
@@ -1029,8 +1029,10 @@ function startSession(from, crisis = false) {
 // particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off
 function startParticles() {
   let w = currentWorld();
+  const chosen = w?.id === MINE.id && origin === "create" ? savedPicture()?.particles : null; // picked under the picture
   if (w?.id === MINE.id) w = mineGame() || w; // Create your refuge with a preselected game: its particles
-  const style = Settings.particleStyle === "auto" ? WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
+  let style = Settings.particleStyle === "auto" ? chosen || WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
+  if (style === "none") style = null;
   Particles.start($("particles"), Settings.particles ? style : null);
 }
 particleListeners.push(() => current === "screen-breathe" && running && startParticles());
@@ -2244,22 +2246,38 @@ function openGamePick() {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
     const b = document.createElement("button");
     b.className = "gp" + (mineGame()?.id === w.id ? " selected" : "");
-    b.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${w.video}/${w.thumb || "mqdefault"}.jpg"><span class="name">${w.name}<small>${PARTICLE_NAMES[WORLD_PARTICLES[w.id] || "fireflies"]}</small></span>`;
+    b.innerHTML = `<img alt="" src="${gamePhoto(w)}"><span class="name">${w.name}<small>${PARTICLE_NAMES[WORLD_PARTICLES[w.id] || "fireflies"]}</small></span>`;
+    // a game = a photo of its place + its particles (changeable) + music, on the picture screen
     b.addEventListener("click", () => {
-      store.set("yt." + MINE.id, "https://www.youtube.com/watch?v=" + w.video);
-      store.set("seg." + MINE.id, w.end == null ? { start: w.start || 0 } : { start: w.start || 0, end: w.end });
-      store.set("frame." + MINE.id, { x: w.focus?.x ?? 0.5, y: w.focus?.y ?? 0.5, z: w.zoom || 1 });
-      store.set("game." + MINE.id, w.id);
-      localStorage.removeItem("breather.pic." + MINE.id);
-      openRefugeHome("create");
+      picDraft = {
+        img: gamePhoto(w),
+        sound: GAME_MUSIC[w.id] || { service: "builtin", name: "Calm sounds", item: "Soft wind" },
+        frame: null,
+        particles: WORLD_PARTICLES[w.id] || "fireflies",
+        game: w.id,
+      };
+      openPicture();
     });
     box.appendChild(b);
   }
 }
 backTo["screen-gamepick"] = () => openSource();
+// photo of each game's place: Gwen's screenshots for Hollow Knight, a frame of the game's video otherwise
+const GAME_PHOTOS = { hkc: "./bench/zones/refuge_quirrel.jpg", hks: "./bench/zones/refuge_hotspring.jpg" };
+const gamePhoto = (w) => GAME_PHOTOS[w.id] || `https://i.ytimg.com/vi/${w.video}/${w.thumb || "maxresdefault"}.jpg`;
+// music preset for a game (mock Spotify; City of Tears plays its local recording)
+const GAME_MUSIC = {
+  hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./videos/hk-city.m4a" },
+};
 $("src-picture").addEventListener("click", () => {
   const cur = savedPicture();
-  picDraft = { img: cur?.img || null, sound: cur?.sound || null, frame: cur ? picFrame(cur) : null };
+  picDraft = {
+    img: cur?.img || null,
+    sound: cur?.sound || null,
+    frame: cur ? picFrame(cur) : null,
+    particles: cur?.particles ?? null,
+    game: cur?.game ?? null,
+  };
   openPicture();
 });
 
@@ -2289,12 +2307,66 @@ function openPicture() {
   const s = picDraft.sound;
   $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
   $("pic-save").disabled = !(picDraft.img && picDraft.sound);
+  renderPicParticles();
 }
+// particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
+// Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
+const PARTICLE_CHIPS = { orbs: "orbs", leaves: "leaves", sparks: "sparks", bubbles: "bubbles" };
+function renderPicParticles() {
+  const box = $("pic-particles");
+  $("pic-pick").hidden = !picDraft.img;
+  box.innerHTML = "";
+  const cur = picDraft.particles || (picDraft.game && WORLD_PARTICLES[picDraft.game]) || "fireflies";
+  for (const id of [...PARTICLE_STYLES, "none"]) {
+    const b = document.createElement("button");
+    b.className = "chip" + (id === cur ? " on" : "");
+    b.textContent = id === "none" ? "none" : PARTICLE_CHIPS[id] || PARTICLE_NAMES[id];
+    b.title = id === "none" ? "No particles" : PARTICLE_NAMES[id];
+    b.addEventListener("click", () => {
+      picDraft.particles = id;
+      renderPicParticles();
+    });
+    box.appendChild(b);
+  }
+  picFx.show(picDraft.img ? cur : null);
+}
+/* Preview of the chosen particles over the picture: the breathing screen's layer, following a slow
+ * breath (6 per minute), at the start of a session (no calm, no progress yet) */
+const picFx = {
+  fx: createParticles(),
+  style: null,
+  raf: 0,
+  show(style) {
+    const cv = $("pic-fx");
+    if (!style) return this.stop(); // no picture yet
+    if (style === this.style && this.raf) return;
+    this.style = style;
+    this.fx.start(cv, style === "none" ? null : style);
+    if (this.raf) return;
+    let last = performance.now();
+    const t0 = last;
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) this.fx.start(cv, this.style === "none" ? null : this.style); // resized
+      this.fx.update(dt, 0, 0, 0.5 - 0.5 * Math.cos(((now - t0) / 10000) * 2 * Math.PI));
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  },
+  stop() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.style = null;
+    this.fx.stop();
+  },
+};
 onLeave["screen-picture"] = () => {
   picPv?.destroy();
   picPv = null;
+  picFx.stop();
 };
-backTo["screen-picture"] = openSource;
+backTo["screen-picture"] = () => (picDraft?.game ? openGamePick() : openSource()); // a game: back to the game list
 const picAr = () => arOf($("pic-circle").querySelector("img") || {});
 function applyPicFrame(f) {
   picDraft.frame = clampFrame({ x: f.x, y: f.y, z: f.z }, picAr());
@@ -2341,6 +2413,7 @@ $("pic-save").addEventListener("click", () => {
   store.set("pic." + MINE.id, picDraft);
   // a picture refuge replaces a video one
   for (const k of ["yt.", "seg.", "frame.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
+  if (picDraft.game) store.set("game." + MINE.id, picDraft.game); // a game's photo keeps the game's guide sound
   openRefugeHome("create");
 });
 

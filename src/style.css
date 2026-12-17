@@ -1888,3 +1888,52 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   border: none;
   padding: 0;
 }
+/* particle choice under the picture: a title and short chips that all fit (wrapped on two rows) */
+#pic-pick {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#pic-pick[hidden] {
+  display: none;
+}
+.pick-title {
+  font-size: 12px;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+/* their preview over the picture: the whole screen, above the circle's veil (as on the breathing screen),
+   under the controls */
+#pic-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chip {
+  flex: none;
+  white-space: nowrap;
+}
+.chip {
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  color: #aaa;
+}
+.chip.on {
+  border-color: #fff;
+  color: #fff;
+}

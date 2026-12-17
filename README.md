@@ -22,9 +22,12 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
-  - **A game**: a list of the prefilled games (Hollow Knight, Life is Strange, Minecraft, Outer Wilds, The Long
-    Dark, Firewatch, Subnautica, Skyrim) with their particles; a tap makes that game's place the refuge (its
-    excerpt, framing, guide sound and particles), no calibration.
+  - **A game**: a list of the prefilled games, City of Tears with Quirrel in place of the Hollow Knight cave,
+    each with its particles. A tap opens the picture screen with a photo of that place (Gwen's screenshots for
+    Hollow Knight, a frame of the game's video otherwise), its particles (under the **Particles** title, short
+    chips that all show at once: fireflies, orbs, rain, leaves, sparks, snow, bubbles, none; the chosen ones move
+    over the whole screen as a preview, following a slow breath) and a music preset
+    (City of Tears: the mock Spotify track, else the app's calm sounds) → **Save**. The game's guide sound stays.
   - **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
@@ -160,7 +163,7 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 ### Particles (breathing screen)
 
 - A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
-- Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange and Firewatch leaves, Minecraft
+- Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange leaves, Firewatch fireflies, Minecraft
   rain, Outer Wilds fire sparks, Subnautica plankton bubbles, Skyrim and The Long Dark snow), fireflies for any
   other video or picture. Rain (e.g. City of Tears) can be chosen by hand.
 - They follow the guide (rise a little on the inhale, sink on the exhale, glow with it), slow down as calm comes
