@@ -1338,7 +1338,7 @@ function saveBaseline(samples) {
 const savedPicture = () => store.get("pic." + MINE.id, null);
 /* One's own refuges (Gwen 17.12: create others, each with a name, "Your own" by default): own.mine = [{ id, name,
  * img, sound, frame, particles, voice }]; the chosen one is also pic.mine (with its ownId) */
-const OWN_NAME = "Your own";
+const OWN_NAME = "Your refuge"; // (Gwen 17.12: "refuge" everywhere; was "Your own")
 const escapeHtml = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function ownRefuges() {
   let list = store.get("own." + MINE.id, null);
@@ -1349,7 +1349,8 @@ function ownRefuges() {
     if (list.length) store.set("pic." + MINE.id, { ...p, ownId: 1, name: OWN_NAME });
     store.set("own." + MINE.id, list);
   }
-  return list;
+  // a name given before the rename: the new default
+  return list.map((r) => (r.name === "Your own" ? { ...r, name: OWN_NAME } : r));
 }
 // framing of a picture: the whole picture by default (a picture saved before framing existed has none)
 const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...pic?.frame });
