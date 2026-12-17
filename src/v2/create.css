@@ -697,9 +697,10 @@
 #pic-pick[hidden] {
   display: none;
 }
+/* the label above a row of chips: the text size, in white (Gwen 17.12) */
 .pick-title {
-  font-size: var(--fs-small);
-  color: #aaa;
+  font-size: var(--fs-text);
+  color: #fff;
 }
 .chips {
   display: flex;
