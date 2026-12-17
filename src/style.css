@@ -692,11 +692,8 @@ button:focus:not(:focus-visible) {
   cursor: default;
 }
 
-/* Create your refuge: the link */
+/* titles and questions: plain text, never framed */
 .question {
-  border: 1px solid #444;
-  border-radius: 14px;
-  padding: 20px 24px;
   max-width: 240px;
   text-align: center;
   font-size: 20px;
@@ -1917,11 +1914,6 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 .gp .name small {
   color: #bbb;
   font-size: 11px;
-}
-/* the refuge's source: the question without a frame */
-#screen-source .question {
-  border: none;
-  padding: 0;
 }
 /* particle choice under the picture: a title and short chips that all fit (wrapped on two rows) */
 #pic-pick {
