@@ -716,6 +716,7 @@
 }
 
 /* breathing sound and music (Create your own): each with its volume bar under it */
+#pic-particles-pick,
 #pic-voice-pick,
 #pic-music-pick {
   width: 100%;
@@ -817,10 +818,7 @@
 #pic-controls {
   gap: 14px;
 }
-/* breathing sound and music: two separate settings, apart */
-#pic-music-pick {
-  margin-top: 16px;
-}
+
 /* Save: top right, on the back button's line (36 px high from 12 px), a smaller pill */
 #pic-save {
   position: absolute;
@@ -832,7 +830,7 @@
   z-index: 6;
 }
 
-/* the particle choice above the circle (Gwen 17.12), the other settings under it */
+/* the music above the circle (Gwen 17.12), particles and breathing sound under it */
 #screen-picture #pic-pick {
   position: absolute;
   left: 50%;
