@@ -828,6 +828,7 @@ const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
   WIN_BLUR = 10; // px of blur before the sharpness rises
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const VIDEO_DELAY = 3; // s before the refuge may start to show
+let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 let sessionT0 = 0,
@@ -857,7 +858,7 @@ function step(now) {
 
   // the centre shows up first, then the edges; never during the first seconds,
   // while YouTube may still be drawing its play / pause icons
-  const intro = smooth(VIDEO_DELAY, VIDEO_DELAY + 2, (now - sessionT0) / 1000);
+  const intro = picAtOnce ? 1 : smooth(VIDEO_DELAY, VIDEO_DELAY + 2, (now - sessionT0) / 1000);
   // Create your refuge: the refuge shows from the start, dim, in a small clear centre (grey and blurred by the
   // window's colour / sharpness), and the vignette opens as the window's channels grow (Gwen 17.12: not late)
   const create = origin === "create",
@@ -1021,7 +1022,9 @@ function startSession(from, crisis = false) {
   // the refuge starts hidden: no fade from the previous session's opacity
   const layer = $("world-layer");
   layer.style.transition = "none";
-  layer.style.opacity = 0;
+  // Create your refuge with a picture: it is already there, as the home showed it (no black)
+  picAtOnce = !!pic && from === "create";
+  layer.style.opacity = picAtOnce ? 0.6 : 0;
   void layer.offsetWidth;
   layer.style.transition = "";
   $("stop-btn").textContent = "I feel good"; // (Gwen 17.12: "Je me sens bien", always)
@@ -1726,7 +1729,8 @@ function applyHomeState(st) {
     return;
   }
   // (the circle keeps its size on the home: Gwen 17.12; only the session's circle follows the breathing)
-  pv.style.filter = `saturate(${(0.15 + 0.85 * st).toFixed(3)}) blur(${(WIN_BLUR * 0.8 * (1 - st)).toFixed(2)}px)`;
+  // the start of the exercise at most (grey, blurred): a crisis only makes it greyer and more blurred
+  pv.style.filter = `saturate(${(0.15 + 0.15 * st).toFixed(3)}) blur(${(WIN_BLUR * (1 - 0.3 * st)).toFixed(2)}px)`;
 }
 function openRefugeHome(m, game) {
   const from = current;
@@ -1745,6 +1749,9 @@ function openRefugeHome(m, game) {
   circle.querySelector(".circle-label textPath").textContent =
     m === "create" && !refuge && !pic ? "Define virtual refuge" : "Guided breathing";
   circle.classList.toggle("can-change", m === "create" && !!(refuge || pic));
+  // the home looks like the start of the exercise (Gwen 17.12): small circle, only its centre clear, grey and
+  // blurred; starting the exercise then only hides the buttons (style.css: #refuge-circle.start-look)
+  circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
   circle.setAttribute(
     "aria-label",
     m === "game"
@@ -1832,20 +1839,23 @@ onLeave["screen-refuge"] = () => {
 /* From the refuge home to the exercise, without a cut: the dimming around the circle darkens to black and its
  * clear centre closes, the rest of the interface fades out, only the arcs stay (they become the guide), then
  * the breathing screen starts from black (style.css: #screen-refuge.entering) */
-const ENTER_S = 1.6;
+const ENTER_S = 1.6,
+  ENTER_LOOK_S = 0.8;
+const startLook = () => $("refuge-circle").classList.contains("start-look");
 let entering = null;
 function enterSession(crisis = false) {
   if (entering) return;
   // video still buffering or missing: no transition, startSession waits or shows its hint
   if (startLoading || (!ytInfoFor(currentWorld()) && !savedPicture())) return startSession("create", crisis);
   const scr = $("screen-refuge");
-  scr.style.setProperty("--enter", ENTER_S + "s");
+  // the home already looks like the exercise's start: only the buttons and labels fade out, quickly
+  scr.style.setProperty("--enter", (startLook() ? ENTER_LOOK_S : ENTER_S) + "s");
   scr.classList.add("entering");
   document.body.classList.add("home-entering");
   entering = setTimeout(() => {
     entering = null;
     if (current === "screen-refuge") startSession("create", crisis);
-  }, ENTER_S * 1000);
+  }, (startLook() ? ENTER_LOOK_S : ENTER_S) * 1000);
 }
 backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : mode === "game" ? openGames() : openLanding());
 

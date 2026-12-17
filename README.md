@@ -40,6 +40,10 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     turns until it shows) → **Save** → **calibration**: the refuge in full with its sound, "Breathe normally,
     calmly" for 1 min (shorter in the settings, for testing) → back to the circle. With SimData the resting
     values are saved (not used yet).
+  - **Home = start of the exercise** (Gwen 17.12, `#refuge-circle.start-look`): once a refuge is set, the circle
+    is already at the breathing screen's starting size (`WIN_MIN` 0.55), only its centre is clear, and the refuge
+    is dim, grey and blurred (at most the exercise's start; a crisis makes it greyer). A tap then only fades the
+    labels and buttons out (0.8 s); a picture refuge is on the breathing screen from its first frame (no black).
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
     session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
     the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.

@@ -1282,6 +1282,43 @@ button:focus:not(:focus-visible) {
 #refuge-circle .pv {
   transition: opacity var(--enter, 1.6s) ease-in;
 }
+/* Create your refuge, refuge set: the home looks like the start of the exercise (Gwen 17.12): the circle at the
+   breathing screen's starting size (WIN_MIN), only its centre clear, the refuge dim (its grey and blur:
+   main.js applyHomeState); entering the exercise then only hides the buttons and labels */
+#refuge-circle.start-look {
+  --arc-scale: 0.55;
+}
+#refuge-circle.start-look::after {
+  --dim: 0.92;
+  --hole: 0.55;
+}
+#refuge-circle.start-look .pv {
+  opacity: 0.75;
+}
+/* the clear centre as on the breathing screen's start: clear inside the small circle, a long soft falloff */
+#refuge-circle.start-look:has(.yt-cover.off)::after {
+  background: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent calc(var(--g) * 115 / 300 * 0.55),
+    rgba(5, 5, 5, calc(var(--dim) * 0.5)) calc(var(--g) * 115 / 300 * 0.85),
+    rgba(5, 5, 5, var(--dim)) calc(var(--g) * 115 / 300 * 1.5),
+    rgba(5, 5, 5, var(--dim)) 100%
+  );
+}
+#refuge-circle.start-look .circle-label:not(.change-label) {
+  width: calc(100% * 300 / 230 * 0.55);
+}
+#refuge-circle.start-look .circle-label:not(.change-label) text {
+  font-size: 20px;
+  letter-spacing: 2.7px;
+}
+#screen-refuge.entering #refuge-circle.start-look .pv {
+  opacity: 0.75;
+}
+#screen-refuge.entering #refuge-circle.start-look #home-fx {
+  opacity: 1;
+}
 /* click on the centre: the other elements disappear and the circle shrinks to the size the breathing screen
    starts at (WIN_MIN in main.js) while the refuge fades to black; the breathing screen then starts from there */
 #screen-refuge.entering #refuge-circle::after {
