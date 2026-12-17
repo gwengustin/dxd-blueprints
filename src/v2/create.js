@@ -675,9 +675,9 @@ function applyExplainLook(L) {
   const demo = $("explain-demo");
   demo.style.setProperty("--k", L.size.toFixed(3));
   demo.style.setProperty("--open", L.open.toFixed(3));
-  // colours: from black and white (more visible than the session's SAT0, Gwen 17.12) to full
+  // colours: from the app's minimum SAT0 to full (Gwen 17.12: black and white was too grey)
   demo.querySelector(".pv").style.filter =
-    `saturate(${L.color.toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
+    `saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
 }
 function explainTick(t0) {
   const tick = (now) => {
