@@ -750,7 +750,9 @@
   border-bottom: 1px solid #333;
   color: #fff;
   font: inherit;
-  font-size: var(--fs-text);
+  font-size: var(--fs-title); /* the screen's title (Gwen 17.12) */
+  font-weight: 300;
+  letter-spacing: 0.5px;
   text-align: center;
   outline: none;
 }

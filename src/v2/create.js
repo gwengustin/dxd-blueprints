@@ -261,6 +261,7 @@ function applyHomeState(st) {
   homeVignette(circle);
 }
 function openRefugeHome(m) {
+  stopMenuMusic();
   // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
   if (m === "create" && !tutorialDone() && !playable(savedRefuge()) && !savedPicture()) return openWelcome();
   const from = current;
@@ -515,6 +516,7 @@ function openSymptoms(tutorial = false) {
   $("symptoms-hint").textContent = ""; // one instruction only: the question says it all
   $("symptoms-warning").textContent = EXERCISE_WARNING;
   renderSymptoms();
+  menuMusic();
   show("screen-symptoms");
 }
 function renderSymptoms() {
@@ -558,6 +560,7 @@ function openReminders(tutorial = false) {
   $("reminder-time").value = reminderDraft.time;
   $("reminders-save").textContent = remindersTutorial ? "Done" : "Save";
   renderReminders();
+  menuMusic();
   show("screen-reminders");
 }
 function renderReminders() {
@@ -744,6 +747,7 @@ function renderExplainVoices() {
   }
 }
 function openExplain() {
+  menuMusic();
   const img = explainPicture(),
     pv = $("explain-demo").querySelector(".pv");
   pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
@@ -1156,6 +1160,7 @@ let cal = null;
 // the refuge's particles all over the calibration (no circle to come out of), at a middle, quiet state
 const calFx = fxPreview("cal-fx", { state: () => 0.5 });
 function openCalibration() {
+  stopMenuMusic();
   show("screen-calibrate");
   calFx.show(tutorialParticles());
   $("screen-calibrate").classList.remove("ending");
@@ -1274,6 +1279,11 @@ function endCalibration(c) {
   $("cal-vignette").style.background = circleVignette((g.width / 300) * ARC.r, 0, at, farD($("cal-guide"))); // the home's (homeVignette)
   scr.style.setProperty("--end", FADE_OUT + "s");
   scr.classList.add("ending");
+  // the tutorial: the music goes on into its menus (how it works…), no fade (Gwen 17.12)
+  if (!tutorialDone() && picAudio && !c.p.player) {
+    menuAudio = picAudio;
+    picAudio = null;
+  }
   const from = c.p.ready && c.p.player ? c.p.player.getVolume() : 0,
     picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
@@ -1364,6 +1374,39 @@ function picturePreview(box, pic) {
   return p;
 }
 const hasRefuge = () => !!(savedRefuge() || savedPicture());
+/* The menus (how it works, symptoms, reminders): the refuge's music goes on there (Gwen 17.12), from the
+ * calibration in the tutorial; its volume in the top right quick controls (app.js: #quick shown with it) */
+const MENU_VOL = 0.5, // × the music volume
+  MENU_SCREENS = ["screen-explain", "screen-symptoms", "screen-reminders"];
+let menuAudio = null,
+  menuRaf = 0;
+function menuMusic() {
+  if (!menuAudio) {
+    const s = savedPicture()?.sound,
+      url = s?.service === "file" ? picFileUrl : s?.url;
+    if (!url) return;
+    menuAudio = new Audio(url);
+    menuAudio.loop = true;
+    menuAudio.volume = 0;
+    menuAudio.play().catch(() => {});
+  }
+  if (menuRaf) return;
+  const tick = () => {
+    if (menuAudio) {
+      const to = Settings.muted ? 0 : MENU_VOL * Settings.musicVolume;
+      menuAudio.volume = Math.min(1, Math.max(0, menuAudio.volume + (to - menuAudio.volume) * 0.04));
+    }
+    menuRaf = requestAnimationFrame(tick);
+  };
+  menuRaf = requestAnimationFrame(tick);
+}
+function stopMenuMusic() {
+  cancelAnimationFrame(menuRaf);
+  menuRaf = 0;
+  menuAudio?.pause();
+  menuAudio = null;
+}
+T.menuMusicOn = (screen) => !!menuAudio && MENU_SCREENS.includes(screen);
 // music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
 let picFileUrl = null,
   picAudio = null,
@@ -1398,6 +1441,7 @@ function playPicMusic() {
  * with no settings (its own music, its particles); "Your own" = a picture + music (picture screen).
  * The video option is gone (a video refuge saved before still plays). */
 function openSource() {
+  stopMenuMusic();
   show("screen-source");
   const box = $("refuge-pick"),
     cur = savedPicture(),
