@@ -1187,3 +1187,44 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* the regularity zoom out on the home (create.js regZoomOut): the UI out, a text alone on the refuge */
+body.reg-zoom #refuge-circle,
+body.reg-zoom #home-refuge,
+body.reg-zoom #home-face,
+body.reg-zoom #gear,
+body.reg-zoom #quick,
+body.reg-zoom #reset-proto,
+body.reg-zoom #screen-breathe #guide,
+#reg-note {
+  transition: opacity 0.8s ease;
+}
+body.reg-zooming #refuge-circle,
+body.reg-zooming #home-refuge,
+body.reg-zooming #home-face,
+body.reg-zooming #gear,
+body.reg-zooming #quick,
+body.reg-zooming #reset-proto,
+body.reg-zooming #screen-breathe #guide {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+#reg-note {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--fs-title);
+  color: #fff;
+  text-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+body.reg-zooming #reg-note {
+  opacity: 1;
+}

@@ -1444,10 +1444,18 @@ function regZoomOut() {
   store.set("regZoom." + MINE.id, to);
   if (!(from > to + 0.01)) return;
   regAnim = { from, to, t0: performance.now() + 600 }; // once the home is there
+  // while it zooms out, only the refuge and a text saying why (Gwen 17.12); the UI comes back after (create.css)
+  const body = document.body;
+  body.classList.add("reg-zoom", "reg-zooming");
+  const done = () => {
+    body.classList.remove("reg-zooming");
+    setTimeout(() => body.classList.remove("reg-zoom"), 900);
+  };
   const tick = () => {
-    if (current !== "screen-refuge") return (regAnim = null);
+    if (current !== "screen-refuge") return (regAnim = null), done();
     layoutWorld();
     if (regAnim) requestAnimationFrame(tick);
+    else setTimeout(done, 1000); // the text stays a moment on the wide view
   };
   requestAnimationFrame(tick);
 }
