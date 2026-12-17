@@ -135,6 +135,15 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
   a phasic EDA peak (above 0.5) pauses it, it moves again after 10 s without a peak
 
+### Particles (breathing screen)
+
+- A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
+- Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange and Firewatch leaves, Minecraft
+  rain, Outer Wilds fire sparks, Subnautica plankton bubbles, Skyrim and The Long Dark snow), fireflies for any
+  other video or picture. Rain (e.g. City of Tears) can be chosen by hand.
+- They follow the guide (rise a little on the inhale, sink on the exhale, glow with it), slow down as calm comes
+  (−55 % at calm 1) and thin out with progress (−65 % at progress 1).
+
 ### Breathing guide
 
 - Target: 4 s in / 6 s out = 6 /min (`inspS`, `expS`)
@@ -331,6 +340,7 @@ screen. The glow and the strips around the camera need a Phone (3a) / (3a) Pro; 
 
 ## Files
 
+- `src/particles.js`: particles over the refuge (presets per game, fireflies by default)
 - `index.html`: the screens (three tracks, refuge choice, Create your refuge, game choice, breathing)
 - `src/main.js`: refuges, the three tracks, breathing guide, framing
 - `src/biodata.js`: SimData, simulation and calm score, shared with the game page

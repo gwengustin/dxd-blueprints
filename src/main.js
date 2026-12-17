@@ -1,8 +1,9 @@
 import { BreathVoice } from "./ambience.js";
 import { Bio, smooth } from "./biodata.js";
 import { Companion } from "./companion.js";
-import { Settings, mountSettings } from "./settings.js";
+import { Settings, mountSettings, particleListeners } from "./settings.js";
 import { store } from "./store.js";
+import { Particles, WORLD_PARTICLES } from "./particles.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 import "./style.css";
 
@@ -847,6 +848,7 @@ function step(now) {
     guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
   Companion.update(b, guideFade, $("dim"));
+  Particles.update(dt, calm, stab, fill);
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(
@@ -972,8 +974,16 @@ function startSession(from, crisis = false) {
   running = true;
   requestAnimationFrame(frame);
   playWorldVideo();
+  startParticles();
   origin = from;
 }
+// particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off
+function startParticles() {
+  let w = currentWorld();
+  const style = Settings.particleStyle === "auto" ? WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
+  Particles.start($("particles"), Settings.particles ? style : null);
+}
+particleListeners.push(() => current === "screen-breathe" && running && startParticles());
 // "Finish": the screen fades to black with the music and the guide sound, then back to the refuge choice
 const FADE_OUT = 1.5; // s
 let finishing = false;
@@ -994,6 +1004,7 @@ $("stop-btn").addEventListener("click", () => {
     if (k < 1) return;
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+    Particles.stop();
     BreathVoice.stop();
     Companion.stop($("dim"));
     if (origin === "create") openRefugeHome("create");

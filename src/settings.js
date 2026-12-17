@@ -23,6 +23,14 @@ const HTML = `
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>
   <div class="row">Music <input id="music-vol" type="range" min="0" max="1" step="0.05" /><span id="music-vol-v"></span></div>
+  <div class="row"><b>Particles</b></div>
+  <label><input type="checkbox" id="opt-particles" /> Particles over the refuge</label>
+  <div class="row">Style <select id="particle-style">
+    <option value="auto">Auto (the game's, fireflies otherwise)</option>
+    <option value="fireflies">Fireflies</option><option value="orbs">Glowing orbs</option>
+    <option value="rain">Rain</option><option value="leaves">Leaves</option><option value="sparks">Fire sparks</option>
+    <option value="snow">Snow</option><option value="bubbles">Plankton bubbles</option>
+  </select></div>
   <div class="row"><b>With the guide</b></div>
   <label><input type="checkbox" id="opt-bright" /> Brightness follows the breathing</label>
   <label><input type="checkbox" id="opt-vibe" /> Vibration at each breath</label>
@@ -39,12 +47,15 @@ const HTML = `
 const GLYPH_MODES = ["none", "strip", "glow", "around"];
 const pct = (v) => Math.round(v * 100) + " %";
 const soundListeners = [];
+export const particleListeners = []; // fn(Settings) when the particle settings change (main.js)
 
 export const Settings = {
   muted: store.get("muted", false),
   guideVolume: store.get("guideVolume", 0.6), // guide sound (0 → 1)
   musicVolume: store.get("musicVolume", 1), // the refuge's music / video sound at its fullest (0 → 1)
   calibS: store.get("calibS", 60), // calibration of "Create your refuge" (s)
+  particles: store.get("particles", true), // particles over the refuge (src/particles.js)
+  particleStyle: store.get("particleStyle", "auto"),
   el: null,
   shown: () => !!Settings.el?.classList.contains("show"),
   // fn(Settings) now and whenever the sound settings change
@@ -157,6 +168,18 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
       if (id.endsWith("-vol")) soundListeners.forEach((fn) => fn(Settings));
     });
   }
+  $("opt-particles").checked = Settings.particles;
+  $("opt-particles").addEventListener("change", () => {
+    Settings.particles = $("opt-particles").checked;
+    store.set("particles", Settings.particles);
+    particleListeners.forEach((fn) => fn(Settings));
+  });
+  $("particle-style").value = Settings.particleStyle;
+  $("particle-style").addEventListener("change", () => {
+    Settings.particleStyle = $("particle-style").value;
+    store.set("particleStyle", Settings.particleStyle);
+    particleListeners.forEach((fn) => fn(Settings));
+  });
   $("opt-mute").checked = !Settings.muted;
   $("opt-mute").addEventListener("change", () =>
     Settings.setMuted(!$("opt-mute").checked),
