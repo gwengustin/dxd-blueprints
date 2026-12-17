@@ -1411,7 +1411,7 @@ function openSource() {
   });
   for (const w of WORLDS) {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
-    add("game", gamePhoto(w), w.name.replace(/^Hollow Knight: /, "Hollow Knight<br>").replace(", with Quirrel", ""), curGame === w.id, () => pickGame(w));
+    add("game", gamePhoto(w), w.name.replace(": ", "<br>"), curGame === w.id, () => pickGame(w));
   }
 }
 // an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)

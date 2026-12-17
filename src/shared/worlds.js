@@ -6,7 +6,7 @@ import { store } from "./store.js";
 const WORLDS = [
   {
     id: "hks",
-    name: "Hollow Knight: Hot Spring in Deepnest",
+    name: "Hollow Knight: Deepnest hot spring",
     video: "Brhhv4O7H7E", // 1:44, looped whole; the knight on the bench, right of centre
     focus: { x: 0.575, y: 0.6 },
     zoom: 1,
@@ -16,7 +16,7 @@ const WORLDS = [
   // only in "Create your refuge" → A game (pickOnly), in place of the Hollow Knight cave: Quirrel's bench
   {
     id: "hkc",
-    name: "Hollow Knight: City of Tears, with Quirrel",
+    name: "Hollow Knight: City of Tears bench",
     video: "v_s-zg1gLLk", // the recording also used (sound only) by the game page, tools/fetch-videos.sh
     focus: { x: 0.5, y: 0.5 },
     zoom: 1,
@@ -38,7 +38,7 @@ const WORLDS = [
   },
   {
     id: "lis",
-    name: "Life is Strange",
+    name: "Life is Strange: Autumn in Arcadia Bay",
     video: "v3RXOl16eYM", // sitting on the bench
     focus: { x: 0.75, y: 0.5 },
     zoom: 1,
@@ -47,7 +47,7 @@ const WORLDS = [
   },
   {
     id: "mc",
-    name: "Minecraft",
+    name: "Minecraft: Rainy pond",
     video: "_uPpHMM1RSE",
     start: 9,
     focus: { x: 0.5, y: 0.5 },
@@ -57,7 +57,7 @@ const WORLDS = [
   },
   {
     id: "ow",
-    name: "Outer Wilds",
+    name: "Outer Wilds: Timber Hearth campfire",
     video: "R-6XroUmtSE",
     focus: { x: 0.5, y: 0.5 },
     zoom: 1,
@@ -66,7 +66,7 @@ const WORLDS = [
   },
   {
     id: "tld",
-    name: "The Long Dark",
+    name: "The Long Dark: Cabin by the stove",
     video: "PnUW6MYG8vs",
     start: 1,
     focus: { x: 0.5, y: 0.5 },
@@ -76,7 +76,7 @@ const WORLDS = [
   },
   {
     id: "fw",
-    name: "Firewatch",
+    name: "Firewatch: Lake at sunset",
     video: "du-C9cIhZcA",
     end: 608,
     focus: { x: 0.5, y: 0.5 },
@@ -86,7 +86,7 @@ const WORLDS = [
   },
   {
     id: "sn",
-    name: "Subnautica",
+    name: "Subnautica: Glowing reef",
     video: "X-013Dz_JVM", // 2 h of reef ambience: the first 10 minutes
     end: 600,
     focus: { x: 0.5, y: 0.5 },
@@ -96,7 +96,7 @@ const WORLDS = [
   },
   {
     id: "sk",
-    name: "Skyrim",
+    name: "Skyrim: Whiterun aurora",
     video: "MF-WuQBhLOc", // Whiterun at night under the aurora
     start: 2105, // 35:05
     end: 2370, // 39:30
