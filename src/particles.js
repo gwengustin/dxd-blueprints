@@ -65,6 +65,7 @@ export function createParticles() {
     p.rot = Math.random() * 6.28;
     p.a = p.a ?? 0;
     p.kick = false;
+    p.inside = false;
     // rain and snow (flow): from the top as usual, they slide around the circle (update), not out of it
     if (origin && !P.flow) return emit(p, anywhere);
     p.x = Math.random() * W;
@@ -121,24 +122,43 @@ export function createParticles() {
         const w = P.wander ? Math.sin(t * 0.7 + p.ph) * P.wander : 0;
         let vx = p.vx + w,
           vy = p.vy;
+        p.x += vx * speed * dt;
+        p.y += vy * speed * dt;
         if (o) {
-          // on (or in) the circle: pushed out to its edge, the inward part of the motion taken away: it slides
+          // the circle is a wall (Gwen 17.12): outside, a drop is kept just outside its line and slides along it;
+          // through a gap between the arcs it may get in, then it is kept inside until it leaves by a gap
           const dx = p.x - o.x,
             dy = p.y - o.y,
             d = Math.hypot(dx, dy) || 1,
-            R = o.r * 1.06;
-          if (d < R) {
-            const nx = dx / d,
-              ny = dy / d,
-              vr = vx * nx + vy * ny;
-            p.x = o.x + nx * R;
-            p.y = o.y + ny * R;
-            if (vr < 0) {
+            nx = dx / d,
+            ny = dy / d,
+            phi = (Math.atan2(-dx, dy) + 2 * Math.PI) % (2 * Math.PI), // from 6 o'clock, clockwise (as the arcs)
+            inGap = (o.gaps || []).some((g) => {
+              const a = Math.abs(phi - g) % (2 * Math.PI);
+              return Math.min(a, 2 * Math.PI - a) < o.half * 0.85;
+            }),
+            Ro = o.r * 1.05,
+            Ri = o.r * 0.95;
+          let wall = 0; // radius it is held at (0: free)
+          if (!p.inside) {
+            if (d < Ro) {
+              if (inGap) p.inside = d < Ri;
+              else wall = Ro;
+            }
+          } else if (d > Ri) {
+            if (inGap) p.inside = !(d > Ro);
+            else wall = Ri;
+          }
+          if (wall) {
+            p.x = o.x + nx * wall;
+            p.y = o.y + ny * wall;
+            const vr = vx * nx + vy * ny; // the part going through the line is taken away: it slides
+            if ((wall === Ro && vr < 0) || (wall === Ri && vr > 0)) {
               vx -= vr * nx;
               vy -= vr * ny;
             }
-            // leaving the edge on the side: a little sideways push, so they don't all fall in two lines
-            if (ny > -0.3 && !p.kick) {
+            // leaving the outer edge on the side: a little sideways push, so they don't all fall in two lines
+            if (wall === Ro && ny > -0.3 && !p.kick) {
               p.kick = true;
               p.vx += nx * rnd([10, 70]);
             }
@@ -146,8 +166,6 @@ export function createParticles() {
         }
         p.dx = vx;
         p.dy = vy;
-        p.x += vx * speed * dt;
-        p.y += vy * speed * dt;
         p.rot += dt * 0.8 * speed;
         if (p.x < -20) p.x = W + 20;
         if (p.x > W + 20) p.x = -20;
@@ -174,8 +192,8 @@ export function createParticles() {
           g.strokeStyle = col + Math.min(0.75, 0.2 + 0.18 * k) * A + ")";
           g.lineWidth = p.s * (0.7 + 0.35 * k);
           g.beginPath();
-          g.moveTo(p.x, y);
-          g.lineTo(p.x + p.dx * len, y + p.dy * len); // along its motion (sliding on the circle too)
+          g.moveTo(p.x - p.dx * len, y - p.dy * len); // its tail behind it: the head never crosses the circle
+          g.lineTo(p.x, y);
           g.stroke();
         } else if (P.leaf) {
           g.fillStyle = col + 0.75 * A + ")";

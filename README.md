@@ -217,8 +217,10 @@ Create your refuge (Gwen 17.12, to link them with the system): the particles com
 (the breathing guide's, or the home's arcs): born on its edge, moving outwards (rain falls from there) and fading
 as they get far, then born again on the edge (`createParticles().start(canvas, style, origin)`, `circleOrigin` in
 main.js). Elsewhere they still fill the whole screen.
-Exception: **rain and snow** (`flow`) still come from the top of the screen and slide around the circle (pushed to
-its edge, a small sideways push as they leave it).
+Exception: **rain and snow** (`flow`) still come from the top of the screen; the circle is a wall for them: they
+slide just outside its line (a small sideways push as they leave it), never cross it, except through the gaps between
+the arcs (6 o'clock, and between inhale and exhale), then they stay inside until they leave by a gap. Rain streaks
+are drawn behind the drop, so they never reach into the circle.
 
 - A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
 - Also on the refuge home (Create your refuge, under its vignette) and over the picture being chosen, following

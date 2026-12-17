@@ -1682,7 +1682,14 @@ function circleOrigin(cv, el) {
   return () => {
     const c = cv.getBoundingClientRect(),
       r = el().getBoundingClientRect();
-    return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top, r: (r.width * 115) / 300 };
+    // gaps: where the arcs open (6 o'clock and between inhale and exhale), angles from 6 o'clock clockwise
+    return {
+      x: r.left + r.width / 2 - c.left,
+      y: r.top + r.height / 2 - c.top,
+      r: (r.width * 115) / 300,
+      gaps: [0, 2 * Math.PI * inRatio()],
+      half: GAP,
+    };
   };
 }
 function fxPreview(id, opts = {}) {
