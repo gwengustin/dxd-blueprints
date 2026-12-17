@@ -29,7 +29,7 @@ address bar.
     → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
-    session, the one under way bright, following that same breath (`#cal-cues`) → the first exercise starts on its own, through the refuge home.
+    session, the one under way bright, following that same breath (`#cal-cues`) → the refuge home (no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
@@ -227,7 +227,7 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 
 Every screen fades in (0.45 s) instead of a cut, except the breathing screen and the refuge home coming back from a
 session, which follow on from what was shown. Checked end to end (17.12): first launch → refuge choice → symptoms →
-How it works → calibration → first exercise → I feel good → home → Face my symptoms → change → exercise → Breathe →
+How it works → calibration → home → Breathe → I feel good → home → Face my symptoms → change → exercise → Breathe →
 I feel good → Refuge chip → Create your own → back → home, with no errors.
 
 ### Breathing cues along the arcs (Create your refuge)

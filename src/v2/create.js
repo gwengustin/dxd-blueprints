@@ -507,7 +507,7 @@ backTo["screen-face"] = () => openRefugeHome("create");
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
-// tutorial: after the symptoms, how the exercise works and its goal, then the calibration, then the exercise
+// tutorial: after the symptoms, how the exercise works and its goal, then the calibration, then the refuge home
 function afterSymptoms() {
   show("screen-explain");
 }
@@ -898,11 +898,9 @@ function endCalibration(c) {
     if (picAudio && !c.p.player) picAudio.volume = picFrom * (1 - k);
     if (k < 1) return;
     clearInterval(fade);
-    // the tutorial's calibration: then straight into the first exercise, through the refuge home
-    if (!tutorialDone()) {
-      endTutorial();
-      setTimeout(() => current === "screen-refuge" && enterSession(), 900);
-    } else openRefugeHome("create");
+    // then the refuge home (the tutorial's calibration ends the tutorial)
+    if (!tutorialDone()) endTutorial();
+    else openRefugeHome("create");
   }, 50);
 }
 function stopCalibration() {
