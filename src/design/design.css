@@ -1,0 +1,240 @@
+/* The design system page (design-system.html): its layout only. The samples take the app's own styles
+   (src/shared/style.css, src/v2/create.css); the few ds-t-* text styles below repeat values the app sets by id. */
+
+/* a scrolling page (the app's body centres one phone) */
+body.ds {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  background: #050505;
+}
+.ds main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.ds header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ds header .sub {
+  text-align: left;
+}
+.ds-link {
+  color: #777;
+  font-size: 14px;
+  text-decoration: none;
+}
+.ds-link:hover {
+  color: #eee;
+}
+.ds section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ds section > .pick-title {
+  color: #eee;
+}
+.ds-note {
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #888;
+}
+.ds-cap {
+  font-size: 12px;
+  color: #777;
+  text-align: center;
+}
+
+/* text levels: number, sample, numbers */
+.ds-type {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #1a1a1a;
+}
+.ds-level {
+  display: grid;
+  grid-template-columns: 28px 1fr 220px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+.ds-n {
+  font-size: 12px;
+  color: #555;
+}
+.ds-sample {
+  min-width: 0;
+}
+.ds-sample .sub {
+  text-align: left;
+}
+.ds-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #777;
+}
+.ds-spec b {
+  font-weight: 400;
+  color: #ddd;
+}
+/* a row's text without its box */
+.row-btn.ds-bare {
+  display: inline;
+  border: 0;
+  padding: 0;
+}
+/* the text styles the app sets by id (their source in brackets) */
+.ds-t-cue-large {
+  /* #refuge-circle.start-look .circle-label text */
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 2.7px;
+  color: #fff;
+}
+.ds-t-cue {
+  /* #cue */
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: #fff;
+}
+.ds-t-button {
+  /* .primary, #stop-btn: the body's 16px */
+  font-size: 16px;
+}
+.ds-t-arc-cue {
+  /* #arc-cues text */
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: #fff;
+}
+.ds-t-hint {
+  /* #pic-hint, #set-hint */
+  font-size: 12px;
+  color: #777;
+}
+.ds-t-circle-label {
+  /* #refuge-circle .circle-label text */
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* buttons: the app places some by id (absolute, in a corner): here they stay in their cell */
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ds-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 140px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid #1a1a1a;
+}
+.ds .ds-cell :is(#stop-btn, #home-face, #pic-save) {
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+/* a stand-in for the refuge behind the buttons that float over it */
+.ds-refuge {
+  border-color: transparent;
+  background: radial-gradient(circle at 40% 35%, #2e6b5c, #10241f 75%);
+}
+.ds-refuge .ds-cap {
+  color: #cfd8d4;
+}
+
+/* chips and sliders, as on the picture screen */
+.ds-stack {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ds-stack .ds-gap {
+  margin-top: 22px;
+}
+.ds-val {
+  font-size: 12px;
+  color: #777;
+  min-height: 1.2em;
+}
+
+/* particles: a tile per preset */
+.ds-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.ds-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1a1a1a;
+}
+.ds-tile canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ds-tile svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.ds-tile .arc {
+  stroke-width: 1.4;
+}
+.ds-tile-name {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: 12px;
+  color: #aaa;
+}
+.ds-calm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #777;
+}
+.ds-calm .vol {
+  max-width: 220px;
+}
+
+@media (max-width: 560px) {
+  .ds-level {
+    grid-template-columns: 24px 1fr;
+  }
+  .ds-spec {
+    grid-column: 2;
+  }
+}

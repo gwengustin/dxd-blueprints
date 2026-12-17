@@ -27,6 +27,6 @@ export default defineConfig({
     open: true,
   },
   preview: { port: 5180, host: true },
-  // two pages: the refuges (index.html) and the game page (game.html)
-  build: { rollupOptions: { input: { main: "index.html", game: "game.html" } } },
+  // three pages: the refuges (index.html), the game page (game.html) and the v2 design system (design-system.html)
+  build: { rollupOptions: { input: { main: "index.html", game: "game.html", design: "design-system.html" } } },
 });

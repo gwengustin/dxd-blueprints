@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Virtual refuge – design system</title>
+    <!-- Elms Sans (Google Fonts), as the app (index.html) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Elms+Sans:wght@100..900&display=swap"
+    />
+  </head>
+  <!-- The design system of Create your refuge (v2), apart from the app: every sample uses the app's own
+       stylesheets and particles (src/design/design.js imports them), so this page follows the app's changes -->
+  <body class="ds">
+    <main>
+      <header>
+        <h1>Design system</h1>
+        <p class="sub">Create your refuge (v2): text levels, buttons, chips, sliders, particles</p>
+        <a class="ds-link" href="./index.html#v2">Open the app ›</a>
+      </header>
+
+      <section>
+        <p class="pick-title">Text levels</p>
+        <p class="ds-note">One family, Elms Sans. Light (300) and wide spacing for the words of the breathing; regular (400) for everything you tap. The values are read from the app's styles.</p>
+        <div id="ds-type" class="ds-type"></div>
+      </section>
+
+      <section>
+        <p class="pick-title">Buttons</p>
+        <p class="ds-note">Pills with a thin outline cut twice, like the breathing circle's gaps: top left and bottom right. One primary button per screen; short, calm words.</p>
+        <div class="ds-grid">
+          <div class="ds-cell"><button class="primary">Save</button><span class="ds-cap">primary</span></div>
+          <div class="ds-cell ds-refuge"><button id="stop-btn">I feel good</button><span class="ds-cap">glass, over the refuge</span></div>
+          <div class="ds-cell ds-refuge"><button id="home-face">Face my symptoms</button><span class="ds-cap">soft, over the refuge</span></div>
+          <div class="ds-cell"><button id="pic-save" class="primary" disabled>Save</button><span class="ds-cap">small, top right · disabled until there is something to save</span></div>
+        </div>
+      </section>
+
+      <section>
+        <p class="pick-title">Chips</p>
+        <p class="ds-note">One choice among a few short lowercase words, under an uppercase label. Selected: a white outline and white text, nothing else. Tap one to select it.</p>
+        <div class="ds-stack">
+          <p class="pick-title">Particles</p>
+          <div id="ds-chips-parts" class="chips"></div>
+          <p class="pick-title ds-gap">Breathing sound</p>
+          <div id="ds-chips-voices" class="chips"></div>
+        </div>
+      </section>
+
+      <section>
+        <p class="pick-title">Sliders</p>
+        <p class="ds-note">A volume bar right under the sound it sets: a 1px track and a white dot, no label (its place says what it sets). The two groups sit a little apart.</p>
+        <div class="ds-stack">
+          <p class="pick-title">Breathing sound</p>
+          <input class="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Breathing sound volume" />
+          <span class="ds-val"></span>
+          <button class="row-btn ds-gap">
+            <span class="k">Music</span><span class="v">City of Tears · Spotify</span><span class="chev">›</span>
+          </button>
+          <input class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Music volume" />
+          <span class="ds-val"></span>
+        </div>
+      </section>
+
+      <section>
+        <p class="pick-title">Particles</p>
+        <p class="ds-note">Born on the circle's line, they move out and fade (rain and snow fall and slide around it). They rise on the inhale, sink on the exhale, and calm slows and thins them. The app's own particles, scaled to each tile.</p>
+        <div id="ds-parts" class="ds-parts"></div>
+        <div class="ds-calm">
+          <span>tense</span>
+          <input id="ds-calm" class="vol" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="The body's state, from tense to calm" />
+          <span>calm</span>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/design/design.js"></script>
+  </body>
+</html>
