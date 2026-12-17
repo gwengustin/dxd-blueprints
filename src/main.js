@@ -32,6 +32,18 @@ const WORLDS = [
     thumb: "maxres1",
     sound: "spring",
   },
+  // only in "Create your refuge" → A game (pickOnly), in place of the Hollow Knight cave: Quirrel's bench
+  {
+    id: "hkc",
+    name: "Hollow Knight: City of Tears, with Quirrel",
+    video: "v_s-zg1gLLk", // the recording also used (sound only) by the game page, tools/fetch-videos.sh
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+    thumb: "maxres1",
+    sound: "cave",
+    hidden: true,
+    pickOnly: true,
+  },
   {
     id: "hk",
     name: "Hollow Knight",
@@ -154,11 +166,11 @@ function parseTime(str) {
 const fmtTime = (s) =>
   Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
-/* Position of the 16:9 video in a W×H frame so that the focus point lands on (cx, cy).
- * The video always covers the frame, keeping its shape (portrait, square or landscape), zoomed by f.z. */
-function frameRect(W, H, cx, cy, f) {
-  const vh = Math.max(H, (W * 9) / 16) * f.z,
-    vw = (vh * 16) / 9;
+/* Position of the 16:9 video (or of a picture of aspect ratio ar) in a W×H frame so that the focus point
+ * lands on (cx, cy). It always covers the frame, keeping its shape (portrait, square or landscape), zoomed by f.z. */
+function frameRect(W, H, cx, cy, f, ar = 16 / 9) {
+  const vh = Math.max(H, W / ar) * f.z,
+    vw = vh * ar;
   return {
     width: vw,
     height: vh,
@@ -605,14 +617,17 @@ function layoutWorld() {
     c = circleCenter();
   const W = ph.width,
     H = ph.height;
-  const f = framing(w);
-  const r = frameRect(W, H, c.x, c.y, f);
+  // a picture refuge: its own framing and shape (usePicture)
+  const pic = $("world-layer").classList.contains("pic") && picShown;
+  const r = pic
+    ? frameRect(W, H, c.x, c.y, pic.frame, arOf($("pic-layer")))
+    : frameRect(W, H, c.x, c.y, framing(w));
   pan = Math.min(
     Math.min(-r.left, PAN_MAX * W),
     Math.max(Math.max(W - r.width - r.left, -PAN_MAX * W), pan),
   );
   r.left += pan;
-  const ifr = document.querySelector("#yt-wrap iframe, #yt-wrap video");
+  const ifr = pic ? $("pic-layer") : document.querySelector("#yt-wrap iframe, #yt-wrap video");
   if (ifr) Object.assign(ifr.style, px(r));
   reveal = {
     x: c.x,
@@ -689,6 +704,8 @@ function drawArcs() {
   $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("pic-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("pic-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
 }
 /* Adaptive guide: the ball starts from the person's measured pace, a little slower,
  * then slows down cycle after cycle towards the target (inspS / expS), lengthening
@@ -856,6 +873,8 @@ function step(now) {
     musicVol + MUSIC_RISE * dt,
   );
   const vol = Math.round(musicVol);
+  if (picAudio)
+    picAudio.volume = Math.min(1, Settings.muted ? 0 : (vol / 100) * Settings.musicVolume);
   if (ytPlayer && ytReady) {
     ytPlayer.setVolume(Settings.muted ? 0 : vol * Settings.musicVolume);
     if (ytSeg && ytSeg.end && ytPlayer.getCurrentTime() >= ytSeg.end)
@@ -949,12 +968,18 @@ $("start-btn").addEventListener("click", () => startSession("v1"));
 // crisis: opened by the refuge home's check, "Finish" then reads "I feel better" (as on the game page)
 function startSession(from, crisis = false) {
   const w = currentWorld();
-  if (!ytInfoFor(w)) {
+  // Create your refuge with a picture + music instead of a video
+  const pic = from === "create" && w.id === MINE.id ? savedPicture() : null;
+  if (!pic && !ytInfoFor(w)) {
     alertField();
     return;
   }
-  if (startLoading) return; // its video is still buffering (10 s at most)
-  preloadWorld();
+  if (!pic && startLoading) return; // its video is still buffering (10 s at most)
+  if (pic) usePicture(pic);
+  else {
+    usePicture(null);
+    preloadWorld();
+  }
   // the refuge starts hidden: no fade from the previous session's opacity
   const layer = $("world-layer");
   layer.style.transition = "none";
@@ -970,16 +995,18 @@ function startSession(from, crisis = false) {
   sessionT0 = lastFrame = now;
   Bio.start(now);
   resetPacer(now);
-  BreathVoice.start(w.sound);
+  BreathVoice.start(((w.id === MINE.id && mineGame()) || w).sound); // a preselected game: its own sound
   running = true;
   requestAnimationFrame(frame);
-  playWorldVideo();
   startParticles();
+  if (pic) playPicMusic();
+  else playWorldVideo();
   origin = from;
 }
 // particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off
 function startParticles() {
   let w = currentWorld();
+  if (w?.id === MINE.id) w = mineGame() || w; // Create your refuge with a preselected game: its particles
   const style = Settings.particleStyle === "auto" ? WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
   Particles.start($("particles"), Settings.particles ? style : null);
 }
@@ -997,13 +1024,16 @@ $("stop-btn").addEventListener("click", () => {
   black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
   black.style.opacity = 1;
   const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
+    picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
   const tick = setInterval(() => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(from * (1 - k)));
+    if (picAudio) picAudio.volume = picFrom * (1 - k);
     if (k < 1) return;
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+    picAudio?.pause();
     Particles.stop();
     BreathVoice.stop();
     Companion.stop($("dim"));
@@ -1092,7 +1122,7 @@ let gameTrack = "game"; // "game" (In game) or "parallax": the game choice is th
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
 const GAMES = (() => {
   const first = ["mc", "hk"],
-    g = WORLDS.filter((w) => !w.custom && w.id !== "hks");
+    g = WORLDS.filter((w) => !w.custom && !w.pickOnly && w.id !== "hks");
   return [...first.map((id) => g.find((w) => w.id === id)).filter(Boolean), ...g.filter((w) => !first.includes(w.id))];
 })();
 let gameId = null;
@@ -1131,12 +1161,12 @@ function fitImage(box, el, f) {
   Object.assign(el.style, px(frameRect(W, H, W / 2, H / 2, f)));
 }
 /* The round box shows exactly what the breathing screen's circle will show, scaled down: the video is then much
- * larger than the box, so YouTube's title and logo stay outside it */
-function fitCircle(box, el, f) {
+ * larger than the box, so YouTube's title and logo stay outside it (ar: a picture's shape) */
+function fitCircle(box, el, f, ar) {
   const ph = $("phone"),
     c = circleCenter(),
     d = ($("guide").getBoundingClientRect().width * 2 * ARC.r) / 300, // circle diameter on that screen
-    r = frameRect(ph.clientWidth, ph.clientHeight, c.x, c.y, f),
+    r = frameRect(ph.clientWidth, ph.clientHeight, c.x, c.y, f, ar),
     k = box.clientWidth / d;
   Object.assign(
     el.style,
@@ -1573,13 +1603,19 @@ function openRefugeHome(m, game) {
   homePv?.destroy();
   homePv = null;
   const circle = $("refuge-circle"),
-    refuge = m === "create" ? playable(savedRefuge()) : null;
-  circle.classList.toggle("empty", m === "create" && !refuge);
+    refuge = m === "create" ? playable(savedRefuge()) : null,
+    pic = m === "create" && !refuge ? savedPicture() : null;
+  circle.querySelector(".pv").innerHTML = "";
+  circle.classList.toggle("empty", m === "create" && !refuge && !pic);
+  // no refuge yet: the label invites to define it
+  circle.querySelector(".circle-label textPath").textContent =
+    m === "create" && !refuge && !pic ? "Define virtual refuge" : "Guided breathing";
+  circle.classList.toggle("can-change", m === "create" && !!(refuge || pic));
   circle.setAttribute(
     "aria-label",
     m === "game"
       ? "Play"
-      : refuge
+      : refuge || pic
         ? "Breathe (hold to change)"
         : "Add your refuge",
   );
@@ -1593,12 +1629,17 @@ function openRefugeHome(m, game) {
     homePv = circlePlayer(circle, refuge);
     worldId = MINE.id;
     preloadWorld(); // the session's video buffers meanwhile
+  } else if (pic) {
+    homePv = picturePreview(circle, pic);
+    circle.querySelector(".yt-cover").classList.add("off"); // shown at once: the home's vignette and breathing apply
+    worldId = MINE.id;
+    preloadWorld(); // (no video: nothing to wait for)
   }
   setStartLoading(startLoading);
-  renderMoments(m, refuge);
+  renderMoments(m, refuge || pic);
   // like the in-game refuge: opening it from the landing first reads the biodata (loading);
   // calm → the rest of the interface appears, crisis → straight into a breathing session
-  if (m === "create" && refuge && from === "screen-home") homeCheck();
+  if (m === "create" && (refuge || pic) && from === "screen-home") homeCheck();
 }
 const HOME_CHECK_S = 8; // s of biodata read on opening (crisis: Bio.crisis, src/biodata.js)
 let homeChecking = null;
@@ -1645,7 +1686,7 @@ let entering = null;
 function enterSession(crisis = false) {
   if (entering) return;
   // video still buffering or missing: no transition, startSession waits or shows its hint
-  if (startLoading || !ytInfoFor(currentWorld())) return startSession("create", crisis);
+  if (startLoading || (!ytInfoFor(currentWorld()) && !savedPicture())) return startSession("create", crisis);
   const scr = $("screen-refuge");
   scr.style.setProperty("--enter", ENTER_S + "s");
   scr.classList.add("entering");
@@ -1709,7 +1750,7 @@ function renderMoments(m, refuge) {
   circle.addEventListener("pointerdown", () => {
     held = false;
     clearTimeout(hold);
-    if (mode === "create" && savedRefuge())
+    if (mode === "create" && hasRefuge())
       hold = setTimeout(() => {
         held = true;
         openDefine("refuge");
@@ -1724,7 +1765,7 @@ function renderMoments(m, refuge) {
       location.href = "./game.html?place=" + BENCH[gameId].place;
       return;
     }
-    if (savedRefuge()) enterSession();
+    if (hasRefuge()) enterSession();
     else openDefine("refuge");
   });
   circle.addEventListener("keydown", (e) => {
@@ -1733,11 +1774,30 @@ function renderMoments(m, refuge) {
       circle.click();
     }
   });
+  // "Change refuge" along the edge: the same as holding the circle, without starting a session
+  const change = $("change-refuge");
+  change.addEventListener("pointerdown", (e) => e.stopPropagation());
+  change.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openDefine("refuge");
+  });
+  change.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      openDefine("refuge");
+    }
+  });
 }
 
 /* Link of a video (refuge or moment) */
 let draft = null; // { kind: "refuge" | "moment", index, url, start, end, x }, saved on "Save"
+// the refuge: first a game, a video or a picture + music (screen-source); a moment: straight to its link
 function openDefine(kind, index) {
+  if (kind === "refuge") openSource();
+  else openDefineLink(kind, index);
+}
+function openDefineLink(kind, index) {
   const cur = kind === "refuge" ? savedRefuge() : moments()[index];
   draft = {
     kind,
@@ -1757,7 +1817,7 @@ function openDefine(kind, index) {
   $("define-err").textContent = "";
   show("screen-define");
 }
-backTo["screen-define"] = () => openRefugeHome("create");
+backTo["screen-define"] = () => (draft?.kind === "refuge" ? openSource() : openRefugeHome("create"));
 $("define-next").addEventListener("click", () => {
   const url = $("define-url").value.trim(),
     info = parseYouTube(url);
@@ -1839,20 +1899,21 @@ $("set-end").addEventListener("input", () => {
   paintExcerpt();
 });
 /* Framing by touch: one finger drags the video, two fingers pinch to zoom (the mouse wheel on a computer).
- * The video follows the finger; the focus point is kept where the video can still move (no dead zone). */
+ * The video follows the finger; the focus point is kept where the video can still move (no dead zone).
+ * The same for a picture refuge (its own shape, ar). */
 const ZOOM_MIN = 1,
   ZOOM_MAX = 3;
-// size of the video on the breathing screen at zoom z, and the circle's centre there
-function sessionVideo(z) {
+// size of the video (or picture) on the breathing screen at zoom z, and the circle's centre there
+function sessionVideo(z, ar = 16 / 9) {
   const ph = $("phone"),
     W = ph.clientWidth,
     H = ph.clientHeight,
-    vh = Math.max(H, (W * 9) / 16) * z;
-  return { W, H, vw: (vh * 16) / 9, vh, c: circleCenter() };
+    vh = Math.max(H, W / ar) * z;
+  return { W, H, vw: vh * ar, vh, c: circleCenter() };
 }
-function clampFrame(f) {
+function clampFrame(f, ar) {
   f.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, f.z));
-  const { W, H, vw, vh, c } = sessionVideo(f.z);
+  const { W, H, vw, vh, c } = sessionVideo(f.z, ar);
   f.x = Math.min((c.x - W + vw) / vw, Math.max(c.x / vw, f.x));
   f.y = Math.min((c.y - H + vh) / vh, Math.max(c.y / vh, f.y));
   return f;
@@ -1867,10 +1928,14 @@ function applyFrame(v) {
     setPv.layout();
   }
 }
-{
-  const scr = $("screen-settings"),
-    pts = new Map(); // pointers down: id → position
-  let g0 = null; // gesture start: framing, middle of the fingers, distance between them
+/* t: { active(), get() → framing, apply(f), ar() → shape, circle (its preview), skip (controls' selector),
+ * onTap() (optional: a tap on the circle, with no move) } */
+function framingGestures(scr, t) {
+  const pts = new Map(); // pointers down: id → position
+  let g0 = null, // gesture start: framing, middle of the fingers, distance between them
+    p0 = null, // first finger's start, to tell a tap from a drag
+    moved = false,
+    onCircle = false;
   const mid = (p) => ({
     x: p.reduce((a, q) => a + q.x, 0) / p.length,
     y: p.reduce((a, q) => a + q.y, 0) / p.length,
@@ -1879,19 +1944,26 @@ function applyFrame(v) {
     p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
   const begin = () => {
     const p = [...pts.values()];
-    g0 = { f: { x: draft.x, y: draft.y, z: draft.z }, m: mid(p), d: dist(p) };
+    g0 = { f: { ...t.get() }, m: mid(p), d: dist(p) };
   };
   scr.addEventListener("pointerdown", (e) => {
-    if (!setPv || e.target.closest("#set-controls, #back-btn")) return;
+    if (e.target.closest(t.skip) || !(t.active() || t.onTap)) return;
     try {
       scr.setPointerCapture(e.pointerId); // keeps following the finger past the screen's edge
     } catch {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    begin(); // a finger added: the gesture starts again from here
+    if (pts.size === 1) {
+      p0 = { x: e.clientX, y: e.clientY };
+      moved = false;
+      onCircle = t.circle.contains(e.target);
+    } else moved = true;
+    if (t.active()) begin(); // a finger added: the gesture starts again from here
   });
   scr.addEventListener("pointermove", (e) => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 8) moved = true;
+    if (!t.active() || !g0) return;
     const p = [...pts.values()],
       m = mid(p),
       f = { ...g0.f };
@@ -1899,39 +1971,51 @@ function applyFrame(v) {
     f.z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, f.z));
     // the circle on this screen may be smaller than on the breathing screen: finger px → video px there
     const k =
-        $("set-circle").clientWidth /
+        t.circle.clientWidth /
         (($("guide").getBoundingClientRect().width * 2 * ARC.r) / 300),
-      { vw, vh } = sessionVideo(f.z);
+      { vw, vh } = sessionVideo(f.z, t.ar());
     f.x -= (m.x - g0.m.x) / k / vw;
     f.y -= (m.y - g0.m.y) / k / vh;
-    applyFrame(f);
+    t.apply(f);
   });
   const up = (e) => {
     if (!pts.delete(e.pointerId)) return;
-    if (pts.size) begin(); // one finger left: it goes on moving from where the video is
+    if (pts.size) {
+      if (t.active()) begin(); // one finger left: it goes on moving from where the video is
+    } else {
+      g0 = null;
+      if (e.type === "pointerup" && !moved && onCircle) t.onTap?.();
+    }
   };
   scr.addEventListener("pointerup", up);
   scr.addEventListener("pointercancel", up);
   scr.addEventListener(
     "wheel",
     (e) => {
-      if (!setPv) return;
+      if (!t.active()) return;
       e.preventDefault();
-      applyFrame({
-        x: draft.x,
-        y: draft.y,
-        z: draft.z * Math.exp(-e.deltaY * 0.0015),
-      });
+      const f = t.get();
+      t.apply({ ...f, z: f.z * Math.exp(-e.deltaY * 0.0015) });
     },
     { passive: false },
   );
 }
+framingGestures($("screen-settings"), {
+  active: () => !!setPv,
+  get: () => ({ x: draft.x, y: draft.y, z: draft.z }),
+  apply: applyFrame,
+  ar: () => 16 / 9,
+  circle: $("set-circle"),
+  skip: "#set-controls, #back-btn",
+});
 $("set-save").addEventListener("click", () => {
   const { url, start, end, x, y, z } = draft;
   if (draft.kind === "refuge") {
     store.set("yt." + MINE.id, url);
     store.set("seg." + MINE.id, end == null ? { start } : { start, end });
     store.set("frame." + MINE.id, { x, y, z });
+    localStorage.removeItem("breather.pic." + MINE.id); // a video refuge replaces a picture one
+    localStorage.removeItem("breather.game." + MINE.id); // …and a preselected game
     openCalibration();
   } else {
     const list = moments();
@@ -2028,6 +2112,307 @@ function saveBaseline(samples) {
   });
 }
 
+/* ---------- Create your refuge: a picture + music instead of a video ----------
+ * Presentation version: the picture (from the phone) and a music file from the phone really work;
+ * the streaming services (Spotify, Apple Music…) are mock-ups: "Connect" only pretends, and their
+ * playlists are examples (nothing plays from them yet). Saved as { img (data URL), sound, frame } in pic.<id>,
+ * frame: the picture's framing, as a video's (focus point x, y at the circle's centre, zoom z). */
+const savedPicture = () => store.get("pic." + MINE.id, null);
+// framing of a picture: the whole picture by default (a picture saved before framing existed has none)
+const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...pic?.frame });
+// shape of a loaded picture (width / height)
+const arOf = (img) => img.naturalWidth / img.naturalHeight || 16 / 9;
+// a picture in a circle (refuge home, framing screen), placed as the breathing screen's circle will show it
+function picturePreview(box, pic) {
+  const pv = box.querySelector(".pv");
+  pv.innerHTML = '<img class="pic" alt="">';
+  const img = pv.firstChild;
+  const p = {
+    pic,
+    layout: () => img.naturalWidth && fitCircle(box, img, picFrame(p.pic), arOf(img)),
+    destroy: () => {
+      previews.delete(p);
+      pv.innerHTML = "";
+    },
+  };
+  img.onload = p.layout;
+  img.src = pic.img;
+  previews.add(p);
+  return p;
+}
+const hasRefuge = () => !!(savedRefuge() || savedPicture());
+// music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
+let picFileUrl = null,
+  picAudio = null,
+  picShown = null; // the breathing screen's picture: { frame } (layoutWorld)
+function usePicture(pic) {
+  const layer = $("world-layer");
+  layer.classList.toggle("pic", !!pic);
+  picShown = pic && { frame: picFrame(pic) };
+  if (!pic) return;
+  $("pic-layer").onload = layoutWorld; // its shape is known once loaded
+  $("pic-layer").src = pic.img;
+  // a video refuge's player may still be loaded: it must not play under the picture
+  if (ytPlayer) {
+    ytPlayer.destroy();
+    ytPlayer = null;
+    ytReady = false;
+    ytKey = null;
+    $("yt-wrap").innerHTML = '<div id="yt"></div>';
+  }
+}
+function playPicMusic() {
+  picAudio?.pause();
+  picAudio = null;
+  const s = savedPicture()?.sound;
+  // a file from the phone, or the demo's City of Tears (mock streaming); other streaming picks: no sound
+  const url = s?.service === "file" ? picFileUrl : s?.url;
+  if (!url) return;
+  picAudio = new Audio(url);
+  picAudio.loop = true;
+  picAudio.volume = 0; // rises with calm (step)
+  picAudio.play().catch(() => {});
+}
+
+function openSource() {
+  show("screen-source");
+}
+backTo["screen-source"] = () => openRefugeHome("create");
+$("src-video").addEventListener("click", () => openDefineLink("refuge"));
+/* A preselected game: the refuge is that game's video (excerpt, framing), its guide sound and particles */
+const mineGame = () => WORLDS.find((w) => w.id === store.get("game." + MINE.id, null) && !w.custom) || null;
+const PARTICLE_NAMES = { orbs: "glowing orbs", rain: "rain", leaves: "flying leaves", sparks: "fire sparks", snow: "snow", bubbles: "plankton bubbles", fireflies: "fireflies" };
+$("src-game").addEventListener("click", openGamePick);
+function openGamePick() {
+  show("screen-gamepick");
+  const box = $("gamepick");
+  box.innerHTML = "";
+  for (const w of WORLDS) {
+    if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
+    const b = document.createElement("button");
+    b.className = "gp" + (mineGame()?.id === w.id ? " selected" : "");
+    b.innerHTML = `<img alt="" src="https://i.ytimg.com/vi/${w.video}/${w.thumb || "mqdefault"}.jpg"><span class="name">${w.name}<small>${PARTICLE_NAMES[WORLD_PARTICLES[w.id] || "fireflies"]}</small></span>`;
+    b.addEventListener("click", () => {
+      store.set("yt." + MINE.id, "https://www.youtube.com/watch?v=" + w.video);
+      store.set("seg." + MINE.id, w.end == null ? { start: w.start || 0 } : { start: w.start || 0, end: w.end });
+      store.set("frame." + MINE.id, { x: w.focus?.x ?? 0.5, y: w.focus?.y ?? 0.5, z: w.zoom || 1 });
+      store.set("game." + MINE.id, w.id);
+      localStorage.removeItem("breather.pic." + MINE.id);
+      openRefugeHome("create");
+    });
+    box.appendChild(b);
+  }
+}
+backTo["screen-gamepick"] = () => openSource();
+$("src-picture").addEventListener("click", () => {
+  const cur = savedPicture();
+  picDraft = { img: cur?.img || null, sound: cur?.sound || null, frame: cur ? picFrame(cur) : null };
+  openPicture();
+});
+
+/* The picture's screen is also its framing: as for a video, drag the picture to move it, pinch to zoom
+ * (the mouse wheel on a computer); a tap on the circle chooses another picture */
+let picDraft = null, // { img, sound: { service, name, item }, frame: { x, y, z } }
+  picPv = null; // the picture in the circle, once loaded
+function openPicture() {
+  show("screen-picture");
+  picPv?.destroy();
+  picPv = null;
+  const circle = $("pic-circle"),
+    has = !!picDraft.img;
+  circle.classList.toggle("empty", !has);
+  $("screen-picture").classList.toggle("framing", has);
+  circle.setAttribute("aria-label", has ? "Choose another picture" : "Choose a picture");
+  $("pic-hint").textContent = has
+    ? "Drag the picture to move it, pinch to zoom, tap it to change it"
+    : "Choose a picture";
+  if (has) {
+    const p = (picPv = picturePreview(circle, { img: picDraft.img, frame: picDraft.frame }));
+    // its shape is known once loaded: the framing then stays within what the picture allows
+    circle
+      .querySelector("img")
+      .addEventListener("load", () => p === picPv && applyPicFrame(picFrame(picDraft)));
+  }
+  const s = picDraft.sound;
+  $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
+  $("pic-save").disabled = !(picDraft.img && picDraft.sound);
+}
+onLeave["screen-picture"] = () => {
+  picPv?.destroy();
+  picPv = null;
+};
+backTo["screen-picture"] = openSource;
+const picAr = () => arOf($("pic-circle").querySelector("img") || {});
+function applyPicFrame(f) {
+  picDraft.frame = clampFrame({ x: f.x, y: f.y, z: f.z }, picAr());
+  picPv.pic.frame = picDraft.frame;
+  picPv.layout();
+}
+framingGestures($("screen-picture"), {
+  active: () => !!(picPv && picDraft?.frame && $("pic-circle").querySelector("img")?.naturalWidth),
+  get: () => picDraft.frame,
+  apply: applyPicFrame,
+  ar: picAr,
+  circle: $("pic-circle"),
+  skip: "#pic-controls, #back-btn",
+  onTap: () => $("pic-file").click(),
+});
+$("pic-circle").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    $("pic-file").click();
+  }
+});
+$("pic-file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  // made smaller (long side 1600 px, JPEG) so that it fits in the browser's storage
+  const url = URL.createObjectURL(f),
+    im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)),
+      c = document.createElement("canvas");
+    c.width = Math.round(im.width * k);
+    c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    picDraft.img = c.toDataURL("image/jpeg", 0.85);
+    picDraft.frame = null; // another picture: framed whole, then by hand
+    URL.revokeObjectURL(url);
+    openPicture();
+  };
+  im.src = url;
+});
+$("pic-sound").addEventListener("click", openSound);
+$("pic-save").addEventListener("click", () => {
+  store.set("pic." + MINE.id, picDraft);
+  // a picture refuge replaces a video one
+  for (const k of ["yt.", "seg.", "frame.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
+  openRefugeHome("create");
+});
+
+/* Music sources. Streaming: an account to connect (mock-up). Others work without an account. */
+const SOUND_SOURCES = [
+  { id: "spotify", name: "Spotify", note: "Connect your account", account: true },
+  { id: "apple", name: "Apple Music", note: "Connect your account", account: true },
+  { id: "ytmusic", name: "YouTube Music", note: "Connect your account", account: true },
+  { id: "tidal", name: "Tidal", note: "Connect your account", account: true },
+  { id: "deezer", name: "Deezer", note: "Connect your account", account: true },
+  { id: "file", name: "A file on this phone", note: "MP3, M4A, WAV…" },
+  { id: "builtin", name: "Calm sounds", note: "Made by the app, no account needed", item: "Soft wind" },
+  { id: "none", name: "No music", note: "Only the breathing sound" },
+];
+// mock search once an account is "connected" (double tap on the field: "hollow knight", main.js fillDemo).
+// Only City of Tears plays: the local sound of the City of Tears video (public/videos/hk-city.m4a, git-ignored)
+const MOCK_TRACKS = [
+  ["Hollow Knight", "1:36"],
+  ["City of Tears", "2:58", "./videos/hk-city.m4a"],
+  ["Mantis Lords", "1:45"],
+  ["Greenpath", "3:37"],
+  ["Dirtmouth", "1:55"],
+  ["Enter Hallownest", "1:29"],
+  ["Reflection", "1:39"],
+  ["Hive Knight", "2:02"],
+];
+const initial = (n) => n[0];
+// the sources that are not a service: a small line icon instead of an initial
+const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const SOURCE_ICONS = {
+  file: icon("M7 3h7l4 4v14H7zM14 3v4h4"),
+  builtin: icon("M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"),
+  none: icon("M5 5l14 14M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"),
+};
+function sourceRow(src, sub, onClick) {
+  const b = document.createElement("button");
+  b.className = "row-btn";
+  b.innerHTML = `<span class="badge">${SOURCE_ICONS[src.id] || initial(src.name)}</span><span class="k">${src.name}<small>${sub}</small></span><span class="chev">›</span>`;
+  b.addEventListener("click", onClick);
+  return b;
+}
+function openSound() {
+  show("screen-sound");
+  const list = $("sound-list");
+  list.innerHTML = "";
+  for (const src of SOUND_SOURCES) {
+    const connected = src.account && store.get("connected." + src.id, false);
+    const sub = connected ? "Connected" : src.note;
+    list.appendChild(
+      sourceRow(src, sub, () => {
+        if (src.account) return openConnect(src);
+        if (src.id === "file") return $("sound-file").click();
+        picDraft.sound = { service: src.id, name: src.name, item: src.item || null };
+        openPicture();
+      }),
+    );
+  }
+}
+backTo["screen-sound"] = openPicture;
+$("sound-file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (picFileUrl) URL.revokeObjectURL(picFileUrl);
+  picFileUrl = URL.createObjectURL(f);
+  picDraft.sound = { service: "file", name: "File", item: f.name.replace(/\.[^.]+$/, "") };
+  openPicture();
+});
+
+let connecting = null;
+function openConnect(src) {
+  show("screen-connect");
+  clearTimeout(connecting);
+  const connected = store.get("connected." + src.id, false);
+  $("connect-badge").textContent = initial(src.name);
+  $("connect-title").textContent = connected ? src.name : `Connect your ${src.name} account`;
+  $("connect-text").textContent = connected
+    ? "Search what plays in your refuge"
+    : `Virtual refuge only reads your playlists and plays the one you choose during a session. You sign in on ${src.name}: your password is never seen here.`;
+  const btn = $("connect-btn");
+  btn.hidden = connected;
+  btn.disabled = false;
+  btn.textContent = `Connect ${src.name}`;
+  btn.onclick = () => {
+    btn.disabled = true;
+    btn.textContent = "Connecting…";
+    connecting = setTimeout(() => {
+      store.set("connected." + src.id, true);
+      openConnect(src);
+    }, 1400);
+  };
+  connectSrc = src;
+  $("connect-search-box").hidden = !connected;
+  $("connect-search").value = "";
+  $("screen-connect").classList.toggle("searching", connected);
+  showResults("");
+}
+let connectSrc = null;
+// results of the mock search: the Hollow Knight soundtrack for "hollow" / "knight" / a track's name
+function showResults(q) {
+  const list = $("connect-list");
+  q = q.trim().toLowerCase();
+  list.innerHTML = "";
+  list.hidden = !q;
+  if (!q) return;
+  const hits = MOCK_TRACKS.filter(([t]) => /hollow|knight|larkin/.test(q) || t.toLowerCase().includes(q));
+  if (!hits.length) {
+    list.innerHTML = '<p class="sub">No results</p>';
+    return;
+  }
+  hits.forEach(([title, dur, url], i) => {
+    const b = document.createElement("button");
+    b.className = "row-btn track";
+    b.innerHTML = `<span class="n">${i + 1}</span><span class="k">${title}<small>Christopher Larkin</small></span><span class="dur">${dur}</span>`;
+    b.addEventListener("click", () => {
+      picDraft.sound = { service: connectSrc.id, name: connectSrc.name, item: title, url: url || null };
+      openPicture();
+    });
+    list.appendChild(b);
+  });
+}
+$("connect-search").addEventListener("input", (e) => showResults(e.target.value));
+onLeave["screen-connect"] = () => clearTimeout(connecting);
+backTo["screen-connect"] = openSound;
+
 // first screen: from the address (#v1, #create, #game, #game/hk, #parallax, #parallax/hk: the game page comes back there), landing otherwise
 route(location.hash.slice(1));
 Settings.probe(); // is SimData running? (otherwise the simulation is used)
@@ -2035,13 +2420,18 @@ Settings.probe(); // is SimData running? (otherwise the simulation is used)
 // demo shortcut: a double-click on a YouTube link field fills it with Gwen's video
 const DEMO_URL = "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U",
   DEMO_DIZZY_URL = "https://www.youtube.com/watch?v=AmxcaboMzbU&list=RDAmxcaboMzbU";
-const demoField = (e) => e.target.closest?.("#define-url, input.url");
+const demoField = (e) => e.target.closest?.("#define-url, input.url, #connect-search");
 let filledAt = 0;
 function fillDemo(inp) {
   if (performance.now() - filledAt < 600) return; // a double tap that also fires dblclick: filled once
   filledAt = performance.now();
   // the first moment (dizziness) gets its own video
-  inp.value = inp.id === "define-url" && draft?.kind === "moment" && draft.index === 0 ? DEMO_DIZZY_URL : DEMO_URL;
+  inp.value =
+    inp.id === "connect-search"
+      ? "hollow knight" // mock music search
+      : inp.id === "define-url" && draft?.kind === "moment" && draft.index === 0
+        ? DEMO_DIZZY_URL
+        : DEMO_URL;
   inp.dispatchEvent(new Event("input", { bubbles: true }));
   inp.dispatchEvent(new Event("change", { bubbles: true }));
 }
@@ -2083,8 +2473,11 @@ document.addEventListener("pointerup", (e) => {
       const pre = gameTrack === "parallax" ? "bench-parallax." : "bench.";
       keys.filter((k) => k.startsWith(pre) || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
     } else {
-      // Create your refuge: its video, excerpt, framing and moments
-      keys.filter((k) => k.startsWith("breather.") && k.includes("." + MINE.id)).forEach((k) => localStorage.removeItem(k));
+      // Create your refuge: its video or picture, excerpt, framing and moments
+      // (and the mock-up streaming accounts, so that "Connect" can be shown again)
+      keys
+        .filter((k) => k.startsWith("breather.") && (k.includes("." + MINE.id) || k.startsWith("breather.connected.")))
+        .forEach((k) => localStorage.removeItem(k));
       openRefugeHome("create");
     }
   });

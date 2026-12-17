@@ -8,8 +8,23 @@ crisis settles.
 The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#parallax`, `#parallax/hk`):
 
 - **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
-- **Create your refuge**: at first only a white circle on black with a soft glowing "+".
-  - "+" → _What is your virtual refuge?_ (YouTube link) → **Next** → excerpt (two handles: start and end of
+- **Create your refuge**: at first only a white circle on black with a soft glowing "+" and the label
+  "Define virtual refuge" (it reads "Guided breathing" once a refuge is set); once a refuge is set, "Change
+  refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
+  - "+" → _What is your virtual refuge?_ → **A video** or **A picture and music**.
+  - **A picture and music**: a picture from the phone, framed like a video: shown in the circle with the rest
+    of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
+    chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
+    Apple Music, YouTube Music, Tidal, Deezer (a "Connect your … account" step, then a search field:
+    **mock-ups**, nothing is connected; a double tap on the field searches "hollow knight" and lists the
+    soundtrack; only City of Tears plays, from the local `public/videos/hk-city.m4a`), a file on this phone (plays for real,
+    kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
+    back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
+    file rises with calm like a video's sound.
+  - **A game**: a list of the prefilled games (Hollow Knight, Life is Strange, Minecraft, Outer Wilds, The Long
+    Dark, Firewatch, Subnautica, Skyrim) with their particles; a tap makes that game's place the refuge (its
+    excerpt, framing, guide sound and particles), no calibration.
+  - **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
     turns until it shows) → **Save** → **calibration**: the refuge in full with its sound, "Breathe normally,

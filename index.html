@@ -68,6 +68,17 @@
             <path id="circle-label-path" d="M 88.5 43.48 A 123 123 0 0 1 211.5 256.52" fill="none" />
             <text><textPath href="#circle-label-path" startOffset="50%" text-anchor="middle">Guided breathing</textPath></text>
           </svg>
+          <!-- "Change refuge" just outside the edge, centred at 4 o'clock: a counter-clockwise half-circle
+               from 7 o'clock to 1 o'clock so it reads left to right; the letters stand inward of the path,
+               so r 129 puts them between the edge (r 115) and the path; a wider invisible stroke along
+               the words is what can be tapped -->
+          <svg class="circle-label change-label" viewBox="0 0 300 300">
+            <path id="change-label-path" d="M 85.5 261.72 A 129 129 0 0 0 214.5 38.28" fill="none" />
+            <g id="change-refuge" role="button" tabindex="0" aria-label="Change refuge">
+              <path class="hit" d="M 216.24 256 A 125 125 0 0 0 274.92 154.36" />
+              <text><textPath href="#change-label-path" startOffset="50%" text-anchor="middle">Change refuge</textPath></text>
+            </g>
+          </svg>
           <span class="plus" aria-hidden="true"></span>
           <span class="loader" aria-hidden="true"></span>
         </div>
@@ -87,6 +98,70 @@
         /></label>
         <p id="define-err" class="sub"></p>
         <button id="define-next" class="primary">Next</button>
+      </section>
+
+      <!-- Create your refuge: what the refuge is made of, a video or a picture + music -->
+      <section id="screen-source" class="screen">
+        <p class="question">What is your virtual refuge?</p>
+        <button class="choice" id="src-game">
+          <b>A game</b><span>A chosen place of a game, with its particles</span>
+        </button>
+        <button class="choice" id="src-video">
+          <b>A video</b><span>A YouTube link: the picture and its sound</span>
+        </button>
+        <button class="choice" id="src-picture">
+          <b>A picture and music</b><span>Your photo, music from your app</span>
+        </button>
+      </section>
+
+      <!-- Create your refuge: a preselected game place (its video, framing, sound and particles) -->
+      <section id="screen-gamepick" class="screen list-screen">
+        <h1>Choose a game</h1>
+        <p class="sub">Its particles react to your breathing</p>
+        <div id="gamepick" class="gamepick"></div>
+      </section>
+
+      <!-- Create your refuge: a picture (from the phone), its framing and where its music comes from.
+           As for a video, the whole picture shows through around the circle, as it will be on the breathing screen -->
+      <section id="screen-picture" class="screen">
+        <div id="pic-circle" class="big-circle empty" role="button" tabindex="0" aria-label="Choose a picture">
+          <div class="pv"></div>
+          <span class="ring" aria-hidden="true"></span>
+          <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+            <path id="pic-arc-in" class="arc" />
+            <path id="pic-arc-out" class="arc" />
+          </svg>
+          <span class="plus" aria-hidden="true"></span>
+        </div>
+        <input id="pic-file" type="file" accept="image/*" hidden />
+        <div id="pic-controls">
+          <p id="pic-hint" class="sub">Choose a picture</p>
+          <button id="pic-sound" class="row-btn">
+            <span class="k">Music</span><span class="v">Choose</span><span class="chev">›</span>
+          </button>
+          <button id="pic-save" class="primary" disabled>Save</button>
+        </div>
+      </section>
+
+      <!-- Create your refuge: music sources (streaming services are mock-ups for now) -->
+      <section id="screen-sound" class="screen list-screen">
+        <h1>Music</h1>
+        <p class="sub">It starts softly and rises as you calm down</p>
+        <div id="sound-list" class="list"></div>
+        <input id="sound-file" type="file" accept="audio/*" hidden />
+      </section>
+
+      <!-- Create your refuge: connecting a streaming account (mock-up: nothing is really connected) -->
+      <section id="screen-connect" class="screen list-screen">
+        <span id="connect-badge" class="badge big"></span>
+        <h1 id="connect-title"></h1>
+        <p id="connect-text" class="sub"></p>
+        <button id="connect-btn" class="primary"></button>
+        <label class="search" id="connect-search-box" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          <input id="connect-search" type="search" autocomplete="off" placeholder="Search a song, an artist, a game…" />
+        </label>
+        <div id="connect-list" class="list" hidden></div>
       </section>
 
       <!-- Create your refuge: looped excerpt and horizontal framing of that video -->
@@ -154,6 +229,7 @@
         <div id="world-layer">
           <div id="yt-wrap"><div id="yt"></div></div>
           <div id="yt-cover" class="yt-cover"></div>
+          <img id="pic-layer" alt="" />
           <div id="vignette"></div>
         </div>
         <!-- particles over the refuge (src/particles.js), not blurred with it -->

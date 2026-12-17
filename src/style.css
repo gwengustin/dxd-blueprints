@@ -727,7 +727,8 @@ button:focus:not(:focus-visible) {
 
 /* Create your refuge: excerpt and framing */
 /* the whole video shows through around the circle, dimmed: the ring draws the edge and the veil */
-#set-circle {
+#set-circle,
+#pic-circle {
   overflow: visible;
   border: none;
   background: none;
@@ -736,7 +737,8 @@ button:focus:not(:focus-visible) {
 #set-circle .yt-cover {
   inset: -200vmax; /* black over the whole screen while the video loads */
 }
-#set-circle .ring {
+#set-circle .ring,
+#pic-circle .ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -767,7 +769,8 @@ button:focus:not(:focus-visible) {
 #refuge-circle.empty .loader {
   display: none;
 }
-#set-controls {
+#set-controls,
+#pic-controls {
   position: absolute;
   left: calc(24px + var(--sal));
   right: calc(24px + var(--sar));
@@ -847,15 +850,18 @@ button:focus:not(:focus-visible) {
 .range2 input:disabled::-moz-range-thumb {
   background: #444;
 }
-/* the settings screen: one finger moves the video, two zoom it (main.js) */
-#screen-settings {
+/* the settings screen: one finger moves the video, two zoom it (main.js); the same for a picture */
+#screen-settings,
+#screen-picture.framing {
   touch-action: none;
   cursor: grab;
 }
-#set-controls {
+#set-controls,
+#pic-controls {
   cursor: default;
 }
-#set-hint {
+#set-hint,
+#pic-hint {
   font-size: 12px;
   color: #777;
 }
@@ -981,7 +987,8 @@ button:focus:not(:focus-visible) {
   #moments {
     --rot: -90deg;
   }
-  #set-controls {
+  #set-controls,
+  #pic-controls {
     left: calc(50% + var(--g) * 115 / 300 + 40px);
     top: 50%;
     transform: translateY(-50%);
@@ -1250,6 +1257,29 @@ button:focus:not(:focus-visible) {
   font-size: 11px;
   letter-spacing: 1.5px;
 }
+/* "Change refuge": only once there is a refuge of one's own to change */
+#refuge-circle .change-label {
+  display: none;
+}
+#refuge-circle.can-change .change-label {
+  display: block;
+}
+#change-refuge {
+  cursor: pointer;
+  outline: none;
+}
+#change-refuge .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 24;
+  pointer-events: stroke;
+}
+#change-refuge text {
+  pointer-events: auto;
+}
+#change-refuge:focus-visible text {
+  text-decoration: underline;
+}
 #refuge-circle.empty::after {
   display: none;
 }
@@ -1285,12 +1315,14 @@ button:focus:not(:focus-visible) {
   pointer-events: none;
 }
 /* framing editor: same look as the refuge home (vignette inside the circle, dimmed outside, breathing arcs) */
-#set-circle .ring {
+#set-circle .ring,
+#pic-circle .ring {
   border-color: transparent;
   box-shadow: 0 0 0 200vmax rgba(5, 5, 5, 0.7);
   background: radial-gradient(circle closest-side, transparent 45%, rgba(5, 5, 5, 0.7) 100%);
 }
-#set-circle .home-arcs {
+#set-circle .home-arcs,
+#pic-circle .home-arcs {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1300,7 +1332,8 @@ button:focus:not(:focus-visible) {
   pointer-events: none;
   z-index: 3;
 }
-#set-circle .home-arcs .arc {
+#set-circle .home-arcs .arc,
+#pic-circle .home-arcs .arc {
   stroke-width: 1;
   opacity: 0.85;
 }
@@ -1472,4 +1505,261 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   opacity: 0 !important;
   transition: opacity 0.5s ease;
   pointer-events: none;
+}
+
+/* Create your refuge: a video or a picture + music (screen-source) */
+.choice {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.choice b {
+  font-weight: 400;
+  font-size: 17px;
+}
+.choice span {
+  color: #888;
+  font-size: 13px;
+}
+@media (hover: hover) {
+  .choice:hover,
+  .row-btn:hover {
+    border-color: #777;
+  }
+}
+/* the picture's framing screen: the circle as on the video's one (no picture yet: an edge and a "+") */
+#pic-circle {
+  cursor: pointer;
+  outline: none;
+}
+#pic-circle.empty .ring {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+  background: none;
+}
+#pic-circle.empty .plus {
+  display: block;
+}
+#pic-circle.empty .home-arcs {
+  display: none;
+}
+#screen-picture.framing #pic-circle {
+  cursor: inherit;
+}
+#pic-save:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* a row: badge, name (+ small note), chevron */
+.row-btn {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.row-btn .k {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+}
+.row-btn .k small {
+  color: #777;
+  font-size: 12px;
+}
+.row-btn .v {
+  color: #aaa;
+  font-size: 14px;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-btn .chev {
+  color: #666;
+  font-size: 20px;
+  line-height: 1;
+}
+#pic-sound {
+  margin-top: 8px;
+}
+.badge {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #555;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #ddd;
+}
+.badge.big {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+  font-weight: 300;
+}
+/* lists (music sources, playlists): scroll if they don't fit */
+.list-screen {
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+.list-screen > :first-child {
+  margin-top: auto;
+}
+.list-screen > :last-child {
+  margin-bottom: auto;
+}
+.list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#connect-title {
+  text-align: center;
+}
+#connect-text {
+  max-width: 300px;
+}
+/* the refuge's circle and the breathing screen with a picture instead of a video */
+/* like the video on the refuge home: the picture fills the screen, clear only in the circle */
+/* placed by main.js with its framing (fitCircle, layoutWorld) */
+.big-circle .pv img.pic {
+  position: absolute;
+  max-width: none;
+}
+.badge svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#pic-layer {
+  position: absolute;
+  max-width: none;
+  display: none;
+}
+#world-layer.pic #pic-layer {
+  display: block;
+}
+#world-layer.pic #yt-wrap,
+#world-layer.pic #yt-cover {
+  display: none;
+}
+/* mock music search (connected account) */
+.search {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+.search svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #999;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: #ddd;
+  font: inherit;
+  font-size: 15px;
+}
+/* while searching, the list starts under the field instead of the screen being centred */
+#screen-connect.searching > :first-child {
+  margin-top: 0;
+}
+.row-btn.track {
+  padding: 10px 12px;
+}
+.row-btn .n {
+  width: 18px;
+  color: #777;
+  font-size: 13px;
+  text-align: right;
+}
+.row-btn .dur {
+  color: #777;
+  font-size: 13px;
+}
+/* Create your refuge: preselected games (two columns of video frames) */
+.gamepick {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gp {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid #222;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: left;
+}
+.gp.selected {
+  border-color: #fff;
+}
+.gp img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+}
+.gp::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+.gp .name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px #000;
+}
+.gp .name small {
+  color: #bbb;
+  font-size: 11px;
+}
+/* the refuge's source: the question without a frame */
+#screen-source .question {
+  border: none;
+  padding: 0;
 }
