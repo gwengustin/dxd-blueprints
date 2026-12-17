@@ -593,7 +593,7 @@ function step(now) {
         ? (1 - Math.cos(b.u * Math.PI)) / 2
         : (1 + Math.cos(b.u * Math.PI)) / 2;
   const edges = create
-    ? Math.max(0, open + 0.08 * (fill - 0.5))
+    ? Math.min(1, Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5))) // well visible (Gwen 17.12)
     : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
   if (!create) drawVignette(edges, null);
   if (create) lastLook = { world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size, part: partLvl };

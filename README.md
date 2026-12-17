@@ -231,6 +231,7 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 - Sharpness (blur `WIN_BLUR` 8 px × (1 − sharp)², around the circle only) ← drop of the tonic EDA from the
   session's peak, full at −30 %; a phasic EDA peak (above 0.8) pauses it, it moves again after 10 s without a peak
 - Each channel is smoothed over ~12 s (`updateWindow`)
+- The vignette breathes with the guide: opens on the inhale, closes on the exhale (`VIGNETTE_BREATH` 0.35)
 
 ### Refuge home (Create your refuge)
 
