@@ -1064,9 +1064,9 @@
 #explain-info p {
   text-align: center;
 }
-/* the scale under the circle: calm left, stressed right, the ball at --x (0 calm → 1 stressed) */
+/* the scale under the circle: stressed left, calm right, the ball at --x (0 stressed → 1 calm) */
 #explain-scale {
-  --x: 1;
+  --x: 0;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;

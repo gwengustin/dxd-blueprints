@@ -700,7 +700,7 @@ function explainTick(t0) {
         wave = smooth(0, 2.5, u),
         k = (j) => (j === exSign ? wave : j === 3 ? 0 : 1);
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
-      $("explain-scale").style.setProperty("--x", (1 - wave).toFixed(3)); // stressed (right) → calm (left)
+      $("explain-scale").style.setProperty("--x", wave.toFixed(3)); // stressed (left) → calm (right)
     }
     exRaf = requestAnimationFrame(tick);
   };
