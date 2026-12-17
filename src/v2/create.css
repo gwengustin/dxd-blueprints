@@ -431,6 +431,9 @@
   cursor: default;
 }
 /* a row: badge, name (+ small note), chevron */
+.row-btn.selected {
+  border-color: #fff;
+}
 .row-btn {
   width: 100%;
   max-width: 320px;
@@ -484,6 +487,10 @@
 }
 #connect-text {
   max-width: 300px;
+}
+.badge.big svg {
+  width: 30px;
+  height: 30px;
 }
 .badge svg {
   width: 16px;

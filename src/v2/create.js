@@ -1401,7 +1401,7 @@ function openSource() {
   add("own", own?.img || null, own ? "Your own" : "Create your own", !!own, () => {
     picDraft = {
       img: own?.img || null,
-      sound: own?.sound || null,
+      sound: own?.sound || NO_MUSIC, // "No music" preselected (Gwen 17.12)
       frame: own ? picFrame(own) : null,
       particles: own?.particles ?? null,
       voice: own?.voice ?? null,
@@ -1738,16 +1738,16 @@ $("pic-save").addEventListener("click", () => {
 });
 
 /* Music sources. Streaming: an account to connect (mock-up). Others work without an account. */
+// order (Gwen 17.12): no music (the default), calm sounds, a file, then 3 streaming apps
 const SOUND_SOURCES = [
+  { id: "none", name: "No music", note: "Only the breathing sound" },
+  { id: "builtin", name: "Calm sounds", note: "Made by the app, no account needed", item: "Soft wind" },
+  { id: "file", name: "A file on this phone", note: "MP3, M4A, WAV…" },
   { id: "spotify", name: "Spotify", note: "Connect your account", account: true },
   { id: "apple", name: "Apple Music", note: "Connect your account", account: true },
   { id: "ytmusic", name: "YouTube Music", note: "Connect your account", account: true },
-  { id: "tidal", name: "Tidal", note: "Connect your account", account: true },
-  { id: "deezer", name: "Deezer", note: "Connect your account", account: true },
-  { id: "file", name: "A file on this phone", note: "MP3, M4A, WAV…" },
-  { id: "builtin", name: "Calm sounds", note: "Made by the app, no account needed", item: "Soft wind" },
-  { id: "none", name: "No music", note: "Only the breathing sound" },
 ];
+const NO_MUSIC = { service: "none", name: "No music", item: null };
 // mock search once an account is "connected" (double tap on the field: "hollow knight", main.js fillDemo).
 // Only City of Tears plays: the local City of Tears recording (public/shared/audio/hk-city.mp3, git-ignored)
 const MOCK_TRACKS = [
@@ -1767,6 +1767,10 @@ const SOURCE_ICONS = {
   file: icon("M7 3h7l4 4v14H7zM14 3v4h4"),
   builtin: icon("M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"),
   none: icon("M5 5l14 14M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"),
+  // the apps: simple white line marks (not their logos)
+  spotify: icon("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M7 9.5c3.5-1 7-.6 10 1M7.8 12.6c2.8-.7 5.6-.4 8 .9M8.6 15.5c2-.5 4-.3 5.8.7"),
+  apple: icon("M9 17V6l10-2v11M9 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M19 15a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0"),
+  ytmusic: icon("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M10.8 10v4l3.2-2z"),
 };
 function sourceRow(src, sub, onClick) {
   const b = document.createElement("button");
@@ -1782,7 +1786,7 @@ function openSound() {
   for (const src of SOUND_SOURCES) {
     const connected = src.account && store.get("connected." + src.id, false);
     const sub = connected ? "Connected" : src.note;
-    list.appendChild(
+    const row = list.appendChild(
       sourceRow(src, sub, () => {
         if (src.account) return openConnect(src);
         if (src.id === "file") return $("sound-file").click();
@@ -1790,6 +1794,7 @@ function openSound() {
         openPicture();
       }),
     );
+    row.classList.toggle("selected", (picDraft.sound?.service || "none") === src.id);
   }
 }
 backTo["screen-sound"] = openPicture;
@@ -1808,7 +1813,7 @@ function openConnect(src) {
   show("screen-connect");
   clearTimeout(connecting);
   const connected = store.get("connected." + src.id, false);
-  $("connect-badge").textContent = initial(src.name);
+  $("connect-badge").innerHTML = SOURCE_ICONS[src.id] || initial(src.name);
   $("connect-title").textContent = connected ? src.name : `Connect your ${src.name} account`;
   $("connect-text").textContent = connected
     ? "Search what plays in your refuge"
