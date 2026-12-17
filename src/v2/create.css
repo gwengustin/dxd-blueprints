@@ -298,12 +298,41 @@
   width: 0;
   background: #fff;
 }
-#cal-black {
+/* the end of the calibration (create.js endCalibration): no black, the screen takes the home's look (style.css
+   #refuge-circle.start-look) while the texts and cues fade out; transitions only while ending, so that the next
+   calibration starts at once from its own look */
+#cal-vignette {
   position: absolute;
   inset: 0;
-  background: #000;
-  opacity: 0;
   pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(0, 0, 0, 0) var(--v0),
+    rgba(0, 0, 0, 0.114) var(--v25),
+    rgba(0, 0, 0, 0.38) var(--v50),
+    rgba(0, 0, 0, 0.7125) var(--v75),
+    rgba(0, 0, 0, 0.95) var(--v100)
+  );
+}
+#screen-calibrate.ending #cal-vignette,
+#screen-calibrate.ending .pv,
+#screen-calibrate.ending #cal-text,
+#screen-calibrate.ending #cal-cues {
+  transition:
+    opacity var(--end, 1.5s) ease-in-out,
+    filter var(--end, 1.5s) ease-in-out;
+}
+#screen-calibrate.ending #cal-vignette {
+  opacity: 1;
+}
+#screen-calibrate.ending .pv {
+  opacity: 0.6;
+  filter: saturate(0.15) blur(10px) brightness(0.55);
+}
+#screen-calibrate.ending #cal-text,
+#screen-calibrate.ending #cal-cues {
+  opacity: 0;
 }
 #home-refuge {
   position: absolute;

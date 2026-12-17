@@ -805,9 +805,7 @@ const CAL_VOL = 50, // video sound during the calibration (%)…
 let cal = null;
 function openCalibration() {
   show("screen-calibrate");
-  const black = $("cal-black");
-  black.style.transition = "none";
-  black.style.opacity = 0;
+  $("screen-calibrate").classList.remove("ending");
   $("cal-bar").firstElementChild.style.width = "0";
   Bio.probe(); // connects to SimData if it runs, for the resting values
   const c = { t0: performance.now(), samples: [], ending: false },
@@ -851,21 +849,43 @@ function openCalibration() {
  * (Bio.breathNow: measured with SimData, the simulation's pace otherwise); no guide, nothing to follow.
  * The arcs and cues are split as their own inhale / exhale (not the guide's 4 s / 6 s), so the ball keeps
  * the same speed on both: on the guide's arcs it ran ~1.8× faster on a short exhale (Gwen 17.12). */
+/* The ball moves as in a session (app.js breathAt / step): eased along each arc (slower at the top and the
+ * bottom) and through the gaps, where it fades out, instead of jumping from one arc to the next (Gwen 17.12).
+ * A measured phase that changes early (SimData) is caught up quickly but smoothly, never by a jump. */
+const TAU = 2 * Math.PI;
 function calCircle(c) {
-  let m = 0; // split drawn (rad)
-  const tick = () => {
-      if (cal !== c) return;
-      const b = Bio.breathNow(),
-        share = Number.isFinite(b.inShare) ? Math.min(0.8, Math.max(0.2, b.inShare)) : inRatio(),
-        mNow = 2 * Math.PI * share;
-      if (Math.abs(mNow - m) > 0.002) drawCalArcs((m = mNow));
-      const phi = b.phase === "in" ? GAP + b.u * (m - 2 * GAP) : m + GAP + b.u * (2 * Math.PI - m - 2 * GAP),
-        [x, y] = arcPt(phi);
-      $("cal-ball").setAttribute("cx", x.toFixed(2));
-      $("cal-ball").setAttribute("cy", y.toFixed(2));
-      $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
-      requestAnimationFrame(tick);
-    };
+  let m = 0, // split drawn (rad)
+    shown = null, // the ball's angle (rad)
+    last = performance.now();
+  const tick = (now) => {
+    if (cal !== c) return;
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+    last = now;
+    const b = Bio.breathNow(),
+      share = Number.isFinite(b.inShare) ? Math.min(0.8, Math.max(0.2, b.inShare)) : inRatio(),
+      // ending: the arcs ease back to the guide's split, as the home draws them
+      mTo = TAU * (c.ending ? inRatio() : share);
+    const mNow = m && c.ending ? m + (mTo - m) * Math.min(1, dt * 3) : mTo;
+    if (Math.abs(mNow - m) > 0.002) drawCalArcs((m = mNow));
+    const k = m / TAU,
+      ease = (1 - Math.cos(b.u * Math.PI)) / 2,
+      target = TAU * (b.phase === "in" ? k * ease : k + (1 - k) * ease);
+    if (shown === null) shown = target;
+    else {
+      let d = (((target - shown) % TAU) + TAU) % TAU; // forwards (clockwise)…
+      if (d > Math.PI) d -= TAU; // …or a little back
+      shown = Math.abs(d) < 0.05 ? target : shown + d * Math.min(1, dt * 6);
+      shown = ((shown % TAU) + TAU) % TAU;
+    }
+    const [x, y] = arcPt(shown),
+      ball = $("cal-ball");
+    ball.setAttribute("cx", x.toFixed(2));
+    ball.setAttribute("cy", y.toFixed(2));
+    const gone = c.ending ? smooth(0, FADE_OUT, (now - c.endT0) / 1000) : 0; // ending: the ball fades out
+    ball.style.opacity = (smooth(0.02, GAP * 1.8, Math.min(shown, TAU - shown, Math.abs(shown - m))) * (1 - gone)).toFixed(3);
+    $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
+    requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
 }
 function calTick(c) {
@@ -886,13 +906,26 @@ function calTick(c) {
   if (sample) c.samples.push(sample);
   if (k >= 1 && !c.ending) endCalibration(c);
 }
-// the screen fades to black with the sound (as "Finish"), then the refuge home
+/* No black (Gwen 17.12: too abrupt): as a session's "I feel good", the texts, the ball and the cues fade out with
+ * the sound while the refuge takes the home's look (dimmer, greyer, blurred, the dark vignette around the circle,
+ * create.css #screen-calibrate.ending) and the arcs go back to the guide's split; the home then opens as it was
+ * left (no screen fade-in, its buttons and labels fade in: #screen-refuge.returning) */
 function endCalibration(c) {
   c.ending = true;
+  c.endT0 = performance.now();
   saveBaseline(c.samples);
-  const black = $("cal-black");
-  black.style.transition = `opacity ${FADE_OUT}s linear`;
-  black.style.opacity = 1;
+  const scr = $("screen-calibrate"),
+    g = $("cal-guide").getBoundingClientRect(),
+    ph = $("phone").getBoundingClientRect(),
+    r0 = g.width / 2, // measured as the home's vignette (homeVignette: half the arcs' box)
+    inner = r0 * 1.05,
+    outer = inner + r0 * 0.55,
+    vig = $("cal-vignette");
+  vig.style.setProperty("--cx", (g.left + g.width / 2 - ph.left).toFixed(1) + "px");
+  vig.style.setProperty("--cy", (g.top + g.height / 2 - ph.top).toFixed(1) + "px");
+  for (const k of [0, 25, 50, 75, 100]) vig.style.setProperty("--v" + k, (inner + ((outer - inner) * k) / 100).toFixed(1) + "px");
+  scr.style.setProperty("--end", FADE_OUT + "s");
+  scr.classList.add("ending");
   const from = c.p.ready && c.p.player ? c.p.player.getVolume() : 0,
     picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
@@ -904,8 +937,11 @@ function endCalibration(c) {
     if (k < 1) return;
     clearInterval(fade);
     // then the refuge home (the tutorial's calibration ends the tutorial)
+    const home = $("screen-refuge");
+    home.classList.add("returning", "calm-return");
     if (!tutorialDone()) endTutorial();
     else openRefugeHome("create");
+    requestAnimationFrame(() => requestAnimationFrame(() => home.classList.remove("returning")));
   }, 50);
 }
 function stopCalibration() {

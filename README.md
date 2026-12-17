@@ -31,7 +31,12 @@ address bar.
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as
     the person's own inhale / exhale (`inShare`, kept within 20–80 %), not the guide's 4 s / 6 s, so the ball
-    keeps the same speed on both (`drawCalArcs`) → the refuge home (no exercise starts on its own).
+    keeps the same speed on both (`drawCalArcs`). The ball moves as in a session: eased along each arc and
+    through the gaps, where it fades out (no jump from one arc to the next); a phase measured early is caught up
+    smoothly. At the end, no black: the texts, ball and cues fade out with the music while the refuge takes the
+    home's look (dimmer, greyer, blurred, its dark vignette around the circle, `#screen-calibrate.ending`) and the
+    arcs go back to the guide's split → the refuge home opens as it was left, its buttons and labels fading in
+    (as after a session; no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
