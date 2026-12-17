@@ -29,7 +29,7 @@ address bar.
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
     picture in the circle, one sign (line) at a time: size = breathing, colour = heart coherence, sharpness =
     skin (EDA), particles; only the shown sign plays, on a 4 s loop that starts over (colours from black and white), the rest still and clear (largest circle, colours, sharp, no particles, no ball), Next
-    goes to the next line then to step 2, a tap on a line shows it again, no page dots; 2 "When it gets hard, you can
+    goes to the next line then to step 2, a tap on a line shows it again, its "?" opens one short line on what is measured, no page dots; 2 "When it gets hard, you can
     breathe in a safe place, guided by light and sound", the circle alone, ball and Breathe in / out with the
     breathing sound, chosen there by chips under "A sound to go with you" (`breather.voice.mine`, used by the session first,
     replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge

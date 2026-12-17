@@ -986,6 +986,30 @@
   font-size: var(--fs-text);
   line-height: 1.4;
 }
+.explain-signs small {
+  display: none;
+  font-size: var(--fs-small);
+  color: #aaa;
+  margin-top: 2px;
+}
+.explain-signs li.open small {
+  display: block;
+}
+.sign-info {
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 50%;
+  background: none;
+  color: #aaa;
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 18px;
+  vertical-align: middle;
+  cursor: pointer;
+}
 .explain-signs li {
   cursor: pointer;
   opacity: 0.35;

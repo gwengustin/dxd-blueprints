@@ -632,7 +632,11 @@ function explainSign(i) {
 }
 $("screen-explain")
   .querySelectorAll(".explain-signs li")
-  .forEach((li, j) => li.addEventListener("click", () => explainSign(j)));
+  .forEach((li, j) => {
+    li.addEventListener("click", () => explainSign(j));
+    // "?": what is measured, one short line under it (Gwen 17.12); also shows that line's effect
+    li.querySelector(".sign-info").addEventListener("click", () => li.classList.toggle("open"));
+  });
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {
   const pic = savedPicture();
