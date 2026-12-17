@@ -228,8 +228,9 @@ the same rules as SimData:
 Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodata.js`), from the 4th breath on:
 - Circle size ← breathing rate: 20 /min → 55 % of its size (`WIN_MIN`), 6 /min → full size
 - Colour (saturation of the refuge) ← 10 s mean HRV coherence 0.3 → 0.7 (60 %) + RMSSD 15 → 55 ms (40 %)
-- Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
-  a phasic EDA peak (above 0.5) pauses it, it moves again after 10 s without a peak
+- Sharpness (blur `WIN_BLUR` 8 px × (1 − sharp)², around the circle only) ← drop of the tonic EDA from the
+  session's peak, full at −30 %; a phasic EDA peak (above 0.8) pauses it, it moves again after 10 s without a peak
+- Each channel is smoothed over ~12 s (`updateWindow`)
 
 ### Refuge home (Create your refuge)
 

@@ -678,7 +678,7 @@ function applyExplainLook(L) {
   demo.style.setProperty("--open", L.open.toFixed(3));
   // colours: from the app's minimum SAT0 to full (Gwen 17.12: black and white was too grey)
   demo.querySelector(".pv").style.filter =
-    `saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
+    `saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp) ** 2).toFixed(2)}px)`;
 }
 function explainTick(t0) {
   const tick = (now) => {

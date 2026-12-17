@@ -254,7 +254,7 @@ const usingSim = () => src === "auto" || (src === "simdata" && !simdataLive());
  * - color: HRV coherence (10 s mean) + RMSSD → saturation of the refuge (slow layer)
  * - sharp: drop of the tonic EDA from the session's peak (−30 % → 1); a phasic EDA peak (a sweat burst
  *   of a few seconds: a noise, a thought, a surprise) only pauses it: it moves again after ~10 s without a peak */
-const PHASIC_PEAK = 0.5, // phasic EDA above this = a peak
+const PHASIC_PEAK = 0.8, // phasic EDA above this = a peak (0.5 paused too often, Gwen 17.12)
   PHASIC_QUIET = 10, // s without a peak before the sharpness may rise again
   TONIC_FULL = 0.3; // tonic drop from the peak that gives full sharpness
 const win = { size: 0, color: 0, sharp: 0, quiet: 0 };
@@ -264,7 +264,7 @@ const win = { size: 0, color: 0, sharp: 0, quiet: 0 };
 const SETTLE_DROP = 0.15;
 let win0 = null;
 function updateWindow(dt, d, rate) {
-  const k = Math.min(1, dt / 4); // a little smoothing so that nothing jumps
+  const k = Math.min(1, dt / 12); // smoothing over ~12 s so that nothing jumps (Gwen 17.12)
   const size = lin(rate, 20, 6);
   // the home (a launch reading): the circle's size follows the breathing rate both ways (a mean, not a session)
   if (checking) {

@@ -514,7 +514,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
-  WIN_BLUR = 10; // px of blur before the sharpness rises
+  WIN_BLUR = 8; // px of blur before the sharpness rises (× (1 − sharp)², Gwen 17.12)
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const SAT0 = 0.4; // the refuge's saturation at the start (Gwen 17.12: never fully grey), up to 1 with the colour
 /* Create your refuge: the look of the breathing screen from its window { size, color, sharp } (0 → 1 each):
@@ -528,7 +528,7 @@ function applyLook(L, edges = lookEdges(L.size)) {
   setWorldFilter(`saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)})`);
   const r = guideR(),
     v = $("blur-veil"),
-    b = (WIN_BLUR * (1 - L.sharp)).toFixed(2) + "px",
+    b = (WIN_BLUR * (1 - L.sharp) ** 2).toFixed(2) + "px",
     m = `radial-gradient(circle at ${reveal.x.toFixed(1)}px ${reveal.y.toFixed(1)}px, transparent ${(r * 0.85).toFixed(1)}px, #000 ${(r * 1.5).toFixed(1)}px)`;
   v.style.backdropFilter = v.style.webkitBackdropFilter = `blur(${b})`;
   v.style.maskImage = v.style.webkitMaskImage = m;
