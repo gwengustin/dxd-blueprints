@@ -1926,6 +1926,75 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #ex-breathe {
   margin-top: 10px;
 }
+/* The refuge choice: circles (a game's place, or your own), two per row, scrolling */
+#screen-source {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding-top: calc(64px + var(--sat));
+}
+#screen-source h1 {
+  margin: 0;
+}
+.refuge-pick {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+  padding: 8px 0 24px;
+}
+.rp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #bbb;
+  text-align: center;
+}
+.rp .ph {
+  position: relative;
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #333;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.rp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+.rp.own:not(.selected) .ph::before,
+.rp.own:not(.selected) .ph::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 1px;
+  background: #aaa;
+  transform: translate(-50%, -50%);
+}
+.rp.own:not(.selected) .ph::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.rp.selected .ph {
+  border: 2px solid #fff;
+}
+.rp.selected {
+  color: #fff;
+}
+@media (hover: hover) {
+  .rp:hover .ph {
+    transform: scale(1.04);
+    border-color: #888;
+  }
+}
 /* Create your refuge: preselected games (two columns of video frames) */
 .gamepick {
   width: 100%;

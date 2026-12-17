@@ -2379,35 +2379,57 @@ function playPicMusic() {
   picAudio.play().catch(() => {});
 }
 
-/* The refuge choice: once a refuge is set, its kind is shown selected and its line says what can be edited
- * there (the other kinds keep their description) */
-const SOURCE_EDIT = {
-  game: "Edit its place, particles and music",
-  picture: "Edit your photo, particles and music",
-  video: "Edit the link, excerpt and framing",
-};
-function refugeKind() {
-  const pic = savedPicture();
-  return pic ? (pic.game ? "game" : "picture") : savedRefuge() ? "video" : null;
-}
+/* The refuge choice (Gwen 17.12): one screen of circles. An existing refuge = a game's place, chosen in one tap,
+ * with no settings (its own music, its particles); "Your own" = a picture + music (picture screen).
+ * The video option is gone (a video refuge saved before still plays). */
 function openSource() {
   show("screen-source");
-  const kind = refugeKind();
-  for (const k of ["game", "picture", "video"]) {
-    const b = $("src-" + k),
-      sub = b.querySelector("span");
-    sub.dataset.desc ??= sub.textContent; // the description, kept for when another kind is chosen
-    sub.textContent = k === kind ? SOURCE_EDIT[k] : sub.dataset.desc;
-    b.classList.toggle("selected", k === kind);
-    b.toggleAttribute("aria-current", k === kind);
+  const box = $("refuge-pick"),
+    cur = savedPicture(),
+    curGame = cur?.game || null;
+  box.innerHTML = "";
+  const add = (cls, img, name, sel, onClick) => {
+    const b = document.createElement("button");
+    b.className = "rp " + cls + (sel ? " selected" : "");
+    b.innerHTML = `<span class="ph">${img ? `<img alt="" src="${img}">` : ""}</span><span class="name">${name}</span>`;
+    if (sel) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", onClick);
+    box.appendChild(b);
+  };
+  for (const w of WORLDS) {
+    if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
+    add("game", gamePhoto(w), w.name.replace(/^Hollow Knight: /, "Hollow Knight<br>").replace(", with Quirrel", ""), curGame === w.id, () => pickGame(w));
   }
+  // your own: its picture in the circle once there is one, a "+" otherwise
+  const own = cur && !cur.game ? cur : null;
+  add("own", own?.img || null, own ? "Your own" : "Create your own", !!own, () => {
+    picDraft = {
+      img: own?.img || null,
+      sound: own?.sound || null,
+      frame: own ? picFrame(own) : null,
+      particles: own?.particles ?? null,
+      game: null,
+    };
+    openPicture();
+  });
+}
+// an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)
+function pickGame(w) {
+  store.set("pic." + MINE.id, {
+    img: gamePhoto(w),
+    sound: gameMusic(w),
+    frame: null,
+    particles: WORLD_PARTICLES[w.id] || "fireflies",
+    game: w.id,
+  });
+  for (const k of ["yt.", "seg.", "frame."]) localStorage.removeItem("breather." + k + MINE.id);
+  store.set("game." + MINE.id, w.id);
+  openRefugeHome("create");
 }
 backTo["screen-source"] = () => openRefugeHome("create");
-$("src-video").addEventListener("click", () => openDefineLink());
 /* A preselected game: the refuge is that game's video (excerpt, framing), its guide sound and particles */
 const mineGame = () => WORLDS.find((w) => w.id === store.get("game." + MINE.id, null) && !w.custom) || null;
 const PARTICLE_NAMES = { orbs: "glowing orbs", rain: "rain", leaves: "flying leaves", sparks: "fire sparks", snow: "snow", bubbles: "plankton bubbles", fireflies: "fireflies" };
-$("src-game").addEventListener("click", openGamePick);
 function openGamePick() {
   show("screen-gamepick");
   const box = $("gamepick");
@@ -2434,7 +2456,7 @@ function openGamePick() {
     box.appendChild(b);
   }
 }
-backTo["screen-gamepick"] = () => openSource();
+backTo["screen-gamepick"] = () => openSource(); // (no longer reached: games are picked on the refuge choice)
 // photo of each game's place: public/games/<id>.jpg (in the repo, replace a file to change it):
 // Gwen's screenshots for Hollow Knight (hkc, hks), a frame of the game's local video otherwise
 const gamePhoto = (w) => `./games/${w.id}.jpg`;
@@ -2442,17 +2464,11 @@ const gamePhoto = (w) => `./games/${w.id}.jpg`;
 const GAME_MUSIC = {
   hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./videos/hk-city.m4a" },
 };
-$("src-picture").addEventListener("click", () => {
-  const cur = savedPicture();
-  picDraft = {
-    img: cur?.img || null,
-    sound: cur?.sound || null,
-    frame: cur ? picFrame(cur) : null,
-    particles: cur?.particles ?? null,
-    game: cur?.game ?? null,
-  };
-  openPicture();
-});
+// an existing refuge's music: the sound of its game's local recording (public/videos, git-ignored)
+const gameMusic = (w) =>
+  w.id === "hkc"
+    ? { service: "game", name: "Game", item: "City of Tears", url: "./videos/hk-city.m4a" }
+    : { service: "game", name: "Game", item: w.name, url: `./videos/${w.id}.mp4` };
 
 /* The picture's screen is also its framing: as for a video, drag the picture to move it, pinch to zoom
  * (the mouse wheel on a computer); a tap on the circle chooses another picture */
@@ -2513,7 +2529,7 @@ onLeave["screen-picture"] = () => {
   picPv = null;
   picFx.stop();
 };
-backTo["screen-picture"] = () => (picDraft?.game ? openGamePick() : openSource()); // a game: back to the game list
+backTo["screen-picture"] = () => openSource();
 const picAr = () => arOf($("pic-circle").querySelector("img") || {});
 function applyPicFrame(f) {
   picDraft.frame = clampFrame({ x: f.x, y: f.y, z: f.z }, picAr());

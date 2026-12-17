@@ -12,11 +12,14 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
   the label "Define virtual refuge" (it reads "Guided breathing" once a refuge is set). Both labels follow the
   inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
-  - "+" → _What is your virtual refuge?_ → **A game**, **A picture and music** or **A video** (last). Once a
-    refuge is set, its kind is shown selected (white edge) and its line says what can be edited there
-    (_Edit its place, particles and music_, _Edit your photo, particles and music_, _Edit the link, excerpt
-    and framing_).
-  - **A picture and music**: a picture from the phone, framed like a video: shown in the circle with the rest
+  - "+" → **Choose your refuge**: one screen of circles, two per row. The existing refuges are the prefilled
+    games' places (City of Tears with Quirrel in place of the Hollow Knight cave), photo `public/games/<id>.jpg`
+    (in the repo: Gwen's screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a
+    file to change it). A tap saves it at once, with no settings: the game's own music (the sound of its local
+    recording `public/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
+    The last circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
+    The video option is gone (a video refuge saved before still plays; its screens stay in the code).
+  - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
     Apple Music, YouTube Music, Tidal, Deezer (a "Connect your … account" step, then a search field:
@@ -25,13 +28,7 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
-  - **A game**: a list of the prefilled games, City of Tears with Quirrel in place of the Hollow Knight cave,
-    each with its particles. A tap opens the picture screen with a photo of that place `public/games/<id>.jpg`, in the repo: Gwen's
-    screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a file to change it), its particles (under the **Particles** title, short
-    chips that all show at once: fireflies, orbs, rain, leaves, sparks, snow, bubbles, none; the chosen ones move
-    over the whole screen as a preview, following a slow breath) and a music preset
-    (City of Tears: the mock Spotify track, else the app's calm sounds) → **Save**. The game's guide sound stays.
-  - **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
+  - (no longer offered) **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
     turns until it shows) → **Save** → **calibration**: the refuge in full with its sound, "Breathe normally,
