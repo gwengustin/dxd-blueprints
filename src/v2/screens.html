@@ -127,11 +127,12 @@
         <span class="scale-stress"></span>
       </div>
       <ul class="explain-signs">
-        <li><span>Slower breathing: the circle grows</span><button class="sign-info" aria-label="What is measured">?</button><small>Breaths per minute, read by the watch. Largest at about 6 a minute.</small></li>
-        <li><span>Calmer heart: colours come back</span><button class="sign-info" aria-label="What is measured">?</button><small>Heart rate variability (HRV): your heart speeding up and slowing down in rhythm with your breath.</small></li>
-        <li><span>Less tension: the picture gets sharp</span><button class="sign-info" aria-label="What is measured">?</button><small>Skin conductance (EDA): the tiny sweat that rises with stress.</small></li>
+        <li><span>Slower breathing: the circle grows</span></li>
+        <li><span>Calmer heart: colours come back</span></li>
+        <li><span>Less tension: the picture gets sharp</span></li>
         <li><span>All together: fewer, slower particles</span></li>
       </ul>
+      <button id="explain-more" class="link">Advanced info</button>
     </div>
     <div class="explain-step">
       <!-- the breathing sound, heard with the ball (Gwen 17.12: chosen here); saved as voice.mine -->
@@ -140,6 +141,24 @@
     </div>
   </div>
   <button id="explain-next" class="primary">Next</button>
+  <!-- "Advanced info": what each sign measures, in a popup (Gwen 17.12, instead of a "?" per line) -->
+  <div id="explain-info" hidden>
+    <div class="info-card" role="dialog" aria-labelledby="explain-info-title">
+      <h1 id="explain-info-title">Advanced info</h1>
+      <dl>
+        <dt>Circle size</dt>
+        <dd>Breathing rate, read by the watch. Small at about 20 breaths a minute, largest at 6.</dd>
+        <dt>Colours</dt>
+        <dd>Heart rate variability (HRV): coherence (the heart speeding up and slowing down with the breath) and RMSSD (the change from one beat to the next).</dd>
+        <dt>Sharpness</dt>
+        <dd>Skin conductance (EDA), the tiny sweat that rises with stress. Its slow level going down sharpens the picture; a sudden peak only pauses it.</dd>
+        <dt>Particles</dt>
+        <dd>Your overall calm, from all these signals together.</dd>
+      </dl>
+      <p>During a session the feedback only moves forward: nothing goes back down.</p>
+      <button id="explain-info-close" class="primary">Close</button>
+    </div>
+  </div>
 </section>
 
 <!-- Create your refuge: the link of a video -->

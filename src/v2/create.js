@@ -152,6 +152,7 @@ function circleOrigin(cv, el, k = 115 / 300) {
 }
 function fxPreview(id, opts = {}) {
   const fx = opts.fx || createParticles();
+  if (opts.fade) fx.fade = opts.fade;
   let style = null,
     raf = 0;
   // keep: shared particles (the breathing screen's): only this loop stops, they stay on screen
@@ -636,26 +637,20 @@ function explainSign(i) {
   sc.querySelector(".scale-calm").textContent = EX_SCALE[i][0];
   sc.querySelector(".scale-stress").textContent = EX_SCALE[i][1];
   // the particles only on their own line
-  if (i === 3) exFx.show(refugeParticles(true) || "fireflies");
+  if (i === 3) exFx.show(tutorialParticles() || "fireflies");
   else exFx.stop();
-  // only the shown line has its "?", closed again on a change of line (Gwen 17.12)
-  $("screen-explain")
-    .querySelectorAll(".explain-signs li")
-    .forEach((li, j) => {
-      li.classList.toggle("on", j === i);
-      li.classList.remove("open");
-    });
+  $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, j) => li.classList.toggle("on", j === i));
 }
 $("screen-explain")
   .querySelectorAll(".explain-signs li")
   .forEach((li, j) => {
     li.addEventListener("click", () => explainSign(j));
-    // "?": what is measured, one short line under it (Gwen 17.12); also shows that line's effect
-    li.querySelector(".sign-info")?.addEventListener("click", (e) => {
-      e.stopPropagation(); // the "?" opens its line without replaying it
-      li.classList.toggle("open");
-    });
   });
+// "Advanced info": the popup on what each sign measures; back or Close shuts it
+const explainInfo = (open) => ($("explain-info").hidden = !open);
+$("explain-more").addEventListener("click", () => explainInfo(true));
+$("explain-info-close").addEventListener("click", () => explainInfo(false));
+$("explain-info").addEventListener("click", (e) => e.target === e.currentTarget && explainInfo(false));
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {
   const pic = savedPicture();
@@ -667,6 +662,7 @@ const exFx = fxPreview("explain-fx", {
   origin: (cv) => circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
   state: () => exLook.part,
   boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
+  fade: 0.25, // the extra ones go fast, within the loop's 2.5 s rise (Gwen 17.12)
 });
 let exLook = { size: 0.55, color: 0, sharp: 0, part: 0, open: 0 };
 // the demo's look: circle scale, saturation, blur, the dark around the circle opening up (open 0 → 1)
@@ -761,6 +757,7 @@ function openExplain() {
   explainShow(0);
 }
 function leaveExplain() {
+  explainInfo(false);
   cancelAnimationFrame(exRaf);
   exRaf = 0;
   exFx.stop();
@@ -768,6 +765,7 @@ function leaveExplain() {
 }
 onLeave["screen-explain"] = leaveExplain;
 backTo["screen-explain"] = () => {
+  if (!$("explain-info").hidden) return explainInfo(false);
   if (exStep > 0) {
     explainShow(exStep - 1);
     return explainSign(EX_SIGNS.length - 1); // back on the last line
@@ -1159,7 +1157,7 @@ let cal = null;
 const calFx = fxPreview("cal-fx", { state: () => 0.5 });
 function openCalibration() {
   show("screen-calibrate");
-  calFx.show(refugeParticles(true));
+  calFx.show(tutorialParticles());
   $("screen-calibrate").classList.remove("ending");
   $("cal-bar").firstElementChild.style.width = "0";
   Bio.probe(); // connects to SimData if it runs, for the resting values
@@ -1516,6 +1514,13 @@ function openPicture() {
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
 const PARTICLE_CHIPS = { orbs: "orbs", leaves: "leaves", sparks: "sparks", bubbles: "bubbles" };
 // a picture's particles ({ particles, game }): picked under it, else its game's preset, else fireflies
+// the refuge just chosen in the tutorial: its own particles (the current world may not be "mine" yet)
+function tutorialParticles() {
+  const pic = savedPicture();
+  if (!pic || !Settings.particles) return refugeParticles(true);
+  const s = picParticles(pic);
+  return s === "none" ? null : s;
+}
 function picParticles(pic) {
   return pic.particles || (pic.game && WORLD_PARTICLES[pic.game]) || "fireflies";
 }

@@ -78,6 +78,7 @@ export function createParticles() {
     p.a = p.a ?? 0;
   }
   return {
+    fade: 1.5, // s: how fast extra particles fade out (a demo can set it shorter)
     // keep: the same canvas and style already running -> they go on as they are (no new particles): the refuge
     // home and the breathing screen share them (Create your refuge with a picture)
     start(canvas, style, from = null, keep = false) {
@@ -125,7 +126,7 @@ export function createParticles() {
       g.globalCompositeOperation = P.rain ? "source-over" : "lighter";
       const o = origin && P.flow ? origin() : null; // the circle rain and snow slide around
       parts.forEach((p, i) => {
-        p.a += ((i < count ? 1 : 0) - p.a) * Math.min(1, dt / 1.5); // extra particles fade out slowly
+        p.a += ((i < count ? 1 : 0) - p.a) * Math.min(1, dt / this.fade); // extra particles fade out slowly
         const w = P.wander ? Math.sin(t * 0.7 + p.ph) * P.wander : 0;
         let vx = p.vx + w,
           vy = p.vy;
