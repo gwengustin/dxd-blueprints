@@ -236,8 +236,10 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 - **Regularity zoom** (picture refuges, `create.js`): the framing set on the picture screen is the view of a regular
   practice; less regular, the picture is shown closer (up to ×1.8, `REG_ZOOM`). Regularity = sessions of the last 14
   days (`breather.sessions.mine`, written when a session ends) / the ones the reminders expect. Opening the home
-  zooms out (4 s) from the last zoom shown (`breather.regZoom.mine`) to today's; meanwhile the UI fades out and `#reg-note` explains it (`body.reg-zooming`, create.css). Demo: `/?regular=1#v2` (or `0`,
-  `0.5`) forces the regularity and replays the zoom out from ×1.8 each time. `PIC_FOCUS` centres the HK pictures.
+  zooms out (4 s) from the last zoom shown (`breather.regZoom.mine`) to today's; meanwhile the UI fades out and `#reg-note` explains it (`body.reg-zooming`, create.css).
+  The refuge is then shown clear (no grey, blur or vignette). Blur: `#blur-veil` (backdrop-filter, radial mask), only
+  around the circle; its centre stays sharp (`applyLook`). Demo: `/?regular=1#v2` (or `0`,
+  `0.5`) forces the regularity and replays the zoom out from ×1.8 each time. Game pictures are centred.
 - **Staged home** (picture refuges, Gwen 17.12): the breathing screen itself is drawn under the home (`setStage`,
   `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
   `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the

@@ -1228,3 +1228,18 @@ body.reg-zooming #screen-breathe #guide {
 body.reg-zooming #reg-note {
   opacity: 1;
 }
+/* … and the refuge itself fully seen: no grey, no blur, no dark around */
+body.reg-zoom #pic-layer {
+  transition: filter 0.8s ease;
+}
+body.reg-zoom #blur-veil,
+body.reg-zoom #vignette {
+  transition: opacity 0.8s ease;
+}
+body.reg-zooming #pic-layer {
+  filter: none !important;
+}
+body.reg-zooming #blur-veil,
+body.reg-zooming #vignette {
+  opacity: 0;
+}

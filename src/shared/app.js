@@ -524,8 +524,15 @@ function applyLook(L, edges = lookEdges(L.size)) {
   const sc = WIN_MIN + (1 - WIN_MIN) * L.size;
   $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
   $("guide").style.setProperty("--cue-k", (1 / sc).toFixed(3)); // the arcs' cues keep their size
-  setWorldFilter(`saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp)).toFixed(2)}px)`);
-  drawVignette(edges, guideR());
+  // the blur only around the circle: its centre stays sharp (Gwen 17.12), the sharpness clears the surroundings
+  setWorldFilter(`saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)})`);
+  const r = guideR(),
+    v = $("blur-veil"),
+    b = (WIN_BLUR * (1 - L.sharp)).toFixed(2) + "px",
+    m = `radial-gradient(circle at ${reveal.x.toFixed(1)}px ${reveal.y.toFixed(1)}px, transparent ${(r * 0.85).toFixed(1)}px, #000 ${(r * 1.5).toFixed(1)}px)`;
+  v.style.backdropFilter = v.style.webkitBackdropFilter = `blur(${b})`;
+  v.style.maskImage = v.style.webkitMaskImage = m;
+  drawVignette(edges, r);
 }
 // the look a session of Create your refuge ended on: the home keeps it until the app is opened again (Gwen 17.12)
 let endLook = null;
@@ -596,6 +603,7 @@ function step(now) {
   if (origin === "create") applyLook(Bio.win, edges);
   else {
     setWorldFilter("");
+    $("blur-veil").style.backdropFilter = $("blur-veil").style.webkitBackdropFilter = "";
     $("guide").style.transform = "";
   }
   // once calm has fully come back, the breathing circle goes away completely (it returns if calm drops)

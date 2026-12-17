@@ -272,6 +272,11 @@ button:focus:not(:focus-visible) {
   height: 100%;
   pointer-events: none;
 }
+#blur-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 #vignette {
   position: absolute;
   inset: 0;
