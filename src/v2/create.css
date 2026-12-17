@@ -570,7 +570,7 @@
   padding: calc(56px + var(--sat)) calc(32px + var(--sar)) calc(32px + var(--sab)) calc(32px + var(--sal));
   text-align: center;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.8s ease; /* (its delay: create.js showOverHome) */
 }
 /* "Face my symptoms" over the refuge, as the exercise (on the dark background of #face-veil, style.css) */
 #face {
@@ -583,7 +583,7 @@
   gap: 18px;
   padding: calc(56px + var(--sat)) calc(24px + var(--sar)) calc(32px + var(--sab)) calc(24px + var(--sal));
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.8s ease; /* (its delay: create.js showOverHome) */
 }
 /* fading out (create.js unveilHome): no longer in the way of the home */
 #screen-refuge:not(.face) #face,

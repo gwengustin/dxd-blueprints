@@ -556,15 +556,19 @@ const inExercise = () => $("screen-refuge").classList.contains("exercise"),
 // "face" (the symptoms) or "exercise" over the veiled home; atOnce: already veiled (coming from another screen)
 function showOverHome(which, atOnce = false) {
   const scr = $("screen-refuge"),
-    other = which === "face" ? "exercise" : "face";
+    other = which === "face" ? "exercise" : "face",
+    el = $(which);
   scr.classList.remove(other);
   $(other).hidden = true;
-  $(which).hidden = false;
-  $(which).scrollTop = 0;
-  void $(which).offsetWidth; // fades in
+  el.hidden = false;
+  el.scrollTop = 0;
+  // the vignette closes first, the text comes in as it darkens (Gwen 17.12); at once when it is already dark
+  el.style.transitionDelay = atOnce || scr.classList.contains("veiled") ? "0s" : VEIL_TEXT_DELAY_S + "s";
+  void el.offsetWidth; // fades in
   scr.classList.add(which);
   veilHome(atOnce);
 }
+const VEIL_TEXT_DELAY_S = 0.5; // the vignette closes in 1 s (style.css #face-veil)
 /* The dark background of the symptoms and their exercises: the home's vignette closing in around the circle
  * (#face-veil, style.css), over the refuge (its video, or the breathing screen as a picture refuge's stage) */
 function veilGeometry() {
@@ -598,6 +602,7 @@ function unveilHome(atOnce = false) {
   if (!scr.classList.contains("veiled")) return;
   if (!atOnce) veilGeometry();
   if (atOnce) veil.style.transition = "none";
+  $("face").style.transitionDelay = $("exercise").style.transitionDelay = "0s"; // out with the vignette opening
   scr.classList.remove("veiled", "face", "exercise");
   document.body.classList.remove("home-veiled");
   // the texts fade out with the vignette opening (at once when the home is left)

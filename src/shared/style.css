@@ -1488,7 +1488,8 @@ body.home-veiled #quick {
     rgba(0, 0, 0, 0) calc(var(--r, 0px) * (1 - var(--shut))),
     rgba(0, 0, 0, calc(0.75 * var(--shut))) calc(var(--r, 0px) * (1 - var(--shut)) * 2.5 + 1px)
   );
-  transition: --shut 1.2s ease-in-out;
+  /* dark quickly (ease-out), before the texts come in (create.js VEIL_TEXT_DELAY_S) */
+  transition: --shut 1s ease-out;
 }
 #screen-refuge.veiled:not(.entering) #face-veil {
   --shut: 1;
