@@ -1326,6 +1326,21 @@ function saveBaseline(samples) {
  * playlists are examples (nothing plays from them yet). Saved as { img (data URL), sound, frame } in pic.<id>,
  * frame: the picture's framing, as a video's (focus point x, y at the circle's centre, zoom z). */
 const savedPicture = () => store.get("pic." + MINE.id, null);
+/* One's own refuges (Gwen 17.12: create others, each with a name, "Your own" by default): own.mine = [{ id, name,
+ * img, sound, frame, particles, voice }]; the chosen one is also pic.mine (with its ownId) */
+const OWN_NAME = "Your own";
+const escapeHtml = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function ownRefuges() {
+  let list = store.get("own." + MINE.id, null);
+  if (!list) {
+    // before 17.12: one own refuge at most, the saved picture
+    const p = savedPicture();
+    list = p && !p.game && p.img ? [{ ...p, id: 1, name: OWN_NAME }] : [];
+    if (list.length) store.set("pic." + MINE.id, { ...p, ownId: 1, name: OWN_NAME });
+    store.set("own." + MINE.id, list);
+  }
+  return list;
+}
 // framing of a picture: the whole picture by default (a picture saved before framing existed has none)
 const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...pic?.frame });
 // shape of a loaded picture (width / height)
@@ -1396,16 +1411,31 @@ function openSource() {
     b.addEventListener("click", onClick);
     box.appendChild(b);
   };
-  // your own first (Gwen 17.12): its picture in the circle once there is one, a "+" otherwise
-  const own = cur && !cur.game ? cur : null;
-  add("own", own?.img || null, own ? "Your own" : "Create your own", !!own, () => {
+  // one's own refuges first (Gwen 17.12: several, each with a name), then "Create a refuge" ("+")
+  for (const r of ownRefuges())
+    add("own", r.img || null, escapeHtml(r.name || OWN_NAME), !curGame && cur?.ownId === r.id, () => {
+      picDraft = {
+        img: r.img || null,
+        sound: r.sound || NO_MUSIC,
+        frame: picFrame(r),
+        particles: r.particles ?? null,
+        voice: r.voice ?? null,
+        game: null,
+        name: r.name || OWN_NAME,
+        ownId: r.id,
+      };
+      openPicture();
+    });
+  add("own new", null, "Create a refuge", false, () => {
     picDraft = {
-      img: own?.img || null,
-      sound: own?.sound || NO_MUSIC, // "No music" preselected (Gwen 17.12)
-      frame: own ? picFrame(own) : null,
-      particles: own?.particles ?? null,
-      voice: own?.voice ?? null,
+      img: null,
+      sound: NO_MUSIC, // "No music" preselected (Gwen 17.12)
+      frame: null,
+      particles: null,
+      voice: null,
       game: null,
+      name: OWN_NAME,
+      ownId: null,
     };
     openPicture();
   });
@@ -1503,6 +1533,8 @@ function openPicture() {
       .querySelector("img")
       .addEventListener("load", () => p === picPv && applyPicFrame(picFrame(picDraft)));
   }
+  $("pic-name").hidden = !!picDraft.game; // a name for one's own refuges only
+  $("pic-name").value = picDraft.name || OWN_NAME;
   const s = picDraft.sound;
   $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
   $("pic-save").disabled = !(picDraft.img && picDraft.sound);
@@ -1726,7 +1758,20 @@ $("pic-file").addEventListener("change", (e) => {
   im.src = url;
 });
 $("pic-sound").addEventListener("click", openSound);
+$("pic-name").addEventListener("input", (e) => (picDraft.name = e.target.value));
 $("pic-save").addEventListener("click", () => {
+  if (!picDraft.game) {
+    // one's own: added to the list, or the one being edited updated
+    picDraft.name = (picDraft.name || "").trim() || OWN_NAME;
+    const list = ownRefuges(),
+      { game, ...r } = picDraft;
+    if (picDraft.ownId == null) picDraft.ownId = Math.max(0, ...list.map((x) => x.id)) + 1;
+    const i = list.findIndex((x) => x.id === picDraft.ownId),
+      entry = { ...r, id: picDraft.ownId };
+    if (i < 0) list.push(entry);
+    else list[i] = entry;
+    store.set("own." + MINE.id, list);
+  }
   store.set("pic." + MINE.id, picDraft);
   // its breathing sound wins over one chosen before (a game's photo: the game's sound)
   if (picDraft.voice && !picDraft.game) store.set("voice." + MINE.id, picDraft.voice);

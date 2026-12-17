@@ -61,7 +61,7 @@ address bar.
     picture's circle, then **Particles** and **Breathing sound** (all shown from the start, even before a picture); **Save** at the top right (on the back arrow's line); the area around the circle darkened
     (86 %) so that they read clearly. Breathing sound = the guide's sound for this refuge, one chip per
     sound of `src/shared/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
-    aurora). Saved as `voice` in `breather.pic.mine` and used by the session (a game refuge keeps its game's sound).
+    aurora). Own refuges: several, each with a name (`#pic-name`, "Your own" by default), listed in `breather.own.mine`; the chosen one is `breather.pic.mine` (with `ownId`). Saved as `voice` in `breather.pic.mine` and used by the session (a game refuge keeps its game's sound).
     Once a picture is set, a **play / pause** button in the middle of the circle runs the preview: the guide's ball
     goes round the arcs over a slow breath (10 s, split as the arcs), with the breathing sound and the chosen music
     (60 % of its volume, rising over 4 s); tapping a breathing sound picks it and starts the preview; leaving the

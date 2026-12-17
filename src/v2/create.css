@@ -739,6 +739,27 @@
 /* breathing sound and music (Create your own): each with its volume bar under it */
 #pic-particles-pick,
 #pic-voice-pick,
+/* the refuge's name, above its music (Gwen 17.12) */
+#pic-name {
+  width: 100%;
+  max-width: 240px;
+  margin-bottom: 8px;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #333;
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-text);
+  text-align: center;
+  outline: none;
+}
+#pic-name:focus {
+  border-bottom-color: #888;
+}
+#pic-name[hidden] {
+  display: none;
+}
 #pic-music-pick {
   width: 100%;
   max-width: 340px;

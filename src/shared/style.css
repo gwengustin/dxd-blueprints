@@ -1557,8 +1557,9 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   border: 1px solid #333;
   transition: border-color 0.3s, transform 0.3s;
 }
-.rp.own:not(.selected) .ph::before,
-.rp.own:not(.selected) .ph::after {
+/* "Create a refuge": a "+" */
+.rp.new .ph::before,
+.rp.new .ph::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -1568,7 +1569,7 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   background: #aaa;
   transform: translate(-50%, -50%);
 }
-.rp.own:not(.selected) .ph::after {
+.rp.new .ph::after {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .rp.selected .ph {
