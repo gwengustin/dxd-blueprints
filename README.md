@@ -66,7 +66,8 @@ Older `#create`, `#parallax` and `#game` links still work.
 - **Refuge and music**: the refuge fades in with progress 0.1 → 0.5 (never in the first 3 s), the music rises
   over 20 s at least; the guide fades out as calm settles and comes back if calm drops.
 - **Breathing window (v2)**: three channels that only rise, from the 4th breath on: circle size ← breathing rate,
-  colour ← HRV coherence + RMSSD, sharpness ← tonic EDA drop. The vignette breathes with the guide.
+  colour ← HRV coherence + RMSSD, sharpness ← tonic EDA drop. The vignette breathes with the guide. On the home it is always closed (clear area =
+  the white circle) until a session is done; a session opens it to the circle's size over 20 s.
 - **Particles** (`src/shared/particles.js`): a preset per game (fireflies otherwise), many and fast when tense,
   fewer and slower as calm settles.
 - **Regularity zoom (v2)**: the refuge's view widens one level (0–5) per kept reminder; 5 missed in a row bring
