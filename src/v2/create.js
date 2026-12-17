@@ -609,7 +609,7 @@ $("home-refuge").addEventListener("click", () => openDefine());
 /* Tutorial (Gwen 17.12): welcome → refuge → calibration → how it works → symptoms → reminders → home.
  * How it works, in 2 steps around one live demo circle with the refuge just chosen: 1 the feedback, a calming on a
  * loop, one sign after the other (its line lit): the circle grows, colours come back, the picture gets sharp,
- * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
+ * fewer, slower particles; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
  * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
 /* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
  * line shows it again. Only the shown sign plays, on a loop that starts over (EX_LOOP: it rises over 2.5 s, then
@@ -638,14 +638,23 @@ function explainSign(i) {
   // the particles only on their own line
   if (i === 3) exFx.show(refugeParticles(true) || "fireflies");
   else exFx.stop();
-  $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, j) => li.classList.toggle("on", j === i));
+  // only the shown line has its "?", closed again on a change of line (Gwen 17.12)
+  $("screen-explain")
+    .querySelectorAll(".explain-signs li")
+    .forEach((li, j) => {
+      li.classList.toggle("on", j === i);
+      li.classList.remove("open");
+    });
 }
 $("screen-explain")
   .querySelectorAll(".explain-signs li")
   .forEach((li, j) => {
     li.addEventListener("click", () => explainSign(j));
     // "?": what is measured, one short line under it (Gwen 17.12); also shows that line's effect
-    li.querySelector(".sign-info")?.addEventListener("click", () => li.classList.toggle("open"));
+    li.querySelector(".sign-info")?.addEventListener("click", (e) => {
+      e.stopPropagation(); // the "?" opens its line without replaying it
+      li.classList.toggle("open");
+    });
   });
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {

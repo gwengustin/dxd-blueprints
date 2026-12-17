@@ -991,6 +991,13 @@
   font-size: var(--fs-text);
   line-height: 1.4;
 }
+/* the 4 lines centred between the scale and the button (Gwen 17.12) */
+#screen-explain .explain-signs {
+  margin-block: auto;
+}
+.explain-signs li:not(.on) .sign-info {
+  visibility: hidden;
+}
 .explain-signs small {
   display: none;
   font-size: var(--fs-small);
@@ -1001,6 +1008,7 @@
   display: block;
 }
 .sign-info {
+  position: absolute; /* right after the text, outside the flow: the lines stay centred */
   width: 20px;
   height: 20px;
   margin-left: 8px;
