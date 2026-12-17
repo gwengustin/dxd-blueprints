@@ -360,25 +360,7 @@ function drawVignette(edges, r = null) {
     `rgba(0, 0, 0, ${(dark * 0.4).toFixed(3)}) ${at(0.5)}, rgba(0, 0, 0, ${(dark * 0.75).toFixed(3)}) ${at(0.75)}, ` +
     `rgba(0, 0, 0, ${dark.toFixed(3)}) ${at(1)})`;
 }
-{
-  let from = null; // drag start: pointer x and pan
-  const screen = $("screen-breathe");
-  screen.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button, #debug")) return; // buttons and settings keep their own gestures
-    from = { x: e.clientX, pan, id: e.pointerId };
-    screen.setPointerCapture(e.pointerId); // keeps following the finger past the screen's edge
-  });
-  screen.addEventListener("pointermove", (e) => {
-    if (!from || e.pointerId !== from.id) return;
-    pan = from.pan + e.clientX - from.x;
-    layoutWorld();
-  });
-  const end = (e) => {
-    if (from && e.pointerId === from.id) from = null;
-  };
-  screen.addEventListener("pointerup", end);
-  screen.addEventListener("pointercancel", end);
-}
+// no dragging of the refuge while breathing (Gwen 17.12): its framing is set in the menu only (picture screen)
 function relayout() {
   layoutWorld();
   if ($("refuge-circle")?.classList.contains("start-look")) T.homeVignette($("refuge-circle"));
