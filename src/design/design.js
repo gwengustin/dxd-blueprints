@@ -367,7 +367,7 @@ function animate(layers) {
     ball.setAttribute("cy", y.toFixed(2));
     breath.dataset.phase = b.phase;
     // calibration line (fills in 8 s) and the scale's dot (calm comes and goes)
-    bar.style.width = ((s % 8) / 8) * 100 + "%";
+    bar.style.transform = `scaleX(${((s % 8) / 8).toFixed(4)})`;
     scale.style.setProperty(
       "--x",
       (0.5 - 0.5 * Math.cos((Math.PI * 2 * s) / 8)).toFixed(3),

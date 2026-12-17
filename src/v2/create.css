@@ -280,8 +280,12 @@
 #cal-bar i {
   display: block;
   height: 100%;
-  width: 0;
   background: var(--c-white);
+  transform: scaleX(
+    0
+  ); /* filled on every frame (create.js calCircle): smooth, no steps */
+  transform-origin: left;
+  will-change: transform;
 }
 /* the end of the calibration (create.js endCalibration): no black, the screen takes the home's look (style.css
    #refuge-circle.start-look) while the texts and cues fade out; transitions only while ending, so that the next

@@ -1359,7 +1359,7 @@ function openCalibration() {
   show("screen-calibrate");
   calFx.show(tutorialParticles());
   $("screen-calibrate").classList.remove("ending");
-  $("cal-bar").firstElementChild.style.width = "0";
+  $("cal-bar").firstElementChild.style.transform = "scaleX(0)";
   Bio.probe(); // connects to SimData if it runs, for the resting values
   const c = { t0: performance.now(), samples: [], ending: false },
     refuge = playable(savedRefuge()),
@@ -1442,6 +1442,9 @@ function calCircle(c) {
       (1 - gone)
     ).toFixed(3);
     $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
+    // the progress line on every frame (calTick runs only every 200 ms: the line moved by steps)
+    const done = Math.min(1, (now - c.t0) / 1000 / Settings.calibS);
+    $("cal-bar").firstElementChild.style.transform = `scaleX(${done.toFixed(4)})`;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -1449,7 +1452,6 @@ function calCircle(c) {
 function calTick(c) {
   const t = (performance.now() - c.t0) / 1000,
     k = Math.min(1, t / Settings.calibS);
-  $("cal-bar").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
   if (picAudio && !c.p.player && !c.ending)
     picAudio.volume = Settings.muted
       ? 0
