@@ -81,6 +81,16 @@ body {
   visibility: hidden;
   z-index: -1;
 }
+/* no lone word on the last line, in the whole app (Gwen 17.12) */
+h1,
+h2,
+p,
+li,
+label,
+small,
+button {
+  text-wrap: pretty;
+}
 h1 {
   font-weight: 300;
   font-size: var(--fs-title);

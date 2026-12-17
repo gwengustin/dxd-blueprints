@@ -29,7 +29,7 @@ address bar.
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
     picture in the circle, one sign (line) at a time: size = breathing, colour = heart coherence, sharpness =
     skin (EDA), particles; only the shown sign plays, on a 4 s loop that starts over (colours from black and white), the rest still and clear (largest circle, colours, sharp, no particles, no ball), Next
-    goes to the next line then to step 2, a tap on a line shows it again, its "?" opens one short line on what is measured, no page dots; the particles (`#explain-fx`) spread beyond the demo, twice as dense; 2 "When it gets hard, you can
+    goes to the next line then to step 2, a tap on a line shows it again, its "?" opens one short line on what is measured (none on the particles line), no page dots; under the circle `#explain-scale` (calm left, stressed right, words per sign in `EX_SCALE`) with a ball following the loop; the particles (`#explain-fx`) spread beyond the demo, twice as dense; 2 "When it gets hard, you can
     breathe in a safe place, guided by light and sound", the circle alone, ball and Breathe in / out with the
     breathing sound, chosen there by chips under "A sound to go with you" (`breather.voice.mine`, used by the session first,
     replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge
@@ -455,7 +455,7 @@ npm run format   # Prettier on every file
 On a phone, open the `Network:` address shown (same Wi-Fi).
 The v2 design system is its own page: http://localhost:5180/design-system.html (see Files).
 Type: 3 sizes only, `--fs-title` 23 / `--fs-text` 16 / `--fs-small` 13 (`:root` in `src/shared/style.css`);
-every `font-size` uses one of them, no uppercase labels.
+every `font-size` uses one of them, no uppercase labels; texts use `text-wrap: pretty`.
 SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on port 8081).
 
 ## Android app (debug)
