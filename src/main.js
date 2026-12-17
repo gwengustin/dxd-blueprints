@@ -1003,7 +1003,7 @@ function playWorldVideo(fromGesture = true) {
 // from: where "Finish" goes back to
 let origin = "v1";
 $("start-btn").addEventListener("click", () => startSession("v1"));
-// crisis: opened by the refuge home's check, "Finish" then reads "I feel better" (as on the game page)
+// crisis: opened by the refuge home's check
 function startSession(from, crisis = false) {
   const w = currentWorld();
   // Create your refuge with a picture + music instead of a video
@@ -1024,7 +1024,7 @@ function startSession(from, crisis = false) {
   layer.style.opacity = 0;
   void layer.offsetWidth;
   layer.style.transition = "";
-  $("stop-btn").textContent = crisis ? "I feel better" : "Finish";
+  $("stop-btn").textContent = "I feel good"; // (Gwen 17.12: "Je me sens bien", always)
   origin = from; // before show(): it places the settings panel (v2)
   show("screen-breathe");
   pan = 0;
@@ -1070,9 +1070,13 @@ $("stop-btn").addEventListener("click", () => {
   running = false;
   Bio.stop();
   BreathVoice.fadeOut(FADE_OUT);
-  const black = $("fade-black");
-  black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
-  black.style.opacity = 1;
+  const black = $("fade-black"),
+    toHome = origin === "create";
+  if (toHome) $("screen-breathe").classList.add("leaving"); // Create your refuge: no black, the guide fades out
+  else {
+    black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
+    black.style.opacity = 1;
+  }
   const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
     picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
@@ -1087,8 +1091,15 @@ $("stop-btn").addEventListener("click", () => {
     Particles.stop();
     BreathVoice.stop();
     Companion.stop($("dim"));
-    if (origin === "create") openRefugeHome("create");
-    else {
+    if (toHome) {
+      // back to the home without black: it opens as the exercise left it (small arcs, no labels), then the
+      // circle grows back and the rest fades in (style.css: #screen-refuge.returning)
+      const scr = $("screen-refuge");
+      scr.classList.add("returning");
+      openRefugeHome("create");
+      $("screen-breathe").classList.remove("leaving");
+      requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove("returning")));
+    } else {
       show("screen-choose");
       renderWorlds();
     }

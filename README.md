@@ -40,7 +40,7 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
   - The circle then plays the refuge (what the breathing circle will show) and a tap starts the breathing
     session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
     the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.
-    Holding it changes the video. **Finish** comes back here.
+    Holding it changes the video. **I feel good** comes back here.
   - A small circle under the big one, "My symptoms" (its caption at the bottom, drifting a little around its
     place), chooses the symptoms to work on (_Which
     symptoms do you want to work on?_): the same list as the game page (`src/symptoms.js`), as many as wanted
@@ -76,7 +76,7 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
    while the guide sound steps back under it, and the guide fades out; once calm has fully come back, the circle disappears. Progress never goes back:
    if calm drops, only the guide comes back (but not the "Breathe in / out" text inside the circle, once calm has come back).
    Dragging sideways looks a little to the left or right of the refuge.
-5. **Finish** fades the screen and the sound to black together, then goes back to the refuge choice.
+5. **I feel good** (the session's end button) fades the screen and the sound to black together, then goes back to the refuge choice.
 
 Works upright or sideways: in landscape on a phone or tablet, the refuge fills the screen, with the game tiles
 on the left and the YouTube link on the right of the refuge choice.
@@ -136,8 +136,8 @@ the same rules as SimData:
 - State = the calm score averaged over that time, without tonic EDA (its drop from the session peak means
   nothing yet) and without the progress rules below (which keep calm at 0 at the start of every session)
 - Crisis if the state is under 0.5 (`CRISIS`, strong stress included: the embedded panic scenario's peak
-  ≈ 0.23, SimData's "Cognitive Stress / Overload" ≈ 0.35–0.42, "Baseline / Neutral" ≈ 0.7): straight into a breathing session (its **Finish** button then
-  reads **I feel better**, as on the game page); otherwise the calm path
+  ≈ 0.23, SimData's "Cognitive Stress / Overload" ≈ 0.35–0.42, "Baseline / Neutral" ≈ 0.7): straight into a breathing session (its end button reads
+  **I feel good**, as always); otherwise the calm path
 - The simulation (SimData's panic scenario) counts as a crisis, unless **In crisis** is off; the
   manual slider gives the state directly;
   no data (movement the whole time) = no crisis
@@ -431,3 +431,5 @@ On HTTPS, the SimData address must use `wss://`.
   fully grey, blurred and with heavy particles; the first reading applies at once.
   The home reads the biodata every time it opens (also after a reload on `#create` or back from a session).
 - Rain: 4 × its drops in a crisis (`panic` in the preset) and longer, brighter, thicker streaks when fast; a drizzle once calm.
+- The session's end button reads **I feel good** (white, outlined). In Create your refuge it goes back to the home
+  without black: the guide fades out, then the home's circle grows back and the rest fades in.

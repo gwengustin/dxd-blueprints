@@ -231,6 +231,25 @@ button:focus:not(:focus-visible) {
   color: #777;
   font-size: 14px;
 }
+/* the session's end button ("I feel good"): readable over the refuge */
+#stop-btn {
+  color: #fff;
+  font-size: 16px;
+  padding: 10px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  z-index: 3;
+}
+/* "I feel good" (Create your refuge): the guide, cue and button fade out, the refuge stays (no black) */
+#screen-breathe.leaving #guide,
+#screen-breathe.leaving #cue,
+#screen-breathe.leaving #stop-btn,
+#screen-breathe.leaving #particles {
+  opacity: 0 !important;
+  transition: opacity 1.2s ease;
+}
 
 /* Breathing screen */
 #screen-breathe {
@@ -2017,6 +2036,19 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 }
 /* opening the refuge home: the symptoms' circles arrive a little after the rest (main.js homeCheck) */
 #screen-refuge #moments {
+  transition: opacity 1.2s ease;
+}
+/* back from a session: the home starts as the exercise left it, then grows back (main.js "I feel good") */
+#screen-refuge.returning #refuge-circle .home-arcs {
+  --arc-scale: 0.55;
+}
+#screen-refuge.returning #moments,
+#screen-refuge.returning #refuge-circle .circle-label,
+#screen-refuge.returning #home-fx {
+  opacity: 0;
+}
+#screen-refuge #refuge-circle .circle-label,
+#screen-refuge #home-fx {
   transition: opacity 1.2s ease;
 }
 #screen-refuge.symptoms-later #moments {
