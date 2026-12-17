@@ -36,7 +36,7 @@ const PLACES = [
     ground: 0.87,
     benchX: 0.868, // the bench of the ground picture
     seat: 0.03, // its seat, above the ground (share of the screen height; the seated frame sits a little low)
-    ownBench: true, // the bench is in the picture: bench.png is not drawn
+    ownBench: true, // the bench is in the picture
     // surface: the water line drawn in the picture (a little under the ground), where the knight goes under;
     // depth: deep enough for its feet to reach the spring's bottom
     water: { from: 0.26, to: 0.71, depth: 0.049, surface: 0.877 },
@@ -66,7 +66,6 @@ const SPRITES = {
   walk: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `v4/assets/hero/walk_0${i}.png`),
   jump: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => `v4/assets/hero/jump_${String(i).padStart(2, "0")}.png`),
   sit: ["v4/assets/hero/sit.png"], // optional: drop a seated frame here; otherwise idle is used on the bench
-  bench: "v4/assets/bench.png",
 };
 
 const IN_S = 4,
@@ -102,7 +101,7 @@ function loadImg(src) {
   });
 }
 const loadAll = (list) => Promise.all(list.map(loadImg)).then((a) => a.filter(Boolean));
-const img = { idle: [], walk: [], sit: [], jump: [], bench: null, sign: null, layers: [], props: [] };
+const img = { idle: [], walk: [], sit: [], jump: [], sign: null, layers: [], props: [] };
 let world = null; // the place's parallax scene once loaded (src/parallax.js), null otherwise
 
 /* ---------- state ---------- */
@@ -766,14 +765,8 @@ function frame(now) {
 
   drawBackground(cam, unit, now, b.lungs);
 
-  // bench (unless it is part of the place's pictures)
-  if (place.ownBench && world) {
-    // already drawn
-  } else if (img.bench) {
-    const bh = HERO_H * H * 0.6,
-      bw = (bh * img.bench.width) / img.bench.height;
-    ctx.drawImage(img.bench, sx(benchX()) - bw / 2, gy - bh, bw, bh);
-  } else {
+  // the bench is part of the place's pictures; without them, a plain bar
+  if (!(place.ownBench && world)) {
     ctx.fillStyle = "#3a3f4f";
     ctx.fillRect(sx(benchX()) - 50, gy - 30, 100, 8);
   }
@@ -1445,11 +1438,10 @@ function drawFallParallax(now, dt) {
 (async () => {
   if (PARALLAX) loadImg("v4/assets/places/sign-post.png").then((im) => (img.sign = im));
   if (PARALLAX) loadScene(SCENES.cliffs).then((s) => (cliffScene = s.layers.length ? s : null)); // ready for the exit
-  [img.idle, img.walk, img.sit, img.bench, img.jump] = await Promise.all([
+  [img.idle, img.walk, img.sit, img.jump] = await Promise.all([
     loadAll(SPRITES.idle),
     loadAll(SPRITES.walk),
     loadAll(SPRITES.sit),
-    loadImg(SPRITES.bench),
     loadAll(SPRITES.jump),
   ]);
   // the place chosen on the game choice (index.html#v4), Hot Spring otherwise; parallax: its parallax Hot Spring

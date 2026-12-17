@@ -44,7 +44,7 @@ LIST
 # Hot Spring video's loudness (-21 LUFS), same fades. City of Tears (Quirrel's bench) and the Howling Cliffs.
 while read -r id yt; do
   mkdir -p "$AUD"
-  if [ -s "$AUD/$id.m4a" ]; then
+  if [ -s "$AUD/$id.m4a" ] || [ -s "$AUD/$id.mp3" ]; then
     echo "$id: already there"
     continue
   fi

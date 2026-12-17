@@ -6,6 +6,7 @@
 cd "$(dirname "$0")/../public" || exit 1
 mkdir -p shared/audio
 for f in v1/videos/*.mp4 shared/audio/*.m4a; do
+  [ "$(basename "$f")" = hk.mp4 ] && continue # the Hollow Knight cave: v1 only (v2 has City of Tears, v4 the Hot Spring sound)
   out="shared/audio/$(basename "${f%.*}").mp3"
   [ -s "$out" ] || ffmpeg -nostdin -loglevel error -y -i "$f" -t 1200 -vn -ac 2 -c:a libmp3lame -q:a 5 "$out"
 done

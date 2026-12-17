@@ -5,7 +5,6 @@ set -e
 cd "$(dirname "$0")/.."
 SRC="${1:-../hollow-knight-js}/assets/game"
 mkdir -p public/v4/assets/hero
-cp "$SRC/object/bench.png" public/v4/assets/
 cp "$SRC"/hero/idle/*.png "$SRC"/hero/walk/*.png public/v4/assets/hero/
 echo "Copied into public/v4/assets/"
 

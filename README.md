@@ -340,7 +340,7 @@ each with a depth), music, ground line and bench position; with no layers, a gen
   (progress 0.1 → 0.8). Music: rises with progress 0.05 → 0.9, at most 5 %/s.
 - Settings: the same panel as everywhere (see above).
 
-The character, bench and music come from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
+The character comes from the local `hollow-knight-js` folder (Hollow Knight © Team Cherry,
 sprites from hollow-knight-js by TinTinWinata), for this school project only. They are git-ignored: copy them
 once with `bash tools/copy-v4-assets.sh`. Without them the page still runs with a plain placeholder figure.
 An optional seated frame can be added as `public/v4/assets/hero/sit.png` (the game has no sitting animation).
@@ -505,7 +505,8 @@ Each prototype has its own folder for its code and its assets; what they share i
   git-ignored. `zones/` holds only the 3 zone pictures the parallax menu shows (refuge_hotspring, refuge_quirrel,
   dizzy_cliffs). The folder was called `public/v4/bench/` before 17.12: rename yours to `public/v4/assets/`.
   The In game track's leftovers (Hot Spring video-place pieces, sheets, previews, home.mp3, other zone pictures,
-  the cliff montage) were set aside in `public/v4/_to_delete/` (git-ignored) on 17.12, to delete by hand.
+  the cliff montage, bench.png: the benches are in the places' pictures; `public/shared/audio/hk.mp3` and the
+  `.m4a` sources; `public/v1/videos/hk-hs-bg.mp4`, only the source of `hk-hs-bg.mp3`) were set aside in `public/v4/_to_delete/` (git-ignored) on 17.12, to delete by hand.
 - `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `TorchPlugin`, `SmoothLight`)
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 
