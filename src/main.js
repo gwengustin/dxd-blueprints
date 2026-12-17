@@ -692,7 +692,7 @@ function drawArcs() {
 /* Adaptive guide: the ball starts from the person's measured pace, a little slower,
  * then slows down cycle after cycle towards the target (inspS / expS), lengthening
  * the exhale relative to the inhale. Durations only change at the end of a cycle. */
-const LEAD = 0.25; // the guide is ~25 % slower than the current breathing
+const LEAD = 1.5; // breaths/min: the guide is always 1 to 2 breaths/min slower than the current breathing
 const MIN_CYCLE = 5.5; // never faster than ~11 breaths/min, even in the middle of a crisis
 const MAX_STEP = 0.15; // a cycle never changes by more than 15 % at once
 const pacer = { phase: "in", start: 0, dIn: 2, dOut: 2, cycle: 4 };
@@ -703,7 +703,7 @@ function planCycle(first) {
     tRatio = expS / (inspS + expS);
   let cyc = Math.min(
     tCycle,
-    Math.max(user.cycle * (1 + LEAD), Math.min(tCycle, MIN_CYCLE)),
+    Math.max(60 / Math.max(1, 60 / user.cycle - LEAD), Math.min(tCycle, MIN_CYCLE)),
   );
   if (!first)
     cyc = Math.min(
@@ -779,6 +779,8 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
+  WIN_BLUR = 10; // px of blur before the sharpness rises
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const VIDEO_DELAY = 3; // s before the refuge may start to show
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
@@ -824,6 +826,16 @@ function step(now) {
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
+  // Create your refuge: the breathing window (Bio.win, src/biodata.js) — circle size = breathing rate,
+  // colour = coherence + RMSSD, sharpness = tonic EDA (paused by phasic peaks); each only grows
+  if (origin === "create") {
+    const wv = Bio.win;
+    $("world-layer").style.filter = `saturate(${(0.15 + 0.85 * wv.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - wv.sharp)).toFixed(2)}px)`;
+    $("guide").style.transform = `translate(-50%, -50%) scale(${(WIN_MIN + (1 - WIN_MIN) * wv.size).toFixed(3)})`;
+  } else {
+    $("world-layer").style.filter = "";
+    $("guide").style.transform = "";
+  }
   // once calm has fully come back, the breathing circle goes away completely (it returns if calm drops)
   $("guide").style.opacity = guideFade * (1 - smooth(0.85, 0.95, calm));
   // the "Breathe in / out" text leaves for good once calm has come back (progress, not current calm)

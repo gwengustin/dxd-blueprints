@@ -232,6 +232,30 @@ const simInfo = () => {
 };
 const usingSim = () => src === "auto" || (src === "simdata" && !simdataLive());
 
+/* The breathing window (Create your refuge): three channels, each 0 → 1 and only ever rising
+ * (positive feedback only), validated with Gwen on 17.12:
+ * - size: the measured breathing rate, 20/min → 0, 6/min → 1 (big circle = slowest breathing)
+ * - color: HRV coherence (10 s mean) + RMSSD → saturation of the refuge (slow layer)
+ * - sharp: drop of the tonic EDA from the session's peak (−30 % → 1); a phasic EDA peak (a sweat burst
+ *   of a few seconds: a noise, a thought, a surprise) only pauses it: it moves again after ~10 s without a peak */
+const PHASIC_PEAK = 0.5, // phasic EDA above this = a peak
+  PHASIC_QUIET = 10, // s without a peak before the sharpness may rise again
+  TONIC_FULL = 0.3; // tonic drop from the peak that gives full sharpness
+const win = { size: 0, color: 0, sharp: 0, quiet: 0 };
+function updateWindow(dt, d, rate) {
+  if (trend.breaths <= DARK_BREATHS) return; // the first breaths give the baseline
+  const k = Math.min(1, dt / 4); // a little smoothing so that nothing jumps
+  const up = (key, v) => {
+    if (v !== null && v !== undefined && !isNaN(v)) win[key] = Math.max(win[key], win[key] + (v - win[key]) * k);
+  };
+  up("size", lin(rate, 20, 6));
+  const coh = stabWin.length ? stabWin.reduce((a, s) => a + s.c, 0) / stabWin.length : d.coh;
+  up("color", 0.6 * (lin(coh, 0.3, 0.7) ?? 0) + 0.4 * (lin(d.rmssd, 15, 55) ?? 0));
+  win.quiet = d.edaPhasic > PHASIC_PEAK ? 0 : win.quiet + dt;
+  if (win.quiet >= PHASIC_QUIET && trend.edaPeak && d.edaTonic !== undefined)
+    up("sharp", lin(trend.edaPeak - d.edaTonic, 0, TONIC_FULL * trend.edaPeak));
+}
+
 // latest values, shown in the settings panel
 const dbg = { avg: null, coh: null, gain: 0, moving: false };
 function updateTarget(dt) {
@@ -262,6 +286,7 @@ function updateTarget(dt) {
     a: trend.abs,
     c: d.coh ?? 0,
   });
+  updateWindow(dt, d, rate);
   while (stabWin.length && now - stabWin[0].t > STAB_WINDOW * 1000)
     stabWin.shift();
   if (validFor <= STAB_WINDOW) return;
@@ -376,6 +401,7 @@ export const smooth = (a, b, x) => {
 /* ---------- Session ---------- */
 function step(dt) {
   updateTarget(dt);
+  if (src === "manual") Object.assign(win, { size: manual, color: manual, sharp: manual });
   // rises slowly, falls a little faster (no false "all is well")
   const rate = target > calm ? 0.02 : 0.05;
   calm +=
@@ -388,6 +414,7 @@ function start(now, check = false) {
   checking = check;
   stab = calm = target = validFor = 0;
   stabWin.length = 0;
+  Object.assign(win, { size: 0, color: 0, sharp: 0, quiet: 0 });
   Object.assign(trend, {
     edaPeak: 0,
     parts: null,
@@ -455,6 +482,7 @@ function readout() {
     `\nHeart ${Math.round(d.bpm) || "–"} bpm → 75  ·  RMSSD ${Math.round(d.rmssd) || "–"} ms → 55  ·  sweat (EDA) −${pct(Math.max(0, drop))} from peak → −30 %` +
     `\nCalm score ${f2(dbg.avg)} → 1  ·  gain since worst moment ${pct(dbg.gain)}  ·  state now ${f2(state())} (crisis under ${CRISIS})` +
     `\nCheck: ${dbg.moving ? "MOVEMENT, data ignored" : validFor > STAB_WINDOW ? "stable" : `stable ${Math.floor(validFor)}/${STAB_WINDOW} s`}  ·  breaths ${trend.breaths}${trend.breaths <= DARK_BREATHS ? ` (the first ${DARK_BREATHS} stay dark)` : ""}` +
+    `\nWindow: circle ${pct(win.size)} · colour ${pct(win.color)} · sharpness ${pct(win.sharp)}${win.quiet < PHASIC_QUIET ? ` (EDA peak, paused ${Math.floor(win.quiet)}/${PHASIC_QUIET} s)` : ""}` +
     `\nProgress ${f2(stab)}  ·  calm now ${f2(calm)}, aims at ${f2(target)}` +
     (src === "simdata" && !simdataLive()
       ? `\nSimData ${last.closed ? "disconnected" : "not found"}: simulation used`
@@ -468,6 +496,10 @@ export const Bio = {
   },
   get stab() {
     return stab;
+  },
+  // the breathing window's channels (each 0 → 1, only rising)
+  get win() {
+    return win;
   },
   get src() {
     return src;

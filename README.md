@@ -127,10 +127,18 @@ the same rules as SimData:
 - Circle: disappears for calm 0.85 → 0.95, comes back if calm drops
 - "Breathe in / out" text: disappears for progress 0.5 → 0.9, never comes back
 
+### Breathing window (Create your refuge)
+
+Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`), from the 4th breath on:
+- Circle size ← breathing rate: 20 /min → 55 % of its size (`WIN_MIN`), 6 /min → full size
+- Colour (saturation of the refuge) ← 10 s mean HRV coherence 0.3 → 0.7 (60 %) + RMSSD 15 → 55 ms (40 %)
+- Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
+  a phasic EDA peak (above 0.5) pauses it, it moves again after 10 s without a peak
+
 ### Breathing guide
 
 - Target: 4 s in / 6 s out = 6 /min (`inspS`, `expS`)
-- Starts 25 % slower than the measured breathing (`LEAD`)
+- Always 1.5 breaths/min slower than the measured breathing (`LEAD`), then down step by step to the target
 - Never faster than 5.5 s per cycle, ~11 /min (`MIN_CYCLE`)
 - Changes by 15 % at most per breath (`MAX_STEP`)
 - Exhale share: measured + 5 %, between 50 % and the target (60 %)
