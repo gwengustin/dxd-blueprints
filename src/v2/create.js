@@ -924,6 +924,7 @@ function renderExplainVoices() {
   }
 }
 function openExplain() {
+  $("explain-voice-vol").value = Settings.guideVolume;
   menuMusic();
   const img = explainPicture(),
     pv = $("explain-demo").querySelector(".pv");
@@ -2141,6 +2142,7 @@ $("pic-play").addEventListener("click", () => {
  * and with the breathing screen's quick controls */
 for (const [id, panelId] of [
   ["pic-voice-vol", "guide-vol"],
+  ["explain-voice-vol", "guide-vol"], // How it works: the breathing sound's volume (Gwen 17.12)
   ["pic-music-vol", "music-vol"],
 ]) {
   const slider = $(id);

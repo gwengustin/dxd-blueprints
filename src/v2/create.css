@@ -1278,3 +1278,8 @@ body.reg-zooming #blur-veil,
 body.reg-zooming #vignette {
   opacity: 0;
 }
+
+/* How it works: the breathing sound's volume under its chips (Gwen 17.12) */
+#screen-explain .vol-row {
+  margin-top: 14px;
+}

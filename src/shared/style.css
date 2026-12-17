@@ -1198,6 +1198,27 @@ button:focus:not(:focus-visible) {
   direction: rtl; /* up = louder */
   height: 120px;
   width: 24px;
+  /* the same bar as the v2 volume bars (create.css .vol): a thin line and a white dot (Gwen 17.12) */
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  background: linear-gradient(var(--c-line, #555), var(--c-line, #555)) center / 1px 100% no-repeat;
+  cursor: pointer;
+}
+.q input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-white, #fff);
+  border: none;
+}
+.q input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-white, #fff);
+  border: none;
 }
 .q.open input[type="range"] {
   display: block;
