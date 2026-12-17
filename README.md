@@ -79,7 +79,8 @@ address bar.
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
     top (**Refuge**, its photo; next to the sound and settings buttons) instead of "Change refuge" on the circle,
     and the symptoms from **Face my symptoms** at the bottom: their own section lists the chosen symptoms with
-    their exercise (a tap opens it over the refuge, then **Breathe**) and **Change my symptoms**. The small
+    their exercise (a tap opens it over the refuge, then **Breathe**) and **Change my symptoms**, on the same dark
+    background as the exercises. The small
     symptom circles around the big one are no longer shown in Create your refuge.
     No back arrow on this home (go back through the URL); the top items (Refuge, Reset, ⚙, sound buttons) share
     one line.
@@ -99,7 +100,7 @@ address bar.
     off slowly), its warm glow coming and going; it stops under the pointer so that it can be tapped (and only
     moves aside, without wandering, with reduced motion). Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
     on a chair, breathe through a straw…): the rest of the home fades out, the breathing circle too, and the
-    refuge shows in full, dimmed under the text (the exercise and what to do after it in one paragraph, the
+    refuge shows in full under a dark veil, even in the home's clear centre (the exercise and what to do after it in one paragraph, the
     doctor's warning at the bottom of the page). **Breathe** then starts the
     breathing session in the refuge, Back returns to the home.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the

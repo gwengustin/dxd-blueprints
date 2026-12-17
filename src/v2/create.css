@@ -572,6 +572,12 @@
   opacity: 0;
   transition: opacity 1.2s ease;
 }
+/* the exercise and "Face my symptoms" on a dark background (Gwen 17.12): the refuge only shows through it, even
+   where the home leaves it clear (its centre, or a picture refuge drawn by the breathing screen behind) */
+#exercise,
+#screen-face {
+  background: rgba(0, 0, 0, 0.75);
+}
 #exercise[hidden] {
   display: none;
 }
