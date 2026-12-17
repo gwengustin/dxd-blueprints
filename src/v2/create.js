@@ -1509,6 +1509,7 @@ function openPicture() {
   renderPicParticles();
   renderPicVoices();
   renderPicVolumes();
+  picMusic(); // heard as soon as it is chosen (Gwen 17.12), with or without the preview
 }
 // particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
@@ -1551,11 +1552,36 @@ const PV_CYCLE = 10, // s per breath in the preview (4 s in / 6 s out with the d
   PV_MUSIC = 0.6, // the music's level in the preview (× its volume): halfway through a session's rise
   PV_MUSIC_RISE = 4; // s: the music comes in slowly, after the breathing sound (no sudden entry)
 let voicePv = 0, // rAF of the preview (0: stopped)
-  pvAudio = null; // the music playing in the preview
+  pvAudio = null, // the music playing on the picture screen
+  pvMusicUrl = null,
+  pvMusicRaf = 0;
+// the chosen music, as soon as it is loaded: comes in over PV_MUSIC_RISE, then at its preview level
+function picMusic() {
+  const s = picDraft.sound,
+    url = s?.service === "file" ? picFileUrl : s?.url || null;
+  if (url && url === pvMusicUrl && pvAudio) return;
+  stopPicMusic();
+  if (!url) return;
+  pvAudio = picMusicAudio(s);
+  pvMusicUrl = url;
+  const t0 = performance.now();
+  const tick = (now) => {
+    if (pvAudio) pvAudio.volume = Settings.muted ? 0 : PV_MUSIC * Settings.musicVolume * smooth(0, PV_MUSIC_RISE, (now - t0) / 1000);
+    pvMusicRaf = requestAnimationFrame(tick);
+  };
+  pvMusicRaf = requestAnimationFrame(tick);
+}
+function stopPicMusic() {
+  cancelAnimationFrame(pvMusicRaf);
+  pvMusicRaf = 0;
+  pvAudio?.pause();
+  pvAudio = null;
+  pvMusicUrl = null;
+}
 function playVoice(name) {
   stopVoice();
   BreathVoice.start(name);
-  pvAudio = picMusicAudio(picDraft.sound);
+  picMusic();
   const t0 = performance.now(),
     ball = $("pic-ball");
   const tick = (now) => {
@@ -1574,7 +1600,6 @@ function playVoice(name) {
     ball.setAttribute("cx", x.toFixed(2));
     ball.setAttribute("cy", y.toFixed(2));
     ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
-    if (pvAudio) pvAudio.volume = Settings.muted ? 0 : PV_MUSIC * Settings.musicVolume * smooth(0, PV_MUSIC_RISE, el);
     voicePv = requestAnimationFrame(tick);
   };
   voicePv = requestAnimationFrame(tick);
@@ -1588,8 +1613,6 @@ function stopVoice() {
     voicePv = 0;
     BreathVoice.stop();
   }
-  pvAudio?.pause();
-  pvAudio = null;
   $("screen-picture").classList.remove("playing");
   $("pic-play").title = "Play";
   $("pic-play").setAttribute("aria-label", "Play the preview");
@@ -1604,7 +1627,11 @@ function picMusicAudio(s) {
   a.play().catch(() => {});
   return a;
 }
-$("pic-play").addEventListener("click", () => (voicePv ? stopVoice() : playVoice(picDraft.voice || "wind")));
+$("pic-play").addEventListener("click", () => {
+  if (!voicePv) return playVoice(picDraft.voice || "wind");
+  stopVoice();
+  stopPicMusic(); // pause: silence
+});
 /* the volume bars: the settings panel's own sliders (guide-vol, music-vol), so that both stay in step with it
  * and with the breathing screen's quick controls */
 for (const [id, panelId] of [
@@ -1653,6 +1680,7 @@ onLeave["screen-picture"] = () => {
   picPv = null;
   picFx.stop();
   stopVoice();
+  stopPicMusic();
 };
 backTo["screen-picture"] = () => openSource();
 const picAr = () => arOf($("pic-circle").querySelector("img") || {});
