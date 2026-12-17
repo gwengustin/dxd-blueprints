@@ -210,6 +210,9 @@ function homeLook() {
     part: Math.max(end?.part ?? 0, homeLevel(homeState)),
   };
 }
+/* The home's vignette (Gwen 17.12): always there, dark, its clear area the white circle's size; it only opens
+ * once a calming session was done (the end look kept by the home) */
+const homeEdges = (L) => (homeEndLook() ? lookEdges(L.size) : 0);
 const homeFx = fxPreview("home-fx", {
   // out of the home circle's arcs, as on the breathing screen
   origin: (cv) => circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
@@ -230,7 +233,7 @@ const HOME_TENSE = 0.3,
  * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
   const L = homeLook();
-  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), lookEdges(L.size), "center", farD(circle)));
+  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), homeEdges(L), "center", farD(circle)));
 }
 // distance from an element's centre to the screen's farthest corner (the vignette's falloff, as in a session)
 function farD(el) {
@@ -403,7 +406,7 @@ function setStage(pic) {
 function stageLook() {
   const L = homeLook();
   $("world-layer").style.opacity = L.world;
-  applyLook(L);
+  applyLook(L, homeEdges(L));
 }
 onLeave["screen-refuge"] = () => {
   endHomeCheck(); // before a session starts its own reading

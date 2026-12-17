@@ -587,13 +587,18 @@ function step(now) {
   const world = (create ? Math.max(0.6, smooth(0.1, 0.5, stab), wAvg) : smooth(0.1, 0.5, stab)) * intro;
   // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
   // (Create your refuge: the opening follows the circle's size, Bio.win.size, Gwen 17.12)
-  const open = create ? lookEdges(Bio.win.size) : smooth(0.1, 0.8, stab),
+  // (the home's vignette is closed unless a session was done, homeEdges in create.js: from there it opens to the
+  // circle's size over the first 20 s, no jump)
+  const open = create
+      ? (endLook ? lookEdges(endLook.size) : 0) +
+        (lookEdges(Bio.win.size) - (endLook ? lookEdges(endLook.size) : 0)) * smooth(0, 20, (now - sessionT0) / 1000)
+      : smooth(0.1, 0.8, stab),
     fill =
       b.phase === "in"
         ? (1 - Math.cos(b.u * Math.PI)) / 2
         : (1 + Math.cos(b.u * Math.PI)) / 2;
   const edges = create
-    ? Math.min(1, Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5))) // well visible (Gwen 17.12)
+    ? Math.min(1, open + VIGNETTE_BREATH * fill) // opens on the inhale from where it is, back on the exhale (Gwen 17.12)
     : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
   if (!create) drawVignette(edges, null);
   if (create) lastLook = { world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size, part: partLvl };
