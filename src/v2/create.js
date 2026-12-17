@@ -1111,8 +1111,11 @@ $("set-save").addEventListener("click", () => {
 const CAL_VOL = 50, // video sound during the calibration (%)…
   CAL_RISE = 6; // …reached slowly, in s
 let cal = null;
+// the refuge's particles all over the calibration (no circle to come out of), at a middle, quiet state
+const calFx = fxPreview("cal-fx", { state: () => 0.5 });
 function openCalibration() {
   show("screen-calibrate");
+  calFx.show(refugeParticles(true));
   $("screen-calibrate").classList.remove("ending");
   $("cal-bar").firstElementChild.style.width = "0";
   Bio.probe(); // connects to SimData if it runs, for the resting values
@@ -1248,6 +1251,7 @@ function endCalibration(c) {
   }, 50);
 }
 function stopCalibration() {
+  calFx.stop();
   if (!cal) return;
   clearInterval(cal.timer);
   cal.p.destroy();

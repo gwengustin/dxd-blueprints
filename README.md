@@ -31,7 +31,7 @@ address bar.
     coherence, sharpness = skin (EDA), particles; 2 breathe to calm down, the circle alone, ball and Breathe
     in / out with the breathing sound, chosen there by chips (`breather.voice.mine`, used by the session first,
     replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge
-    home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), its
+    home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), the refuge's particles over the whole screen (`#cal-fx`), its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as

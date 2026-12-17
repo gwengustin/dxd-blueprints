@@ -308,6 +308,13 @@
 #screen-calibrate.ending #cal-cues {
   opacity: 0;
 }
+#cal-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 #screen-calibrate::after {
   transition: opacity var(--end, 1.5s) ease-in-out;
 }
