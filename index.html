@@ -93,6 +93,12 @@
           <span class="loader" aria-hidden="true"></span>
         </div>
         <div id="moments"></div>
+        <!-- Create your refuge: the UI apart from the visual (Gwen 17.12): the refuge at the top with the other
+             settings, the symptoms at the bottom (main.js openFace) -->
+        <button id="home-refuge" class="top-chip" hidden aria-label="Change refuge">
+          <span class="ph"></span><span>Refuge</span>
+        </button>
+        <button id="home-face" class="pill" hidden>Face my symptoms</button>
         <!-- Create your refuge: a symptom's exercise, read over the refuge (main.js: openExercise) -->
         <div id="exercise" hidden>
           <p id="ex-symptom"></p>
@@ -112,6 +118,14 @@
         <div id="symptom-list" class="list"></div>
         <p class="sub" id="symptoms-warning"></p>
         <button id="symptoms-save" class="primary">Save</button>
+      </section>
+
+      <!-- Create your refuge: the symptoms and their exercises (changed here too) -->
+      <section id="screen-face" class="screen list-screen">
+        <h1>Face my symptoms</h1>
+        <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
+        <div id="face-list" class="list"></div>
+        <button id="face-change" class="link">Change my symptoms</button>
       </section>
 
       <!-- Create your refuge, tutorial: how the breathing exercise works and its goal, before the calibration -->

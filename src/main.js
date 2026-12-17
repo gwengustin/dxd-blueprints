@@ -1891,7 +1891,15 @@ function renderMoments(m, refuge) {
   const box = $("moments");
   flight.stop();
   box.innerHTML = "";
-  if (m === "create" && !refuge) return; // symptoms come once the refuge is set
+  // Create your refuge: the refuge at the top, the symptoms at the bottom (no circles around the visual)
+  const ui = m === "create" && !!refuge;
+  $("home-refuge").hidden = !ui;
+  $("home-face").hidden = !ui;
+  if (ui) {
+    const pic = savedPicture();
+    $("home-refuge").querySelector(".ph").innerHTML = pic ? `<img alt="" src="${pic.img}">` : "";
+  }
+  if (m === "create") return; // symptoms come once the refuge is set, in their own section
   const list = m === "create" ? chosenSymptoms() : [];
   // "My symptoms" (its caption at the bottom), on the arc under the big circle, drifting a little around its
   // place: chooses the symptoms (and changes them)
@@ -1951,12 +1959,34 @@ function renderSymptoms() {
     list.appendChild(b);
   }
 }
-backTo["screen-symptoms"] = () => (symptomsTutorial ? openSource() : openRefugeHome("create"));
+backTo["screen-symptoms"] = () => (symptomsTutorial ? openSource() : openFace());
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
   if (symptomsTutorial) afterSymptoms();
-  else openRefugeHome("create");
+  else openFace(); // changed from the symptoms' section: back there
 });
+/* The symptoms' section: the chosen symptoms, each opening its exercise over the refuge, and their change */
+function openFace() {
+  show("screen-face");
+  const list = $("face-list"),
+    ids = chosenSymptoms();
+  list.innerHTML = ids.length ? "" : '<p class="sub">No symptoms chosen yet.</p>';
+  for (const id of ids) {
+    const sy = SYMPTOMS.find((s) => s.id === id),
+      b = document.createElement("button");
+    b.className = "row-btn";
+    b.innerHTML = `<span class="k">${sy.name}</span><span class="v">${sy.exercise.title}</span><span class="chev">›</span>`;
+    b.addEventListener("click", () => {
+      openRefugeHome("create");
+      openExercise(id);
+    });
+    list.appendChild(b);
+  }
+}
+backTo["screen-face"] = () => openRefugeHome("create");
+$("face-change").addEventListener("click", () => openSymptoms());
+$("home-face").addEventListener("click", openFace);
+$("home-refuge").addEventListener("click", () => openDefine());
 // tutorial: after the symptoms, how the exercise works and its goal, then the calibration, then the exercise
 function afterSymptoms() {
   show("screen-explain");
