@@ -530,10 +530,10 @@ function renderSymptoms() {
     list.appendChild(b);
   }
 }
-backTo["screen-symptoms"] = () => (symptomsTutorial ? openSource() : openFace());
+backTo["screen-symptoms"] = () => (symptomsTutorial ? openExplain() : openFace());
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
-  if (symptomsTutorial) afterSymptoms();
+  if (symptomsTutorial) endTutorial(); // the symptoms close the tutorial (after the calibration, Gwen 17.12)
   else openFace(); // changed from the symptoms' section: back there
 });
 /* The symptoms' section, over the refuge home (Gwen 17.12): the chosen symptoms, each opening its exercise, and
@@ -561,7 +561,7 @@ function renderFace() {
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
-/* Tutorial, after the symptoms: how it works, in 3 steps around one live demo circle (Gwen 17.12), then the
+/* Tutorial, after the refuge: how it works, in 3 steps around one live demo circle (Gwen 17.12), then the
  * calibration, then the refuge home. 1 the circle: the ball goes round the arcs on a slow breath (10 s) with
  * "Breathe in / out", over a dark picture. 2 the feedback: a calming plays on a loop, one sign after the other
  * (its line lit): the circle grows, colours come back, the picture gets sharp, particles calm down.
@@ -633,7 +633,7 @@ function explainShow(i) {
   if (i === 0) exFx.stop();
   else exFx.show(refugeParticles(true) || "fireflies");
 }
-function afterSymptoms() {
+function openExplain() {
   const img = explainPicture(),
     pv = $("explain-demo").querySelector(".pv");
   pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
@@ -655,7 +655,7 @@ function leaveExplain() {
 backTo["screen-explain"] = () => {
   if (exStep > 0) return explainShow(exStep - 1);
   leaveExplain();
-  openSymptoms(true);
+  openSource();
 };
 $("explain-next").addEventListener("click", () => {
   if (exStep < 2) return explainShow(exStep + 1);
@@ -1143,11 +1143,11 @@ function endCalibration(c) {
     if (picAudio && !c.p.player) picAudio.volume = picFrom * (1 - k);
     if (k < 1) return;
     clearInterval(fade);
-    // then the refuge home (the tutorial's calibration ends the tutorial)
+    // then, in the tutorial, the symptoms to work on (Gwen 17.12: after the calibration); later the refuge home
+    if (!tutorialDone()) return openSymptoms(true);
     const home = $("screen-refuge");
     home.classList.add("returning", "calm-return");
-    if (!tutorialDone()) endTutorial();
-    else openRefugeHome("create");
+    openRefugeHome("create");
     requestAnimationFrame(() => requestAnimationFrame(() => home.classList.remove("returning")));
   }, 50);
 }
@@ -1158,7 +1158,7 @@ function stopCalibration() {
   cal = null;
 }
 onLeave["screen-calibrate"] = stopCalibration;
-backTo["screen-calibrate"] = () => openRefugeHome("create");
+backTo["screen-calibrate"] = () => (tutorialDone() ? openRefugeHome("create") : openExplain());
 // resting values (SimData only, not saved with the simulation); not used yet
 function saveBaseline(samples) {
   if (!samples.length) return;
@@ -1285,12 +1285,13 @@ function pickGame(w) {
   store.set("game." + MINE.id, w.id);
   afterRefuge();
 }
-/* The first time (a one-time tutorial, Gwen 17.12): refuge → symptoms → … ; later, back to the refuge home.
+/* The first time (a one-time tutorial, Gwen 17.12): refuge → how it works → calibration → symptoms → home;
+ * later, back to the refuge home.
  * tutorial.mine is set once the tutorial is over (cleared by Reset) */
 const tutorialDone = () => !!store.get("tutorial." + MINE.id, false);
 function afterRefuge() {
   if (tutorialDone()) openRefugeHome("create");
-  else openSymptoms(true);
+  else openExplain();
 }
 function endTutorial() {
   store.set("tutorial." + MINE.id, true);

@@ -21,10 +21,8 @@ address bar.
     recording `public/shared/audio/<id>.mp3`, City of Tears `hk-city.mp3`, git-ignored) and its preset particles.
     The first circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
-  - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (one instruction,
-    "Choose the symptoms you feel during a panic attack"; rows without frames, check circles with the main circle's
-    two gaps; **Next**), then the rest below. Done once (`breather.tutorial.mine`,
-    cleared by Reset); afterwards the symptoms are changed from the exercises (**Save**). Then **How it works**
+  - **Tutorial (first time only)**: refuge → How it works → calibration → symptoms → home. Done once
+    (`breather.tutorial.mine`, set by the symptoms' **Next**, cleared by Reset). **How it works**
     (3 steps, Next / Back, create.js `explainShow`; title, then a live demo circle, then one text style:
     1 the circle alone, ball and Breathe in / out; 2 the refuge's picture in the circle, a 16 s calming loop,
     one sign lit at a time: size = breathing, colour = heart coherence, sharpness = skin (EDA), particles;
@@ -37,7 +35,9 @@ address bar.
     through the gaps, where it fades out (no jump from one arc to the next); a phase measured early is caught up
     smoothly. At the end, no black: the texts, ball and cues fade out with the music while the refuge takes the
     home's look (dimmer, greyer, blurred, its dark vignette around the circle, `#screen-calibrate.ending`) and the
-    arcs go back to the guide's split → the refuge home opens as it was left, its buttons and labels fading in
+    arcs go back to the guide's split → in the tutorial, the symptoms screen (one instruction, "Choose the symptoms
+    you feel during a panic attack", **Next** → home; later changed from the exercises with **Save**); otherwise
+    the refuge home opens as it was left, its buttons and labels fading in
     (as after a session; no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
@@ -245,8 +245,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 ### Screen transitions
 
 Every screen fades in (0.45 s) instead of a cut, except the breathing screen and the refuge home coming back from a
-session, which follow on from what was shown. Checked end to end (17.12): first launch → refuge choice → symptoms →
-How it works → calibration → home → Breathe → I feel good → home → Face my symptoms → change → exercise → Breathe →
+session, which follow on from what was shown. Checked end to end (17.12): first launch → refuge choice →
+How it works → calibration → symptoms → home → Breathe → I feel good → home → Face my symptoms → change → exercise → Breathe →
 I feel good → Refuge chip → Create your own → back → home, with no errors.
 
 ### Breathing cues along the arcs (Create your refuge)
