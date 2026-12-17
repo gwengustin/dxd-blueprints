@@ -2364,3 +2364,56 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #gear:hover {
   opacity: 1;
 }
+
+/* Design system (Gwen 17.12): pill buttons have two cuts in their outline, like the breathing circle's arcs:
+   one in the top edge near the left, one in the bottom edge near the right (diagonally opposite). The outline is
+   drawn by ::before (its colour: --line), masked where the cuts are. */
+.primary,
+#stop-btn,
+#home-face,
+#home-refuge,
+.chip {
+  position: relative;
+  border-color: transparent !important;
+}
+#stop-btn,
+#home-face,
+#home-refuge {
+  position: absolute;
+}
+.primary {
+  --line: #fff;
+}
+#stop-btn {
+  --line: rgba(255, 255, 255, 0.55);
+}
+#home-face {
+  --line: rgba(255, 255, 255, 0.45);
+}
+#home-refuge {
+  --line: #444;
+}
+.chip {
+  --line: #333;
+}
+.chip.on {
+  --line: #fff;
+}
+.primary::before,
+#stop-btn::before,
+#home-face::before,
+#home-refuge::before,
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100% 50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom / 100% 50% no-repeat;
+  mask:
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100% 50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom / 100% 50% no-repeat;
+}
