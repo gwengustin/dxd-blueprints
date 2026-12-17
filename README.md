@@ -44,6 +44,7 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     is already at the breathing screen's starting size (`WIN_MIN` 0.55), only its centre is clear, and the refuge
     is dim, grey and blurred (at most the exercise's start; a crisis makes it greyer). A tap then only fades the
     labels and buttons out (0.8 s); a picture refuge is on the breathing screen from its first frame (no black).
+    The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
     top (**Refuge**, its photo; next to the sound and settings buttons) instead of "Change refuge" on the circle,
     and the symptoms from **Face my symptoms** at the bottom: their own section lists the chosen symptoms with

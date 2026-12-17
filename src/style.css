@@ -1288,6 +1288,37 @@ button:focus:not(:focus-visible) {
 #refuge-circle.start-look {
   --arc-scale: 0.55;
 }
+/* "Start breathing" in the middle of the circle, where the exercise's cue will be (Gwen 17.12), instead of
+   the label along the edge */
+#refuge-circle .start-text {
+  display: none;
+}
+#refuge-circle.start-look .start-text {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  text-align: center;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+#refuge-circle.start-look .circle-label {
+  display: none !important;
+}
+#screen-refuge.entering #refuge-circle .start-text,
+#screen-refuge.returning #refuge-circle .start-text,
+#screen-refuge.exercise #refuge-circle .start-text {
+  opacity: 0;
+}
 /* the refuge is changed from the top (#home-refuge), not on the circle */
 #refuge-circle.start-look .change-label {
   display: none !important;
