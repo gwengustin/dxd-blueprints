@@ -333,8 +333,10 @@ const VIG_FALL = 0.85, // falloff, as a share of d (to about the screen's corner
 export function circleVignette(r, edges, at = "center", d = 0) {
   const end = d ? smooth(0.85, 1, edges) : 0,
     inner = r * 0.95 + (d * 0.9 - r * 0.95) * end,
-    fall = (d ? d * VIG_FALL : r * VIG_FALL_R) + d * 0.5 * end,
-    dark = 0.65 - 0.3 * edges,
+    // a strong black vignette, the circle's centre clear (Gwen 17.12, as on 13.12): short and dark at the start,
+    // longer and lighter as the circle opens
+    fall = (d ? d * VIG_FALL * (0.4 + 0.6 * edges) : r * VIG_FALL_R * (0.5 + 0.5 * edges)) + d * 0.5 * end,
+    dark = 0.95 - 0.5 * edges,
     stops = [];
   for (let i = 0; i <= VIG_STOPS; i++) {
     const k = i / VIG_STOPS;

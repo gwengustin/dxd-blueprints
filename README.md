@@ -80,7 +80,7 @@ address bar.
     The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
     Without a refuge it reads **Define virtual refuge** the same way (no "+", no label on the edge).
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
-    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: clear inside the circle, then a wide soft falloff,
+    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: clear inside the circle, then a short falloff to 95 % black (lighter and longer as the circle opens),
     16 eased stops, over 0.85 × the distance to the farthest corner), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
     vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash.
   - **Home ↔ session look** (`homeLook` in `src/v2/create.js`, `applyLook` / `SAT0` in `src/shared/app.js`):
