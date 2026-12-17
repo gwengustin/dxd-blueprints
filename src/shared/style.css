@@ -1385,6 +1385,9 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   border-radius: 999px;
   padding: 10px 14px;
 }
+.search[hidden] {
+  display: none; /* e.g. no search before the account is connected */
+}
 .search svg {
   width: 18px;
   height: 18px;
