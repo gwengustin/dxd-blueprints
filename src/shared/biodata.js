@@ -258,15 +258,33 @@ const PHASIC_PEAK = 0.5, // phasic EDA above this = a peak
   PHASIC_QUIET = 10, // s without a peak before the sharpness may rise again
   TONIC_FULL = 0.3; // tonic drop from the peak that gives full sharpness
 const win = { size: 0, color: 0, sharp: 0, quiet: 0 };
+/* A session starts from the home's look (Gwen 17.12: "a mean on the home, it may go down a little once the data
+ * is collected"): win0 = that start; it holds through the first breaths, then the window may settle once to the
+ * measured values, at most SETTLE_DROP lower, and from there it only rises. */
+const SETTLE_DROP = 0.15;
+let win0 = null;
 function updateWindow(dt, d, rate) {
-  if (trend.breaths <= DARK_BREATHS) return; // the first breaths give the baseline
   const k = Math.min(1, dt / 4); // a little smoothing so that nothing jumps
+  const size = lin(rate, 20, 6);
+  // the home (a launch reading): the circle's size follows the breathing rate both ways (a mean, not a session)
+  if (checking) {
+    if (size !== null) win.size += (size - win.size) * k;
+    return;
+  }
+  if (trend.breaths <= DARK_BREATHS) return; // the first breaths give the baseline
+  const coh = stabWin.length ? stabWin.reduce((a, s) => a + s.c, 0) / stabWin.length : d.coh;
+  const color = 0.6 * (lin(coh, 0.3, 0.7) ?? 0) + 0.4 * (lin(d.rmssd, 15, 55) ?? 0);
+  if (win0) {
+    // once, after the baseline: down to what was measured, never more than SETTLE_DROP under the home's look
+    if (size !== null) win.size = Math.max(size, win0.size - SETTLE_DROP);
+    win.color = Math.max(color, win0.color - SETTLE_DROP);
+    win0 = null;
+  }
   const up = (key, v) => {
     if (v !== null && v !== undefined && !isNaN(v)) win[key] = Math.max(win[key], win[key] + (v - win[key]) * k);
   };
-  up("size", lin(rate, 20, 6));
-  const coh = stabWin.length ? stabWin.reduce((a, s) => a + s.c, 0) / stabWin.length : d.coh;
-  up("color", 0.6 * (lin(coh, 0.3, 0.7) ?? 0) + 0.4 * (lin(d.rmssd, 15, 55) ?? 0));
+  up("size", size);
+  up("color", color);
   win.quiet = d.edaPhasic > PHASIC_PEAK ? 0 : win.quiet + dt;
   if (win.quiet >= PHASIC_QUIET && trend.edaPeak && d.edaTonic !== undefined)
     up("sharp", lin(trend.edaPeak - d.edaTonic, 0, TONIC_FULL * trend.edaPeak));
@@ -426,11 +444,13 @@ function step(dt) {
   stab = Math.max(stab, calm);
 }
 // check: a launch check (crisis or not) rather than a breathing session
-function start(now, check = false) {
+// init: the look the session starts from (Create your refuge: the home's { size, color, sharp })
+function start(now, check = false, init = null) {
   checking = check;
   stab = calm = target = validFor = 0;
   stabWin.length = 0;
-  Object.assign(win, { size: 0, color: 0, sharp: 0, quiet: 0 });
+  Object.assign(win, { size: 0, color: 0, sharp: 0, quiet: 0 }, init || {});
+  win0 = init ? { size: win.size, color: win.color } : null;
   Object.assign(trend, {
     edaPeak: 0,
     parts: null,

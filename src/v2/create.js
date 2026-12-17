@@ -1,6 +1,6 @@
 import { T } from "../shared/tracks.js";
 import { BreathVoice } from "../shared/ambience.js";
-import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
+import { ARC, SAT0, applyLook, homeEndLook, lookEdges, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
 import { PARTICLE_STYLES, Particles, WORLD_PARTICLES, createParticles } from "../shared/particles.js";
@@ -192,7 +192,22 @@ function fxPreview(id, opts = {}) {
 /* The refuge home follows the biodata too, with the breathing screen's rules: circle size, colour, sharpness and
  * particles from the person's state (Bio.state, 0 = tense → 1 = calm), read during the opening check and kept
  * after it (no data yet, or back from a session: calm). Same ranges as the session (WIN_MIN, WIN_BLUR). */
-let homeState = 1;
+let homeState = 1,
+  homeSize = 0; // the breathing rate read on the home (Bio.win.size of the launch reading, a mean)
+/* The home's look (Gwen 17.12): the exercise's starting image (grey, blurred, never fully grey), its circle and
+ * clear area following the breathing rate read on the home, and the particles from the person's state; after a
+ * session, the look it ended on (until the app is opened again), still growing if the rate read is slower.
+ * A session starts exactly from it. */
+function homeLook() {
+  const end = homeEndLook();
+  return {
+    size: Math.max(end?.size ?? 0, homeSize),
+    color: end?.color ?? 0,
+    sharp: end?.sharp ?? 0,
+    world: end?.world ?? 0.6,
+    part: Math.max(end?.part ?? 0, homeLevel(homeState)),
+  };
+}
 const homeFx = fxPreview("home-fx", {
   // out of the home circle's arcs, as on the breathing screen
   origin: (cv) => circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
@@ -200,7 +215,7 @@ const homeFx = fxPreview("home-fx", {
     if (mode !== "create") return null;
     // manual slider: followed live on the home (the other sources: the opening check's reading)
     if (Bio.src === "manual") homeState += (Bio.state - homeState) * 0.08;
-    return homeLevel(homeState);
+    return homeLook().part;
   },
   onTick: (st) => applyHomeState(st),
 });
@@ -212,8 +227,11 @@ const HOME_TENSE = 0.3,
 /* The home's vignette = the breathing screen's first one (circleVignette at edges 0, around the circle at its
  * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
-  const arcs = circle.querySelector(".home-arcs").getBoundingClientRect(); // viewBox 300, as the guide
-  circle.style.setProperty("--vig", circleVignette((arcs.width / 300) * ARC.r, 0));
+  const L = homeLook(),
+    arcs = circle.querySelector(".home-arcs").getBoundingClientRect(); // viewBox 300, as the guide
+  // the clear area as the session's circle at the size read on the home
+  const r = (arcs.width / 300) * ARC.r * ((WIN_MIN + (1 - WIN_MIN) * L.size) / WIN_MIN);
+  circle.style.setProperty("--vig", circleVignette(r, lookEdges(L.size)));
 }
 function applyHomeState(st) {
   const circle = $("refuge-circle"),
@@ -299,6 +317,9 @@ function homeCheck(later = true) {
     if (st === null) return;
     homeState = first ? st : homeState + (st - homeState) * 0.15; // first reading at once, then smoothed
     first = false;
+    homeSize = Bio.win.size;
+    if ($("screen-breathe").classList.contains("stage")) stageLook();
+    else if (startLook()) homeVignette($("refuge-circle"));
   }, 200);
 }
 function endHomeCheck() {
@@ -322,7 +343,7 @@ const stageFx = fxPreview("particles", {
   fx: Particles,
   keep: true,
   origin: (cv) => circleOrigin(cv, () => $("guide")),
-  state: () => homeLevel(homeState),
+  state: () => homeLook().part,
 });
 /* Create your refuge with a picture (Gwen 17.12): the home is drawn by the breathing screen itself, as its
  * first frame (stage): the same picture, vignette, circle and particles, under the home's texts and buttons.
@@ -336,14 +357,17 @@ function setStage(pic) {
   layoutWorld();
   const layer = $("world-layer");
   layer.style.transition = "none";
-  layer.style.opacity = 0.6;
+  layer.style.opacity = homeLook().world;
   void layer.offsetWidth;
   layer.style.transition = "";
-  setWorldFilter(`saturate(0.15) blur(${WIN_BLUR}px)`);
-  $("guide").style.transform = `translate(-50%, -50%) scale(${WIN_MIN})`;
-  $("guide").style.setProperty("--cue-k", (1 / WIN_MIN).toFixed(3));
   $("guide").style.opacity = 1;
-  drawVignette(0, guideR());
+  stageLook();
+}
+// the staged home's look (homeLook): as the breathing screen will start
+function stageLook() {
+  const L = homeLook();
+  $("world-layer").style.opacity = L.world;
+  applyLook(L);
 }
 onLeave["screen-refuge"] = () => {
   endHomeCheck(); // before a session starts its own reading
@@ -1302,7 +1326,7 @@ framingGestures($("screen-picture"), {
   apply: applyPicFrame,
   ar: picAr,
   circle: $("pic-circle"),
-  skip: "#pic-controls, #pic-pick, #pic-play, #back-btn",
+  skip: "#pic-controls, #pic-pick, #pic-play, #pic-save, #back-btn",
   onTap: () => $("pic-file").click(),
 });
 $("pic-circle").addEventListener("keydown", (e) => {
@@ -1494,7 +1518,7 @@ document.addEventListener("pointerup", (e) => {
 });
 
 // for the shared app shell (src/shared/app.js)
-Object.assign(T, { homeLevel, homeParticleLevel: () => homeLevel(homeState), openRefugeHome, savedRefuge, playable, savedPicture, showHomeParticles, circleOrigin, mineGame, picParticles, playPicMusic, usePicture, homeVignette, arOf });
+Object.assign(T, { homeLevel, homeLook, openRefugeHome, savedRefuge, playable, savedPicture, showHomeParticles, circleOrigin, mineGame, picParticles, playPicMusic, usePicture, homeVignette, arOf });
 Object.defineProperties(T, {
   picAudio: { get: () => picAudio },
   picShown: { get: () => picShown },

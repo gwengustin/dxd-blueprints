@@ -534,6 +534,20 @@ function frame(now) {
 const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
   WIN_BLUR = 10; // px of blur before the sharpness rises
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
+const SAT0 = 0.4; // the refuge's saturation at the start (Gwen 17.12: never fully grey), up to 1 with the colour
+/* Create your refuge: the look of the breathing screen from its window { size, color, sharp } (0 → 1 each):
+ * circle size, the vignette's opening, the refuge's opacity, saturation and blur. The staged home uses it too. */
+const lookEdges = (size) => Math.pow(size, 1.3);
+function applyLook(L, edges = lookEdges(L.size)) {
+  const sc = WIN_MIN + (1 - WIN_MIN) * L.size;
+  $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+  $("guide").style.setProperty("--cue-k", (1 / sc).toFixed(3)); // the arcs' cues keep their size
+  setWorldFilter(`saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp)).toFixed(2)}px)`);
+  drawVignette(edges, guideR());
+}
+// the look a session of Create your refuge ended on: the home keeps it until the app is opened again (Gwen 17.12)
+let endLook = null;
+const homeEndLook = () => endLook;
 const VIDEO_DELAY = 3; // s before the refuge may start to show
 // the refuge's grey and blur on the picture / video only, not on the vignette over it: a blurred vignette lets
 // the picture show through along the screen's edges (a glow on the sides, Gwen 17.12)
@@ -542,7 +556,7 @@ function setWorldFilter(f) {
   $("yt-wrap").style.filter = f;
   $("world-layer").style.filter = "";
 }
-let lastLook = null; // Create your refuge: the session's last look, eased back to its start on "I feel good"
+let lastLook = null; // Create your refuge: the session's current look (kept by the home on "I feel good")
 let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
@@ -582,7 +596,7 @@ function step(now) {
   const world = (create ? Math.max(0.6, smooth(0.1, 0.5, stab), wAvg) : smooth(0.1, 0.5, stab)) * intro;
   // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
   // (Create your refuge: the opening follows the circle's size, Bio.win.size, Gwen 17.12)
-  const open = create ? Math.pow(Bio.win.size, 1.3) : smooth(0.1, 0.8, stab),
+  const open = create ? lookEdges(Bio.win.size) : smooth(0.1, 0.8, stab),
     fill =
       b.phase === "in"
         ? (1 - Math.cos(b.u * Math.PI)) / 2
@@ -590,20 +604,15 @@ function step(now) {
   const edges = create
     ? Math.max(0, open + 0.08 * (fill - 0.5))
     : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
-  drawVignette(edges, create ? guideR() : null);
-  if (create) lastLook = { edges, world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size };
+  if (!create) drawVignette(edges, null);
+  if (create) lastLook = { world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size, part: partLvl };
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
   // Create your refuge: the breathing window (Bio.win, src/biodata.js) — circle size = breathing rate,
   // colour = coherence + RMSSD, sharpness = tonic EDA (paused by phasic peaks); each only grows
-  if (origin === "create") {
-    const wv = Bio.win;
-    setWorldFilter(`saturate(${(0.15 + 0.85 * wv.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - wv.sharp)).toFixed(2)}px)`);
-    const sc = WIN_MIN + (1 - WIN_MIN) * wv.size;
-    $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-    $("guide").style.setProperty("--cue-k", (1 / sc).toFixed(3)); // the arcs' cues keep their size
-  } else {
+  if (origin === "create") applyLook(Bio.win, edges);
+  else {
     setWorldFilter("");
     $("guide").style.transform = "";
   }
@@ -753,7 +762,7 @@ function startSession(from, crisis = false) {
   layer.style.transition = "none";
   // Create your refuge with a picture: it is already there, as the home showed it (no black)
   picAtOnce = !!pic && from === "create";
-  layer.style.opacity = picAtOnce ? 0.6 : 0;
+  layer.style.opacity = picAtOnce ? T.homeLook().world : 0;
   void layer.offsetWidth;
   layer.style.transition = "";
   $("stop-btn").textContent = "I feel good"; // (Gwen 17.12: "Je me sens bien", always)
@@ -764,8 +773,10 @@ function startSession(from, crisis = false) {
   const now = performance.now();
   musicVol = 0;
   sessionT0 = lastFrame = now;
-  partLvl = origin === "create" ? T.homeParticleLevel() : 0; // the particles carry on from the home
-  Bio.start(now);
+  // Create your refuge: the session starts exactly as the home looks (window and particles), then only rises
+  const home = origin === "create" ? T.homeLook() : null;
+  partLvl = home ? home.part : 0; // the particles carry on from the home
+  Bio.start(now, false, home && { size: home.size, color: home.color, sharp: home.sharp });
   resetPacer(now);
   // a preselected game: its own sound; one's own picture: the breathing sound chosen with it (wind by default)
   BreathVoice.start((w.id === MINE.id && !T.mineGame() && T.savedPicture()?.voice) || ((w.id === MINE.id && T.mineGame()) || w).sound);
@@ -817,6 +828,7 @@ $("stop-btn").addEventListener("click", () => {
     black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
     black.style.opacity = 1;
   }
+  if (toHome && lastLook) endLook = { ...lastLook };
   const veil0 = +$("dim").style.opacity || 0, // Create your refuge: the veil eases out with the rest
     from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
     picFrom = T.picAudio ? T.picAudio.volume : 0,
@@ -825,17 +837,8 @@ $("stop-btn").addEventListener("click", () => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(from * (1 - k)));
     if (T.picAudio) T.picAudio.volume = picFrom * (1 - k);
-    // Create your refuge: the refuge eases back to how the session started, which is how the home shows it
-    // (small circle, only its centre clear, grey and blurred): the home then follows on without a jump
-    if (toHome && lastLook) {
-      const e = 1 - k * k * (3 - 2 * k),
-        L = lastLook,
-        sc = WIN_MIN + (1 - WIN_MIN) * L.size * e;
-      $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-      drawVignette(L.edges * e, guideR());
-      $("world-layer").style.opacity = 0.6 + (L.world - 0.6) * e;
-      setWorldFilter(`saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`);
-    }
+    // Create your refuge: the refuge stays as the session left it; the home keeps that look (endLook)
+    if (toHome && lastLook) applyLook(lastLook);
     if (toHome) $("dim").style.opacity = (veil0 * (1 - k)).toFixed(3);
     if (k < 1) return;
     clearInterval(tick);
@@ -958,4 +961,4 @@ function resetYt() {
   ytKey = null;
 }
 
-export { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };
+export { ARC, SAT0, applyLook, homeEndLook, lookEdges, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };

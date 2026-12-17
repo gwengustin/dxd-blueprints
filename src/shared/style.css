@@ -937,7 +937,7 @@ button:focus:not(:focus-visible) {
 }
 #refuge-circle.start-look .pv {
   opacity: 0.6;
-  filter: saturate(0.15) blur(10px) brightness(0.55) !important; /* the breathing screen's first frame (WIN_BLUR; brightness: its 60 % opacity) */
+  filter: saturate(0.4) blur(10px) brightness(0.55) !important; /* the breathing screen's first frame (SAT0, WIN_BLUR; brightness: its 60 % opacity) */
 }
 /* the clear centre as on the breathing screen's start: clear inside the small circle, a long soft falloff */
 /* on black, as the breathing screen (the page behind can be light: the dimmed refuge would show lighter) */

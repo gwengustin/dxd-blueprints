@@ -47,7 +47,7 @@ address bar.
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
     Layout (Gwen 17.12): **Particles** above the circle with the hint (drag, pinch, tap) just under them (shown and changeable from the start, even before a
-    picture), then under the circle **Breathing sound**, Music and Save, the area around the circle darkened
+    picture), then under the circle **Breathing sound** and, a little apart, Music; **Save** at the top right (on the back arrow's line); the area around the circle darkened
     (86 %) so that they read clearly. Breathing sound = the guide's sound for this refuge, one chip per
     sound of `src/shared/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
     aurora). Saved as `voice` in `breather.pic.mine` and used by the session (a game refuge keeps its game's sound).
@@ -71,8 +71,11 @@ address bar.
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
     size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: it starts right at the circle's edge and darkens very
     smoothly, 16 eased stops, over 2.1 circle radii, to about the screen's sides), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
-    vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash: on the way back, the session's
-    look eases back to its start (1.5 s) before the home shows.
+    vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash.
+  - **Home ↔ session look** (`homeLook` in `src/v2/create.js`, `applyLook` / `SAT0` in `src/shared/app.js`):
+    saturation `SAT0` (0.4) → 1; home size = `Bio.win.size` of the launch reading (both ways); session
+    `Bio.start(now, false, init)` from the home look, held for `DARK_BREATHS`, one settle down to −`SETTLE_DROP`
+    (0.15), then rising only. `endLook` kept by the home until reload.
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
     top (**Refuge**, its photo; next to the sound and settings buttons) instead of "Change refuge" on the circle,
     and the symptoms from **Face my symptoms** at the bottom: their own section lists the chosen symptoms with
@@ -229,8 +232,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 
 - Follows the biodata with the same rules: the state read during the opening check (`Bio.state`, smoothed;
   the Manual slider is followed live)
-  sets the colour, the sharpness and the particles (many and fast when tense); the circle keeps its size on
-  the home. No data yet or back from a session: calm.
+  sets the particles (many and fast when tense); the breathing rate read there sets the circle and its clear
+  area (`homeLook`). No data yet: calm.
 - Into the breathing: the other elements disappear and the circle shrinks to the size the session starts at
   (55 %) while the refuge fades to black; the guide then starts from there.
 
@@ -436,6 +439,7 @@ npm run format   # Prettier on every file
 ```
 
 On a phone, open the `Network:` address shown (same Wi-Fi).
+The v2 design system is its own page: http://localhost:5180/design-system.html (see Files).
 SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on port 8081).
 
 ## Android app (debug)
@@ -509,6 +513,11 @@ Each prototype has its own folder for its code and its assets; what they share i
 - `src/v1/` YouTube video: `v1.js` (refuge choice on tiles, own YouTube link), `screens.html`, `v1.css`
 - `src/v2/` Create your refuge: `create.js` (refuge home, refuge choice, picture + music, symptoms, exercises,
   calibration), `screens.html`, `create.css`, `fireflies.js` (the symptoms' drifting circles)
+- `design-system.html` + `src/design/` (`design.js`, `design.css`): the design system of Create your refuge (v2),
+  a page apart from the app: text levels, buttons, chips, sliders and particles. Its samples use the app's own
+  stylesheets, classes and `particles.js`, and the text levels' numbers are read from them, so it follows the
+  app's changes; only the texts the app styles by id (cues, hint, circle labels) repeat their values in
+  `design.css`. Add a new component or text level there when the app gets one.
 - `src/v4/` In game parallax: `choice.js` (game choice), `screens.html`, `choice.css`, and the game page
   (`game.html` at the root, `game.js`, `game.css`, `parallax.js`)
 - `public/shared/games/<id>.jpg`: each game's photo (v2 refuges, v4 game choice), in the repo

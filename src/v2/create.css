@@ -202,7 +202,7 @@
 }
 /* above the circle, under the particles: centred, wrapped on two lines if it does not fit */
 #pic-hint {
-  margin: 6px 0 0;
+  margin: 16px 0 0;
   text-align: center;
 }
 #set-save {
@@ -325,7 +325,7 @@
 }
 #screen-calibrate.ending .pv {
   opacity: 0.6;
-  filter: saturate(0.15) blur(10px) brightness(0.55);
+  filter: saturate(0.4) blur(10px) brightness(0.55); /* SAT0 */
 }
 #screen-calibrate.ending #cal-text,
 #screen-calibrate.ending #cal-cues {
@@ -823,6 +823,20 @@
 }
 #pic-controls {
   gap: 14px;
+}
+/* breathing sound and music: two separate settings, apart */
+#pic-music-pick {
+  margin-top: 16px;
+}
+/* Save: top right, on the back button's line (36 px high from 12 px), a smaller pill */
+#pic-save {
+  position: absolute;
+  top: calc(12px + var(--sat));
+  right: calc(14px + var(--sar));
+  height: 36px;
+  padding: 0 20px;
+  font-size: 14px;
+  z-index: 6;
 }
 
 /* the particle choice above the circle (Gwen 17.12), the other settings under it */
