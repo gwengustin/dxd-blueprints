@@ -48,9 +48,10 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     Each one becomes a small circle, its short name curved along the inside of its edge (at the top or at the
     bottom, in turn), with no black background (only its edge over the video), that drifts slowly over the page
     like a firefly (`src/fireflies.js`): half of them above the big circle, half under it, each staying in its
-    half; around the big circle and its labels, never over them, the top buttons or each other,
-    its warm glow coming and going; it stops under the pointer so that it can be tapped (and stays still with
-    reduced motion). Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
+    half; around the big circle and its labels, never over them, the top buttons or each other (measured on
+    every frame, as the big circle's size follows the biodata: one it grows into is kept outside and bounces
+    off slowly), its warm glow coming and going; it stops under the pointer so that it can be tapped (and only
+    moves aside, without wandering, with reduced motion). Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
     on a chair, breathe through a straw…): the rest of the home fades out and the refuge shows in full, dimmed
     under the text. **Breathe** then starts the
     breathing session in the refuge, Back returns to the home.
