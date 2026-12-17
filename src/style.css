@@ -1559,6 +1559,14 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
     border-color: #777;
   }
 }
+/* the refuge choice: the current kind of refuge shown selected */
+.choice.selected {
+  border-color: #fff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+}
+.choice.selected span {
+  color: #bbb;
+}
 /* the picture's framing screen: the circle as on the video's one (no picture yet: an edge and a "+") */
 #pic-circle {
   cursor: pointer;

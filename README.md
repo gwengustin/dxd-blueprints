@@ -12,7 +12,10 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
   the label "Define virtual refuge" (it reads "Guided breathing" once a refuge is set). Both labels follow the
   inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
-  - "+" → _What is your virtual refuge?_ → **A video** or **A picture and music**.
+  - "+" → _What is your virtual refuge?_ → **A game**, **A picture and music** or **A video** (last). Once a
+    refuge is set, its kind is shown selected (white edge) and its line says what can be edited there
+    (_Edit its place, particles and music_, _Edit your photo, particles and music_, _Edit the link, excerpt
+    and framing_).
   - **A picture and music**: a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,

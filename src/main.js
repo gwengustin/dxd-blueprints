@@ -2308,8 +2308,28 @@ function playPicMusic() {
   picAudio.play().catch(() => {});
 }
 
+/* The refuge choice: once a refuge is set, its kind is shown selected and its line says what can be edited
+ * there (the other kinds keep their description) */
+const SOURCE_EDIT = {
+  game: "Edit its place, particles and music",
+  picture: "Edit your photo, particles and music",
+  video: "Edit the link, excerpt and framing",
+};
+function refugeKind() {
+  const pic = savedPicture();
+  return pic ? (pic.game ? "game" : "picture") : savedRefuge() ? "video" : null;
+}
 function openSource() {
   show("screen-source");
+  const kind = refugeKind();
+  for (const k of ["game", "picture", "video"]) {
+    const b = $("src-" + k),
+      sub = b.querySelector("span");
+    sub.dataset.desc ??= sub.textContent; // the description, kept for when another kind is chosen
+    sub.textContent = k === kind ? SOURCE_EDIT[k] : sub.dataset.desc;
+    b.classList.toggle("selected", k === kind);
+    b.toggleAttribute("aria-current", k === kind);
+  }
 }
 backTo["screen-source"] = () => openRefugeHome("create");
 $("src-video").addEventListener("click", () => openDefineLink());
