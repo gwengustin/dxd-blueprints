@@ -6,7 +6,7 @@
   flex: none;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1.5px solid #fff;
+  border: 1.5px solid var(--c-white);
   overflow: hidden;
   background: #000;
   box-shadow:
@@ -39,7 +39,7 @@
   content: "";
   position: absolute;
   inset: calc(50% - 0.75px) 0;
-  background: #fff;
+  background: var(--c-white);
   border-radius: 1px;
   box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.7);
 }
@@ -85,13 +85,13 @@
   gap: 6px;
   width: 100%;
   max-width: 320px;
-  color: #888;
+  color: var(--c-dim);
   font-size: var(--fs-small);
 }
 .field input {
   background: #000;
-  color: #ddd;
-  border: 1px solid #333;
+  color: var(--c-white);
+  border: 1px solid var(--c-line);
   border-radius: 10px;
   padding: 12px;
   font: inherit;
@@ -130,11 +130,11 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--fs-small);
-  color: #888;
+  color: var(--c-dim);
   margin-top: 2px;
 }
 .times span:nth-child(2) {
-  color: #555;
+  color: var(--c-line);
 }
 /* two handles on one line: start and end of the looped excerpt */
 .range2 {
@@ -149,10 +149,10 @@
   right: 0;
   top: calc(50% - 0.5px);
   height: 1px;
-  background: #444;
+  background: var(--c-line);
 }
 .range2 .sel {
-  background: #fff;
+  background: var(--c-white);
 }
 .range2 input {
   appearance: none;
@@ -173,7 +173,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-white);
   border: none;
   cursor: pointer;
 }
@@ -182,15 +182,15 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-white);
   border: none;
   cursor: pointer;
 }
 .range2 input:disabled::-webkit-slider-thumb {
-  background: #444;
+  background: var(--c-line);
 }
 .range2 input:disabled::-moz-range-thumb {
-  background: #444;
+  background: var(--c-line);
 }
 #set-controls,
 #pic-controls {
@@ -199,7 +199,7 @@
 #set-hint,
 #pic-hint {
   font-size: var(--fs-small);
-  color: #777;
+  color: var(--c-dim);
 }
 /* above the circle, under the particles: centred, wrapped on two lines if it does not fit */
 #pic-hint {
@@ -214,9 +214,9 @@
 #reminder-time {
   font: inherit;
   font-size: var(--fs-text);
-  color: #fff;
+  color: var(--c-white);
   background: none;
-  border: 1px solid #444;
+  border: 1px solid var(--c-line);
   border-radius: 999px;
   padding: 10px 18px;
   color-scheme: dark;
@@ -240,7 +240,7 @@
   z-index: 1;
 }
 #cal-ball {
-  fill: #fff;
+  fill: var(--c-white);
 }
 /* the text readable over the refuge, as on How it works' last step */
 #screen-calibrate::after {
@@ -248,7 +248,11 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(transparent 25%, rgba(0, 0, 0, 0.55) 50%, transparent 75%);
+  background: linear-gradient(
+    transparent 25%,
+    rgba(0, 0, 0, 0.55) 50%,
+    transparent 75%
+  );
 }
 #cal-text {
   z-index: 1;
@@ -263,12 +267,10 @@
   align-items: center;
   gap: 14px;
   font-weight: 300;
-  letter-spacing: 1px;
   text-shadow: 0 1px 6px #000;
 }
 #cal-text .sub {
-  color: #ddd; /* readable over the refuge */
-  letter-spacing: 0.5px;
+  color: var(--c-white); /* readable over the refuge */
 }
 #cal-bar {
   width: 40%;
@@ -279,7 +281,7 @@
   display: block;
   height: 100%;
   width: 0;
-  background: #fff;
+  background: var(--c-white);
 }
 /* the end of the calibration (create.js endCalibration): no black, the screen takes the home's look (style.css
    #refuge-circle.start-look) while the texts and cues fade out; transitions only while ending, so that the next
@@ -333,10 +335,10 @@
   align-items: center;
   gap: 8px;
   padding: 3px 12px 3px 3px;
-  border: 1px solid #333;
+  border: 1px solid var(--c-line);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.4);
-  color: #ccc;
+  color: var(--c-grey);
   font-size: var(--fs-small);
   transition: opacity 0.6s ease;
 }
@@ -355,7 +357,7 @@
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
-  color: #eee;
+  color: var(--c-white);
   font-size: var(--fs-text);
   transition: opacity 0.6s ease;
 }
@@ -402,7 +404,7 @@
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); /* readable over the video */
 }
 #moments .small-circle .caption text {
-  fill: #ddd;
+  fill: var(--c-white);
   font-size: var(--fs-small);
   letter-spacing: 0.5px;
 }
@@ -432,7 +434,7 @@
 }
 /* a row: badge, name (+ small note), chevron */
 .row-btn.selected {
-  border-color: #fff;
+  border-color: var(--c-white);
 }
 .row-btn {
   width: 100%;
@@ -441,12 +443,12 @@
   align-items: center;
   gap: 12px;
   text-align: left;
-  border: 1px solid #262626;
+  border: 1px solid var(--c-line);
   border-radius: 12px;
   padding: 12px 14px;
 }
 .row-btn .chev {
-  color: #666;
+  color: var(--c-dim);
   font-size: var(--fs-text);
   line-height: 1;
 }
@@ -458,11 +460,11 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #555;
+  border: 1px solid var(--c-line);
   display: grid;
   place-items: center;
   font-size: var(--fs-small);
-  color: #ddd;
+  color: var(--c-white);
 }
 /* lists (music sources, playlists): scroll if they don't fit */
 .list-screen {
@@ -506,7 +508,7 @@
   margin-top: 0;
 }
 .row-btn .dur {
-  color: #777;
+  color: var(--c-dim);
   font-size: var(--fs-small);
 }
 
@@ -535,7 +537,7 @@
 }
 #symptoms-warning {
   font-size: var(--fs-small);
-  color: #666;
+  color: var(--c-dim);
 }
 /* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
    (at 6 o'clock, and between inhale and exhale: 144° on, clockwise), drawn by ::before so that the dot stays whole */
@@ -551,10 +553,24 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid #666;
+  border: 1px solid var(--c-dim);
   border-radius: 50%;
-  -webkit-mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
-  mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
+  -webkit-mask: conic-gradient(
+    from 180deg,
+    transparent 0 14deg,
+    #000 14deg 130deg,
+    transparent 130deg 158deg,
+    #000 158deg 346deg,
+    transparent 346deg
+  );
+  mask: conic-gradient(
+    from 180deg,
+    transparent 0 14deg,
+    #000 14deg 130deg,
+    transparent 130deg 158deg,
+    #000 158deg 346deg,
+    transparent 346deg
+  );
 }
 #exercise {
   position: absolute;
@@ -565,7 +581,8 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: calc(56px + var(--sat)) calc(32px + var(--sar)) calc(32px + var(--sab)) calc(32px + var(--sal));
+  padding: calc(56px + var(--sat)) calc(32px + var(--sar))
+    calc(32px + var(--sab)) calc(32px + var(--sal));
   text-align: center;
   opacity: 0;
   transition: opacity 0.8s ease; /* (its delay: create.js showOverHome) */
@@ -579,7 +596,8 @@
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  padding: calc(56px + var(--sat)) calc(24px + var(--sar)) calc(32px + var(--sab)) calc(24px + var(--sal));
+  padding: calc(56px + var(--sat)) calc(24px + var(--sar))
+    calc(32px + var(--sab)) calc(24px + var(--sal));
   opacity: 0;
   transition: opacity 0.8s ease; /* (its delay: create.js showOverHome) */
 }
@@ -603,7 +621,7 @@
 }
 #ex-symptom {
   font-size: var(--fs-small);
-  color: #aaa;
+  color: var(--c-grey);
 }
 #ex-title {
   margin: 0;
@@ -613,12 +631,12 @@
 #ex-text {
   font-size: var(--fs-text);
   line-height: 1.5;
-  color: #eee;
+  color: var(--c-white);
 }
 #ex-warning {
   font-size: var(--fs-small);
   line-height: 1.45;
-  color: #777;
+  color: var(--c-dim);
 }
 #ex-breathe {
   margin-top: 10px;
@@ -647,7 +665,7 @@
   gap: 8px;
   font-size: var(--fs-small);
   line-height: 1.3;
-  color: #bbb;
+  color: var(--c-grey);
   text-align: center;
 }
 .rp img {
@@ -666,7 +684,7 @@
 .gp {
   position: relative;
   aspect-ratio: 16 / 10;
-  border: 1px solid #222;
+  border: 1px solid var(--c-line);
   border-radius: 12px;
   overflow: hidden;
   text-align: left;
@@ -700,7 +718,7 @@
 /* the label above a row of chips: the text size, in white (Gwen 17.12) */
 .pick-title {
   font-size: var(--fs-text);
-  color: #fff;
+  color: var(--c-white);
 }
 .chips {
   display: flex;
@@ -733,7 +751,12 @@
   --line: rgba(255, 255, 255, 0.45);
 }
 #home-refuge {
-  --line: rgba(255, 255, 255, 0.45); /* light, as Face my symptoms: #444 looked black on light refuges */
+  --line: rgba(
+    255,
+    255,
+    255,
+    0.45
+  ); /* light, as Face my symptoms: var(--c-line) looked black on light refuges */
 }
 
 /* the refuge's name, above its music (Gwen 17.12) */
@@ -744,8 +767,8 @@
   padding: 6px 4px;
   background: none;
   border: none;
-  border-bottom: 1px solid #333;
-  color: #fff;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-white);
   font: inherit;
   font-size: var(--fs-title); /* the screen's title (Gwen 17.12) */
   font-weight: 300;
@@ -754,7 +777,7 @@
   outline: none;
 }
 #pic-name:focus {
-  border-bottom-color: #888;
+  border-bottom-color: var(--c-dim);
 }
 #pic-name[hidden] {
   display: none;
@@ -804,7 +827,7 @@
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: #aaa;
+  stroke: var(--c-grey);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -820,7 +843,8 @@
   max-width: 260px;
   height: 20px;
   margin: 0;
-  background: linear-gradient(#555, #555) center / 100% 1px no-repeat;
+  background: linear-gradient(var(--c-line), var(--c-line)) center / 100% 1px
+    no-repeat;
   cursor: pointer;
 }
 .vol::-webkit-slider-thumb {
@@ -828,14 +852,14 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-white);
   border: none;
 }
 .vol::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-white);
   border: none;
 }
 /* the preview's play / pause, in the middle of the circle once a picture is set */
@@ -850,7 +874,7 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.5);
   background: rgba(0, 0, 0, 0.35);
-  color: #fff;
+  color: var(--c-white);
   cursor: pointer;
   z-index: 4;
   transition: opacity 0.4s ease;
@@ -887,7 +911,7 @@
   display: none;
 }
 #pic-ball {
-  fill: #fff;
+  fill: var(--c-white);
   opacity: 0;
 }
 #screen-picture:not(.playing) #pic-ball {
@@ -896,7 +920,11 @@
 /* the picture screen: a darker veil around the circle, so that its settings read clearly over the picture */
 #screen-picture.framing #pic-circle .ring {
   box-shadow: 0 0 0 200vmax rgba(5, 5, 5, 0.86);
-  background: radial-gradient(circle closest-side, transparent 45%, rgba(5, 5, 5, 0.86) 100%);
+  background: radial-gradient(
+    circle closest-side,
+    transparent 45%,
+    rgba(5, 5, 5, 0.86) 100%
+  );
 }
 #pic-controls {
   gap: 14px;
@@ -941,7 +969,11 @@
 #explain-demo .pv {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    #000 72%,
+    transparent 100%
+  );
   mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
 }
 #explain-demo .pv {
@@ -968,7 +1000,8 @@
   background: radial-gradient(
     circle closest-side,
     transparent calc(var(--k) * 76.7% + var(--open) * 8%),
-    rgba(0, 0, 0, calc(0.9 - 0.5 * var(--open))) calc(var(--k) * 76.7% + 14% + var(--open) * 14%),
+    rgba(0, 0, 0, calc(0.9 - 0.5 * var(--open)))
+      calc(var(--k) * 76.7% + 14% + var(--open) * 14%),
     #050505 100% /* the phone's background (style.css #phone) */
   );
 }
@@ -994,16 +1027,17 @@
   opacity: 0.85;
 }
 #explain-ball {
-  fill: #fff;
+  fill: var(--c-white);
 }
 /* the feedback step: no ball (Gwen 17.12), only the circle and the dark around it */
 #screen-explain[data-step="0"] #explain-ball {
   display: none;
 }
 #explain-cues text {
-  fill: #fff;
+  fill: var(--c-white);
   font-size: calc(var(--fs-small) * var(--cue-k, 1));
-  letter-spacing: 1.5px;
+  font-weight: 300;
+  letter-spacing: 2px; /* the breathing words (design-system.html) */
   opacity: 0.3;
   transition: opacity 0.8s ease;
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
@@ -1102,9 +1136,9 @@
   max-height: 100%;
   overflow-y: auto;
   padding: 24px 22px;
-  border: 1px solid #333;
+  border: 1px solid var(--c-line);
   border-radius: 20px;
-  background: #0b0b0b;
+  background: var(--c-black);
   text-align: left;
 }
 #explain-info h1 {
@@ -1121,7 +1155,7 @@
 #explain-info p {
   margin: 2px 0 0;
   font-size: var(--fs-small);
-  color: #aaa;
+  color: var(--c-grey);
   line-height: 1.45;
 }
 #explain-info p {
@@ -1139,12 +1173,12 @@
   position: relative;
   z-index: 2;
   font-size: var(--fs-small);
-  color: #aaa;
+  color: var(--c-grey);
 }
 #explain-scale .scale-track {
   position: relative;
   height: 1px;
-  background: #555;
+  background: var(--c-line);
 }
 #explain-scale .scale-track i {
   position: absolute;
@@ -1153,7 +1187,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-white);
   transform: translate(-50%, -50%);
 }
 /* the breathing sound's chips under the text */
@@ -1220,7 +1254,8 @@ body.reg-zooming #screen-breathe #guide {
   justify-content: center;
   text-align: center;
   font-size: var(--fs-title);
-  color: #fff;
+  font-weight: 300;
+  color: var(--c-white);
   text-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
   opacity: 0;
   pointer-events: none;

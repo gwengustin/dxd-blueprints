@@ -5,6 +5,14 @@
   --fs-title: 23px;
   --fs-text: 16px;
   --fs-small: 13px;
+  /* 5 colours only (design-system.html): black, white, grey (secondary), dim (notes, hints), line (outlines);
+     and one warm glow for what is chosen (an r, g, b triplet, used as rgba(var(--c-glow), a)) */
+  --c-black: #000;
+  --c-white: #fff;
+  --c-grey: #aaa;
+  --c-dim: #777;
+  --c-line: #333;
+  --c-glow: 255, 232, 160;
   --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   --sab: max(
     env(safe-area-inset-bottom, 0px),
@@ -26,7 +34,7 @@ html,
 body {
   height: 100%;
   background: #000;
-  color: #eee;
+  color: var(--c-white);
   /* Elms Sans from Google Fonts (index.html); system font while it loads or offline */
   font-family:
     "Elms Sans",
@@ -97,7 +105,7 @@ h1 {
   letter-spacing: 0.5px;
 }
 .sub {
-  color: #aaa;
+  color: var(--c-grey);
   font-size: var(--fs-small);
   text-align: center;
 }
@@ -230,7 +238,7 @@ button:focus:not(:focus-visible) {
   padding: 12px 36px;
 }
 .link {
-  color: #777;
+  color: var(--c-dim);
   font-size: var(--fs-small);
 }
 /* the session's end button ("I feel good"): readable over the refuge */
@@ -352,7 +360,8 @@ button:focus:not(:focus-visible) {
 #cal-cues text {
   fill: #fff;
   font-size: calc(var(--fs-small) * var(--cue-k, 1));
-  letter-spacing: 1.5px;
+  font-weight: 300;
+  letter-spacing: 2px; /* the breathing words (design-system.html) */
   opacity: 0.3;
   transition: opacity 0.8s ease;
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
@@ -540,7 +549,7 @@ button:focus:not(:focus-visible) {
   width: 36px;
   height: 36px;
   padding: 6px;
-  color: #999;
+  color: var(--c-grey);
 }
 #back-btn[hidden],
 #gear[hidden] {
@@ -831,7 +840,11 @@ button:focus:not(:focus-visible) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 62%, transparent 26%, rgba(0, 0, 0, 0.82) 80%);
+  background: radial-gradient(
+    circle at 50% 62%,
+    transparent 26%,
+    rgba(0, 0, 0, 0.82) 80%
+  );
 }
 .game-slide .game-name,
 .game-slide .game-save {
@@ -945,7 +958,7 @@ button:focus:not(:focus-visible) {
   height: 24px;
   border-radius: 50%;
   overflow: hidden;
-  background: #222;
+  background: var(--c-line);
 }
 #screen-refuge.entering #home-refuge,
 #screen-refuge.entering #home-face,
@@ -979,7 +992,7 @@ button:focus:not(:focus-visible) {
 }
 #refuge-circle.start-look .circle-label:not(.change-label) text {
   font-size: var(--fs-text);
-  letter-spacing: 2.7px;
+  letter-spacing: 2px;
 }
 #screen-refuge.entering #refuge-circle.start-look .pv {
   opacity: 0.6;
@@ -1058,7 +1071,7 @@ button:focus:not(:focus-visible) {
   fill: #fff;
   opacity: 0.85;
   font-size: var(--fs-small);
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
 }
 /* "Change refuge": only once there is a refuge of one's own to change */
 #refuge-circle .change-label {
@@ -1081,7 +1094,11 @@ button:focus:not(:focus-visible) {
 #pic-circle .ring {
   border-color: transparent;
   box-shadow: 0 0 0 200vmax rgba(5, 5, 5, 0.7);
-  background: radial-gradient(circle closest-side, transparent 45%, rgba(5, 5, 5, 0.7) 100%);
+  background: radial-gradient(
+    circle closest-side,
+    transparent 45%,
+    rgba(5, 5, 5, 0.7) 100%
+  );
 }
 #set-circle .home-arcs .arc,
 #pic-circle .home-arcs .arc {
@@ -1101,10 +1118,9 @@ button:focus:not(:focus-visible) {
   z-index: 6;
   background: none;
   border: none;
-  color: #999;
+  color: var(--c-grey);
   font: inherit;
   font-size: var(--fs-small);
-  letter-spacing: 0.05em;
 }
 #reset-proto[hidden] {
   display: none;
@@ -1115,7 +1131,7 @@ button:focus:not(:focus-visible) {
   top: calc(12px + var(--sat));
   left: calc(50% + 6px);
   right: auto;
-  color: #999;
+  color: var(--c-grey);
 }
 #reset-proto {
   top: calc(15px + var(--sat));
@@ -1157,7 +1173,7 @@ button:focus:not(:focus-visible) {
   padding: 6px;
   background: none;
   border: none;
-  color: #999;
+  color: var(--c-grey);
 }
 .q-btn svg {
   width: 100%;
@@ -1243,7 +1259,11 @@ button:focus:not(:focus-visible) {
   inset: -30%;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.75) 70%);
+  background: radial-gradient(
+    circle at center,
+    transparent 30%,
+    rgba(0, 0, 0, 0.75) 70%
+  );
   animation: home-breath 10s ease-in-out infinite;
 }
 .game-slide .game-name,
@@ -1290,7 +1310,17 @@ body.home-entering #back-btn {
 }
 
 /* Parallax, "Save as refuge": only the interface fades out, the scene stays (the game page opens on it) */
-body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow, .game-name, .game-save) {
+body.ui-out
+  :is(
+    #back-btn,
+    #gear,
+    #reset-proto,
+    #quick,
+    #tap-sound,
+    .game-arrow,
+    .game-name,
+    .game-save
+  ) {
   opacity: 0 !important;
   transition: opacity 0.5s ease;
   pointer-events: none;
@@ -1352,11 +1382,11 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   font-size: var(--fs-text);
 }
 .row-btn .k small {
-  color: #777;
+  color: var(--c-dim);
   font-size: var(--fs-small);
 }
 .row-btn .v {
-  color: #aaa;
+  color: var(--c-grey);
   font-size: var(--fs-small);
   max-width: 60%;
   overflow: hidden;
@@ -1395,7 +1425,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #333;
+  border: 1px solid var(--c-line);
   border-radius: 999px;
   padding: 10px 14px;
 }
@@ -1406,7 +1436,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: #999;
+  stroke: var(--c-grey);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
@@ -1416,7 +1446,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   background: none;
   border: none;
   outline: none;
-  color: #ddd;
+  color: var(--c-white);
   font: inherit;
   font-size: var(--fs-text);
 }
@@ -1425,7 +1455,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 }
 .row-btn .n {
   width: 18px;
-  color: #777;
+  color: var(--c-dim);
   font-size: var(--fs-small);
   text-align: right;
 }
@@ -1437,8 +1467,8 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 @keyframes firefly {
   50% {
     box-shadow:
-      0 0 26px rgba(255, 232, 160, 0.32),
-      inset 0 0 16px rgba(255, 232, 160, 0.12);
+      0 0 26px rgba(var(--c-glow), 0.32),
+      inset 0 0 16px rgba(var(--c-glow), 0.12);
   }
 }
 /* "My symptoms": its caption at the bottom; it drifts a little around its place, slowly */
@@ -1465,7 +1495,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   border-color: #fff;
 }
 .row-btn.symptom.off .k {
-  color: #999;
+  color: var(--c-grey);
 }
 .row-btn.symptom:not(.off) .badge::after {
   content: "";
@@ -1473,7 +1503,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   height: 10px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 8px 2px rgba(255, 232, 160, 0.55);
+  box-shadow: 0 0 8px 2px rgba(var(--c-glow), 0.55);
 }
 
 /* the symptoms and their exercises over the refuge (create.js veilHome): the rest of the home fades out and the
@@ -1509,13 +1539,15 @@ body.home-veiled #quick {
   background: radial-gradient(
     circle at var(--cx, 50%) var(--cy, 50%),
     rgba(0, 0, 0, 0) calc(var(--r, 0px) * (1 - var(--shut))),
-    rgba(0, 0, 0, calc(0.75 * var(--shut))) calc(var(--r, 0px) * (1 - var(--shut)) * 2.5 + 1px)
+    rgba(0, 0, 0, calc(0.75 * var(--shut)))
+      calc(var(--r, 0px) * (1 - var(--shut)) * 2.5 + 1px)
   );
   /* dark quickly (ease-out), before the texts come in (create.js VEIL_TEXT_DELAY_S) */
   transition: --shut 1s ease-out;
 }
 /* opened from another screen (create.js showOverHome): everything takes its veiled look at once */
-body.veil-at-once :is(#screen-refuge, #screen-breathe, #gear, #quick, #reset-proto, #back-btn),
+body.veil-at-once
+  :is(#screen-refuge, #screen-breathe, #gear, #quick, #reset-proto, #back-btn),
 body.veil-at-once :is(#screen-refuge, #screen-breathe) *:not(#face, #exercise),
 body.veil-at-once :is(#screen-refuge, #screen-breathe) *::after {
   transition: none !important;
@@ -1545,7 +1577,9 @@ body.veil-at-once :is(#screen-refuge, #screen-breathe) *::after {
 #screen-breathe.stage:not(.active) #guide {
   transition: opacity 0.8s ease;
 }
-body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active) #guide {
+body:has(#screen-refuge.veiled:not(.entering))
+  #screen-breathe.stage:not(.active)
+  #guide {
   opacity: 0 !important; /* over the inline opacity set by setStage */
 }
 #screen-refuge.entering #exercise {
@@ -1559,8 +1593,10 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  border: 1px solid #333;
-  transition: border-color 0.3s, transform 0.3s;
+  border: 1px solid var(--c-line);
+  transition:
+    border-color 0.3s,
+    transform 0.3s;
 }
 /* "Create a refuge": a "+" */
 .rp.new .ph::before,
@@ -1571,7 +1607,7 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   top: 50%;
   width: 26px;
   height: 1px;
-  background: #aaa;
+  background: var(--c-grey);
   transform: translate(-50%, -50%);
 }
 .rp.new .ph::after {
@@ -1586,7 +1622,7 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
 @media (hover: hover) {
   .rp:hover .ph {
     transform: scale(1.04);
-    border-color: #888;
+    border-color: var(--c-dim);
   }
 }
 .gp.selected {
@@ -1605,7 +1641,7 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   text-shadow: 0 1px 3px #000;
 }
 .gp .name small {
-  color: #bbb;
+  color: var(--c-grey);
   font-size: var(--fs-small);
 }
 .chip {
@@ -1613,11 +1649,11 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   white-space: nowrap;
 }
 .chip {
-  border: 1px solid #333;
+  border: 1px solid var(--c-line);
   border-radius: 999px;
   padding: 5px 11px;
   font-size: var(--fs-small);
-  color: #aaa;
+  color: var(--c-grey);
 }
 .chip.on {
   border-color: #fff;
@@ -1677,7 +1713,7 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   --line: rgba(255, 255, 255, 0.55);
 }
 .chip {
-  --line: #333;
+  --line: var(--c-line);
 }
 .chip.on {
   --line: #fff;
@@ -1694,11 +1730,15 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   border-radius: inherit;
   pointer-events: none;
   -webkit-mask:
-    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100% 50% no-repeat,
-    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom / 100% 50% no-repeat;
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100%
+      50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom /
+      100% 50% no-repeat;
   mask:
-    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100% 50% no-repeat,
-    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom / 100% 50% no-repeat;
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100%
+      50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom /
+      100% 50% no-repeat;
 }
 
 /* Transitions between screens (Gwen 17.12): every screen fades in instead of a cut, except the breathing screen
@@ -1758,4 +1798,3 @@ body:has(#screen-refuge.veiled:not(.entering)) #screen-breathe.stage:not(.active
   pointer-events: none;
   transition: none !important;
 }
-
