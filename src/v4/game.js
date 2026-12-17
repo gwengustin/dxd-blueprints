@@ -23,27 +23,6 @@ import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 const PARALLAX = true; // the In game track (video places) was removed 17.12: only the parallax places remain
 const KEY = PARALLAX ? "bench-parallax." : "bench.";
 
-const HS = "v4/bench/places/hot-spring/";
-// dense stalactites along the ceiling: two rows (back = paler, front = darker and faster), fixed pseudo-random layout
-const STALACTITES = [
-  "roof_FG_rock_07_0003_03", "roof_FG_rock_07_0004_02", "roof_FG_rock_07_0005_01",
-  "roof_FG_rock_08_0000_06", "roof_FG_rock_08_0001_05", "roof_FG_rock_08_0002_04",
-  "roof_FG_rock_08_0005_01", "roof_FG_rock_09_0000_02", "roof_FG_rock_09_0001_01",
-];
-function ceiling(from, to, step, depth, hMin, hMax, alpha, seed) {
-  const out = [];
-  for (let i = 0, x = from; x < to; i++, x += step) {
-    const r = (k) => { const v = Math.sin((i + 1) * 12.9898 + seed * 78.233 + k) * 43758.5453; return v - Math.floor(v); };
-    out.push({
-      src: HS + STALACTITES[Math.floor(r(1) * STALACTITES.length)] + ".png",
-      depth, alpha,
-      x: x + (r(2) - 0.5) * step,
-      h: hMin + r(3) * (hMax - hMin),
-      y: -0.03 - r(4) * 0.05,
-    });
-  }
-  return out;
-}
 
 const PLACES = [
   {
@@ -79,19 +58,6 @@ const PLACES = [
     ownBench: true,
     music: "shared/audio/hk-city.mp3", // an ambience recording at Quirrel's bench (tools/fetch-videos.sh, extract-audio.sh)
     sky: ["#070a16", "#1b2442"],
-  },
-  {
-    id: "cave",
-    name: "Cave",
-    game: "hk",
-    sound: "cave",
-    // parallax layers, far → near: image under public/ + depth (0 = fixed, 1 = moves with the ground).
-    // Empty = generated cave layers.
-    layers: [],
-    width: 2.2, // world width × screen height (how far you can walk)
-    ground: 0.8, // ground line, share of the screen height
-    benchX: 0.62, // bench position, share of the world width
-    music: "v4/bench/home.mp3",
   },
 ];
 
@@ -953,45 +919,14 @@ function drawVignette(cx, cy, strength, lungs) {
 
 /* ---------- bench menu (style of the game's options menu) ---------- */
 let menuOpen = false;
-const REFUGES = PLACES.map((p) => ({ id: p.id, name: p.name }));
 const Z = (id, name, img) => ({ id, name, img: img && "v4/bench/zones/" + img + ".jpg" });
-const NONE = { id: "none", name: "None" };
-const DIZZY = [
-  Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs"),
-  Z("crown", "Hallownest's Crown", "dizzy_crown2"),
-  Z("abyss", "The Abyss", "dizzy_abyss2"),
-  Z("kingdoms-edge", "Kingdom's Edge", "dizzy_edge2"),
-  Z("watchers-spire", "Watcher's Spire", "dizzy_spire"),
-  NONE,
-];
-// places of the game for each symptom's exercise (zones from the symptom analysis); all dizzy places use the cliff fall for now
-const SYMPTOM_PLACES = {
-  dizzy: DIZZY,
-  heart: [Z("mantis", "Mantis Lords", "heart_mantis2"), Z("grimm", "Troupe Master Grimm", "heart_grimm2"), Z("colosseum", "Colosseum of Fools", "heart_colosseum"), NONE],
-  breath: [Z("deepnest", "Deepnest tunnels", "breath_tunnels"), Z("waterways", "Royal Waterways", "breath_waterways"), Z("unn", "Lake of Unn", "breath_unn2"), NONE],
-  muscles: [Z("white-palace", "White Palace", "tension_white3"), Z("fungal", "Fungal Wastes", "breath_fungal"), NONE],
-  hyper: [Z("path-of-pain", "Path of Pain", "tension_pop"), Z("nosk", "Nosk", "heart_nosk"), NONE],
-  heat: [Z("crossroads", "Infected Crossroads", "heat_crossroads"), Z("hive", "The Hive", "heat_hive"), Z("crystal-peak", "Crystal Peak", "tension_crystal2"), Z("kingdoms-edge", "Kingdom's Edge", "dizzy_edge"), NONE],
-  throat: [Z("basin", "Ancient Basin", "throat_basin"), Z("abyss", "The Abyss", "throat_abyss"), NONE],
-  nausea: [Z("grubfather", "Grubfather", "nausea_grubs1"), Z("grubfather-2", "Grubfather (Grimmchild)", "nausea_grubs2"), Z("deepnest", "Deepnest", "breath_tunnels"), Z("traitor", "Queen's Gardens", "tension_traitor"), NONE],
-  dereal: [Z("dream", "Dream Realm", "dereal_dream"), Z("godhome", "Godhome", "dereal_godhome"), NONE],
-};
 // parallax: only the places drawn in parallax
 const DIZZY_PARALLAX = [Z("howling-cliffs", "Howling Cliffs", "dizzy_cliffs")];
 const REFUGES_PARALLAX = [
   Z("hot-spring-parallax", "Hot Spring in Deepnest", "refuge_hotspring"),
   Z("city-parallax", "City of Tears, with Quirrel", "refuge_quirrel"),
 ];
-const dizzyPlaces = () => (PARALLAX ? DIZZY_PARALLAX : DIZZY);
-// refuges of the analysis; only the ones in PLACES can be entered for now
-const REFUGE_ZONES = [
-  Z("hot-spring", "Hot Spring in Deepnest", "refuge_hotspring"),
-  Z("quirrel", "Quirrel's bench, City of Tears", "refuge_quirrel"),
-  Z("greenpath", "Greenpath", "refuge_greenpath"),
-  Z("pleasure-house", "Pleasure House", "refuge_pleasure"),
-  Z("queens-gardens", "Queen's Gardens", "refuge_queens"),
-  Z("blue-lake", "Blue Lake", "refuge_bluelake"),
-];
+const dizzyPlaces = () => DIZZY_PARALLAX;
 // full screen carousel to see and choose the place of one symptom
 // zoneSy = { title, opts, can(o) -> playable?, choose(o) }
 let zoneSy = null,
@@ -1069,18 +1004,6 @@ function renderMenu() {
     next.onclick = () => (onStep(1), renderMenu());
     return wrap;
   };
-  // refuge (the place for coming back to calm); parallax: changed standing, under the place's text instead
-  const refuges = REFUGE_ZONES,
-    rz = refuges.find((r) => r.id === place.id) || { name: place.name };
-  const r0 = document.createElement("div");
-  r0.className = "menu-row";
-  r0.innerHTML = `<span class="menu-label">Refuge</span>`;
-  const rp = document.createElement("button");
-  rp.className = "zone-pick";
-  rp.innerHTML = (rz.img ? `<span class="zone-thumb" style="background-image:url(${rz.img})"></span>` : "") + `<span>${rz.name}</span>`;
-  rp.onclick = () => openZones("Refuge", refuges, place.id, (o) => switchRefuge(o.id), (o) => PLACES.some((q) => q.id === o.id));
-  r0.appendChild(rp);
-  if (!PARALLAX) list.appendChild(r0);
   const sep = document.createElement("p");
   sep.className = "menu-hint";
   sep.textContent = "Tap your symptoms in the order you want to train them (start with the one that scares you least).";
@@ -1088,7 +1011,7 @@ function renderMenu() {
   // symptoms, all can be put in the order (parallax: only dizziness has a place to choose, the others none yet)
   for (const sy of SYMPTOMS) {
     const i = draftOrder.indexOf(sy.id),
-      opts = PARALLAX ? (sy.id === "dizzy" ? DIZZY_PARALLAX : null) : SYMPTOM_PLACES[sy.id];
+      opts = sy.id === "dizzy" ? DIZZY_PARALLAX : null;
     const row = document.createElement("div");
     row.className = "menu-row symptom" + (i < 0 ? " off" : "");
     const name = document.createElement("button");
