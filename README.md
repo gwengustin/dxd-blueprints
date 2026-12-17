@@ -299,9 +299,15 @@ The same script fetches two ambience recordings, sound only, for the game page's
 `hk-city.m4a` (City of Tears, Quirrel's bench) and `hk-cliffs.m4a` (Howling Cliffs), at the Hot Spring video's
 loudness (-21 LUFS).
 
+Only v1 plays the videos. The other tracks only need their sound: `sh tools/extract-audio.sh` (ffmpeg) writes
+`public/audio/<id>.mp3` from every file in `public/videos` (first 20 minutes, they loop; ~115 MB instead of
+~850 MB, much lighter on a phone), also git-ignored. Create your refuge (v2) plays the games' music from there,
+In game parallax (v4) its places' sounds and its game choice's music (each game shows its photo,
+`public/games/<id>.jpg`). Picture refuges saved before 17.12 still point at `videos/…`: they are read from `audio/`.
+
 ## Game page (prototype, `game.html`)
 
-A second page, opened from **In game** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench and get up ("Sit down",
+A second page, opened from **In game parallax (v4)** → Hollow Knight: walk (hold ◀ / ▶, or ← →), sit on the bench and get up ("Sit down",
 ↑, ↓ or Space), then breathe with the guide and its guide sound (`cave` / `spring` presets). As on the breathing
 screen, the guide starts a little slower than the measured breathing (SimData's respiration, or the simulation's)
 and slows down breath after breath to 4 s in / 6 s out (after an exercise: paced on the heart rate). In a crisis,

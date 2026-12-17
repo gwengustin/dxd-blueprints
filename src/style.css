@@ -1143,13 +1143,6 @@ button:focus:not(:focus-visible) {
   height: 100%;
   object-fit: cover;
 }
-.game-slide video {
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-.game-slide.playing video {
-  opacity: 1;
-}
 .game-name {
   position: absolute;
   top: calc(var(--sat) + 48px);
@@ -1197,14 +1190,6 @@ button:focus:not(:focus-visible) {
   transform: scaleX(-1);
 }
 
-/* preview framed like the game page's fountain screen (same video, zoom, ground line, vignette) */
-.game-slide video.framed {
-  inset: auto;
-  left: 50%;
-  width: auto;
-  max-width: none;
-  object-fit: fill;
-}
 .game-slide.fountain::after {
   content: "";
   position: absolute;
@@ -1217,10 +1202,6 @@ button:focus:not(:focus-visible) {
   z-index: 1;
 }
 
-/* parallax: the Hollow Knight tile drawn in parallax (a canvas); its video only plays the sound */
-.game-slide video.sound-only {
-  visibility: hidden;
-}
 
 /* the character in the fountain preview: same size (17 % of the height), ground line at 87 %, wading 3.5 % deep */
 .pv-hero {

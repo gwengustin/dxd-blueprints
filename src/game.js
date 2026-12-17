@@ -61,7 +61,7 @@ const PLACES = [
     // surface: the water line drawn in the picture (a little under the ground), where the knight goes under;
     // depth: deep enough for its feet to reach the spring's bottom
     water: { from: 0.26, to: 0.71, depth: 0.049, surface: 0.877 },
-    music: "videos/hk-hs-bg.mp4", // the Hot Spring video's own sound (its picture is not used)
+    music: "audio/hk-hs-bg.mp3", // the Hot Spring video's sound (tools/extract-audio.sh)
     sky: ["#0b0f22", "#262d52"],
   },
   {
@@ -77,7 +77,7 @@ const PLACES = [
     seat: 0.03,
     sitDir: 1,
     ownBench: true,
-    music: "videos/hk-city.m4a", // an ambience recording at Quirrel's bench (local copy, tools/fetch-videos.sh)
+    music: "audio/hk-city.mp3", // an ambience recording at Quirrel's bench (tools/fetch-videos.sh, extract-audio.sh)
     sky: ["#070a16", "#1b2442"],
   },
   {
@@ -1383,7 +1383,7 @@ function cliffSound(dt) {
 }
 function enterFall(x) {
   mode = "fall";
-  if (!cliffSnd.src) cliffSnd.src = "videos/hk-cliffs.m4a"; // an ambience recording (local copy, tools/fetch-videos.sh)
+  if (!cliffSnd.src) cliffSnd.src = "audio/hk-cliffs.mp3"; // an ambience recording (tools/fetch-videos.sh, extract-audio.sh)
   fall = { t0: performance.now(), from: x, phase: "gap", ix: null, vx: 0, vy: 0, y: 0 };
   document.body.classList.remove("expo", "air", "still");
   document.body.classList.add("fall");

@@ -6,3 +6,6 @@ public/videos/
 
 # bench refuge sprites and music, copied from the local hollow-knight-js folder (not redistributed)
 public/bench/
+
+# refuge music extracted from the videos (tools/extract-audio.sh)
+public/audio/

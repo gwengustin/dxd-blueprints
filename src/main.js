@@ -385,7 +385,7 @@ let show = function (screen) {
   if (screen !== current) onLeave[current]?.();
   // nothing of the game choice keeps playing on another screen
   if (screen !== "screen-games")
-    document.querySelectorAll(".game-slide video").forEach((v) => (v.pause(), (v.muted = true)));
+    document.querySelectorAll(".game-slide .snd").forEach((v) => (v.pause(), (v.muted = true)));
   current = screen;
   $("phone").dataset.screen = screen; // style.css: the ⚙ is easier to see over the calibration's video
   document
@@ -1214,7 +1214,7 @@ const previews = new Set(); // circle and calibration players, laid out again on
 // parallax: the same game choice, but Hollow Knight is drawn in parallax (src/parallax.js): its tile shows the Hot Spring
 // scene at the fountain (no video picture; the Hot Spring video only plays for its sound), it opens the parallax game page
 const BENCH_PARALLAX = {
-  hk: { page: "./game.html?parallax", scene: "hot-spring", sound: "videos/hk-hs-bg.mp4" },
+  hk: { page: "./game.html?parallax", scene: "hot-spring", sound: "audio/hk-hs-bg.mp3" },
 };
 const gameTrack = "parallax"; // the game choice leads to the parallax game page (In game, with videos, was removed 17.12)
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
@@ -1294,7 +1294,7 @@ onLeave["screen-choose"] = () => {
   }
 };
 
-/* In game: game choice, one game per screen (its local video), swipe or the side arrows to change game,
+/* In game parallax (v4): game choice, one game per screen (its photo and music), swipe or the side arrows to change game,
  * "Save as refuge" opens the game page (games with a bench place) or a breathing session in that world */
 let gameIdx = 0;
 function openGames(id) {
@@ -1307,8 +1307,9 @@ function openGames(id) {
     if (BENCH_PARALLAX[g.id]) return box.appendChild(parallaxSlide(g, BENCH_PARALLAX[g.id]));
     const sl = document.createElement("div");
     sl.className = "game-slide";
-    sl.innerHTML = `<img class="bg" alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg">
-      <video class="bg" muted loop playsinline preload="none" src="videos/${g.id}.mp4"></video>
+    // the game's photo (public/games) and its music (public/audio, no video: lighter on a phone)
+    sl.innerHTML = `<img class="bg" alt="" src="${gamePhoto(g)}">
+      <audio class="snd" muted loop preload="none" src="audio/${g.id}.mp3"></audio>
       <h1 class="game-name">${g.name}</h1>
       <button class="game-save">Save as refuge</button>`;
     // only the games with a game page (a bench place): the others show it greyed, not clickable
@@ -1324,7 +1325,7 @@ function parallaxSlide(g, b) {
   const sl = document.createElement("div");
   sl.className = "game-slide fountain";
   sl.innerHTML = `<canvas class="bg pv-scene"></canvas>
-    <video class="bg sound-only" muted loop playsinline preload="none" src="${b.sound}"></video>
+    <audio class="snd" muted loop preload="none" src="${b.sound}"></audio>
     <div class="pv-hero"><img alt="" src="bench/hero/idle_01.png"></div>
     <h1 class="game-name">${g.name}</h1>
     <button class="game-save">Save as refuge</button>`;
@@ -1420,7 +1421,7 @@ function goGame(i) {
   const box = $("games");
   box.style.transform = `translateX(${-100 * gameIdx}%)`;
   box.querySelectorAll(".game-slide").forEach((sl, k) => {
-    const v = sl.querySelector("video");
+    const v = sl.querySelector(".snd");
     if (k === gameIdx) {
       // each game plays with its own sound (its video's), faded in; the others fade out
       v.muted = false;
@@ -1438,7 +1439,7 @@ function goGame(i) {
 const GAME_VOL = 1;
 const gameVol = () => (Settings.muted ? 0 : GAME_VOL * Settings.musicVolume); // the "video sound" setting
 Settings.onSound(() => {
-  const v = document.querySelectorAll(".game-slide video")[gameIdx];
+  const v = document.querySelectorAll(".game-slide .snd")[gameIdx];
   if (v && !v.paused && current === "screen-games") v.volume = gameVol();
 });
 function fadeVol(v, to, s, done) {
@@ -1455,12 +1456,12 @@ function fadeVol(v, to, s, done) {
   else v._fade = requestAnimationFrame(step);
 }
 function stopGameSound(s = 0.6) {
-  document.querySelectorAll(".game-slide video").forEach((v) => fadeVol(v, 0, s, () => v.pause()));
+  document.querySelectorAll(".game-slide .snd").forEach((v) => fadeVol(v, 0, s, () => v.pause()));
 }
 // browsers refuse sound before the first touch / click / key on the page (autoplay rule):
 // the video then plays muted with a "Tap for sound" hint, and the first touch turns the sound on
 const soundOn = () => {
-  const v = document.querySelectorAll(".game-slide video")[gameIdx];
+  const v = document.querySelectorAll(".game-slide .snd")[gameIdx];
   document.getElementById("tap-sound")?.remove();
   if (v && v.muted && current === "screen-games") {
     v.muted = false;
@@ -2487,7 +2488,8 @@ function playPicMusic() {
   picAudio = null;
   const s = savedPicture()?.sound;
   // a file from the phone, or the demo's City of Tears (mock streaming); other streaming picks: no sound
-  const url = s?.service === "file" ? picFileUrl : s?.url;
+  // (refuges saved before 17.12 point at the local videos: their audio copy instead, public/audio)
+  const url = s?.service === "file" ? picFileUrl : s?.url?.replace(/\.\/videos\/([\w-]+)\.(mp4|m4a)$/, "./audio/$1.mp3");
   if (!url) return;
   picAudio = new Audio(url);
   picAudio.loop = true;
@@ -2590,13 +2592,13 @@ backTo["screen-gamepick"] = () => openSource(); // (no longer reached: games are
 const gamePhoto = (w) => `./games/${w.id}.jpg`;
 // music preset for a game (mock Spotify; City of Tears plays its local recording)
 const GAME_MUSIC = {
-  hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./videos/hk-city.m4a" },
+  hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./audio/hk-city.mp3" },
 };
 // an existing refuge's music: the sound of its game's local recording (public/videos, git-ignored)
 const gameMusic = (w) =>
   w.id === "hkc"
-    ? { service: "game", name: "Game", item: "City of Tears", url: "./videos/hk-city.m4a" }
-    : { service: "game", name: "Game", item: w.name, url: `./videos/${w.id}.mp4` };
+    ? { service: "game", name: "Game", item: "City of Tears", url: "./audio/hk-city.mp3" }
+    : { service: "game", name: "Game", item: w.name, url: `./audio/${w.id}.mp3` };
 
 /* The picture's screen is also its framing: as for a video, drag the picture to move it, pinch to zoom
  * (the mouse wheel on a computer); a tap on the circle chooses another picture */
@@ -2772,10 +2774,10 @@ const SOUND_SOURCES = [
   { id: "none", name: "No music", note: "Only the breathing sound" },
 ];
 // mock search once an account is "connected" (double tap on the field: "hollow knight", main.js fillDemo).
-// Only City of Tears plays: the local sound of the City of Tears video (public/videos/hk-city.m4a, git-ignored)
+// Only City of Tears plays: the local City of Tears recording (public/audio/hk-city.mp3, git-ignored)
 const MOCK_TRACKS = [
   ["Hollow Knight", "1:36"],
-  ["City of Tears", "2:58", "./videos/hk-city.m4a"],
+  ["City of Tears", "2:58", "./audio/hk-city.mp3"],
   ["Mantis Lords", "1:45"],
   ["Greenpath", "3:37"],
   ["Dirtmouth", "1:55"],
