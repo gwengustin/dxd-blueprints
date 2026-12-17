@@ -1,6 +1,6 @@
 import { T } from "../shared/tracks.js";
 import { BreathVoice } from "../shared/ambience.js";
-import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
+import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
 import { PARTICLE_STYLES, Particles, WORLD_PARTICLES, createParticles } from "../shared/particles.js";
@@ -879,7 +879,7 @@ function calCircle(c) {
     ball.setAttribute("cx", x.toFixed(2));
     ball.setAttribute("cy", y.toFixed(2));
     const gone = c.ending ? smooth(0, FADE_OUT, (now - c.endT0) / 1000) : 0; // ending: the ball fades out
-    ball.style.opacity = (smooth(0.02, GAP * 1.8, Math.min(shown, TAU - shown, Math.abs(shown - m))) * (1 - gone)).toFixed(3);
+    ball.style.opacity = (ballInGap(Math.min(shown, TAU - shown, Math.abs(shown - m))) * (1 - gone)).toFixed(3);
     $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
     requestAnimationFrame(tick);
   };

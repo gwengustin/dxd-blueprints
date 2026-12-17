@@ -399,6 +399,9 @@ const inspS = 4,
 const SOUND_OFFSET = 0; // s added to the automatic latency compensation (+ = sound earlier)
 const ARC = { cx: 150, cy: 150, r: 115 };
 const GAP = 0.2; // half-gap in radians (~11°)
+// the ball's opacity from its distance to the nearest gap's middle (rad): it fades out along the arc's last stretch
+// and is gone at the arc's end, so that it vanishes into the hole and comes out of it on the next arc (Gwen 17.12)
+const ballInGap = (toCut) => smooth(GAP, GAP * 2, toCut);
 // share of the circle for the inhale (4 s / 6 s → 40 %): the inhale arc is shorter
 const inRatio = () => inspS / (inspS + expS);
 // phi: angle from 6 o'clock, clockwise
@@ -567,7 +570,7 @@ function step(now) {
     2 * Math.PI - phi,
     Math.abs(phi - 2 * Math.PI * inRatio()),
   );
-  ball.style.opacity = smooth(0.02, GAP * 1.8, toCut);
+  ball.style.opacity = ballInGap(toCut);
 
   // the centre shows up first, then the edges; never during the first seconds,
   // while YouTube may still be drawing its play / pause icons
@@ -955,4 +958,4 @@ function resetYt() {
   ytKey = null;
 }
 
-export { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };
+export { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };
