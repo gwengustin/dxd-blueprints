@@ -233,6 +233,11 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 
 ### Refuge home (Create your refuge)
 
+- **Regularity zoom** (picture refuges, `create.js`): the framing set on the picture screen is the view of a regular
+  practice; less regular, the picture is shown closer (up to ×1.8, `REG_ZOOM`). Regularity = sessions of the last 14
+  days (`breather.sessions.mine`, written when a session ends) / the ones the reminders expect. Opening the home
+  zooms out (4 s) from the last zoom shown (`breather.regZoom.mine`) to today's. Demo: `/?regular=1#v2` (or `0`,
+  `0.5`) forces the regularity and replays the zoom out from ×1.8 each time. `PIC_FOCUS` centres the HK pictures.
 - **Staged home** (picture refuges, Gwen 17.12): the breathing screen itself is drawn under the home (`setStage`,
   `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
   `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the
@@ -341,7 +346,7 @@ Only v1 plays the videos. The other tracks only need their sound: `sh tools/extr
 `public/shared/audio/<id>.mp3` from every file in `public/v1/videos` (first 20 minutes, they loop; ~115 MB instead of
 ~850 MB, much lighter on a phone), also git-ignored. Create your refuge (v2) plays the games' music from there,
 In game parallax (v4) its places' sounds and its game choice's music (each game shows its photo,
-`public/shared/games/<id>.jpg`). Picture refuges saved before 17.12 still point at `videos/…`: they are read from `audio/`.
+`public/shared/games/<id>.jpg`; hkc/hks: HUD removed, hks upscaled ×3 with OpenCV EDSR, ≥3840 px wide). Picture refuges saved before 17.12 still point at `videos/…`: they are read from `audio/`.
 
 ## Game page (prototype, `game.html`)
 

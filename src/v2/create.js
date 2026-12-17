@@ -284,6 +284,7 @@ function openRefugeHome(m) {
   circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
   requestAnimationFrame(() => homeVignette(circle));
   setStage(m === "create" && pic && !refuge ? pic : null);
+  if (m === "create" && pic && !refuge) regZoomOut();
   // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
   circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
   circle.querySelector(".start-text").innerHTML = refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
@@ -1353,7 +1354,9 @@ function ownRefuges() {
   return list.map((r) => (r.name === "Your own" ? { ...r, name: OWN_NAME } : r));
 }
 // framing of a picture: the whole picture by default (a picture saved before framing existed has none)
-const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...pic?.frame });
+// a game's picture: its subject at the circle's centre (the HQ Hollow Knight pictures, 17.12: the knight off centre)
+const PIC_FOCUS = { hkc: { x: 0.33, y: 0.7 }, hks: { x: 0.48, y: 0.72 } };
+const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...PIC_FOCUS[pic?.game], ...pic?.frame });
 // shape of a loaded picture (width / height)
 const arOf = (img) => img.naturalWidth / img.naturalHeight || 16 / 9;
 // a picture in a circle (refuge home, framing screen), placed as the breathing screen's circle will show it
@@ -1408,6 +1411,51 @@ function stopMenuMusic() {
   menuAudio = null;
 }
 T.menuMusicOn = (screen) => !!menuAudio && MENU_SCREENS.includes(screen);
+/* Regularity (Gwen 17.12): the refuge shows more of itself (zooms out) as one comes back regularly, at the
+ * rhythm of one's reminders. regularity 0 → 1: sessions in the last 14 days / the ones the reminders expect
+ * (sessions.mine: their dates). Demo link: ?regular=1 (or 0, 0.5…) before the #, e.g. /?regular=1#v2; the home
+ * then shows the zoom out each time it opens. */
+const REG_ZOOM = 1.8, // × the framing's zoom with no regular practice
+  REG_DAYS = 14,
+  REG_PER_DAY = { day: 1, "3week": 3 / 7, week: 1 / 7 },
+  REG_ANIM = 4; // s: the zoom out when the home opens
+function regularity() {
+  const demo = new URLSearchParams(location.search).get("regular");
+  if (demo != null && demo !== "" && !isNaN(+demo)) return Math.min(1, Math.max(0, +demo));
+  const since = Date.now() - REG_DAYS * 864e5,
+    n = store.get("sessions." + MINE.id, []).filter((t) => t > since).length,
+    expected = REG_DAYS * (REG_PER_DAY[savedReminders().every] || 1);
+  return Math.min(1, n / expected);
+}
+const regTarget = () => 1 + (REG_ZOOM - 1) * (1 - regularity());
+let regAnim = null; // { from, to, t0 }
+function regZoom() {
+  if (!regAnim) return regTarget();
+  const k = Math.min(1, Math.max(0, (performance.now() - regAnim.t0) / (REG_ANIM * 1000))),
+    e = k * k * (3 - 2 * k);
+  if (k >= 1) regAnim = null;
+  return regAnim ? regAnim.from + (regAnim.to - regAnim.from) * e : regTarget();
+}
+// on the home: from the zoom last shown (the demo link: always from the least regular) to today's, if it is wider
+function regZoomOut() {
+  const to = regTarget(),
+    demo = new URLSearchParams(location.search).has("regular"),
+    from = demo ? REG_ZOOM : store.get("regZoom." + MINE.id, REG_ZOOM);
+  store.set("regZoom." + MINE.id, to);
+  if (!(from > to + 0.01)) return;
+  regAnim = { from, to, t0: performance.now() + 600 }; // once the home is there
+  const tick = () => {
+    if (current !== "screen-refuge") return (regAnim = null);
+    layoutWorld();
+    if (regAnim) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+// a session done: its date, for the regularity
+T.sessionDone = () => {
+  const since = Date.now() - 60 * 864e5;
+  store.set("sessions." + MINE.id, [...store.get("sessions." + MINE.id, []).filter((t) => t > since), Date.now()]);
+};
 // music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
 let picFileUrl = null,
   picAudio = null,
@@ -1415,7 +1463,13 @@ let picFileUrl = null,
 function usePicture(pic) {
   const layer = $("world-layer");
   layer.classList.toggle("pic", !!pic);
-  picShown = pic && { frame: picFrame(pic) };
+  // the framing set on the picture screen = the one of a regular practice; zoomed in when less regular
+  picShown = pic && {
+    get frame() {
+      const f = picFrame(pic);
+      return { ...f, z: f.z * regZoom() };
+    },
+  };
   if (!pic) return;
   $("pic-layer").onload = layoutWorld; // its shape is known once loaded
   $("pic-layer").src = pic.img;
@@ -1569,9 +1623,10 @@ function openPicture() {
   circle.classList.toggle("empty", !has);
   $("screen-picture").classList.toggle("framing", has);
   circle.setAttribute("aria-label", has ? "Choose another picture" : "Choose a picture");
+  // the framing set here is the one of a regular practice: less regular, the refuge is shown closer (regZoom)
   $("pic-hint").textContent = has
-    ? "Drag the picture to move it, pinch to zoom, tap it to change it"
-    : "Choose a picture";
+    ? "Frame it as you will see it when you come regularly: drag, pinch to zoom, tap to change it"
+    : "Choose a large picture, ideally 3000 px wide or more: the more regularly you come, the more of it you see";
   if (has) {
     const p = (picPv = picturePreview(circle, { img: picDraft.img, frame: picDraft.frame }));
     // its shape is known once loaded: the framing then stays within what the picture allows

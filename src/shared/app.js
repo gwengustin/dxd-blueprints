@@ -805,6 +805,7 @@ let finishing = false;
 $("stop-btn").addEventListener("click", () => {
   if (finishing) return;
   finishing = true;
+  if (origin === "create") T.sessionDone?.(); // its date, for the regularity (create.js)
   running = false;
   Bio.stop();
   BreathVoice.fadeOut(FADE_OUT);
