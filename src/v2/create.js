@@ -1741,13 +1741,26 @@ $("pic-save").addEventListener("click", () => {
 // order (Gwen 17.12): no music (the default), calm sounds, a file, then 3 streaming apps
 const SOUND_SOURCES = [
   { id: "none", name: "No music", note: "Only the breathing sound" },
-  { id: "builtin", name: "Calm sounds", note: "Made by the app, no account needed", item: "Soft wind" },
+  { id: "builtin", name: "Ambient sounds", note: "Recorded in the games, no account needed" },
   { id: "file", name: "A file on this phone", note: "MP3, M4A, WAV…" },
   { id: "spotify", name: "Spotify", note: "Connect your account", account: true },
   { id: "apple", name: "Apple Music", note: "Connect your account", account: true },
   { id: "ytmusic", name: "YouTube Music", note: "Connect your account", account: true },
 ];
 const NO_MUSIC = { service: "none", name: "No music", item: null };
+// "Ambient sounds": the games' ambiences already in the project (public/shared/audio), with where they come from
+const AMBIENT_SOUNDS = [
+  ["hks", "Hot spring", "Hollow Knight, Deepnest"],
+  ["hk-city", "Rain on the city", "Hollow Knight, City of Tears"],
+  ["hk-cliffs", "Wind on the cliffs", "Hollow Knight, Howling Cliffs"],
+  ["lis", "Autumn street", "Life is Strange, Arcadia Bay"],
+  ["mc", "Rain by the pond", "Minecraft"],
+  ["ow", "Campfire", "Outer Wilds, Brittle Hollow"],
+  ["tld", "Stove in the cabin", "The Long Dark"],
+  ["fw", "Evening by the lake", "Firewatch"],
+  ["sn", "Reef", "Subnautica"],
+  ["sk", "Night under the aurora", "Skyrim, Whiterun"],
+];
 // mock search once an account is "connected" (double tap on the field: "hollow knight", main.js fillDemo).
 // Only City of Tears plays: the local City of Tears recording (public/shared/audio/hk-city.mp3, git-ignored)
 const MOCK_TRACKS = [
@@ -1781,6 +1794,9 @@ function sourceRow(src, sub, onClick) {
 }
 function openSound() {
   show("screen-sound");
+  ambientOpen = false;
+  $("sound-title").textContent = "Music";
+  $("sound-sub").textContent = "It starts softly and rises as you calm down";
   const list = $("sound-list");
   list.innerHTML = "";
   for (const src of SOUND_SOURCES) {
@@ -1790,6 +1806,7 @@ function openSound() {
       sourceRow(src, sub, () => {
         if (src.account) return openConnect(src);
         if (src.id === "file") return $("sound-file").click();
+        if (src.id === "builtin") return openAmbient();
         picDraft.sound = { service: src.id, name: src.name, item: src.item || null };
         openPicture();
       }),
@@ -1797,7 +1814,25 @@ function openSound() {
     row.classList.toggle("selected", (picDraft.sound?.service || "none") === src.id);
   }
 }
-backTo["screen-sound"] = openPicture;
+// the ambient sounds' list, in the same screen
+let ambientOpen = false;
+function openAmbient() {
+  ambientOpen = true;
+  $("sound-title").textContent = "Ambient sounds";
+  $("sound-sub").textContent = "Recorded in the games";
+  const list = $("sound-list");
+  list.innerHTML = "";
+  for (const [id, name, from] of AMBIENT_SOUNDS) {
+    const row = list.appendChild(
+      sourceRow({ id: "builtin", name }, from, () => {
+        picDraft.sound = { service: "builtin", name: "Ambient sounds", item: name, url: `./shared/audio/${id}.mp3` };
+        openPicture();
+      }),
+    );
+    row.classList.toggle("selected", picDraft.sound?.item === name);
+  }
+}
+backTo["screen-sound"] = () => (ambientOpen ? openSound() : openPicture());
 $("sound-file").addEventListener("change", (e) => {
   const f = e.target.files[0];
   e.target.value = "";
