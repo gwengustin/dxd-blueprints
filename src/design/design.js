@@ -11,18 +11,13 @@ const $ = (id) => document.getElementById(id);
 /* ---------- Text levels ---------- */
 // [name, where it is used, the sample's markup (the app's class or element; ds-t-* for the ones the app styles by id)]
 const LEVELS = [
-  ["title", "One per list screen", `<h1>Choose your refuge</h1>`],
-  ["cue large", "“Guided breathing” along the refuge home's circle", `<span class="ds-t-cue-large">Guided breathing</span>`],
-  ["cue", "Words inside the circle: Breathe in / out, Start breathing", `<span class="ds-t-cue">Breathe in</span>`],
-  ["button", "Pill buttons", `<span class="ds-t-button">I feel good</span>`],
-  ["row", "A list row's name", `<span class="row-btn ds-bare"><span class="k">Music</span></span>`],
-  ["sub", "The line under a title", `<p class="sub">Breathe to reach it</p>`],
-  ["label", "A row's value", `<span class="row-btn ds-bare"><span class="v">Choose</span></span>`],
-  ["arc cue", "Cues along the arcs in a session", `<span class="ds-t-arc-cue">Breathe out</span>`],
-  ["hint", "How-to lines, centred", `<span class="ds-t-hint">Drag the picture to move it, pinch to zoom, tap it to change it</span>`],
-  ["overline", "Section labels above chips", `<p class="pick-title">Breathing sound</p>`],
-  ["chip", "A chip's word", `<span class="chip">campfire</span>`],
-  ["circle label", "“Change refuge” along the circle's edge", `<span class="ds-t-circle-label">Change refuge</span>`],
+  ["title · xxl", "One per list screen", `<h1>Choose your refuge</h1>`],
+  ["cue large · l", "“Guided breathing” along the refuge home's circle", `<span class="ds-t-cue-large">Guided breathing</span>`],
+  ["cue · m", "Words inside the circle: Breathe in / out, Start breathing", `<span class="ds-t-cue">Breathe in</span>`],
+  ["body · m", "Pill buttons, a list row's name", `<span class="ds-t-button">I feel good</span>`],
+  ["small · s", "The line under a title, a row's value, a chip, how-to lines (dimmer)", `<p class="sub">Breathe to reach it</p>`],
+  ["arc cue · s", "Cues along the arcs, the label along the circle's edge", `<span class="ds-t-arc-cue">Breathe out</span>`],
+  ["overline · xs", "Section labels above chips", `<p class="pick-title">Breathing sound</p>`],
 ];
 // "rgb(238, 238, 238)" → "#eeeeee", "rgba(255, 255, 255, 0.85)" → "#ffffff 85 %"
 function hex(c) {

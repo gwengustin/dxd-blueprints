@@ -73,7 +73,7 @@
 .question {
   max-width: 240px;
   text-align: center;
-  font-size: 20px;
+  font-size: var(--fs-l);
   font-weight: 300;
   line-height: 1.4;
   margin-bottom: 24px;
@@ -85,7 +85,7 @@
   width: 100%;
   max-width: 320px;
   color: #888;
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 .field input {
   background: #000;
@@ -94,7 +94,7 @@
   border-radius: 10px;
   padding: 12px;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 #define-err {
   color: #e9a23b;
@@ -128,7 +128,7 @@
 .times {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: #888;
   margin-top: 2px;
 }
@@ -197,7 +197,7 @@
 }
 #set-hint,
 #pic-hint {
-  font-size: 12px;
+  font-size: var(--fs-s);
   color: #777;
 }
 /* above the circle, under the particles: centred, wrapped on two lines if it does not fit */
@@ -215,7 +215,7 @@
   background: #000;
 }
 .cal-title {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   letter-spacing: 3px;
   text-transform: uppercase;
   color: #aaa;
@@ -267,16 +267,16 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: #ccc;
 }
 .explain b {
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--fs-m);
 }
 .explain span {
   color: #999;
-  font-size: 13px;
+  font-size: var(--fs-s);
   line-height: 1.45;
 }
 #cal-text {
@@ -346,7 +346,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.4);
   color: #ccc;
-  font-size: 12px;
+  font-size: var(--fs-s);
   transition: opacity 0.6s ease;
 }
 #home-refuge img {
@@ -365,7 +365,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   color: #eee;
-  font-size: 14px;
+  font-size: var(--fs-m);
   transition: opacity 0.6s ease;
 }
 #home-refuge[hidden],
@@ -412,7 +412,7 @@
 }
 #moments .small-circle .caption text {
   fill: #ddd;
-  font-size: 12px;
+  font-size: var(--fs-s);
   letter-spacing: 0.5px;
 }
 /* no black background: the small circles are only their edge, over the video */
@@ -453,7 +453,7 @@
 }
 .row-btn .chev {
   color: #666;
-  font-size: 20px;
+  font-size: var(--fs-l);
   line-height: 1;
 }
 #pic-sound {
@@ -467,7 +467,7 @@
   border: 1px solid #555;
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: var(--fs-s);
   color: #ddd;
 }
 /* lists (music sources, playlists): scroll if they don't fit */
@@ -509,7 +509,7 @@
 }
 .row-btn .dur {
   color: #777;
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 /* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge),
@@ -536,7 +536,7 @@
   max-width: 320px;
 }
 #symptoms-warning {
-  font-size: 12px;
+  font-size: var(--fs-s);
   color: #666;
 }
 /* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
@@ -580,28 +580,28 @@
   margin: 0;
 }
 #ex-symptom {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #999;
 }
 #ex-title {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--fs-xl);
   font-weight: 300;
 }
 #ex-text {
-  font-size: 16px;
+  font-size: var(--fs-m);
   line-height: 1.5;
   color: #eee;
 }
 #ex-after {
-  font-size: 14px;
+  font-size: var(--fs-s);
   line-height: 1.5;
   color: #bbb;
 }
 #ex-warning {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   color: #777;
 }
@@ -630,7 +630,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-s);
   line-height: 1.3;
   color: #bbb;
   text-align: center;
@@ -683,7 +683,7 @@
   display: none;
 }
 .pick-title {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: #777;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -835,7 +835,7 @@
   right: calc(14px + var(--sar));
   height: 36px;
   padding: 0 20px;
-  font-size: 14px;
+  font-size: var(--fs-m);
   z-index: 6;
 }
 

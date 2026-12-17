@@ -11,7 +11,7 @@
   margin-left: auto;
   z-index: 7;
   font:
-    12px system-ui,
+    var(--fs-s) system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif;
@@ -56,11 +56,11 @@
   border: 1px solid #333;
   border-radius: 6px;
   padding: 5px;
-  font-size: 12px;
+  font-size: var(--fs-s);
 }
 #readout {
   font:
-    12.5px/1.55 ui-monospace,
+    var(--fs-s)/1.55 ui-monospace,
     Consolas,
     monospace;
   color: #9d9;
@@ -88,5 +88,5 @@
   border: 1px solid #333;
   border-radius: 6px;
   padding: 4px;
-  font-size: 12px;
+  font-size: var(--fs-s);
 }

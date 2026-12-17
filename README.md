@@ -440,6 +440,8 @@ npm run format   # Prettier on every file
 
 On a phone, open the `Network:` address shown (same Wi-Fi).
 The v2 design system is its own page: http://localhost:5180/design-system.html (see Files).
+Type scale: minor third from 16 px, `--fs-xs` 11 / `--fs-s` 13 / `--fs-m` 16 / `--fs-l` 19 / `--fs-xl` 23 / `--fs-xxl` 28
+(`:root` in `src/shared/style.css`); every `font-size` uses one of them.
 SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on port 8081).
 
 ## Android app (debug)
