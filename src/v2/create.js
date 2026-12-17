@@ -583,6 +583,7 @@ $("reminder-time").addEventListener("change", (e) => (reminderDraft.time = e.tar
 backTo["screen-reminders"] = () => (remindersTutorial ? openSymptoms(true) : openRefugeHome("create"));
 $("reminders-save").addEventListener("click", () => {
   store.set("reminders." + MINE.id, reminderDraft);
+  T.remindersSet();
   if (remindersTutorial) endTutorial();
   else openRefugeHome("create");
 });
@@ -1410,23 +1411,51 @@ function stopMenuMusic() {
   menuAudio = null;
 }
 T.menuMusicOn = (screen) => !!menuAudio && MENU_SCREENS.includes(screen);
-/* Regularity (Gwen 17.12): the refuge shows more of itself (zooms out) as one comes back regularly, at the
- * rhythm of one's reminders. regularity 0 → 1: sessions in the last 14 days / the ones the reminders expect
- * (sessions.mine: their dates). Demo link: ?regular=1 (or 0, 0.5…) before the #, e.g. /?regular=1#v2; the home
- * then shows the zoom out each time it opens. */
-const REG_ZOOM = 1.8, // × the framing's zoom with no regular practice
-  REG_DAYS = 14,
-  REG_PER_DAY = { day: 1, "3week": 3 / 7, week: 1 / 7 },
+/* Regularity (Gwen 17.12): the refuge shows more of itself as one keeps one's appointments. An appointment = one
+ * reminder (reminders.mine: every day / 3× a week / once a week); it is kept by a session before the next one.
+ * Each kept appointment = one level up (one per appointment), 0 → 5: the zoom goes from ×1.8 down to the framing
+ * chosen (×1). A missed appointment changes nothing; 5 missed in a row = back to 0, without telling (Gwen).
+ * regState.mine = { level, miss, next: the current appointment's end (ms), done: kept }.
+ * Demo link: ?level=3 (0…5) before the #, e.g. /?level=5#v2: the home shows the step from level 2 to 3 each time. */
+const REG_ZOOM = 1.8, // × the framing's zoom at level 0
+  REG_LEVELS = 5,
+  REG_MISS = 5,
+  REG_PERIOD = { day: 1, "3week": 7 / 3, week: 7 }, // days between appointments
   REG_ANIM = 4; // s: the zoom out when the home opens
-function regularity() {
-  const demo = new URLSearchParams(location.search).get("regular");
-  if (demo != null && demo !== "" && !isNaN(+demo)) return Math.min(1, Math.max(0, +demo));
-  const since = Date.now() - REG_DAYS * 864e5,
-    n = store.get("sessions." + MINE.id, []).filter((t) => t > since).length,
-    expected = REG_DAYS * (REG_PER_DAY[savedReminders().every] || 1);
-  return Math.min(1, n / expected);
+const demoLevel = () => {
+  const v = new URLSearchParams(location.search).get("level");
+  return v != null && v !== "" && !isNaN(+v) ? Math.min(REG_LEVELS, Math.max(0, Math.round(+v))) : null;
+};
+// the end of the first appointment: the next reminder time (one period after the reminders are set at the latest)
+function regFirstEnd(now = Date.now()) {
+  const r = savedReminders(),
+    [h, m] = (r.time || "20:00").split(":").map(Number),
+    d = new Date(now);
+  d.setHours(h || 0, m || 0, 0, 0);
+  while (d.getTime() <= now) d.setDate(d.getDate() + 1);
+  return d.getTime() + ((REG_PERIOD[r.every] || 1) - 1) * 864e5;
 }
-const regTarget = () => 1 + (REG_ZOOM - 1) * (1 - regularity());
+// the state brought up to now: each appointment over without a session is a miss
+function regState(now = Date.now()) {
+  const P = (REG_PERIOD[savedReminders().every] || 1) * 864e5,
+    st = store.get("regState." + MINE.id, null) || { level: 0, miss: 0, next: regFirstEnd(now), done: false };
+  while (now >= st.next) {
+    if (!st.done && ++st.miss >= REG_MISS) (st.level = 0), (st.miss = 0);
+    st.done = false;
+    st.next += P;
+    if (now - st.next > REG_MISS * P) st.next = now - (REG_MISS * P); // a long absence: no need to count further
+  }
+  store.set("regState." + MINE.id, st);
+  return st;
+}
+// reminders changed: the level stays, the appointments follow the new rhythm
+T.remindersSet = () => {
+  const st = regState();
+  store.set("regState." + MINE.id, { ...st, next: regFirstEnd() });
+};
+const regLevel = () => demoLevel() ?? regState().level;
+const levelZoom = (l) => 1 + (REG_ZOOM - 1) * (1 - l / REG_LEVELS);
+const regTarget = () => levelZoom(regLevel());
 let regAnim = null; // { from, to, t0 }
 function regZoom() {
   if (!regAnim) return regTarget();
@@ -1438,8 +1467,8 @@ function regZoom() {
 // on the home: from the zoom last shown (the demo link: always from the least regular) to today's, if it is wider
 function regZoomOut() {
   const to = regTarget(),
-    demo = new URLSearchParams(location.search).has("regular"),
-    from = demo ? REG_ZOOM : store.get("regZoom." + MINE.id, REG_ZOOM);
+    demo = demoLevel(),
+    from = demo != null ? levelZoom(Math.max(0, demo - 1)) : store.get("regZoom." + MINE.id, REG_ZOOM);
   store.set("regZoom." + MINE.id, to);
   if (!(from > to + 0.01)) return;
   regAnim = { from, to, t0: performance.now() + 600 }; // once the home is there
@@ -1458,10 +1487,10 @@ function regZoomOut() {
   };
   requestAnimationFrame(tick);
 }
-// a session done: its date, for the regularity
+// a session done: the current appointment kept (one level up, once)
 T.sessionDone = () => {
-  const since = Date.now() - 60 * 864e5;
-  store.set("sessions." + MINE.id, [...store.get("sessions." + MINE.id, []).filter((t) => t > since), Date.now()]);
+  const st = regState();
+  if (!st.done) store.set("regState." + MINE.id, { ...st, done: true, miss: 0, level: Math.min(REG_LEVELS, st.level + 1) });
 };
 // music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
 let picFileUrl = null,

@@ -234,12 +234,12 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
 ### Refuge home (Create your refuge)
 
 - **Regularity zoom** (picture refuges, `create.js`): the framing set on the picture screen is the view of a regular
-  practice; less regular, the picture is shown closer (up to ×1.8, `REG_ZOOM`). Regularity = sessions of the last 14
-  days (`breather.sessions.mine`, written when a session ends) / the ones the reminders expect. Opening the home
-  zooms out (4 s) from the last zoom shown (`breather.regZoom.mine`) to today's; meanwhile the UI fades out and `#reg-note` explains it (`body.reg-zooming`, create.css).
-  The refuge is then shown clear (no grey, blur or vignette). Blur: `#blur-veil` (backdrop-filter, radial mask), only
-  around the circle; its centre stays sharp (`applyLook`). Demo: `/?regular=1#v2` (or `0`,
-  `0.5`) forces the regularity and replays the zoom out from ×1.8 each time. Game pictures are centred.
+  practice. Levels 0 → 5 (×1.8 → ×1, `levelZoom`): one level per kept appointment (a reminder, kept by a session
+  before the next one; once per appointment); 5 missed in a row = level 0, silently. State: `breather.regState.mine`
+  {level, miss, next, done}. Opening the home zooms out (4 s) from the last zoom shown (`breather.regZoom.mine`);
+  meanwhile the UI fades out, the refuge is shown clear and `#reg-note` explains it (`body.reg-zooming`, create.css).
+  Demo: `/?level=3#v2` (0…5) replays the step from level 2 to 3. Game pictures are centred. Blur: `#blur-veil`
+  (backdrop-filter, radial mask), only around the circle; its centre stays sharp (`applyLook`).
 - **Staged home** (picture refuges, Gwen 17.12): the breathing screen itself is drawn under the home (`setStage`,
   `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
   `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the
@@ -460,6 +460,18 @@ npm run format   # Prettier on every file
 ```
 
 On a phone, open the `Network:` address shown (same Wi-Fi).
+
+URLs (on a phone, the `Network:` address instead of localhost):
+
+| URL | What |
+| --- | --- |
+| http://localhost:5180/ | track choice |
+| http://localhost:5180/#v1 | YouTube video (v1) |
+| http://localhost:5180/#v2 | Create your refuge (v2) |
+| http://localhost:5180/?level=0#v2 … ?level=5#v2 | v2, regularity level forced (zoom out from the level below) |
+| http://localhost:5180/#v4 | In game parallax (v4) |
+| http://localhost:5180/game.html | game page (`?parallax`: places in layers) |
+| http://localhost:5180/design-system.html | v2 design system |
 The v2 design system is its own page: http://localhost:5180/design-system.html (see Files).
 Type: 3 sizes only, `--fs-title` 23 / `--fs-text` 16 / `--fs-small` 13 (`:root` in `src/shared/style.css`);
 every `font-size` uses one of them, no uppercase labels; each screen: its question or instruction as `h1` (`.question` in lists), the rest one `.sub` text; `text-wrap: balance` on all texts.
