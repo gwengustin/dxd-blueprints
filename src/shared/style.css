@@ -81,17 +81,15 @@ body {
   visibility: hidden;
   z-index: -1;
 }
-/* titles and texts: lines of even length; the rest: no lone word on the last line (Gwen 17.12) */
+/* lines of even length on every text (Gwen 17.12) */
 h1,
 h2,
-p {
-  text-wrap: balance;
-}
+p,
 li,
 label,
 small,
 button {
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 h1 {
   font-weight: 300;
