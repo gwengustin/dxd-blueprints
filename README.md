@@ -455,7 +455,7 @@ npm run format   # Prettier on every file
 On a phone, open the `Network:` address shown (same Wi-Fi).
 The v2 design system is its own page: http://localhost:5180/design-system.html (see Files).
 Type: 3 sizes only, `--fs-title` 23 / `--fs-text` 16 / `--fs-small` 13 (`:root` in `src/shared/style.css`);
-every `font-size` uses one of them, no uppercase labels; `text-wrap: balance` on all texts.
+every `font-size` uses one of them, no uppercase labels; each screen: its question or instruction as `h1` (`.question` in lists), the rest one `.sub` text; `text-wrap: balance` on all texts.
 SimData runs alongside: `npm start` in the `datastreamer` folder (WebSocket on port 8081).
 
 ## Android app (debug)

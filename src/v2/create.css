@@ -69,14 +69,15 @@
     rotate(calc(-1 * var(--a)));
 }
 
-/* titles and questions: plain text, never framed */
+/* one text logic on every screen (Gwen 17.12): the question or instruction is the title (h1), the rest one
+   .sub text; titles and questions: plain text, never framed */
 .question {
-  max-width: 240px;
+  max-width: 320px;
   text-align: center;
-  font-size: var(--fs-text);
+  font-size: var(--fs-title);
   font-weight: 300;
-  line-height: 1.4;
-  margin-bottom: 24px;
+  line-height: 1.3;
+  margin: 0 0 8px;
 }
 .field {
   display: flex;
@@ -226,10 +227,6 @@
   padding: 0;
   background: #000;
 }
-.cal-title {
-  font-size: var(--fs-small);
-  color: #aaa;
-}
 #cal-guide {
   opacity: 0; /* not shown (Gwen 17.12), still measured for the ending's vignette */
   position: absolute;
@@ -268,6 +265,10 @@
   font-weight: 300;
   letter-spacing: 1px;
   text-shadow: 0 1px 6px #000;
+}
+#cal-text .sub {
+  color: #ddd; /* readable over the refuge */
+  letter-spacing: 0.5px;
 }
 #cal-bar {
   width: 40%;
