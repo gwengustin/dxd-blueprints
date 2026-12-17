@@ -1033,7 +1033,9 @@ function startSession(from, crisis = false) {
 function refugeParticles(create) {
   if (!Settings.particles) return null;
   let w = currentWorld();
-  const chosen = w?.id === MINE.id && create ? savedPicture()?.particles : null; // picked under the picture
+  const mine = w?.id === MINE.id && create;
+  // a picture refuge: exactly what its picture screen showed (also when no chip was tapped there)
+  const chosen = mine && savedPicture() ? picParticles(savedPicture()) : null;
   if (w?.id === MINE.id) w = mineGame() || w; // Create your refuge with a preselected game: its particles
   const style = chosen || (Settings.particleStyle === "auto" ? WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle);
   return style === "none" ? null : style;
@@ -2322,15 +2324,18 @@ function openGamePick() {
   for (const w of WORLDS) {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
     const b = document.createElement("button");
+    // the selected game: as saved (its particles, framing and music may have been changed)
+    const saved = mineGame()?.id === w.id && savedPicture()?.game === w.id ? savedPicture() : null;
+    const parts = saved ? picParticles(saved) : WORLD_PARTICLES[w.id] || "fireflies";
     b.className = "gp" + (mineGame()?.id === w.id ? " selected" : "");
-    b.innerHTML = `<img alt="" src="${gamePhoto(w)}"><span class="name">${w.name}<small>${PARTICLE_NAMES[WORLD_PARTICLES[w.id] || "fireflies"]}</small></span>`;
+    b.innerHTML = `<img alt="" src="${gamePhoto(w)}"><span class="name">${w.name}<small>${parts === "none" ? "no particles" : PARTICLE_NAMES[parts]}</small></span>`;
     // a game = a photo of its place + its particles (changeable) + music, on the picture screen
     b.addEventListener("click", () => {
       picDraft = {
         img: gamePhoto(w),
-        sound: GAME_MUSIC[w.id] || { service: "builtin", name: "Calm sounds", item: "Soft wind" },
-        frame: null,
-        particles: WORLD_PARTICLES[w.id] || "fireflies",
+        sound: saved?.sound || GAME_MUSIC[w.id] || { service: "builtin", name: "Calm sounds", item: "Soft wind" },
+        frame: saved ? picFrame(saved) : null,
+        particles: parts,
         game: w.id,
       };
       openPicture();
@@ -2389,11 +2394,15 @@ function openPicture() {
 // particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
 const PARTICLE_CHIPS = { orbs: "orbs", leaves: "leaves", sparks: "sparks", bubbles: "bubbles" };
+// a picture's particles ({ particles, game }): picked under it, else its game's preset, else fireflies
+function picParticles(pic) {
+  return pic.particles || (pic.game && WORLD_PARTICLES[pic.game]) || "fireflies";
+}
 function renderPicParticles() {
   const box = $("pic-particles");
   $("pic-pick").hidden = !picDraft.img;
   box.innerHTML = "";
-  const cur = picDraft.particles || (picDraft.game && WORLD_PARTICLES[picDraft.game]) || "fireflies";
+  const cur = picParticles(picDraft);
   for (const id of [...PARTICLE_STYLES, "none"]) {
     const b = document.createElement("button");
     b.className = "chip" + (id === cur ? " on" : "");

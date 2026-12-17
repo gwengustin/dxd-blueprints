@@ -174,7 +174,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
   rain, Outer Wilds fire sparks, Subnautica plankton bubbles, Skyrim and The Long Dark snow), fireflies for any
   other video or picture. Rain (e.g. City of Tears) can be chosen by hand.
 - Create your refuge: the particles picked under its picture win over the settings' style (home and session show
-  what the picture screen showed); the settings can still turn them off.
+  what the picture screen showed, also when no chip was tapped: the game's preset, else fireflies); the settings
+  can still turn them off. In the game list, the selected game shows (and reopens with) its saved particles.
 - They follow the guide (rise a little on the inhale, sink on the exhale, glow with it), slow down as calm comes
   (−55 % at calm 1) and thin out with progress (−65 % at progress 1).
 
