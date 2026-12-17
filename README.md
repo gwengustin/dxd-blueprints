@@ -129,7 +129,10 @@ the same rules as SimData:
 
 ### Launch check (crisis or not)
 
-- On opening the refuge home (Create your refuge) and at the bench's fountain, 8 s of biodata are read
+- Refuge home (Create your refuge, 17.12): no launch check any more. The home shows at once and follows the
+  biodata read live (see "Refuge home"); only the symptoms' circles arrive 2.5 s later. The rest of this
+  section is the game page's bench.
+- At the bench's fountain, 8 s of biodata are read
 - State = the calm score averaged over that time, without tonic EDA (its drop from the session peak means
   nothing yet) and without the progress rules below (which keep calm at 0 at the start of every session)
 - Crisis if the state is under 0.5 (`CRISIS`, strong stress included: the embedded panic scenario's peak
@@ -170,6 +173,15 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Colour (saturation of the refuge) ← 10 s mean HRV coherence 0.3 → 0.7 (60 %) + RMSSD 15 → 55 ms (40 %)
 - Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
   a phasic EDA peak (above 0.5) pauses it, it moves again after 10 s without a peak
+
+### Refuge home (Create your refuge)
+
+- Follows the biodata with the same rules: the state read during the opening check (`Bio.state`, smoothed;
+  the Manual slider is followed live)
+  sets the colour, the sharpness and the particles (many and fast when tense); the circle keeps its size on
+  the home. No data yet or back from a session: calm.
+- Into the breathing: the other elements disappear and the circle shrinks to the size the session starts at
+  (55 %) while the refuge fades to black; the guide then starts from there.
 
 ### Particles (breathing screen, refuge home)
 
@@ -415,4 +427,7 @@ On HTTPS, the SimData address must use `wss://`.
 
 - Breathing screen (Create your refuge): the refuge shows from the start, dim (at least 60 % opacity) and grey / blurred,
   inside a dark vignette whose clear opening hugs the circle: it opens with the circle's size (breathing rate), up to the whole screen.
+- Refuge home: the absolute state (Bio.state, panic peak ≈ 0.23) is stretched with `smooth(0.3, 0.8)`, so a crisis shows
+  fully grey, blurred and with heavy particles; the first reading applies at once.
+  The home reads the biodata every time it opens (also after a reload on `#create` or back from a session).
 - Rain: 4 × its drops in a crisis (`panic` in the preset) and longer, brighter, thicker streaks when fast; a drizzle once calm.

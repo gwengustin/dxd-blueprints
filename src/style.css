@@ -1190,10 +1190,29 @@ button:focus:not(:focus-visible) {
     rgba(5, 5, 5, var(--dim)) 100%
   );
 }
-/* click on the centre: the black rises and the clear centre closes, then the breathing screen starts from black */
+/* the circle's size follows the biodata on the home (--home-scale, main.js applyHomeState): only its arcs and
+   the clear centre of the vignette change size; the refuge, the particles and the page stay as they are */
+#refuge-circle .home-arcs {
+  /* shrinks by its width (centred by left / top 50 % and its translate): a scale on an <svg> drifts */
+  width: calc(100% * 300 / 230 * var(--arc-scale, 1)) !important;
+}
+
+#refuge-circle .pv {
+  transition: opacity var(--enter, 1.6s) ease-in;
+}
+/* click on the centre: the other elements disappear and the circle shrinks to the size the breathing screen
+   starts at (WIN_MIN in main.js) while the refuge fades to black; the breathing screen then starts from there */
 #screen-refuge.entering #refuge-circle::after {
   --dim: 1;
-  --hole: 0;
+  --hole: 0.55;
+}
+#screen-refuge.entering #refuge-circle .pv,
+#screen-refuge.entering #home-fx {
+  opacity: 0;
+  transition: opacity var(--enter, 1.6s) ease-in;
+}
+#screen-refuge.entering #refuge-circle .home-arcs {
+  --arc-scale: 0.55;
 }
 #screen-refuge.entering #refuge-circle {
   pointer-events: none;
@@ -1827,7 +1846,9 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   pointer-events: none;
 }
 #screen-refuge #refuge-circle .home-arcs {
-  transition: opacity 1.2s ease;
+  transition:
+    opacity 1.2s ease,
+    width var(--enter, 1.6s) ease-in-out;
 }
 #exercise {
   position: absolute;
@@ -1970,6 +1991,7 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 }
 /* the refuge home's particles: around its circle, under its vignette */
 #home-fx {
+  z-index: 2; /* over the vignette: the particles show from the first moment, also during the opening check */
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1992,4 +2014,21 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 .chip.on {
   border-color: #fff;
   color: #fff;
+}
+/* opening the refuge home: the symptoms' circles arrive a little after the rest (main.js homeCheck) */
+#screen-refuge #moments {
+  transition: opacity 1.2s ease;
+}
+#screen-refuge.symptoms-later #moments {
+  opacity: 0;
+  pointer-events: none;
+}
+/* dev buttons (Reset, settings): half visible, so that they don't count in the demo */
+#reset-proto,
+#gear {
+  opacity: 0.5;
+}
+#reset-proto:hover,
+#gear:hover {
+  opacity: 1;
 }

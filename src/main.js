@@ -1650,7 +1650,7 @@ let homePv = null;
 /* A preview of the particles outside a session (picture screen, refuge home): the breathing screen's layer,
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
  * (no calm, no progress yet). style null: no particles. */
-function fxPreview(id) {
+function fxPreview(id, opts = {}) {
   const fx = createParticles();
   let style = null,
     raf = 0;
@@ -1677,14 +1677,46 @@ function fxPreview(id) {
         if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) fx.start(cv, style); // resized
         const t = ((now - t0) / 1000) % 10,
           fill = t < 4 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 4) : 0.5 + 0.5 * Math.cos((Math.PI * (t - 4)) / 6);
-        fx.update(dt, 0, 0, fill);
+        // the refuge home: the biodata rules as in a session (opts.state: 0 = tense → 1 = calm)
+        const st = opts.state?.();
+        if (st == null) fx.update(dt, 0, 0, fill);
+        else fx.update(dt, st, st, fill, true);
+        opts.onTick?.(st);
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     },
   };
 }
-const homeFx = fxPreview("home-fx");
+/* The refuge home follows the biodata too, with the breathing screen's rules: circle size, colour, sharpness and
+ * particles from the person's state (Bio.state, 0 = tense → 1 = calm), read during the opening check and kept
+ * after it (no data yet, or back from a session: calm). Same ranges as the session (WIN_MIN, WIN_BLUR). */
+let homeState = 1;
+const homeFx = fxPreview("home-fx", {
+  state: () => {
+    if (mode !== "create") return null;
+    // manual slider: followed live on the home (the other sources: the opening check's reading)
+    if (Bio.src === "manual") homeState += (Bio.state - homeState) * 0.08;
+    return homeLevel(homeState);
+  },
+  onTick: (st) => applyHomeState(st),
+});
+/* Bio.state is an absolute score (panic peak ≈ 0.23, calm ≈ 0.8+): stretched so that a crisis shows fully
+ * tense on the home (grey, blurred, heavy particles) and calm fully clear */
+const homeLevel = (st) => smooth(HOME_TENSE, HOME_CALM, st);
+const HOME_TENSE = 0.3,
+  HOME_CALM = 0.8;
+function applyHomeState(st) {
+  const circle = $("refuge-circle"),
+    pv = circle.querySelector(".pv");
+  if (st == null || !isFinite(st) || circle.classList.contains("empty")) {
+    circle.style.removeProperty("--home-scale");
+    pv.style.filter = "";
+    return;
+  }
+  // (the circle keeps its size on the home: Gwen 17.12; only the session's circle follows the breathing)
+  pv.style.filter = `saturate(${(0.15 + 0.85 * st).toFixed(3)}) blur(${(WIN_BLUR * 0.8 * (1 - st)).toFixed(2)}px)`;
+}
 function openRefugeHome(m, game) {
   const from = current;
   mode = m;
@@ -1732,42 +1764,50 @@ function openRefugeHome(m, game) {
   renderMoments(m, refuge || pic);
   // like the in-game refuge: opening it from the landing first reads the biodata (loading);
   // calm → the rest of the interface appears, crisis → straight into a breathing session
-  if (m === "create" && (refuge || pic) && from === "screen-home") homeCheck();
+  // the home always reads the biodata live (from the landing, back from a session, after a change of refuge);
+  // the symptoms' circles arrive a little later only when coming from the landing
+  if (m === "create" && (refuge || pic)) homeCheck(from === "screen-home");
 }
-const HOME_CHECK_S = 8; // s of biodata read on opening (crisis: Bio.crisis, src/biodata.js)
-let homeChecking = null;
-function homeCheck() {
+/* Opening the refuge home: no waiting screen, the home shows at once and follows the biodata read live
+ * (homeState: circle size, colour, sharpness, particles); only the symptoms' circles arrive a little later
+ * (style.css: #screen-refuge.symptoms-later). The reading stops when the home is left. */
+const SYMPTOMS_LATER_S = 2.5;
+let homeChecking = null,
+  symptomsLater = null;
+function homeCheck(later = true) {
   clearInterval(homeChecking);
+  clearTimeout(symptomsLater);
   const scr = $("screen-refuge");
-  scr.classList.add("checking");
-  document.body.classList.add("home-checking");
-  const t0 = performance.now();
-  Bio.start(t0, true); // launch check
+  if (later) {
+    scr.classList.add("symptoms-later");
+    symptomsLater = setTimeout(() => scr.classList.remove("symptoms-later"), SYMPTOMS_LATER_S * 1000);
+  }
+  Bio.start(performance.now(), true); // a launch reading (no session)
+  homeState = 1;
+  let first = true;
   homeChecking = setInterval(() => {
     if (current !== "screen-refuge") return endHomeCheck(); // left meanwhile
     Bio.step(0.2);
-    if ((performance.now() - t0) / 1000 < HOME_CHECK_S) return;
-    const crisis = Bio.crisis;
-    endHomeCheck();
-    if (crisis) {
-      // wait for the session's video if it is still buffering
-      const go = () => (startLoading ? setTimeout(go, 300) : enterSession(true));
-      go();
-    }
+    const st = Bio.state;
+    if (st === null) return;
+    homeState = first ? st : homeState + (st - homeState) * 0.15; // first reading at once, then smoothed
+    first = false;
   }, 200);
 }
 function endHomeCheck() {
   clearInterval(homeChecking);
   homeChecking = null;
-  Bio.stop();
-  $("screen-refuge").classList.remove("checking");
+  clearTimeout(symptomsLater);
+  $("screen-refuge").classList.remove("symptoms-later", "checking");
   document.body.classList.remove("home-checking");
+  Bio.stop();
 }
 // the refuge's particles on its home too (Create your refuge), as they will be on the breathing screen
 function showHomeParticles() {
   homeFx.show(mode === "create" && !$("refuge-circle").classList.contains("empty") ? refugeParticles(true) : null);
 }
 onLeave["screen-refuge"] = () => {
+  endHomeCheck(); // before a session starts its own reading
   homePv?.destroy();
   homePv = null;
   homeFx.stop();
