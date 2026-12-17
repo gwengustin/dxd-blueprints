@@ -114,8 +114,8 @@
 #set-controls,
 #pic-controls {
   position: absolute;
-  left: calc(24px + var(--sal));
-  right: calc(24px + var(--sar));
+  left: calc(10px + var(--sal));
+  right: calc(10px + var(--sar));
   top: calc(50% + var(--g) * 115 / 300 + 28px);
   display: flex;
   flex-direction: column;
@@ -736,9 +736,6 @@
   --line: #444;
 }
 
-/* breathing sound and music (Create your own): each with its volume bar under it */
-#pic-particles-pick,
-#pic-voice-pick,
 /* the refuge's name, above its music (Gwen 17.12) */
 #pic-name {
   width: 100%;
@@ -762,6 +759,7 @@
 #pic-name[hidden] {
   display: none;
 }
+/* breathing sound and music (Create your own): each with its volume bar under it */
 #pic-music-pick {
   width: 100%;
   max-width: 340px;
@@ -769,6 +767,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+/* particles and breathing sound: as wide as the screen, so that their chips fit on two lines (Gwen 17.12) */
+#pic-particles-pick,
+#pic-voice-pick {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#pic-voice-pick[hidden] {
+  display: none;
+}
+#pic-controls .chips {
+  gap: 5px;
+}
+#pic-controls .chip {
+  padding: 5px 9px;
 }
 #pic-music-pick #pic-sound {
   margin-top: 0;

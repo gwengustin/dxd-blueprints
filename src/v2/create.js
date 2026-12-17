@@ -1578,6 +1578,7 @@ function openPicture() {
       .addEventListener("load", () => p === picPv && applyPicFrame(picFrame(picDraft)));
   }
   $("pic-name").hidden = !!picDraft.game; // a name for one's own refuges only
+  $("pic-voice-pick").hidden = !tutorialDone(); // the breathing sound: chosen in How it works the first time (Gwen 17.12)
   $("pic-name").value = picDraft.name || OWN_NAME;
   const s = picDraft.sound;
   $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
