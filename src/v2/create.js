@@ -533,8 +533,72 @@ function renderSymptoms() {
 backTo["screen-symptoms"] = () => (symptomsTutorial ? openExplain() : openFace());
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
-  if (symptomsTutorial) endTutorial(); // the symptoms close the tutorial (after the calibration, Gwen 17.12)
+  if (symptomsTutorial) openReminders(true); // then the reminders, the tutorial's last step (Gwen 17.12)
   else openFace(); // changed from the symptoms' section: back there
+});
+/* Reminders (Gwen 17.12, the brief: "daily, weekly… or on a rhythm the user sets"): how often and when the refuge
+ * invites the person to breathe; the tutorial's last step. Saved as reminders.mine { every, days, time }: the rhythm
+ * "not done for a long time" will be measured against (not sent yet: no notifications in the prototype). */
+const REMINDER_EVERY = [
+    ["day", "Every day"],
+    ["2days", "Every other day"],
+    ["week", "Once a week"],
+    ["custom", "On my own days"],
+    ["never", "Only when I open the app"],
+  ],
+  REMINDER_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  REMINDER_TIMES = ["Morning", "Midday", "Evening"];
+let reminderDraft = null,
+  remindersTutorial = false;
+const savedReminders = () => store.get("reminders." + MINE.id, { every: "day", days: ["Mon", "Wed", "Fri"], time: "Evening" });
+function openReminders(tutorial = false) {
+  remindersTutorial = tutorial === true;
+  reminderDraft = structuredClone(savedReminders());
+  $("reminders-save").textContent = remindersTutorial ? "Done" : "Save";
+  renderReminders();
+  show("screen-reminders");
+}
+function renderReminders() {
+  const d = reminderDraft,
+    list = $("reminder-list");
+  list.innerHTML = "";
+  for (const [id, name] of REMINDER_EVERY) {
+    const b = document.createElement("button");
+    b.className = "row-btn symptom" + (d.every === id ? "" : " off");
+    b.innerHTML = `<span class="badge"></span><span class="k">${name}</span>`;
+    b.addEventListener("click", () => {
+      d.every = id;
+      renderReminders();
+    });
+    list.appendChild(b);
+  }
+  const chips = (box, items, on, tap) => {
+    box.innerHTML = "";
+    for (const it of items) {
+      const c = document.createElement("button");
+      c.className = "chip" + (on(it) ? " on" : "");
+      c.textContent = it;
+      c.addEventListener("click", () => {
+        tap(it);
+        renderReminders();
+      });
+      box.appendChild(c);
+    }
+  };
+  $("reminder-days").hidden = d.every !== "custom";
+  chips($("reminder-days"), REMINDER_DAYS, (x) => d.days.includes(x), (x) => {
+    const i = d.days.indexOf(x);
+    if (i < 0) d.days.push(x);
+    else if (d.days.length > 1) d.days.splice(i, 1); // at least one day
+  });
+  $("reminder-times").hidden = d.every === "never";
+  chips($("reminder-times"), REMINDER_TIMES, (x) => d.time === x, (x) => (d.time = x));
+}
+backTo["screen-reminders"] = () => (remindersTutorial ? openSymptoms(true) : openRefugeHome("create"));
+$("reminders-save").addEventListener("click", () => {
+  store.set("reminders." + MINE.id, reminderDraft);
+  if (remindersTutorial) endTutorial();
+  else openRefugeHome("create");
 });
 /* The symptoms' section, over the refuge home (Gwen 17.12): the chosen symptoms, each opening its exercise, and
  * their change. Opening it, the vignette closes in around the circle into a dark background (veilHome), the same

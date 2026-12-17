@@ -74,6 +74,16 @@
   <button id="symptoms-save" class="primary">Save</button>
 </section>
 
+<!-- Create your refuge, tutorial's last step: when to be invited to practise (Gwen 17.12; the brief: daily, weekly or
+     a rhythm the person sets). One choice, as the symptoms' rows; with "My own days", the days as chips -->
+<section id="screen-reminders" class="screen list-screen">
+  <p class="question">When should your refuge invite you to breathe?</p>
+  <div id="reminder-list" class="list"></div>
+  <div id="reminder-days" class="chips" hidden></div>
+  <div id="reminder-times" class="chips"></div>
+  <button id="reminders-save" class="primary">Done</button>
+</section>
+
 <!-- Create your refuge, tutorial: how it works, in 3 steps around one live demo circle (create.js explain):
      1 the circle and its breath, 2 what the picture and the particles show, 3 the refuge -->
 <section id="screen-explain" class="screen" data-step="0">
@@ -278,7 +288,8 @@
   <div class="yt-cover"></div>
   <!-- at the end: the home's dark vignette around the circle fades in (create.js endCalibration) -->
   <div id="cal-vignette"></div>
-  <!-- the breathing circle, following the person's own breathing (no guide yet) -->
+  <!-- the breathing circle, following the person's own breathing: kept but not shown (Gwen 17.12: no circle in the
+       calibration); its box still places the home's vignette at the end -->
   <svg id="cal-guide" viewBox="0 0 300 300" aria-hidden="true">
     <path id="cal-arc-in" class="arc" />
     <path id="cal-arc-out" class="arc" />
@@ -293,7 +304,7 @@
   </svg>
   <div id="cal-text">
     <p class="cal-title">Calibration</p>
-    <p>Keep breathing normally</p>
+    <p>This is your refuge. Breathe normally while it learns your rhythm.</p>
     <div id="cal-bar"><i></i></div>
   </div>
 </section>

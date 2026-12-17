@@ -21,12 +21,12 @@ address bar.
     recording `public/shared/audio/<id>.mp3`, City of Tears `hk-city.mp3`, git-ignored) and its preset particles.
     The first circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
-  - **Tutorial (first time only)**: refuge → How it works → calibration → symptoms → home. Done once
-    (`breather.tutorial.mine`, set by the symptoms' **Next**, cleared by Reset). **How it works**
+  - **Tutorial (first time only)**: refuge → How it works → calibration → symptoms → reminders → home. Done
+    once (`breather.tutorial.mine`, set by the reminders' **Done**, cleared by Reset). **How it works**
     (3 steps, Next / Back, create.js `explainShow`; title, then a live demo circle, then one text style:
     1 the feedback: the refuge's picture in the circle, a 16 s calming loop, one sign lit at a time: size =
     breathing, colour = heart coherence, sharpness = skin (EDA), particles; 2 breathe to calm down: the circle
-    alone, ball and Breathe in / out; 3 that is how the refuge is reached: no circle, its picture full screen) → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
+    alone, ball and Breathe in / out; 3 that is how the refuge is reached: no circle, its picture full screen) → **Start the calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as
@@ -36,7 +36,9 @@ address bar.
     smoothly. At the end, no black: the texts, ball and cues fade out with the music while the refuge takes the
     home's look (dimmer, greyer, blurred, its dark vignette around the circle, `#screen-calibrate.ending`) and the
     arcs go back to the guide's split → in the tutorial, the symptoms screen (one instruction, "Choose the symptoms
-    you feel during a panic attack", **Next** → home; later changed from the exercises with **Save**); otherwise
+    you feel during a panic attack", **Next**; later changed from the exercises with **Save**) → the reminders
+    (`#screen-reminders`: every day / every other day / once a week / own days (day chips) / only when opened,
+    plus morning / midday / evening; saved as `breather.reminders.mine`, no notification sent yet) → home; otherwise
     the refuge home opens as it was left, its buttons and labels fading in
     (as after a session; no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest

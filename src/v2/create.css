@@ -209,6 +209,14 @@
   margin-top: 10px;
 }
 
+/* Reminders: the days and the time of day as chips under the rows */
+#screen-reminders .chips {
+  justify-content: center;
+  max-width: 340px;
+}
+#screen-reminders .chips[hidden] {
+  display: none;
+}
 /* Calibration: the refuge in full, a short text and a thin progress line at the bottom */
 #screen-calibrate {
   padding: 0;
@@ -219,6 +227,7 @@
   color: #aaa;
 }
 #cal-guide {
+  opacity: 0; /* not shown (Gwen 17.12), still measured for the ending's vignette */
   position: absolute;
   width: 88%;
   max-width: 360px;
@@ -232,10 +241,20 @@
 #cal-ball {
   fill: #fff;
 }
-#cal-text {
+/* the text readable over the refuge, as on How it works' last step */
+#screen-calibrate::after {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.7));
+}
+#cal-text {
+  z-index: 1;
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  text-align: center;
   bottom: calc(48px + var(--sab));
   display: flex;
   flex-direction: column;
@@ -282,6 +301,12 @@
 }
 #screen-calibrate.ending #cal-text,
 #screen-calibrate.ending #cal-cues {
+  opacity: 0;
+}
+#screen-calibrate::after {
+  transition: opacity var(--end, 1.5s) ease-in-out;
+}
+#screen-calibrate.ending::after {
   opacity: 0;
 }
 #home-refuge {

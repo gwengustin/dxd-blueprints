@@ -686,11 +686,8 @@ button:focus:not(:focus-visible) {
   overflow: hidden;
   pointer-events: none;
 }
-/* as the exercise will start: the refuge dim, grey and blurred (reaching it is the goal) */
-#screen-calibrate .pv {
-  filter: saturate(0.2) blur(6px);
-  opacity: 0.7;
-}
+/* the refuge in full, as How it works left it (Gwen 17.12: linked to the refuge just shown); it takes the
+   exercise's starting look only at the end (create.css #screen-calibrate.ending) */
 #screen-calibrate .pv .pic {
   position: absolute;
   inset: 0;
