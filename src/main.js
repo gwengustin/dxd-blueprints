@@ -723,11 +723,15 @@ function arcPath(a, b, r = ARC.r) {
 }
 // "Guided breathing" on the refuge home: just inside the edge (clockwise, the letters stand outward of the
 // path), starting where the exhale arc starts (~11 o'clock)
-const LABEL_R = 102;
+const LABEL_R = 102,
+  CUE_R = 124; // "Breathe in / out" along the breathing screen's arcs (Create your refuge)
 function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
   $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  // the cues' paths: the same arcs just outside the edge (clockwise, the letters stand outwards)
+  $("cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
+  $("cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
   $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("circle-label-path")?.setAttribute("d", arcPath(m + GAP, m + GAP + Math.PI, LABEL_R));
@@ -887,7 +891,9 @@ function step(now) {
   if (origin === "create") {
     const wv = Bio.win;
     $("world-layer").style.filter = `saturate(${(0.15 + 0.85 * wv.color).toFixed(3)}) blur(${(WIN_BLUR * (1 - wv.sharp)).toFixed(2)}px)`;
-    $("guide").style.transform = `translate(-50%, -50%) scale(${(WIN_MIN + (1 - WIN_MIN) * wv.size).toFixed(3)})`;
+    const sc = WIN_MIN + (1 - WIN_MIN) * wv.size;
+    $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+    $("guide").style.setProperty("--cue-k", (1 / sc).toFixed(3)); // the arcs' cues keep their size
   } else {
     $("world-layer").style.filter = "";
     $("guide").style.transform = "";
@@ -897,6 +903,10 @@ function step(now) {
   // the "Breathe in / out" text leaves for good once calm has come back (progress, not current calm)
   $("cue").style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   $("cue").dataset.phase = b.phase; // "in" / "out" cross-fade (style.css)
+  // Create your refuge: the cues along the arcs instead (Gwen 17.12), the one not under way dimmed
+  $("screen-breathe").classList.toggle("arc-cues", origin === "create");
+  $("arc-cues").dataset.phase = b.phase;
+  $("arc-cues").style.opacity = guideFade * (1 - smooth(0.5, 0.9, stab));
   // the guide sound also steps back as the refuge's music rises, so that the music is heard
   BreathVoice.update(
     breathAhead(now, BreathVoice.lead() + SOUND_OFFSET),

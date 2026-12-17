@@ -198,6 +198,12 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Into the breathing: the other elements disappear and the circle shrinks to the size the session starts at
   (55 %) while the refuge fades to black; the guide then starts from there.
 
+### Breathing cues along the arcs (Create your refuge)
+
+"Breathe in" and "Breathe out" are written along their arcs, just outside the circle's edge (`CUE_R` 124), instead
+of the cue in the middle; the one not under way is at 30 % opacity. They keep their size while the circle grows
+(`--cue-k`) and leave with the middle cue's rule (once progress is high).
+
 ### Particles (breathing screen, refuge home)
 
 Create your refuge (Gwen 17.12, to link them with the system): the particles come **out of the circle's line**

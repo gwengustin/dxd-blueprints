@@ -310,6 +310,14 @@
           <path id="arc-out" class="arc" />
           <!-- exhale: long arc, back down on the right -->
           <circle id="ball" r="5" cx="150" cy="265" />
+          <!-- Create your refuge: "Breathe in" / "Breathe out" along their arcs, just outside the edge; the one
+               not under way is dimmed (main.js drawArcs, step) -->
+          <path id="cue-in-path" fill="none" />
+          <path id="cue-out-path" fill="none" />
+          <g id="arc-cues">
+            <text class="cue-in"><textPath href="#cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+            <text class="cue-out"><textPath href="#cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+          </g>
         </svg>
         <!-- "Breathe" stays still; "in" / "out" cross-fade on the line below -->
         <div id="cue" data-phase="in">

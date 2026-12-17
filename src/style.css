@@ -331,6 +331,28 @@ button:focus:not(:focus-visible) {
   overflow: visible;
   transition: opacity 1.5s linear;
 }
+/* Create your refuge: "Breathe in / out" along the arcs (main.js), not in the middle */
+#arc-cues {
+  display: none;
+}
+#screen-breathe.arc-cues #arc-cues {
+  display: inline;
+}
+#screen-breathe.arc-cues #cue {
+  display: none;
+}
+#arc-cues text {
+  fill: #fff;
+  font-size: calc(13px * var(--cue-k, 1));
+  letter-spacing: 1.5px;
+  opacity: 0.3;
+  transition: opacity 0.8s ease;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+}
+#arc-cues[data-phase="in"] .cue-in,
+#arc-cues[data-phase="out"] .cue-out {
+  opacity: 1;
+}
 .arc {
   fill: none;
   stroke: #fff;
