@@ -611,10 +611,23 @@ $("home-refuge").addEventListener("click", () => openDefine());
  * loop, one sign after the other (its line lit): the circle grows, colours come back, the picture gets sharp,
  * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
  * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
-const EX_LOOP = 16, // s: step 2's calming loop (4 signs × 3 s, then 4 s held)
+/* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
+ * line shows it again. The shown sign plays on a loop (EX_LOOP: it rises over 2.5 s, then holds); the signs before
+ * it stay reached, the ones after it not yet. */
+const EX_LOOP = 4,
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
+  exSign = 0,
+  exSignT0 = 0,
   exRaf = 0;
+function explainSign(i) {
+  exSign = i;
+  exSignT0 = performance.now();
+  $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, j) => li.classList.toggle("on", j === i));
+}
+$("screen-explain")
+  .querySelectorAll(".explain-signs li")
+  .forEach((li, j) => li.addEventListener("click", () => explainSign(j)));
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {
   const pic = savedPicture();
@@ -657,12 +670,9 @@ function explainTick(t0) {
       BreathVoice.update(ts < dIn ? { phase: "in", u: ts / dIn } : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) }, 1);
     }
     if (exStep === 0) {
-      // one sign after the other, 3 s each, then held; the loop starts again from the start look
-      const u = el % EX_LOOP,
-        k = (i) => smooth(i * 3, i * 3 + 2.5, u),
-        on = Math.min(3, Math.floor(u / 3));
+      const u = ((now - exSignT0) / 1000) % EX_LOOP,
+        k = (j) => (j < exSign ? 1 : j > exSign ? 0 : smooth(0, 2.5, u));
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
-      $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, i) => li.classList.toggle("on", i === on));
     }
     exRaf = requestAnimationFrame(tick);
   };
@@ -675,7 +685,7 @@ function explainShow(i) {
 
   for (const box of scr.querySelectorAll(".explain-titles, .explain-steps"))
     [...box.children].forEach((el, j) => el.classList.toggle("on", j === i));
-  scr.querySelectorAll(".explain-dots i").forEach((el, j) => el.classList.toggle("on", j === i));
+  if (i === 0) explainSign(0);
   if (i === 1) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
   cancelAnimationFrame(exRaf);
   explainTick(performance.now());
@@ -729,12 +739,17 @@ function leaveExplain() {
 }
 onLeave["screen-explain"] = leaveExplain;
 backTo["screen-explain"] = () => {
-  if (exStep > 0) return explainShow(exStep - 1);
+  if (exStep > 0) {
+    explainShow(exStep - 1);
+    return explainSign(EX_SIGNS.length - 1); // back on the last line
+  }
+  if (exSign > 0) return explainSign(exSign - 1);
   leaveExplain();
   if (tutorialDone()) openRefugeHome("create"); // opened again from the settings
   else openSource();
 };
 $("explain-next").addEventListener("click", () => {
+  if (exStep === 0 && exSign < EX_SIGNS.length - 1) return explainSign(exSign + 1); // the next line
   if (exStep < 1) return explainShow(exStep + 1);
   leaveExplain();
   if (tutorialDone()) openRefugeHome("create"); // opened again from the settings: back home

@@ -983,27 +983,13 @@
   line-height: 1.4;
 }
 .explain-signs li {
+  cursor: pointer;
   opacity: 0.35;
   transition: opacity 0.5s ease;
 }
 .explain-signs li.on {
   opacity: 1;
 }
-.explain-dots {
-  display: flex;
-  gap: 8px;
-}
-.explain-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #555;
-  transition: background 0.4s ease;
-}
-.explain-dots i.on {
-  background: #fff;
-}
-
 /* the breathing sound's chips under the text */
 #explain-voices {
   margin-top: 10px;

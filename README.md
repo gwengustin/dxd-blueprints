@@ -27,9 +27,11 @@ address bar.
     fireflies all over (`#welcome-fx`), one big title in the middle ("This is your virtual refuge. Come back whenever you want."), **Choose my refuge**. The calibration comes right after the refuge, so
     the resting values are read before the person learns to slow down. **How it works** (2 steps, Next / Back,
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
-    picture in the circle, a 16 s calming loop, one sign lit at a time: size = breathing, colour = heart
-    coherence, sharpness = skin (EDA), particles; 2 breathe to calm down, the circle alone, ball and Breathe
-    in / out with the breathing sound, chosen there by chips (`breather.voice.mine`, used by the session first,
+    picture in the circle, one sign (line) at a time: size = breathing, colour = heart coherence, sharpness =
+    skin (EDA), particles; the shown sign plays on a 4 s loop (earlier signs reached, later ones not yet), Next
+    goes to the next line then to step 2, a tap on a line shows it again, no page dots; 2 the instruction as the
+    title ("Whenever you need it, follow the light…"), the circle alone, ball and Breathe in / out with the
+    breathing sound, chosen there by chips under "A sound to go with you" (`breather.voice.mine`, used by the session first,
     replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge
     home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), the refuge's particles over the whole screen (`#cal-fx`), its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
