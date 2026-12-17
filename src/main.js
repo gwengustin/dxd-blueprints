@@ -392,6 +392,10 @@ let show = function (screen) {
     .querySelectorAll(".screen")
     .forEach((s) => s.classList.remove("active"));
   $(screen).classList.add("active");
+  if (screen !== "screen-refuge" && screen !== "screen-breathe") {
+    $("screen-breathe").classList.remove("stage");
+    $("refuge-circle").classList.remove("staged");
+  }
   $("back-btn").hidden = !backTo[screen];
   // settings (⚙ / D): only while breathing or calibrating
   let create = false;
@@ -1059,7 +1063,8 @@ function startSession(from, crisis = false) {
   sessionT0 = lastFrame = now;
   Bio.start(now);
   resetPacer(now);
-  BreathVoice.start(((w.id === MINE.id && mineGame()) || w).sound); // a preselected game: its own sound
+  // a preselected game: its own sound; one's own picture: the breathing sound chosen with it (wind by default)
+  BreathVoice.start((w.id === MINE.id && !mineGame() && savedPicture()?.voice) || ((w.id === MINE.id && mineGame()) || w).sound);
   running = true;
   requestAnimationFrame(frame);
   startParticles();
@@ -1081,7 +1086,12 @@ function refugeParticles(create) {
 }
 function startParticles() {
   // Create your refuge: they come out of the guide's circle (its size follows the breathing window)
-  Particles.start($("particles"), refugeParticles(origin === "create"), origin === "create" ? circleOrigin($("particles"), () => $("guide")) : null);
+  Particles.start(
+    $("particles"),
+    refugeParticles(origin === "create"),
+    origin === "create" ? circleOrigin($("particles"), () => $("guide")) : null,
+    origin === "create", // from the staged home: the same particles go on
+  );
 }
 particleListeners.push(() => {
   if (current === "screen-breathe" && running) startParticles();
@@ -1125,7 +1135,7 @@ $("stop-btn").addEventListener("click", () => {
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
     picAudio?.pause();
-    Particles.stop();
+    if (!(toHome && savedPicture() && !playable(savedRefuge()))) Particles.stop(); // staged home: they go on
     BreathVoice.stop();
     Companion.stop($("dim"));
     if (toHome) {
@@ -1700,7 +1710,7 @@ let homePv = null;
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
  * (no calm, no progress yet). style null: no particles. */
 // the circle particles come out of, in a canvas's px: centre and radius of el()'s box (its drawn circle: r 115/300)
-function circleOrigin(cv, el) {
+function circleOrigin(cv, el, k = 115 / 300) {
   return () => {
     const c = cv.getBoundingClientRect(),
       r = el().getBoundingClientRect();
@@ -1708,21 +1718,22 @@ function circleOrigin(cv, el) {
     return {
       x: r.left + r.width / 2 - c.left,
       y: r.top + r.height / 2 - c.top,
-      r: (r.width * 115) / 300,
+      r: r.width * k,
       gaps: [0, 2 * Math.PI * inRatio()],
       half: GAP,
     };
   };
 }
 function fxPreview(id, opts = {}) {
-  const fx = createParticles();
+  const fx = opts.fx || createParticles();
   let style = null,
     raf = 0;
+  // keep: shared particles (the breathing screen's): only this loop stops, they stay on screen
   const stop = () => {
     cancelAnimationFrame(raf);
     raf = 0;
     style = null;
-    fx.stop();
+    if (!opts.keep) fx.stop();
   };
   return {
     stop,
@@ -1731,7 +1742,7 @@ function fxPreview(id, opts = {}) {
       if (s === style && raf) return;
       const cv = $(id);
       style = s;
-      fx.start(cv, s, opts.origin?.(cv) || null);
+      fx.start(cv, s, opts.origin?.(cv) || null, !!opts.keep);
       if (raf) return;
       let last = performance.now();
       const t0 = last;
@@ -1744,7 +1755,7 @@ function fxPreview(id, opts = {}) {
         // the refuge home: the biodata rules as in a session (opts.state: 0 = tense → 1 = calm)
         const st = opts.state?.();
         if (st == null) fx.update(dt, 0, 0, fill);
-        else fx.update(dt, st, st, fill, true);
+        else fx.update(dt, st, st, fill, true, opts.boost || 1);
         opts.onTick?.(st);
         raf = requestAnimationFrame(tick);
       };
@@ -1820,6 +1831,7 @@ function openRefugeHome(m, game) {
   // blurred; starting the exercise then only hides the buttons (style.css: #refuge-circle.start-look)
   circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
   requestAnimationFrame(() => homeVignette(circle));
+  setStage(m === "create" && pic && !refuge ? pic : null);
   // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
   circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
   circle.querySelector(".start-text").innerHTML = refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
@@ -1893,7 +1905,39 @@ function endHomeCheck() {
 }
 // the refuge's particles on its home too (Create your refuge), as they will be on the breathing screen
 function showHomeParticles() {
-  homeFx.show(mode === "create" && !$("refuge-circle").classList.contains("empty") ? refugeParticles(true) : null);
+  const style = mode === "create" && !$("refuge-circle").classList.contains("empty") ? refugeParticles(true) : null,
+    staged = $("screen-breathe").classList.contains("stage");
+  homeFx.show(staged ? null : style);
+  if (staged) stageFx.show(style);
+  else stageFx.stop();
+}
+// the staged home (a picture refuge): the breathing screen's own particles, going on into the session and back
+const stageFx = fxPreview("particles", {
+  fx: Particles,
+  keep: true,
+  origin: (cv) => circleOrigin(cv, () => $("guide")),
+  state: () => homeLevel(homeState),
+});
+/* Create your refuge with a picture (Gwen 17.12): the home is drawn by the breathing screen itself, as its
+ * first frame (stage): the same picture, vignette, circle and particles, under the home's texts and buttons.
+ * Starting and ending a session then only fade texts and buttons out and in; nothing else moves. */
+function setStage(pic) {
+  const scr = $("screen-breathe");
+  scr.classList.toggle("stage", !!pic);
+  $("refuge-circle").classList.toggle("staged", !!pic);
+  if (!pic) return;
+  usePicture(pic);
+  layoutWorld();
+  const layer = $("world-layer");
+  layer.style.transition = "none";
+  layer.style.opacity = 0.6;
+  void layer.offsetWidth;
+  layer.style.transition = "";
+  setWorldFilter(`saturate(0.15) blur(${WIN_BLUR}px)`);
+  $("guide").style.transform = `translate(-50%, -50%) scale(${WIN_MIN})`;
+  $("guide").style.setProperty("--cue-k", (1 / WIN_MIN).toFixed(3));
+  $("guide").style.opacity = 1;
+  drawVignette(0, $("guide").getBoundingClientRect().width / 2);
 }
 onLeave["screen-refuge"] = () => {
   endHomeCheck(); // before a session starts its own reading
@@ -2571,6 +2615,7 @@ function openSource() {
       sound: own?.sound || null,
       frame: own ? picFrame(own) : null,
       particles: own?.particles ?? null,
+      voice: own?.voice ?? null,
       game: null,
     };
     openPicture();
@@ -2675,6 +2720,7 @@ function openPicture() {
   $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
   $("pic-save").disabled = !(picDraft.img && picDraft.sound);
   renderPicParticles();
+  renderPicVoices();
 }
 // particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
@@ -2685,7 +2731,7 @@ function picParticles(pic) {
 }
 function renderPicParticles() {
   const box = $("pic-particles");
-  $("pic-pick").hidden = !picDraft.img;
+  $("pic-pick").hidden = false; // also before a picture is chosen (Gwen 17.12)
   box.innerHTML = "";
   const cur = picParticles(picDraft);
   for (const id of [...PARTICLE_STYLES, "none"]) {
@@ -2699,13 +2745,64 @@ function renderPicParticles() {
     });
     box.appendChild(b);
   }
-  picFx.show(picDraft.img && cur !== "none" ? cur : null);
+  picFx.show(cur !== "none" ? cur : null);
 }
-const picFx = fxPreview("pic-fx");
+/* Breathing sound of one's own refuge (the guide's, src/ambience.js PRESETS): wind by default. Tapping one
+ * plays it over a slow breath (4 s in, 6 s out, as the home); the speaker button stops or restarts it. */
+const VOICES = ["wind", "cave", "spring", "dusk", "meadow", "campfire", "snow", "forest", "reef", "aurora"];
+let voicePv = 0; // rAF of the preview (0: silent)
+function playVoice(name) {
+  stopVoice();
+  BreathVoice.start(name);
+  const t0 = performance.now();
+  const tick = (now) => {
+    const t = ((now - t0) / 1000 + BreathVoice.lead()) % 10;
+    BreathVoice.update(t < 4 ? { phase: "in", u: t / 4 } : { phase: "out", u: (t - 4) / 6 }, 1);
+    voicePv = requestAnimationFrame(tick);
+  };
+  voicePv = requestAnimationFrame(tick);
+  $("pic-voice-mute").classList.remove("muted");
+  $("pic-voice-mute").title = "Stop";
+}
+function stopVoice() {
+  if (voicePv) {
+    cancelAnimationFrame(voicePv);
+    voicePv = 0;
+    BreathVoice.stop();
+  }
+  $("pic-voice-mute").classList.add("muted");
+  $("pic-voice-mute").title = "Listen";
+}
+function renderPicVoices() {
+  const box = $("pic-voices"),
+    cur = picDraft.voice || "wind";
+  box.innerHTML = "";
+  for (const id of VOICES) {
+    const b = document.createElement("button");
+    b.className = "chip" + (id === cur ? " on" : "");
+    b.textContent = id;
+    b.addEventListener("click", () => {
+      picDraft.voice = id;
+      renderPicVoices();
+      playVoice(id);
+    });
+    box.appendChild(b);
+  }
+}
+$("pic-voice-mute").addEventListener("click", () => (voicePv ? stopVoice() : playVoice(picDraft.voice || "wind")));
+// the same animation as on the home and the breathing screen (out of the circle's line, rain and snow sliding
+// around it), with the home's calm state, only more intense so that the choice shows clearly (Gwen 17.12)
+const picFx = fxPreview("pic-fx", {
+  // the circle itself (its arcs are hidden while it is empty): radius = half its width
+  origin: (cv) => circleOrigin(cv, () => $("pic-circle"), 0.5),
+  state: () => homeLevel(homeState),
+  boost: 3,
+});
 onLeave["screen-picture"] = () => {
   picPv?.destroy();
   picPv = null;
   picFx.stop();
+  stopVoice();
 };
 backTo["screen-picture"] = () => openSource();
 const picAr = () => arOf($("pic-circle").querySelector("img") || {});

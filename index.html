@@ -199,12 +199,25 @@
         <input id="pic-file" type="file" accept="image/*" hidden />
         <!-- preview of the chosen particles over the whole screen, as on the breathing screen (not dimmed) -->
         <canvas id="pic-fx" aria-hidden="true"></canvas>
+        <!-- particles over the picture, above the circle (Gwen 17.12): the game's by default, can be changed (main.js renderPicParticles) -->
+        <div id="pic-pick" hidden>
+          <p class="pick-title">Particles</p>
+          <div id="pic-particles" class="chips"></div>
+        </div>
         <div id="pic-controls">
           <p id="pic-hint" class="sub">Choose a picture</p>
-          <!-- particles over the picture: the game's by default, can be changed (main.js renderPicParticles) -->
-          <div id="pic-pick" hidden>
-            <p class="pick-title">Particles</p>
-            <div id="pic-particles" class="chips"></div>
+          <!-- breathing sound (the guide's): tap one to hear it over a slow breath, the speaker stops it -->
+          <div id="pic-voice-pick">
+            <p class="pick-title">Breathing sound
+              <button id="pic-voice-mute" class="muted" title="Listen" aria-label="Listen to the breathing sound">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z" />
+                  <path class="waves" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+                  <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+                </svg>
+              </button>
+            </p>
+            <div id="pic-voices" class="chips"></div>
           </div>
           <button id="pic-sound" class="row-btn">
             <span class="k">Music</span><span class="v">Choose</span><span class="chev">›</span>

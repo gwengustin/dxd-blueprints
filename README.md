@@ -36,6 +36,12 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
+    Layout (Gwen 17.12): **Particles** above the circle (shown from the start, even before a picture), then under it
+    the hint, **Breathing sound**, Music and Save. Breathing sound = the guide's sound for this refuge, one chip per
+    sound of `src/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
+    aurora); a tap picks it and plays it over a slow breath (4 s in / 6 s out); the speaker next to the title
+    stops or replays it; leaving the screen stops it. Saved as `voice` in `breather.pic.mine` and used by the
+    session (a game refuge keeps its game's sound).
   - (no longer offered) **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader
@@ -199,6 +205,11 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 
 ### Refuge home (Create your refuge)
 
+- **Staged home** (picture refuges, Gwen 17.12): the breathing screen itself is drawn under the home (`setStage`,
+  `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
+  `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the
+  picture, the circle and the particles stay where they are.
+
 - Follows the biodata with the same rules: the state read during the opening check (`Bio.state`, smoothed;
   the Manual slider is followed live)
   sets the colour, the sharpness and the particles (many and fast when tense); the circle keeps its size on
@@ -233,7 +244,9 @@ are drawn behind the drop, so they never reach into the circle.
 
 - A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
 - Also on the refuge home (Create your refuge, under its vignette) and over the picture being chosen, following
-  the homes' slow breath (4 s in / 6 s out) as at the start of a session (`fxPreview` in `src/main.js`).
+  the homes' slow breath (4 s in / 6 s out) as at the start of a session (`fxPreview` in `src/main.js`). The picture
+  screen's preview is the same animation as the home (out of its circle, rain and snow sliding around it, the
+  home's calm state), only more intense so that it shows clearly: 3 × as many, a little brighter (`boost`).
 - Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange leaves, Firewatch fireflies, Minecraft
   rain, Outer Wilds fire sparks, Subnautica plankton bubbles, Skyrim and The Long Dark snow), fireflies for any
   other video or picture. Rain (e.g. City of Tears) can be chosen by hand.

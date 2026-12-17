@@ -78,7 +78,13 @@ export function createParticles() {
     p.a = p.a ?? 0;
   }
   return {
-    start(canvas, style, from = null) {
+    // keep: the same canvas and style already running -> they go on as they are (no new particles): the refuge
+    // home and the breathing screen share them (Create your refuge with a picture)
+    start(canvas, style, from = null, keep = false) {
+      if (keep && cv === canvas && P && P === PRESETS[style] && parts.length) {
+        origin = from;
+        return;
+      }
       cv = canvas;
       origin = from;
       P = PRESETS[style] || null;
@@ -102,7 +108,8 @@ export function createParticles() {
     },
     // dt in s; calm 0 → 1 (current), stab 0 → 1 (progress, only rises), fill 0 → 1 (lungs, from the guide);
     // session: a breathing session, where a tense body shows many fast particles (the home stays quiet)
-    update(dt, calm, stab, fill, session = false) {
+    // boost: more and brighter particles, same animation (the preview on the picture screen, Gwen 17.12)
+    update(dt, calm, stab, fill, session = false, boost = 1) {
       if (!g || !cv) return;
       g.clearRect(0, 0, cv.width, cv.height);
       if (!P) return;
@@ -112,7 +119,7 @@ export function createParticles() {
         // session: panic = PANIC_COUNT × the preset's number at PANIC_SPEED × its speed, down to CALM_COUNT /
         // CALM_SPEED as the body calms (speed follows calm now, number follows progress, which only rises)
         speed = session ? PANIC_SPEED + (CALM_SPEED - PANIC_SPEED) * calm : 1 - 0.55 * calm,
-        count = Math.round(P.n * (session ? (P.panic || PANIC_COUNT) + (CALM_COUNT - (P.panic || PANIC_COUNT)) * stab : 1 - 0.65 * stab)),
+        count = Math.round(P.n * (session ? (P.panic || PANIC_COUNT) + (CALM_COUNT - (P.panic || PANIC_COUNT)) * stab : 1 - 0.65 * stab) * boost),
         lift = (0.5 - fill) * 14, // px: up on the inhale, down on the exhale
         glow = 0.55 + 0.45 * fill;
       g.globalCompositeOperation = P.rain ? "source-over" : "lighter";
@@ -185,7 +192,7 @@ export function createParticles() {
           }
         }
         if (p.a * far < 0.01) return;
-        const A = p.a * far;
+        const A = Math.min(1, p.a * far * (boost > 1 ? 1.4 : 1));
         const y = P.rain ? p.y : p.y + lift,
           col = `rgba(${P.color},`;
         if (P.rain) {

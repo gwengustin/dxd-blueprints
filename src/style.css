@@ -243,10 +243,10 @@ button:focus:not(:focus-visible) {
   z-index: 3;
 }
 /* "I feel good" (Create your refuge): the guide, cue and button fade out, the refuge stays (no black) */
-#screen-breathe.leaving #guide,
 #screen-breathe.leaving #cue,
 #screen-breathe.leaving #stop-btn,
-#screen-breathe.leaving #particles {
+#screen-breathe.leaving #arc-cues,
+#screen-breathe.leaving #ball {
   opacity: 0 !important;
   transition: opacity 1.2s ease;
 }
@@ -2480,4 +2480,90 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #screen-breathe.active,
 #screen-refuge.returning.active {
   animation: none;
+}
+
+/* The staged home (Create your refuge with a picture, main.js setStage): the breathing screen stays visible
+   under the home as its first frame; the home only adds its texts and buttons over it */
+#screen-breathe.stage:not(.active) {
+  visibility: visible;
+  z-index: 0;
+}
+#screen-refuge {
+  z-index: 1;
+}
+#screen-refuge:has(#refuge-circle.staged) {
+  background: transparent !important;
+}
+#refuge-circle.staged .pv,
+#refuge-circle.staged .yt-cover,
+#refuge-circle.staged .home-arcs,
+#refuge-circle.staged #home-fx {
+  display: none !important;
+}
+#refuge-circle.staged::after {
+  display: none !important;
+}
+/* the breathing screen's own texts and buttons: out while it is the home's stage, in when the session starts */
+#screen-breathe #stop-btn,
+#screen-breathe #arc-cues,
+#screen-breathe #ball,
+#screen-breathe #cue {
+  transition: opacity 0.8s ease;
+}
+#screen-breathe.stage:not(.active) #stop-btn,
+#screen-breathe.stage:not(.active) #arc-cues,
+#screen-breathe.stage:not(.active) #ball,
+#screen-breathe.stage:not(.active) #cue,
+#screen-breathe.stage:not(.active) #mute-btn {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* breathing sound choice (Create your own): as the particle choice, a speaker to stop / replay the preview */
+#pic-voice-pick {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#pic-voice-pick .pick-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#pic-voice-mute {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #bbb;
+  cursor: pointer;
+}
+#pic-voice-mute svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#pic-voice-mute .cross,
+#pic-voice-mute.muted .waves {
+  display: none;
+}
+#pic-voice-mute.muted .cross {
+  display: inline;
+}
+
+/* the particle choice above the circle (Gwen 17.12), the other settings under it */
+#screen-picture #pic-pick {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(50% + var(--g) * 115 / 300 + 24px);
+  width: calc(100% - 48px - var(--sal) - var(--sar));
 }
