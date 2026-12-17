@@ -1748,18 +1748,12 @@ const SOUND_SOURCES = [
   { id: "ytmusic", name: "YouTube Music", note: "Connect your account", account: true },
 ];
 const NO_MUSIC = { service: "none", name: "No music", item: null };
-// "Ambient sounds": the games' ambiences already in the project (public/shared/audio), with where they come from
+// "Ambient sounds": the games' ambiences without music (Gwen 17.12), with where they come from
 const AMBIENT_SOUNDS = [
   ["hks", "Hot spring", "Hollow Knight, Deepnest"],
-  ["hk-city", "Rain on the city", "Hollow Knight, City of Tears"],
   ["hk-cliffs", "Wind on the cliffs", "Hollow Knight, Howling Cliffs"],
-  ["lis", "Autumn street", "Life is Strange, Arcadia Bay"],
-  ["mc", "Rain by the pond", "Minecraft"],
-  ["ow", "Campfire", "Outer Wilds, Brittle Hollow"],
   ["tld", "Stove in the cabin", "The Long Dark"],
-  ["fw", "Evening by the lake", "Firewatch"],
   ["sn", "Reef", "Subnautica"],
-  ["sk", "Night under the aurora", "Skyrim, Whiterun"],
 ];
 // mock search once an account is "connected" (double tap on the field: "hollow knight", main.js fillDemo).
 // Only City of Tears plays: the local City of Tears recording (public/shared/audio/hk-city.mp3, git-ignored)
