@@ -1677,11 +1677,4 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   pointer-events: none;
   transition: none !important;
 }
-#pic-voice-mute .cross,
-#pic-voice-mute.muted .waves {
-  display: none;
-}
-#pic-voice-mute.muted .cross {
-  display: inline;
-}
 

@@ -47,11 +47,15 @@ address bar.
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
     Layout (Gwen 17.12): **Particles** above the circle (shown and changeable from the start, even before a
-    picture), then under it the hint, Music, **Breathing sound** and Save. Breathing sound = the guide's sound for this refuge, one chip per
+    picture), then under it the hint, **Breathing sound**, Music and Save, the area around the circle darkened
+    (86 %) so that they read clearly. Breathing sound = the guide's sound for this refuge, one chip per
     sound of `src/shared/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
-    aurora); a tap picks it and plays it over a slow breath (4 s in / 6 s out); the speaker next to the title
-    stops or replays it; leaving the screen stops it. Saved as `voice` in `breather.pic.mine` and used by the
-    session (a game refuge keeps its game's sound).
+    aurora). Saved as `voice` in `breather.pic.mine` and used by the session (a game refuge keeps its game's sound).
+    Once a picture is set, a **play / pause** button in the middle of the circle runs the preview: the guide's ball
+    goes round the arcs over a slow breath (10 s, split as the arcs), with the breathing sound and the chosen music
+    (60 % of its volume, rising over 4 s); tapping a breathing sound picks it and starts the preview; leaving the
+    screen stops it. Under the breathing sound and under Music, a **volume bar** each: they are the settings'
+    breathing sound and music volumes (the same as the panel's sliders and the breathing screen's quick controls).
   - (no longer offered) **A video**: YouTube link → **Next** → excerpt (two handles: start and end of
     the loop) and framing by touch: drag the video to move it, pinch to zoom (mouse wheel on a computer),
     previewed in the circle with the rest of the video dimmed around it, as on the breathing screen (a loader

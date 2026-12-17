@@ -133,8 +133,17 @@
     <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
       <path id="pic-arc-in" class="arc" />
       <path id="pic-arc-out" class="arc" />
+      <!-- the guide's ball, only while the preview plays -->
+      <circle id="pic-ball" r="5" cx="150" cy="265" />
     </svg>
     <span class="plus" aria-hidden="true"></span>
+    <!-- once a picture is set: play / pause the preview (the ball, the breathing sound and the music) -->
+    <button id="pic-play" title="Play" aria-label="Play the preview">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="play" d="M8 5.5v13l10.5-6.5z" />
+        <path class="pause" d="M8 5.5v13M16 5.5v13" />
+      </svg>
+    </button>
   </div>
   <input id="pic-file" type="file" accept="image/*" hidden />
   <!-- preview of the chosen particles over the whole screen, as on the breathing screen (not dimmed) -->
@@ -146,21 +155,17 @@
   </div>
   <div id="pic-controls">
     <p id="pic-hint" class="sub">Choose a picture</p>
-    <button id="pic-sound" class="row-btn">
-      <span class="k">Music</span><span class="v">Choose</span><span class="chev">›</span>
-    </button>
-    <!-- breathing sound (the guide's): tap one to hear it over a slow breath, the speaker stops it -->
+    <!-- breathing sound (the guide's): tap one to hear it with the preview; its volume under it -->
     <div id="pic-voice-pick">
-      <p class="pick-title">Breathing sound
-        <button id="pic-voice-mute" class="muted" title="Listen" aria-label="Listen to the breathing sound">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z" />
-            <path class="waves" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
-            <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
-          </svg>
-        </button>
-      </p>
+      <p class="pick-title">Breathing sound</p>
       <div id="pic-voices" class="chips"></div>
+      <input id="pic-voice-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Breathing sound volume" />
+    </div>
+    <div id="pic-music-pick">
+      <button id="pic-sound" class="row-btn">
+        <span class="k">Music</span><span class="v">Choose</span><span class="chev">›</span>
+      </button>
+      <input id="pic-music-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Music volume" />
     </div>
     <button id="pic-save" class="primary" disabled>Save</button>
   </div>

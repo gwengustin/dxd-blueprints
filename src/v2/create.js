@@ -1150,6 +1150,7 @@ function openPicture() {
   $("pic-save").disabled = !(picDraft.img && picDraft.sound);
   renderPicParticles();
   renderPicVoices();
+  renderPicVolumes();
 }
 // particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
@@ -1176,22 +1177,45 @@ function renderPicParticles() {
   }
   picFx.show(cur !== "none" ? cur : null);
 }
-/* Breathing sound of one's own refuge (the guide's, src/ambience.js PRESETS): wind by default. Tapping one
- * plays it over a slow breath (4 s in, 6 s out, as the home); the speaker button stops or restarts it. */
+/* Breathing sound of one's own refuge (the guide's, src/ambience.js PRESETS): wind by default.
+ * The preview (play / pause in the circle once a picture is set): the guide's ball goes round the arcs over a
+ * slow breath (10 s, split as the arcs), with the chosen breathing sound and the chosen music, so that both can
+ * be heard together and set with their volume bars. Tapping a breathing sound starts it too. */
 const VOICES = ["wind", "cave", "spring", "dusk", "meadow", "campfire", "snow", "forest", "reef", "aurora"];
-let voicePv = 0; // rAF of the preview (0: silent)
+const PV_CYCLE = 10, // s per breath in the preview (4 s in / 6 s out with the default guide)
+  PV_MUSIC = 0.6, // the music's level in the preview (× its volume): halfway through a session's rise
+  PV_MUSIC_RISE = 4; // s: the music comes in slowly, after the breathing sound (no sudden entry)
+let voicePv = 0, // rAF of the preview (0: stopped)
+  pvAudio = null; // the music playing in the preview
 function playVoice(name) {
   stopVoice();
   BreathVoice.start(name);
-  const t0 = performance.now();
+  pvAudio = picMusicAudio(picDraft.sound);
+  const t0 = performance.now(),
+    ball = $("pic-ball");
   const tick = (now) => {
-    const t = ((now - t0) / 1000 + BreathVoice.lead()) % 10;
-    BreathVoice.update(t < 4 ? { phase: "in", u: t / 4 } : { phase: "out", u: (t - 4) / 6 }, 1);
+    const el = (now - t0) / 1000,
+      dIn = PV_CYCLE * inRatio();
+    // the sound a little ahead of the ball, to be heard in sync with it
+    const ts = (el + BreathVoice.lead()) % PV_CYCLE;
+    BreathVoice.update(ts < dIn ? { phase: "in", u: ts / dIn } : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) }, 1);
+    // the ball as on the breathing screen: eased on each arc, gone into the gaps
+    const t = el % PV_CYCLE,
+      s = t < dIn
+        ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
+        : inRatio() + ((1 - inRatio()) * (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) / 2,
+      phi = 2 * Math.PI * s,
+      [x, y] = arcPt(phi);
+    ball.setAttribute("cx", x.toFixed(2));
+    ball.setAttribute("cy", y.toFixed(2));
+    ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
+    if (pvAudio) pvAudio.volume = Settings.muted ? 0 : PV_MUSIC * Settings.musicVolume * smooth(0, PV_MUSIC_RISE, el);
     voicePv = requestAnimationFrame(tick);
   };
   voicePv = requestAnimationFrame(tick);
-  $("pic-voice-mute").classList.remove("muted");
-  $("pic-voice-mute").title = "Stop";
+  $("screen-picture").classList.add("playing");
+  $("pic-play").title = "Pause";
+  $("pic-play").setAttribute("aria-label", "Pause the preview");
 }
 function stopVoice() {
   if (voicePv) {
@@ -1199,8 +1223,41 @@ function stopVoice() {
     voicePv = 0;
     BreathVoice.stop();
   }
-  $("pic-voice-mute").classList.add("muted");
-  $("pic-voice-mute").title = "Listen";
+  pvAudio?.pause();
+  pvAudio = null;
+  $("screen-picture").classList.remove("playing");
+  $("pic-play").title = "Play";
+  $("pic-play").setAttribute("aria-label", "Play the preview");
+}
+// the music of a draft (a file from the phone, or the demo's City of Tears); other picks: no sound
+function picMusicAudio(s) {
+  const url = s?.service === "file" ? picFileUrl : s?.url;
+  if (!url) return null;
+  const a = new Audio(url);
+  a.loop = true;
+  a.volume = 0;
+  a.play().catch(() => {});
+  return a;
+}
+$("pic-play").addEventListener("click", () => (voicePv ? stopVoice() : playVoice(picDraft.voice || "wind")));
+/* the volume bars: the settings panel's own sliders (guide-vol, music-vol), so that both stay in step with it
+ * and with the breathing screen's quick controls */
+for (const [id, panelId] of [
+  ["pic-voice-vol", "guide-vol"],
+  ["pic-music-vol", "music-vol"],
+]) {
+  const slider = $(id);
+  slider.addEventListener("input", () => {
+    const inp = Settings.el?.querySelector("#" + panelId);
+    if (!inp) return;
+    inp.value = slider.value;
+    inp.dispatchEvent(new Event("input"));
+    if (+slider.value > 0 && Settings.muted) Settings.setMuted(false);
+  });
+}
+function renderPicVolumes() {
+  $("pic-voice-vol").value = Settings.guideVolume;
+  $("pic-music-vol").value = Settings.musicVolume;
 }
 function renderPicVoices() {
   const box = $("pic-voices"),
@@ -1213,12 +1270,11 @@ function renderPicVoices() {
     b.addEventListener("click", () => {
       picDraft.voice = id;
       renderPicVoices();
-      playVoice(id);
+      if (picDraft.img) playVoice(id); // the preview needs the picture (its play / pause is in the circle)
     });
     box.appendChild(b);
   }
 }
-$("pic-voice-mute").addEventListener("click", () => (voicePv ? stopVoice() : playVoice(picDraft.voice || "wind")));
 // the same animation as on the home and the breathing screen (out of the circle's line, rain and snow sliding
 // around it), with the home's calm state, only more intense so that the choice shows clearly (Gwen 17.12)
 const picFx = fxPreview("pic-fx", {
@@ -1246,10 +1302,11 @@ framingGestures($("screen-picture"), {
   apply: applyPicFrame,
   ar: picAr,
   circle: $("pic-circle"),
-  skip: "#pic-controls, #pic-pick, #back-btn",
+  skip: "#pic-controls, #pic-pick, #pic-play, #back-btn",
   onTap: () => $("pic-file").click(),
 });
 $("pic-circle").addEventListener("keydown", (e) => {
+  if (e.target !== e.currentTarget) return; // (the play / pause button inside it)
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     $("pic-file").click();
