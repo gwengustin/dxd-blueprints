@@ -45,6 +45,10 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     is dim, grey and blurred (at most the exercise's start; a crisis makes it greyer). A tap then only fades the
     labels and buttons out (0.8 s); a picture refuge is on the breathing screen from its first frame (no black).
     The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
+    The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
+    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, the stops of `drawVignette` at
+    edges 0), on black. Entering and **I feel good** have no black and no flash: on the way back, the session's
+    look eases back to its start (1.5 s) before the home shows.
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
     top (**Refuge**, its photo; next to the sound and settings buttons) instead of "Change refuge" on the circle,
     and the symptoms from **Face my symptoms** at the bottom: their own section lists the chosen symptoms with

@@ -1410,17 +1410,23 @@ button:focus:not(:focus-visible) {
   --hole: 0.55;
 }
 #refuge-circle.start-look .pv {
-  opacity: 0.75;
+  opacity: 0.6;
+  filter: saturate(0.15) blur(10px) brightness(0.55) !important; /* the breathing screen's first frame (WIN_BLUR; brightness: its 60 % opacity) */
 }
 /* the clear centre as on the breathing screen's start: clear inside the small circle, a long soft falloff */
+/* on black, as the breathing screen (the page behind can be light: the dimmed refuge would show lighter) */
+#screen-refuge:has(#refuge-circle.start-look) {
+  background: #000;
+}
+/* exactly the breathing screen's first vignette (main.js homeVignette sets the stops --v0 … --v100) */
 #refuge-circle.start-look:has(.yt-cover.off)::after {
   background: radial-gradient(
     circle at center,
-    transparent 0,
-    transparent calc(var(--g) * 115 / 300 * 0.55),
-    rgba(5, 5, 5, calc(var(--dim) * 0.5)) calc(var(--g) * 115 / 300 * 0.85),
-    rgba(5, 5, 5, var(--dim)) calc(var(--g) * 115 / 300 * 1.5),
-    rgba(5, 5, 5, var(--dim)) 100%
+    rgba(0, 0, 0, 0) var(--v0),
+    rgba(0, 0, 0, 0.114) var(--v25),
+    rgba(0, 0, 0, 0.38) var(--v50),
+    rgba(0, 0, 0, 0.7125) var(--v75),
+    rgba(0, 0, 0, 0.95) var(--v100)
   );
 }
 #refuge-circle.start-look .circle-label:not(.change-label) {
@@ -1431,7 +1437,7 @@ button:focus:not(:focus-visible) {
   letter-spacing: 2.7px;
 }
 #screen-refuge.entering #refuge-circle.start-look .pv {
-  opacity: 0.75;
+  opacity: 0.6;
 }
 #screen-refuge.entering #refuge-circle.start-look #home-fx {
   opacity: 1;

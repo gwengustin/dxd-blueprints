@@ -692,6 +692,7 @@ function drawVignette(edges, r0 = null) {
 }
 function relayout() {
   layoutWorld();
+  if ($("refuge-circle")?.classList.contains("start-look")) homeVignette($("refuge-circle"));
   previews.forEach((p) => p.layout());
   if (!running) {
     layoutTiles();
@@ -834,6 +835,7 @@ const WIN_MIN = 0.55, // circle size at fast breathing (× its full size)
   WIN_BLUR = 10; // px of blur before the sharpness rises
 const VIGNETTE_BREATH = 0.35; // how much the vignette opens / closes with each breath
 const VIDEO_DELAY = 3; // s before the refuge may start to show
+let lastLook = null; // Create your refuge: the session's last look, eased back to its start on "I feel good"
 let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
@@ -877,12 +879,11 @@ function step(now) {
       b.phase === "in"
         ? (1 - Math.cos(b.u * Math.PI)) / 2
         : (1 + Math.cos(b.u * Math.PI)) / 2;
-  drawVignette(
-    create
-      ? Math.max(0, open + 0.08 * (fill - 0.5))
-      : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open)),
-    create ? $("guide").getBoundingClientRect().width / 2 : null,
-  );
+  const edges = create
+    ? Math.max(0, open + 0.08 * (fill - 0.5))
+    : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
+  drawVignette(edges, create ? $("guide").getBoundingClientRect().width / 2 : null);
+  if (create) lastLook = { edges, world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size };
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
@@ -1100,6 +1101,17 @@ $("stop-btn").addEventListener("click", () => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(from * (1 - k)));
     if (picAudio) picAudio.volume = picFrom * (1 - k);
+    // Create your refuge: the refuge eases back to how the session started, which is how the home shows it
+    // (small circle, only its centre clear, grey and blurred): the home then follows on without a jump
+    if (toHome && lastLook) {
+      const e = 1 - k * k * (3 - 2 * k),
+        L = lastLook,
+        sc = WIN_MIN + (1 - WIN_MIN) * L.size * e;
+      $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+      drawVignette(L.edges * e, $("guide").getBoundingClientRect().width / 2);
+      $("world-layer").style.opacity = 0.6 + (L.world - 0.6) * e;
+      $("world-layer").style.filter = `saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`;
+    }
     if (k < 1) return;
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
@@ -1241,7 +1253,8 @@ function fitImage(box, el, f) {
 function fitCircle(box, el, f, ar) {
   const ph = $("phone"),
     c = circleCenter(),
-    d = ($("guide").getBoundingClientRect().width * 2 * ARC.r) / 300, // circle diameter on that screen
+    // circle diameter on that screen, at the guide's full size (not its current scale during a session)
+    d = (($("guide").clientWidth || $("guide").getBoundingClientRect().width) * 2 * ARC.r) / 300,
     r = frameRect(ph.clientWidth, ph.clientHeight, c.x, c.y, f, ar),
     k = box.clientWidth / d;
   Object.assign(
@@ -1750,6 +1763,18 @@ const homeFx = fxPreview("home-fx", {
 const homeLevel = (st) => smooth(HOME_TENSE, HOME_CALM, st);
 const HOME_TENSE = 0.3,
   HOME_CALM = 0.8;
+/* The home's vignette = the breathing screen's first one (drawVignette at edges 0, around the circle at its
+ * starting size): its stops in px, as CSS variables for #refuge-circle.start-look::after (style.css) */
+function homeVignette(circle) {
+  const arcs = circle.querySelector(".home-arcs").getBoundingClientRect(),
+    ph = $("phone").getBoundingClientRect(),
+    cx = arcs.left + arcs.width / 2 - ph.left,
+    cy = arcs.top + arcs.height / 2 - ph.top,
+    d = Math.hypot(Math.max(cx, ph.width - cx), Math.max(cy, ph.height - cy)),
+    inner = (arcs.width / 2) * 1.05,
+    outer = inner + d * 0.2;
+  for (const k of [0, 25, 50, 75, 100]) circle.style.setProperty("--v" + k, (inner + ((outer - inner) * k) / 100).toFixed(1) + "px");
+}
 function applyHomeState(st) {
   const circle = $("refuge-circle"),
     pv = circle.querySelector(".pv");
@@ -1759,8 +1784,11 @@ function applyHomeState(st) {
     return;
   }
   // (the circle keeps its size on the home: Gwen 17.12; only the session's circle follows the breathing)
-  // the start of the exercise at most (grey, blurred): a crisis only makes it greyer and more blurred
-  pv.style.filter = `saturate(${(0.15 + 0.15 * st).toFixed(3)}) blur(${(WIN_BLUR * (1 - 0.3 * st)).toFixed(2)}px)`;
+  // the start of the exercise exactly (grey, blurred, as the breathing screen's first frame), whatever the state
+  // (the particles still show it); and the same dark vignette around the circle (homeVignette)
+  // (style.css: #refuge-circle.start-look .pv; set there so that it does not depend on the particles' loop)
+  pv.style.filter = "";
+  homeVignette(circle);
 }
 function openRefugeHome(m, game) {
   const from = current;
@@ -1782,6 +1810,7 @@ function openRefugeHome(m, game) {
   // the home looks like the start of the exercise (Gwen 17.12): small circle, only its centre clear, grey and
   // blurred; starting the exercise then only hides the buttons (style.css: #refuge-circle.start-look)
   circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
+  requestAnimationFrame(() => homeVignette(circle));
   circle.setAttribute(
     "aria-label",
     m === "game"
