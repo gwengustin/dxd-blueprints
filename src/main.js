@@ -1892,7 +1892,7 @@ function renderMoments(m, refuge) {
   add.innerHTML = smallCaption("add", "My symptoms", true);
   if (m === "game")
     add.disabled = true; // in game: shown, not clickable yet
-  else add.addEventListener("click", openSymptoms);
+  else add.addEventListener("click", () => openSymptoms());
   box.appendChild(add);
   // one small circle per symptom (its name curved along the inside of the edge): opens its exercise.
   // Half of them above the big circle, half under it; their names at the top or at the bottom of the circle,
@@ -1912,10 +1912,15 @@ function renderMoments(m, refuge) {
 }
 
 /* The symptoms to work on (the same list as the game page): as many as wanted, tapped again to take one out */
-let symptomDraft = [];
-function openSymptoms() {
+let symptomDraft = [],
+  symptomsTutorial = false; // chosen during the tutorial (then "Next"), or changed later (then "Save")
+function openSymptoms(tutorial = false) {
+  symptomsTutorial = tutorial === true;
   symptomDraft = chosenSymptoms();
-  $("symptoms-hint").textContent = "Tap the ones you want to work on. Tap again to take one out.";
+  $("symptoms-save").textContent = symptomsTutorial ? "Next" : "Save";
+  $("symptoms-hint").textContent = symptomsTutorial
+    ? "The ones you feel during a panic attack. You can change them later, with their exercises."
+    : "Tap the ones you want to work on. Tap again to take one out.";
   $("symptoms-warning").textContent = EXERCISE_WARNING;
   renderSymptoms();
   show("screen-symptoms");
@@ -1936,11 +1941,16 @@ function renderSymptoms() {
     list.appendChild(b);
   }
 }
-backTo["screen-symptoms"] = () => openRefugeHome("create");
+backTo["screen-symptoms"] = () => (symptomsTutorial ? openSource() : openRefugeHome("create"));
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
-  openRefugeHome("create");
+  if (symptomsTutorial) afterSymptoms();
+  else openRefugeHome("create");
 });
+// tutorial: what comes after the symptoms
+function afterSymptoms() {
+  endTutorial();
+}
 
 /* A symptom's exercise, read over the refuge: the rest of the home fades out and the refuge shows in full,
  * softly dimmed under the text; "Breathe" then starts the guided breathing in that refuge */
@@ -2424,6 +2434,17 @@ function pickGame(w) {
   });
   for (const k of ["yt.", "seg.", "frame."]) localStorage.removeItem("breather." + k + MINE.id);
   store.set("game." + MINE.id, w.id);
+  afterRefuge();
+}
+/* The first time (a one-time tutorial, Gwen 17.12): refuge → symptoms → … ; later, back to the refuge home.
+ * tutorial.mine is set once the tutorial is over (cleared by Reset) */
+const tutorialDone = () => !!store.get("tutorial." + MINE.id, false);
+function afterRefuge() {
+  if (tutorialDone()) openRefugeHome("create");
+  else openSymptoms(true);
+}
+function endTutorial() {
+  store.set("tutorial." + MINE.id, true);
   openRefugeHome("create");
 }
 backTo["screen-source"] = () => openRefugeHome("create");
@@ -2577,7 +2598,7 @@ $("pic-save").addEventListener("click", () => {
   // a picture refuge replaces a video one
   for (const k of ["yt.", "seg.", "frame.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
   if (picDraft.game) store.set("game." + MINE.id, picDraft.game); // a game's photo keeps the game's guide sound
-  openRefugeHome("create");
+  afterRefuge();
 });
 
 /* Music sources. Streaming: an account to connect (mock-up). Others work without an account. */

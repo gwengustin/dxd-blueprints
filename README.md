@@ -19,6 +19,9 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     recording `public/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
     The last circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
+  - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (**Next**;
+    "You can change them later, with their exercises"), then the refuge home. Done once (`breather.tutorial.mine`,
+    cleared by Reset); afterwards the symptoms are changed from the exercises (**Save**).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
