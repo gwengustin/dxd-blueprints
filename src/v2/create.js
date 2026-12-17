@@ -561,12 +561,106 @@ function renderFace() {
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
-// tutorial: after the symptoms, how the exercise works and its goal, then the calibration, then the refuge home
-function afterSymptoms() {
-  show("screen-explain");
+/* Tutorial, after the symptoms: how it works, in 3 steps around one live demo circle (Gwen 17.12), then the
+ * calibration, then the refuge home. 1 the circle: the ball goes round the arcs on a slow breath (10 s) with
+ * "Breathe in / out", over a dark picture. 2 the feedback: a calming plays on a loop, one sign after the other
+ * (its line lit): the circle grows, colours come back, the picture gets sharp, particles calm down.
+ * 3 the refuge: the circle at its largest, the picture in full around it. Back steps back, then to the symptoms. */
+const EX_LOOP = 16, // s: step 2's calming loop (4 signs × 3 s, then 4 s held)
+  EX_SIGNS = ["size", "color", "sharp", "part"];
+let exStep = 0,
+  exRaf = 0;
+// the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
+function explainPicture() {
+  const pic = savedPicture();
+  if (pic?.img) return pic.img;
+  const yt = parseYouTube(store.get("yt." + MINE.id, ""));
+  return yt ? `https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg` : null;
 }
-backTo["screen-explain"] = () => openSymptoms(true);
-$("explain-next").addEventListener("click", () => openCalibration());
+const exFx = fxPreview("explain-fx", {
+  origin: (cv) => circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
+  state: () => exLook.part,
+});
+let exLook = { size: 0.55, color: 0, sharp: 0, part: 0, open: 0 };
+// the demo's look: circle scale, saturation, blur, the dark around the circle opening up (open 0 → 1)
+function applyExplainLook(L) {
+  exLook = L;
+  const demo = $("explain-demo");
+  demo.style.setProperty("--k", L.size.toFixed(3));
+  demo.style.setProperty("--open", L.open.toFixed(3));
+  demo.querySelector(".pv").style.filter =
+    `saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
+}
+function explainTick(t0) {
+  const tick = (now) => {
+    const el = (now - t0) / 1000,
+      dIn = PV_CYCLE * inRatio(),
+      t = el % PV_CYCLE,
+      s = t < dIn
+        ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
+        : inRatio() + ((1 - inRatio()) * (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) / 2,
+      phi = 2 * Math.PI * s,
+      [x, y] = arcPt(phi),
+      ball = $("explain-ball");
+    ball.setAttribute("cx", x.toFixed(2));
+    ball.setAttribute("cy", y.toFixed(2));
+    ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
+    $("explain-cues").dataset.phase = t < dIn ? "in" : "out";
+    if (exStep === 1) {
+      // one sign after the other, 3 s each, then held; the loop starts again from the start look
+      const u = el % EX_LOOP,
+        k = (i) => smooth(i * 3, i * 3 + 2.5, u),
+        on = Math.min(3, Math.floor(u / 3));
+      applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
+      $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, i) => li.classList.toggle("on", i === on));
+    }
+    exRaf = requestAnimationFrame(tick);
+  };
+  exRaf = requestAnimationFrame(tick);
+}
+function explainShow(i) {
+  exStep = i;
+  const scr = $("screen-explain");
+  scr.dataset.step = i;
+  $("explain-count").textContent = `${i + 1} / 3`;
+  $("explain-next").textContent = i < 2 ? "Next" : "Start the calibration";
+  scr.querySelectorAll(".explain-step").forEach((el, j) => el.classList.toggle("on", j === i));
+  scr.querySelectorAll(".explain-dots i").forEach((el, j) => el.classList.toggle("on", j === i));
+  if (i === 0) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
+  if (i === 2) applyExplainLook({ size: 1, color: 1, sharp: 1, part: 1, open: 1 });
+  cancelAnimationFrame(exRaf);
+  explainTick(performance.now());
+  if (i === 0) exFx.stop();
+  else exFx.show(refugeParticles(true) || "fireflies");
+}
+function afterSymptoms() {
+  const img = explainPicture(),
+    pv = $("explain-demo").querySelector(".pv");
+  pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
+  $("explain-demo").classList.toggle("no-pic", !img);
+  show("screen-explain");
+  // the home's arcs and the calibration's cue paths (app.js drawArcs)
+  $("explain-arc-in").setAttribute("d", $("home-arc-in").getAttribute("d"));
+  $("explain-arc-out").setAttribute("d", $("home-arc-out").getAttribute("d"));
+  $("explain-cue-in-path").setAttribute("d", $("cal-cue-in-path").getAttribute("d"));
+  $("explain-cue-out-path").setAttribute("d", $("cal-cue-out-path").getAttribute("d"));
+  explainShow(0);
+}
+function leaveExplain() {
+  cancelAnimationFrame(exRaf);
+  exRaf = 0;
+  exFx.stop();
+}
+backTo["screen-explain"] = () => {
+  if (exStep > 0) return explainShow(exStep - 1);
+  leaveExplain();
+  openSymptoms(true);
+};
+$("explain-next").addEventListener("click", () => {
+  if (exStep < 2) return explainShow(exStep + 1);
+  leaveExplain();
+  openCalibration();
+});
 
 /* A symptom's exercise, read over the refuge on the symptoms' dark background; "Breathe" then starts the guided
  * breathing in that refuge (the vignette opening again into the session's start), Back returns to the symptoms */

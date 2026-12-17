@@ -25,8 +25,9 @@ address bar.
     "Choose the symptoms you feel during a panic attack"; rows without frames, check circles with the main circle's
     two gaps; **Next**), then the rest below. Done once (`breather.tutorial.mine`,
     cleared by Reset); afterwards the symptoms are changed from the exercises (**Save**). Then **How it works**
-    (three points: breathe with the circle; your watch feels your body; reach your refuge: the calmer, the closer)
-    → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
+    (3 steps, Next / Back, around one live demo circle with the refuge's picture, create.js `explainShow`:
+    1 the ball and Breathe in / out; 2 a 16 s calming loop, one sign lit at a time: size = breathing,
+    colour = heart coherence, sharpness = skin (EDA), particles; 3 the refuge open) → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as

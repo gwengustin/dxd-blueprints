@@ -74,25 +74,50 @@
   <button id="symptoms-save" class="primary">Save</button>
 </section>
 
-<!-- Create your refuge, tutorial: how the breathing exercise works and its goal, before the calibration -->
-<section id="screen-explain" class="screen">
-  <h1>How it works</h1>
-  <ol class="explain">
-    <li>
-      <b>Breathe with the circle</b
-      ><span>In as the light goes up, out as it comes down. Slowly and lightly, the out-breath longer.</span>
-    </li>
-    <li>
-      <b>Your watch feels your body</b
-      ><span>Your breathing, heart and skin tell how you calm down. No numbers to watch.</span>
-    </li>
-    <li>
-      <b>Reach your refuge</b
-      ><span>The calmer you are, the closer it comes: the circle opens, colours come back, it gets sharp.</span>
-    </li>
-  </ol>
-  <p class="sub">First, a short calibration: keep breathing normally.</p>
-  <button id="explain-next" class="primary">Start the calibration</button>
+<!-- Create your refuge, tutorial: how it works, in 3 steps around one live demo circle (create.js explain):
+     1 the circle and its breath, 2 what the picture and the particles show, 3 the refuge -->
+<section id="screen-explain" class="screen" data-step="0">
+  <p class="overline">How it works <span id="explain-count">1 / 3</span></p>
+  <div id="explain-demo">
+    <div class="pv"></div>
+    <div class="dim"></div>
+    <canvas id="explain-fx" aria-hidden="true"></canvas>
+    <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="explain-arc-in" class="arc" />
+      <path id="explain-arc-out" class="arc" />
+      <circle id="explain-ball" r="5" cx="150" cy="265" />
+      <path id="explain-cue-in-path" fill="none" />
+      <path id="explain-cue-out-path" fill="none" />
+      <g id="explain-cues">
+        <text class="cue-in"><textPath href="#explain-cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+        <text class="cue-out"><textPath href="#explain-cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+      </g>
+    </svg>
+  </div>
+  <div class="explain-steps">
+    <div class="explain-step">
+      <h1>Breathe with the circle</h1>
+      <p>Follow the light around the circle: breathe in along the short arc, out along the long one.</p>
+      <p class="sub">Slowly and lightly, the out-breath longer. The circle slows down with you.</p>
+    </div>
+    <div class="explain-step">
+      <h1>Your refuge answers your body</h1>
+      <ul class="explain-signs">
+        <li data-k="size"><b>The circle grows</b><span>as your breathing slows down</span></li>
+        <li data-k="color"><b>Colours come back</b><span>as your heart finds its rhythm</span></li>
+        <li data-k="sharp"><b>The picture gets sharp</b><span>as your body lets go of tension</span></li>
+        <li data-k="part"><b>Particles calm down</b><span>they flow out of the circle with you</span></li>
+      </ul>
+      <p class="sub">Your watch feels it for you. No numbers to watch.</p>
+    </div>
+    <div class="explain-step">
+      <h1>Reach your refuge</h1>
+      <p>Your refuge is a place of your own. Each breath brings it closer, until it opens all around you.</p>
+      <p class="sub">It never moves away: whatever you feel, it only comes closer.</p>
+    </div>
+  </div>
+  <div class="explain-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button id="explain-next" class="primary">Next</button>
 </section>
 
 <!-- Create your refuge: the link of a video -->
