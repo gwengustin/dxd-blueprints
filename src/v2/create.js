@@ -562,10 +562,11 @@ $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
 /* Tutorial, after the refuge: how it works, in 3 steps around one live demo circle (Gwen 17.12), then the
- * calibration, then the refuge home. 1 the circle: the ball goes round the arcs on a slow breath (10 s) with
- * "Breathe in / out", over a dark picture. 2 the feedback: a calming plays on a loop, one sign after the other
- * (its line lit): the circle grows, colours come back, the picture gets sharp, particles calm down.
- * 3 the refuge: the circle at its largest, the picture in full around it. Back steps back, then to the symptoms. */
+ * calibration, then the symptoms. 1 the feedback first: a calming plays on a loop, one sign after the other
+ * (its line lit): the circle grows, colours come back, the picture gets sharp, particles calm down. 2 how to
+ * calm down: breathing, the ball going round the arcs on a slow breath (10 s) with "Breathe in / out", the
+ * circle alone. 3 that is how the refuge is reached: no circle, the picture over the whole screen.
+ * Back steps back, then to the refuge choice. */
 const EX_LOOP = 16, // s: step 2's calming loop (4 signs × 3 s, then 4 s held)
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
@@ -606,7 +607,7 @@ function explainTick(t0) {
     ball.setAttribute("cy", y.toFixed(2));
     ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
     $("explain-cues").dataset.phase = t < dIn ? "in" : "out";
-    if (exStep === 1) {
+    if (exStep === 0) {
       // one sign after the other, 3 s each, then held; the loop starts again from the start look
       const u = el % EX_LOOP,
         k = (i) => smooth(i * 3, i * 3 + 2.5, u),
@@ -626,11 +627,11 @@ function explainShow(i) {
   for (const box of scr.querySelectorAll(".explain-titles, .explain-steps"))
     [...box.children].forEach((el, j) => el.classList.toggle("on", j === i));
   scr.querySelectorAll(".explain-dots i").forEach((el, j) => el.classList.toggle("on", j === i));
-  if (i === 0) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
+  if (i === 1) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
   if (i === 2) applyExplainLook({ size: 1, color: 1, sharp: 1, part: 1, open: 1 });
   cancelAnimationFrame(exRaf);
   explainTick(performance.now());
-  if (i === 0) exFx.stop();
+  if (i === 1) exFx.stop();
   else exFx.show(refugeParticles(true) || "fireflies");
 }
 function openExplain() {

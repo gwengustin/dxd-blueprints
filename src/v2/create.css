@@ -844,8 +844,8 @@
     filter 0.6s ease,
     opacity 0.6s ease;
 }
-/* step 1: only the circle, no picture behind it (Gwen 17.12) */
-#screen-explain[data-step="0"] #explain-demo .pv {
+/* the breathing step: only the circle, no picture behind it (Gwen 17.12) */
+#screen-explain[data-step="1"] #explain-demo .pv {
   opacity: 0;
 }
 #explain-demo .pv img {
@@ -899,8 +899,8 @@
 #explain-cues[data-phase="out"] .cue-out {
   opacity: 1;
 }
-/* the cues only on step 1 */
-#screen-explain:not([data-step="0"]) #explain-cues {
+/* the cues only on the breathing step */
+#screen-explain:not([data-step="1"]) #explain-cues {
   display: none;
 }
 .explain-titles,

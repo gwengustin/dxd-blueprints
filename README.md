@@ -24,9 +24,9 @@ address bar.
   - **Tutorial (first time only)**: refuge → How it works → calibration → symptoms → home. Done once
     (`breather.tutorial.mine`, set by the symptoms' **Next**, cleared by Reset). **How it works**
     (3 steps, Next / Back, create.js `explainShow`; title, then a live demo circle, then one text style:
-    1 the circle alone, ball and Breathe in / out; 2 the refuge's picture in the circle, a 16 s calming loop,
-    one sign lit at a time: size = breathing, colour = heart coherence, sharpness = skin (EDA), particles;
-    3 no circle, the refuge's picture over the whole screen) → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
+    1 the feedback: the refuge's picture in the circle, a 16 s calming loop, one sign lit at a time: size =
+    breathing, colour = heart coherence, sharpness = skin (EDA), particles; 2 breathe to calm down: the circle
+    alone, ball and Breathe in / out; 3 that is how the refuge is reached: no circle, its picture full screen) → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as
