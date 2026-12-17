@@ -4,6 +4,7 @@
 import { Bio } from "./biodata.js";
 import { Companion, glyphSupported, torchSupported } from "./companion.js";
 import { store } from "./store.js";
+import { T } from "./tracks.js";
 import "./settings.css";
 
 const HTML = `
@@ -13,6 +14,10 @@ const HTML = `
     <option value="v2">Create your refuge (v2)</option>
     <option value="v4">In game parallax (v4)</option>
   </select></div>
+  <!-- Create your refuge, on its home once the tutorial is done: its explanation and reminders again (create.js) -->
+  <div class="row" id="refuge-links" hidden>
+    <button id="open-help" class="chip">How it works</button><button id="open-reminders" class="chip">Reminders</button>
+  </div>
   <!-- first: the same whatever the biodata source -->
   <div class="row" id="cal-row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Biodata source</b></div>
@@ -95,6 +100,7 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   const toggle = () => {
     if (!canOpen() || !el.classList.toggle("show")) return;
     $("cal-row").hidden = !calibration();
+    $("refuge-links").hidden = !T.refugeLinks?.();
     Settings.probe(); // opening re-checks SimData
   };
   gear.addEventListener("click", toggle);

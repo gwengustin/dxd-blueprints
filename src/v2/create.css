@@ -1022,19 +1022,10 @@
   font-size: var(--fs-text);
   line-height: 1.5;
 }
-.welcome-bg {
+#welcome-fx {
   position: absolute !important;
   inset: 0;
-}
-.welcome-bg img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  filter: saturate(0.6) blur(2px);
-}
-.welcome-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }

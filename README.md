@@ -23,14 +23,15 @@ address bar.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
   - **Tutorial (first time only)**: welcome → refuge → calibration → How it works → symptoms → reminders →
     home. Done once (`breather.tutorial.mine`, set by the reminders' **Done**, cleared by Reset). **Welcome**
-    (`#screen-welcome`, shown by `openRefugeHome` while there is no refuge and no tutorial done): the first game's
-    place in full, "Your virtual refuge", **Choose my refuge**. The calibration comes right after the refuge, so
+    (`#screen-welcome`, shown by `openRefugeHome` while there is no refuge and no tutorial done): black with
+    fireflies all over (`#welcome-fx`), "Your virtual refuge", **Choose my refuge**. The calibration comes right after the refuge, so
     the resting values are read before the person learns to slow down. **How it works** (2 steps, Next / Back,
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
     picture in the circle, a 16 s calming loop, one sign lit at a time: size = breathing, colour = heart
     coherence, sharpness = skin (EDA), particles; 2 breathe to calm down, the circle alone, ball and Breathe
     in / out with the breathing sound, chosen there by chips (`breather.voice.mine`, used by the session first,
-    replaced when a picture refuge is saved) → symptoms. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), its
+    replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge
+    home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as

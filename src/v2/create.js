@@ -731,20 +731,33 @@ onLeave["screen-explain"] = leaveExplain;
 backTo["screen-explain"] = () => {
   if (exStep > 0) return explainShow(exStep - 1);
   leaveExplain();
-  openSource();
+  if (tutorialDone()) openRefugeHome("create"); // opened again from the settings
+  else openSource();
 };
 $("explain-next").addEventListener("click", () => {
   if (exStep < 1) return explainShow(exStep + 1);
   leaveExplain();
-  openSymptoms(true);
+  if (tutorialDone()) openRefugeHome("create"); // opened again from the settings: back home
+  else openSymptoms(true);
 });
-/* Welcome (the tutorial's first screen): a refuge in full behind (the first game's place), then the refuge choice */
+/* Welcome (the tutorial's first screen): black with fireflies all over (Gwen 17.12: no refuge chosen yet), then the
+ * refuge choice */
+const welcomeFx = fxPreview("welcome-fx", { state: () => 1 });
 function openWelcome() {
-  const w = WORLDS.find((x) => !(x.hidden && !x.pickOnly) && !x.custom && x.id !== "hk");
-  $("screen-welcome").querySelector(".welcome-bg").innerHTML = w ? `<img alt="" src="${gamePhoto(w)}">` : "";
   show("screen-welcome");
+  welcomeFx.show("fireflies");
 }
+onLeave["screen-welcome"] = () => welcomeFx.stop();
 $("welcome-next").addEventListener("click", () => openSource());
+/* After the tutorial, the settings panel (⚙) opens How it works and the reminders again, from the refuge home */
+T.refugeLinks = () => mode === "create" && current === "screen-refuge" && tutorialDone();
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#open-help, #open-reminders");
+  if (!b) return;
+  Settings.el?.classList.remove("show");
+  if (b.id === "open-help") openExplain();
+  else openReminders();
+});
 
 /* A symptom's exercise, read over the refuge on the symptoms' dark background; "Breathe" then starts the guided
  * breathing in that refuge (the vignette opening again into the session's start), Back returns to the symptoms */
