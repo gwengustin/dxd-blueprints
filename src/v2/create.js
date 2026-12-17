@@ -612,11 +612,11 @@ $("home-refuge").addEventListener("click", () => openDefine());
  * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
  * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
 /* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
- * line shows it again. Only the shown sign plays, back and forth without a jump (EX_LOOP: 2.5 s up, 0.5 s held,
- * 2.5 s down, 0.5 s held; Gwen 17.12); the rest
+ * line shows it again. Only the shown sign plays, on a loop that starts over (EX_LOOP: it rises over 2.5 s, then
+ * holds; Gwen 17.12: the jump back kept); the rest
  * stays still and clear (circle at its largest, colours, sharp, no particles, no ball), so that each effect reads
  * alone. */
-const EX_LOOP = 6,
+const EX_LOOP = 4,
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
   exSign = 0,
@@ -677,7 +677,7 @@ function explainTick(t0) {
     }
     if (exStep === 0) {
       const u = ((now - exSignT0) / 1000) % EX_LOOP,
-        wave = u < 3 ? smooth(0, 2.5, u) : 1 - smooth(3, 5.5, u),
+        wave = smooth(0, 2.5, u),
         k = (j) => (j === exSign ? wave : j === 3 ? 0 : 1);
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
     }
