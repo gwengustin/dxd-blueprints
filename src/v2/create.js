@@ -1,6 +1,6 @@
 import { T } from "../shared/tracks.js";
 import { BreathVoice } from "../shared/ambience.js";
-import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
+import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
 import { PARTICLE_STYLES, Particles, WORLD_PARTICLES, createParticles } from "../shared/particles.js";
@@ -209,14 +209,11 @@ const homeFx = fxPreview("home-fx", {
 const homeLevel = (st) => smooth(HOME_TENSE, HOME_CALM, st);
 const HOME_TENSE = 0.3,
   HOME_CALM = 0.8;
-/* The home's vignette = the breathing screen's first one (drawVignette at edges 0, around the circle at its
- * starting size): its stops in px, as CSS variables for #refuge-circle.start-look::after (style.css) */
+/* The home's vignette = the breathing screen's first one (circleVignette at edges 0, around the circle at its
+ * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
-  const arcs = circle.querySelector(".home-arcs").getBoundingClientRect(),
-    r0 = arcs.width / 2,
-    inner = r0 * 1.05,
-    outer = inner + r0 * 0.55; // as drawVignette(0, r0) in src/shared/app.js
-  for (const k of [0, 25, 50, 75, 100]) circle.style.setProperty("--v" + k, (inner + ((outer - inner) * k) / 100).toFixed(1) + "px");
+  const arcs = circle.querySelector(".home-arcs").getBoundingClientRect(); // viewBox 300, as the guide
+  circle.style.setProperty("--vig", circleVignette((arcs.width / 300) * ARC.r, 0));
 }
 function applyHomeState(st) {
   const circle = $("refuge-circle"),
@@ -346,7 +343,7 @@ function setStage(pic) {
   $("guide").style.transform = `translate(-50%, -50%) scale(${WIN_MIN})`;
   $("guide").style.setProperty("--cue-k", (1 / WIN_MIN).toFixed(3));
   $("guide").style.opacity = 1;
-  drawVignette(0, $("guide").getBoundingClientRect().width / 2);
+  drawVignette(0, guideR());
 }
 onLeave["screen-refuge"] = () => {
   endHomeCheck(); // before a session starts its own reading
@@ -917,13 +914,8 @@ function endCalibration(c) {
   const scr = $("screen-calibrate"),
     g = $("cal-guide").getBoundingClientRect(),
     ph = $("phone").getBoundingClientRect(),
-    r0 = g.width / 2, // measured as the home's vignette (homeVignette: half the arcs' box)
-    inner = r0 * 1.05,
-    outer = inner + r0 * 0.55,
-    vig = $("cal-vignette");
-  vig.style.setProperty("--cx", (g.left + g.width / 2 - ph.left).toFixed(1) + "px");
-  vig.style.setProperty("--cy", (g.top + g.height / 2 - ph.top).toFixed(1) + "px");
-  for (const k of [0, 25, 50, 75, 100]) vig.style.setProperty("--v" + k, (inner + ((outer - inner) * k) / 100).toFixed(1) + "px");
+    at = `${(g.left + g.width / 2 - ph.left).toFixed(1)}px ${(g.top + g.height / 2 - ph.top).toFixed(1)}px`;
+  $("cal-vignette").style.background = circleVignette((g.width / 300) * ARC.r, 0, at); // the home's (homeVignette)
   scr.style.setProperty("--end", FADE_OUT + "s");
   scr.classList.add("ending");
   const from = c.p.ready && c.p.player ? c.p.player.getVolume() : 0,

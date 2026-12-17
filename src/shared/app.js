@@ -321,19 +321,37 @@ function layoutWorld() {
 /* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
  * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
  * Eased stops make a long, gradual falloff instead of a hard ring. */
-function drawVignette(edges, r0 = null) {
-  const { x, y, d } = reveal;
-  let outer = d * (0.45 + 0.85 * edges),
-    inner = outer * (0.1 + 0.7 * edges);
-  // Create your refuge: the light belongs to the circle (r0 = its radius, Gwen 17.12: "more with the circle's
-  // size"): its clear area and its falloff are measured in circle radii, so they grow with the circle; only at
-  // the very end (edges 0.85 → 1) does it open to the whole screen
-  if (r0 !== null) {
-    const own = r0 * (1.05 + 0.35 * edges),
-      end = smooth(0.85, 1, edges);
-    inner = own + (d * 0.9 - own) * end;
-    outer = inner + r0 * (0.55 + 0.45 * edges) + d * 0.5 * end;
+/* Create your refuge: the dark around the circle (Gwen 17.12). It starts right at the circle's edge (r: the arc's
+ * radius on screen) and darkens very smoothly (many eased stops) over VIG_FALL radii on the home and the session's
+ * first frame; during the exercise that falloff shrinks to the circle's edge as the circle grows (edges 0 → 0.85),
+ * then at the very end (0.85 → 1) it opens to the whole screen. at: the gradient's centre (CSS position);
+ * d: distance from there to the farthest corner. The home (homeVignette), the calibration's end and the session
+ * all draw it here, so that one follows on from the other without a jump. */
+const VIG_FALL = 2.1, // falloff at the start, in circle radii (to about the screen's sides)
+  VIG_STOPS = 16;
+export function circleVignette(r, edges, at = "center", d = 0) {
+  const end = d ? smooth(0.85, 1, edges) : 0,
+    shrink = smooth(0, 0.85, edges),
+    inner = r + (d * 0.9 - r) * end,
+    fall = r * (VIG_FALL * (1 - shrink) + 0.08) + d * 0.5 * end, // never a hard edge
+    dark = 0.95 - 0.35 * edges,
+    stops = [];
+  for (let i = 0; i <= VIG_STOPS; i++) {
+    const k = i / VIG_STOPS;
+    stops.push(`rgba(0, 0, 0, ${(dark * k * k * (3 - 2 * k)).toFixed(4)}) ${(inner + fall * k).toFixed(1)}px`);
   }
+  return `radial-gradient(circle at ${at}, ${stops.join(", ")})`;
+}
+// the breathing circle's arc radius on screen (px), at its current size
+export const guideR = () => ($("guide").getBoundingClientRect().width / 300) * ARC.r;
+function drawVignette(edges, r = null) {
+  const { x, y, d } = reveal;
+  if (r !== null) {
+    $("vignette").style.background = circleVignette(r, edges, `${x.toFixed(1)}px ${y.toFixed(1)}px`, d);
+    return;
+  }
+  const outer = d * (0.45 + 0.85 * edges),
+    inner = outer * (0.1 + 0.7 * edges);
   const dark = 0.95 - 0.35 * edges,
     at = (k) => (inner + (outer - inner) * k).toFixed(1) + "px";
   $("vignette").style.background =
@@ -569,7 +587,7 @@ function step(now) {
   const edges = create
     ? Math.max(0, open + 0.08 * (fill - 0.5))
     : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
-  drawVignette(edges, create ? $("guide").getBoundingClientRect().width / 2 : null);
+  drawVignette(edges, create ? guideR() : null);
   if (create) lastLook = { edges, world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size };
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
@@ -811,7 +829,7 @@ $("stop-btn").addEventListener("click", () => {
         L = lastLook,
         sc = WIN_MIN + (1 - WIN_MIN) * L.size * e;
       $("guide").style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-      drawVignette(L.edges * e, $("guide").getBoundingClientRect().width / 2);
+      drawVignette(L.edges * e, guideR());
       $("world-layer").style.opacity = 0.6 + (L.world - 0.6) * e;
       setWorldFilter(`saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`);
     }

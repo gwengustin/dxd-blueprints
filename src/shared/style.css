@@ -944,16 +944,10 @@ button:focus:not(:focus-visible) {
 #screen-refuge:has(#refuge-circle.start-look) {
   background: #000;
 }
-/* exactly the breathing screen's first vignette (main.js homeVignette sets the stops --v0 … --v100) */
+/* exactly the breathing screen's first vignette: from the circle's edge, very smooth, to about the screen's sides
+   (create.js homeVignette sets --vig with app.js circleVignette) */
 #refuge-circle.start-look:has(.yt-cover.off)::after {
-  background: radial-gradient(
-    circle at center,
-    rgba(0, 0, 0, 0) var(--v0),
-    rgba(0, 0, 0, 0.114) var(--v25),
-    rgba(0, 0, 0, 0.38) var(--v50),
-    rgba(0, 0, 0, 0.7125) var(--v75),
-    rgba(0, 0, 0, 0.95) var(--v100)
-  );
+  background: var(--vig);
 }
 #refuge-circle.start-look .circle-label:not(.change-label) {
   width: calc(100% * 300 / 230 * 0.55);

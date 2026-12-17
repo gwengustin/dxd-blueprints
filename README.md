@@ -65,8 +65,8 @@ address bar.
     The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
     Without a refuge it reads **Define virtual refuge** the same way (no "+", no label on the edge).
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
-    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, the stops of `drawVignette` at
-    edges 0), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
+    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: it starts right at the circle's edge and darkens very
+    smoothly, 16 eased stops, over 2.1 circle radii, to about the screen's sides), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
     vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash: on the way back, the session's
     look eases back to its start (1.5 s) before the home shows.
   - **UI apart from the visual** (Gwen 17.12): once a refuge is set, the refuge is changed from a chip at the
@@ -532,9 +532,10 @@ On HTTPS, the SimData address must use `wss://`.
 ### Crisis visibility (17.12)
 
 - Breathing screen (Create your refuge): the refuge shows from the start, dim (at least 60 % opacity) and grey / blurred,
-  inside a dark vignette whose clear opening hugs the circle: its clear area and falloff are measured in circle radii
-  (Gwen 17.12: the light follows the circle's size), so they grow with the circle (breathing rate); only at the very
-  end (opening 0.85 → 1) does it open to the whole screen (`drawVignette(edges, r0)`; the home uses its first stops).
+  inside a dark vignette that starts right at the circle's edge (`circleVignette`, also the home's and the
+  calibration end's, so nothing jumps between them). Its falloff is measured in circle radii (Gwen 17.12: the light
+  follows the circle's size): the home's full width (2.1 radii) at the start, then it shrinks to the circle's edge as
+  the circle grows (opening 0 → 0.85, breathing rate); only at the very end (0.85 → 1) does it open to the whole screen.
 - Refuge home: the absolute state (Bio.state, panic peak ≈ 0.23) is stretched with `smooth(0.3, 0.8)`, so a crisis shows
   fully grey, blurred and with heavy particles; the first reading applies at once.
   The home reads the biodata every time it opens (also after a reload on `#create` or back from a session).

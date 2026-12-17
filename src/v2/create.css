@@ -305,15 +305,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--cx, 50%) var(--cy, 50%),
-    rgba(0, 0, 0, 0) var(--v0),
-    rgba(0, 0, 0, 0.114) var(--v25),
-    rgba(0, 0, 0, 0.38) var(--v50),
-    rgba(0, 0, 0, 0.7125) var(--v75),
-    rgba(0, 0, 0, 0.95) var(--v100)
-  );
+  opacity: 0; /* its gradient: the home's (create.js endCalibration, app.js circleVignette) */
 }
 #screen-calibrate.ending #cal-vignette,
 #screen-calibrate.ending .pv,
