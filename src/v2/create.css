@@ -73,7 +73,7 @@
 .question {
   max-width: 240px;
   text-align: center;
-  font-size: var(--fs-l);
+  font-size: var(--fs-text);
   font-weight: 300;
   line-height: 1.4;
   margin-bottom: 24px;
@@ -85,7 +85,7 @@
   width: 100%;
   max-width: 320px;
   color: #888;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
 }
 .field input {
   background: #000;
@@ -94,7 +94,7 @@
   border-radius: 10px;
   padding: 12px;
   font: inherit;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
 }
 #define-err {
   color: #e9a23b;
@@ -128,7 +128,7 @@
 .times {
   display: flex;
   justify-content: space-between;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-small);
   color: #888;
   margin-top: 2px;
 }
@@ -197,7 +197,7 @@
 }
 #set-hint,
 #pic-hint {
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
 }
 /* above the circle, under the particles: centred, wrapped on two lines if it does not fit */
@@ -215,9 +215,7 @@
   background: #000;
 }
 .cal-title {
-  font-size: var(--fs-xs);
-  letter-spacing: 3px;
-  text-transform: uppercase;
+  font-size: var(--fs-small);
   color: #aaa;
 }
 #cal-guide {
@@ -301,7 +299,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.4);
   color: #ccc;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   transition: opacity 0.6s ease;
 }
 #home-refuge img {
@@ -320,7 +318,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   color: #eee;
-  font-size: var(--fs-m);
+  font-size: var(--fs-text);
   transition: opacity 0.6s ease;
 }
 #home-refuge[hidden],
@@ -367,7 +365,7 @@
 }
 #moments .small-circle .caption text {
   fill: #ddd;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   letter-spacing: 0.5px;
 }
 /* no black background: the small circles are only their edge, over the video */
@@ -408,7 +406,7 @@
 }
 .row-btn .chev {
   color: #666;
-  font-size: var(--fs-l);
+  font-size: var(--fs-text);
   line-height: 1;
 }
 #pic-sound {
@@ -422,7 +420,7 @@
   border: 1px solid #555;
   display: grid;
   place-items: center;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #ddd;
 }
 /* lists (music sources, playlists): scroll if they don't fit */
@@ -464,7 +462,7 @@
 }
 .row-btn .dur {
   color: #777;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
 }
 
 /* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge),
@@ -491,7 +489,7 @@
   max-width: 320px;
 }
 #symptoms-warning {
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #666;
 }
 /* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
@@ -559,23 +557,21 @@
   margin-top: auto;
 }
 #ex-symptom {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #999;
+  font-size: var(--fs-small);
+  color: #aaa;
 }
 #ex-title {
   margin: 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-title);
   font-weight: 300;
 }
 #ex-text {
-  font-size: var(--fs-m);
+  font-size: var(--fs-text);
   line-height: 1.5;
   color: #eee;
 }
 #ex-warning {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-small);
   line-height: 1.45;
   color: #777;
 }
@@ -604,7 +600,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   line-height: 1.3;
   color: #bbb;
   text-align: center;
@@ -657,10 +653,8 @@
   display: none;
 }
 .pick-title {
-  font-size: var(--fs-xs);
-  color: #777;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-small);
+  color: #aaa;
 }
 .chips {
   display: flex;
@@ -809,7 +803,7 @@
   right: calc(14px + var(--sar));
   height: 36px;
   padding: 0 20px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-text);
   z-index: 6;
 }
 
@@ -826,17 +820,6 @@
   gap: 16px;
   justify-content: flex-start;
   padding-top: calc(60px + var(--sat));
-}
-#screen-explain .overline {
-  margin: 0;
-  font-size: var(--fs-xs);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #aaa;
-}
-#explain-count {
-  margin-left: 8px;
-  color: #666;
 }
 #explain-demo {
   --k: 0.55;
@@ -906,7 +889,7 @@
 }
 #explain-cues text {
   fill: #fff;
-  font-size: calc(var(--fs-s) * var(--cue-k, 1));
+  font-size: calc(var(--fs-small) * var(--cue-k, 1));
   letter-spacing: 1.5px;
   opacity: 0.3;
   transition: opacity 0.8s ease;
@@ -920,19 +903,18 @@
 #screen-explain:not([data-step="0"]) #explain-cues {
   display: none;
 }
+.explain-titles,
 .explain-steps {
   display: grid;
   width: 100%;
   max-width: 330px;
+}
+.explain-steps {
   flex: 1;
 }
 .explain-step {
   grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   text-align: center;
-  gap: 10px;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -944,49 +926,32 @@
   visibility: visible;
   transition: opacity 0.5s ease 0.15s;
 }
-.explain-step h1 {
+.explain-titles h1 {
   margin: 0;
-  font-size: var(--fs-xl);
+  align-self: end;
 }
 .explain-step p {
   margin: 0;
-  font-size: var(--fs-m);
-  line-height: 1.45;
+  font-size: var(--fs-text);
+  line-height: 1.5;
 }
-.explain-step p.sub {
-  font-size: var(--fs-s);
-}
+/* step 2: the sign being shown is lit, the others dim (same text style) */
 .explain-signs {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  width: 100%;
+  gap: 10px;
+  font-size: var(--fs-text);
+  line-height: 1.4;
 }
 .explain-signs li {
-  display: flex;
-  flex-direction: column;
-  padding-left: 14px;
-  border-left: 1px solid #444;
-  opacity: 0.4;
-  transition:
-    opacity 0.5s ease,
-    border-color 0.5s ease;
+  opacity: 0.35;
+  transition: opacity 0.5s ease;
 }
 .explain-signs li.on {
   opacity: 1;
-  border-color: #fff;
-}
-.explain-signs b {
-  font-weight: 400;
-  font-size: var(--fs-m);
-}
-.explain-signs span {
-  color: #aaa;
-  font-size: var(--fs-s);
 }
 .explain-dots {
   display: flex;
@@ -1001,4 +966,39 @@
 }
 .explain-dots i.on {
   background: #fff;
+}
+/* step 3: the refuge takes the whole screen, the circle goes (Gwen 17.12); the text stays readable over it */
+.explain-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+.explain-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.explain-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 25%, transparent 45%, rgba(0, 0, 0, 0.75) 75%);
+}
+#screen-explain[data-step="2"] .explain-bg {
+  opacity: 1;
+}
+#explain-demo {
+  transition: opacity 0.8s ease;
+}
+#screen-explain[data-step="2"] #explain-demo {
+  opacity: 0;
+}
+#screen-explain > :not(.explain-bg) {
+  position: relative;
+}
+#screen-explain[data-step="2"] .explain-step p {
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.9);
 }

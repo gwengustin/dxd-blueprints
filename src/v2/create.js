@@ -622,9 +622,9 @@ function explainShow(i) {
   exStep = i;
   const scr = $("screen-explain");
   scr.dataset.step = i;
-  $("explain-count").textContent = `${i + 1} / 3`;
   $("explain-next").textContent = i < 2 ? "Next" : "Start the calibration";
-  scr.querySelectorAll(".explain-step").forEach((el, j) => el.classList.toggle("on", j === i));
+  for (const box of scr.querySelectorAll(".explain-titles, .explain-steps"))
+    [...box.children].forEach((el, j) => el.classList.toggle("on", j === i));
   scr.querySelectorAll(".explain-dots i").forEach((el, j) => el.classList.toggle("on", j === i));
   if (i === 0) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
   if (i === 2) applyExplainLook({ size: 1, color: 1, sharp: 1, part: 1, open: 1 });
@@ -637,6 +637,7 @@ function afterSymptoms() {
   const img = explainPicture(),
     pv = $("explain-demo").querySelector(".pv");
   pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
+  $("screen-explain").querySelector(".explain-bg").innerHTML = img ? `<img alt="" src="${img}">` : "";
   $("explain-demo").classList.toggle("no-pic", !img);
   show("screen-explain");
   // the home's arcs and the calibration's cue paths (app.js drawArcs)

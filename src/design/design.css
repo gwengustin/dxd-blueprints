@@ -27,7 +27,7 @@ body.ds {
 }
 .ds-link {
   color: #777;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   text-decoration: none;
 }
 .ds-link:hover {
@@ -43,12 +43,12 @@ body.ds {
 }
 .ds-note {
   max-width: 560px;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: #888;
 }
 .ds-cap {
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
   text-align: center;
 }
@@ -68,7 +68,7 @@ body.ds {
   border-bottom: 1px solid #1a1a1a;
 }
 .ds-n {
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #555;
 }
 .ds-sample {
@@ -81,7 +81,7 @@ body.ds {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
 }
 .ds-spec b {
@@ -97,36 +97,36 @@ body.ds {
 /* the text styles the app sets by id (their source in brackets) */
 .ds-t-cue-large {
   /* #refuge-circle.start-look .circle-label text */
-  font-size: var(--fs-l);
+  font-size: var(--fs-text);
   font-weight: 300;
   letter-spacing: 2.7px;
   color: #fff;
 }
 .ds-t-cue {
   /* #cue */
-  font-size: var(--fs-m);
+  font-size: var(--fs-text);
   font-weight: 300;
   letter-spacing: 2px;
   color: #fff;
 }
 .ds-t-button {
   /* .primary, #stop-btn: the body's size */
-  font-size: var(--fs-m);
+  font-size: var(--fs-text);
 }
 .ds-t-arc-cue {
   /* #arc-cues text */
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   letter-spacing: 1.5px;
   color: #fff;
 }
 .ds-t-hint {
   /* #pic-hint, #set-hint */
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
 }
 .ds-t-circle-label {
   /* #refuge-circle .circle-label text */
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   letter-spacing: 1.5px;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -175,7 +175,7 @@ body.ds {
   margin-top: 22px;
 }
 .ds-val {
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
   min-height: 1.2em;
 }
@@ -215,7 +215,7 @@ body.ds {
   position: absolute;
   left: 10px;
   bottom: 8px;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #aaa;
 }
 .ds-calm {
@@ -223,7 +223,7 @@ body.ds {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: var(--fs-s);
+  font-size: var(--fs-small);
   color: #777;
 }
 .ds-calm .vol {

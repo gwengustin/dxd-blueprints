@@ -11,13 +11,9 @@ const $ = (id) => document.getElementById(id);
 /* ---------- Text levels ---------- */
 // [name, where it is used, the sample's markup (the app's class or element; ds-t-* for the ones the app styles by id)]
 const LEVELS = [
-  ["title · xxl", "One per list screen", `<h1>Choose your refuge</h1>`],
-  ["cue large · l", "“Guided breathing” along the refuge home's circle", `<span class="ds-t-cue-large">Guided breathing</span>`],
-  ["cue · m", "Words inside the circle: Breathe in / out, Start breathing", `<span class="ds-t-cue">Breathe in</span>`],
-  ["body · m", "Pill buttons, a list row's name", `<span class="ds-t-button">I feel good</span>`],
-  ["small · s", "The line under a title, a row's value, a chip, how-to lines (dimmer)", `<p class="sub">Breathe to reach it</p>`],
-  ["arc cue · s", "Cues along the arcs, the label along the circle's edge", `<span class="ds-t-arc-cue">Breathe out</span>`],
-  ["overline · xs", "Section labels above chips", `<p class="pick-title">Breathing sound</p>`],
+  ["title · 23", "One per screen", `<h1>Choose your refuge</h1>`],
+  ["text · 16", "Everything else: texts, buttons, rows, words in and along the circle", `<span class="ds-t-button">I feel good</span>`],
+  ["small · 13", "Secondary lines only (dimmer): a row's value, a chip, a label", `<p class="sub">Breathe to reach it</p>`],
 ];
 // "rgb(238, 238, 238)" → "#eeeeee", "rgba(255, 255, 255, 0.85)" → "#ffffff 85 %"
 function hex(c) {
