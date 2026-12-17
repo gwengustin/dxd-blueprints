@@ -69,7 +69,7 @@ address bar.
     The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
     Without a refuge it reads **Define virtual refuge** the same way (no "+", no label on the edge).
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
-    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: it starts right at the circle's edge and darkens very
+    size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, `circleVignette` at edges 0: its falloff centred on the circle's line, darkening very
     smoothly, 16 eased stops, over 2.1 circle radii, to about the screen's sides), on black. The grey and blur are applied to the picture / video only (`setWorldFilter`), not to the
     vignette: a blurred vignette let the picture glow along the screen's sides. Entering and **I feel good** have no black and no flash.
   - **Home ↔ session look** (`homeLook` in `src/v2/create.js`, `applyLook` / `SAT0` in `src/shared/app.js`):
@@ -550,7 +550,7 @@ On HTTPS, the SimData address must use `wss://`.
 ### Crisis visibility (17.12)
 
 - Breathing screen (Create your refuge): the refuge shows from the start, dim (at least 60 % opacity) and grey / blurred,
-  inside a dark vignette that starts right at the circle's edge (`circleVignette`, also the home's and the
+  inside a dark vignette centred on the circle's line (`circleVignette`, also the home's and the
   calibration end's, so nothing jumps between them). Its falloff is measured in circle radii (Gwen 17.12: the light
   follows the circle's size): the home's full width (2.1 radii) at the start, then it shrinks to the circle's edge as
   the circle grows (opening 0 → 0.85, breathing rate); only at the very end (0.85 → 1) does it open to the whole screen.

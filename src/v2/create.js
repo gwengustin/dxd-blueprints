@@ -558,6 +558,12 @@ function showOverHome(which, atOnce = false) {
   const scr = $("screen-refuge"),
     other = which === "face" ? "exercise" : "face",
     el = $(which);
+  // coming from another screen (back from the symptoms' change): straight to the dark background, without the
+  // home's buttons, labels and circle fading out first (style.css body.veil-at-once)
+  if (atOnce) {
+    document.body.classList.add("veil-at-once");
+    scr.classList.add("veiled-in"); // (until the home is left: style.css)
+  }
   scr.classList.remove(other);
   $(other).hidden = true;
   el.hidden = false;
@@ -566,7 +572,11 @@ function showOverHome(which, atOnce = false) {
   el.style.transitionDelay = atOnce || scr.classList.contains("veiled") ? "0s" : VEIL_TEXT_DELAY_S + "s";
   void el.offsetWidth; // fades in
   scr.classList.add(which);
-  veilHome(atOnce);
+  veilHome();
+  if (atOnce) {
+    void document.body.offsetWidth; // its final look, without transitions
+    document.body.classList.remove("veil-at-once");
+  }
 }
 const VEIL_TEXT_DELAY_S = 0.5; // the vignette closes in 1 s (style.css #face-veil)
 /* The dark background of the symptoms and their exercises: the home's vignette closing in around the circle
@@ -582,23 +592,18 @@ function veilGeometry() {
   v.setProperty("--cy", (b.top + b.height / 2 - s.top).toFixed(1) + "px");
   v.setProperty("--r", (staged ? guideR() : homeClearR(circle)).toFixed(1) + "px");
 }
-function veilHome(atOnce = false) {
-  const scr = $("screen-refuge"),
-    veil = $("face-veil");
+function veilHome() {
+  const scr = $("screen-refuge");
   if (!scr.classList.contains("veiled")) veilGeometry();
-  if (atOnce) veil.style.transition = "none";
   scr.classList.add("veiled");
   document.body.classList.add("home-veiled");
   $("back-btn").hidden = false;
-  if (atOnce) {
-    void veil.offsetWidth;
-    veil.style.transition = "";
-  }
 }
 // back to the home: the vignette opens again (at once when the home is left)
 function unveilHome(atOnce = false) {
   const scr = $("screen-refuge"),
     veil = $("face-veil");
+  if (atOnce) scr.classList.remove("veiled-in"); // the home is left: its next opening fades in again
   if (!scr.classList.contains("veiled")) return;
   if (!atOnce) veilGeometry();
   if (atOnce) veil.style.transition = "none";

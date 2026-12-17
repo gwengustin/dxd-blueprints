@@ -1491,6 +1491,17 @@ body.home-veiled #quick {
   /* dark quickly (ease-out), before the texts come in (create.js VEIL_TEXT_DELAY_S) */
   transition: --shut 1s ease-out;
 }
+/* opened from another screen (create.js showOverHome): everything takes its veiled look at once */
+body.veil-at-once :is(#screen-refuge, #screen-breathe, #gear, #quick, #reset-proto, #back-btn),
+body.veil-at-once :is(#screen-refuge, #screen-breathe) *:not(#face, #exercise),
+body.veil-at-once :is(#screen-refuge, #screen-breathe) *::after {
+  transition: none !important;
+}
+/* and no fade-in of the whole screen (a picture refuge, drawn by the breathing screen under it, would show
+   bright meanwhile): only the texts fade in */
+#screen-refuge.active.veiled-in {
+  animation: none;
+}
 #screen-refuge.veiled:not(.entering) #face-veil {
   --shut: 1;
 }

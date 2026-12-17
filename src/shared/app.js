@@ -321,7 +321,7 @@ function layoutWorld() {
 /* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
  * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
  * Eased stops make a long, gradual falloff instead of a hard ring. */
-/* Create your refuge: the dark around the circle (Gwen 17.12). It starts right at the circle's edge (r: the arc's
+/* Create your refuge: the dark around the circle (Gwen 17.12). Its falloff is centred on the circle's line (r: the arc's
  * radius on screen) and darkens very smoothly (many eased stops) over VIG_FALL radii on the home and the session's
  * first frame; during the exercise that falloff shrinks to the circle's edge as the circle grows (edges 0 → 0.85),
  * then at the very end (0.85 → 1) it opens to the whole screen. at: the gradient's centre (CSS position);
@@ -332,8 +332,10 @@ const VIG_FALL = 2.1, // falloff at the start, in circle radii (to about the scr
 export function circleVignette(r, edges, at = "center", d = 0) {
   const end = d ? smooth(0.85, 1, edges) : 0,
     shrink = smooth(0, 0.85, edges),
-    inner = r + (d * 0.9 - r) * end,
-    fall = r * (VIG_FALL * (1 - shrink) + 0.08) + d * 0.5 * end, // never a hard edge
+    band = r * (VIG_FALL * (1 - shrink) + 0.08), // never a hard edge
+    // the falloff is centred on the circle's line (Gwen 17.12): half inside, half outside
+    inner = Math.max(0, r - (band / 2) * (1 - end)) + (d * 0.9 - r) * end,
+    fall = band + d * 0.5 * end,
     dark = 0.95 - 0.35 * edges,
     stops = [];
   for (let i = 0; i <= VIG_STOPS; i++) {
