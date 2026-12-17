@@ -2417,3 +2417,21 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
     linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100% 50% no-repeat,
     linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom / 100% 50% no-repeat;
 }
+
+/* Transitions between screens (Gwen 17.12): every screen fades in instead of a cut, except the breathing screen
+   and the refuge home coming back from a session, which follow on from what was shown (no black) */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.screen.active {
+  animation: screen-in 0.45s ease;
+}
+#screen-breathe.active,
+#screen-refuge.returning.active {
+  animation: none;
+}

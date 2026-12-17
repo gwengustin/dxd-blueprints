@@ -198,6 +198,13 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Into the breathing: the other elements disappear and the circle shrinks to the size the session starts at
   (55 %) while the refuge fades to black; the guide then starts from there.
 
+### Screen transitions
+
+Every screen fades in (0.45 s) instead of a cut, except the breathing screen and the refuge home coming back from a
+session, which follow on from what was shown. Checked end to end (17.12): first launch → refuge choice → symptoms →
+How it works → calibration → first exercise → I feel good → home → Face my symptoms → change → exercise → Breathe →
+I feel good → Refuge chip → Create your own → back → home, with no errors.
+
 ### Breathing cues along the arcs (Create your refuge)
 
 "Breathe in" and "Breathe out" are written along their arcs, just outside the circle's edge (`CUE_R` 124), instead
