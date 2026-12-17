@@ -28,7 +28,8 @@ address bar.
     (three points: breathe with the circle; your watch feels your body; reach your refuge: the calmer, the closer)
     → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
-    person's own breathing (`Bio.breathNow`, no guide) → the first exercise starts on its own, through the refuge home.
+    person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
+    session, the one under way bright, following that same breath (`#cal-cues`) → the first exercise starts on its own, through the refuge home.
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
@@ -210,8 +211,10 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/shared/biodat
   picture, the circle and the particles stay where they are.
   Coming back to the staged home from another screen (Face my symptoms, the refuge choice…), the session's
   texts ("Breathe in / out", I feel good) are hidden at once: their fade only runs when a session starts.
-  No jump either: the browser's brightness veil (`#dim`, the companion) comes in over 4 s instead of at 45 % at once,
-  and eases out with the rest on **I feel good**; the home coming back has no screen fade-in (`calm-return`).
+  No jump either: Create your refuge has no brightness veil (`#dim`, the companion's breathing brightness): it
+  darkened the picture by up to 45 % on each exhale, so the session looked darker than the home (Gwen 17.12: the
+  session starts exactly as the home looks; its vignette already breathes). The home coming back has no screen
+  fade-in (`calm-return`).
 
 - Follows the biodata with the same rules: the state read during the opening check (`Bio.state`, smoothed;
   the Manual slider is followed live)
@@ -522,7 +525,9 @@ On HTTPS, the SimData address must use `wss://`.
 ### Crisis visibility (17.12)
 
 - Breathing screen (Create your refuge): the refuge shows from the start, dim (at least 60 % opacity) and grey / blurred,
-  inside a dark vignette whose clear opening hugs the circle: it opens with the circle's size (breathing rate), up to the whole screen.
+  inside a dark vignette whose clear opening hugs the circle: its clear area and falloff are measured in circle radii
+  (Gwen 17.12: the light follows the circle's size), so they grow with the circle (breathing rate); only at the very
+  end (opening 0.85 → 1) does it open to the whole screen (`drawVignette(edges, r0)`; the home uses its first stops).
 - Refuge home: the absolute state (Bio.state, panic peak ≈ 0.23) is stretched with `smooth(0.3, 0.8)`, so a crisis shows
   fully grey, blurred and with heavy particles; the first reading applies at once.
   The home reads the biodata every time it opens (also after a reload on `#create` or back from a session).

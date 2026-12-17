@@ -222,6 +222,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%) scale(0.55); /* the breathing screen's starting size (WIN_MIN) */
+  --cue-k: 1.818; /* 1 / 0.55: the cues' text keeps the session's size */
   overflow: visible;
   z-index: 1;
 }

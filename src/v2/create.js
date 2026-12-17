@@ -213,12 +213,9 @@ const HOME_TENSE = 0.3,
  * starting size): its stops in px, as CSS variables for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
   const arcs = circle.querySelector(".home-arcs").getBoundingClientRect(),
-    ph = $("phone").getBoundingClientRect(),
-    cx = arcs.left + arcs.width / 2 - ph.left,
-    cy = arcs.top + arcs.height / 2 - ph.top,
-    d = Math.hypot(Math.max(cx, ph.width - cx), Math.max(cy, ph.height - cy)),
-    inner = (arcs.width / 2) * 1.05,
-    outer = inner + d * 0.2;
+    r0 = arcs.width / 2,
+    inner = r0 * 1.05,
+    outer = inner + r0 * 0.55; // as drawVignette(0, r0) in src/shared/app.js
   for (const k of [0, 25, 50, 75, 100]) circle.style.setProperty("--v" + k, (inner + ((outer - inner) * k) / 100).toFixed(1) + "px");
 }
 function applyHomeState(st) {
@@ -861,6 +858,7 @@ function calCircle(c) {
         [x, y] = arcPt(phi);
       $("cal-ball").setAttribute("cx", x.toFixed(2));
       $("cal-ball").setAttribute("cy", y.toFixed(2));
+      $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
       requestAnimationFrame(tick);
     };
   requestAnimationFrame(tick);

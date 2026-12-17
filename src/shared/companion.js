@@ -103,7 +103,7 @@ export const Companion = {
         ? (1 - Math.cos(b.u * Math.PI)) / 2
         : (1 + Math.cos(b.u * Math.PI)) / 2;
     const dim = (1 - fill) * presence; // 0 = full brightness, 1 = dimmest
-    if (this.brightness) {
+    if (this.brightness && veil) {
       if (native) setLevel(HI - (HI - LO) * dim);
       else veil.style.opacity = (VEIL * dim).toFixed(3);
     }

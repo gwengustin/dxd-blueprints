@@ -329,7 +329,8 @@ button:focus:not(:focus-visible) {
 #screen-breathe.arc-cues #cue {
   display: none;
 }
-#arc-cues text {
+#arc-cues text,
+#cal-cues text {
   fill: #fff;
   font-size: calc(13px * var(--cue-k, 1));
   letter-spacing: 1.5px;
@@ -338,7 +339,9 @@ button:focus:not(:focus-visible) {
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
 }
 #arc-cues[data-phase="in"] .cue-in,
-#arc-cues[data-phase="out"] .cue-out {
+#arc-cues[data-phase="out"] .cue-out,
+#cal-cues[data-phase="in"] .cue-in,
+#cal-cues[data-phase="out"] .cue-out {
   opacity: 1;
 }
 .arc {

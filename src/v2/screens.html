@@ -245,6 +245,13 @@
     <path id="cal-arc-in" class="arc" />
     <path id="cal-arc-out" class="arc" />
     <circle id="cal-ball" r="5" cx="150" cy="265" />
+    <!-- "Breathe in" / "Breathe out" along the arcs, as in a session, following the person's own breath -->
+    <path id="cal-cue-in-path" fill="none" />
+    <path id="cal-cue-out-path" fill="none" />
+    <g id="cal-cues">
+      <text class="cue-in"><textPath href="#cal-cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+      <text class="cue-out"><textPath href="#cal-cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+    </g>
   </svg>
   <div id="cal-text">
     <p class="cal-title">Calibration</p>

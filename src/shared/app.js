@@ -325,11 +325,14 @@ function drawVignette(edges, r0 = null) {
   const { x, y, d } = reveal;
   let outer = d * (0.45 + 0.85 * edges),
     inner = outer * (0.1 + 0.7 * edges);
-  // Create your refuge: the opening follows the circle (r0 = its radius): small circle = dark all around it,
-  // the clear area grows with the circle up to the whole screen
+  // Create your refuge: the light belongs to the circle (r0 = its radius, Gwen 17.12: "more with the circle's
+  // size"): its clear area and its falloff are measured in circle radii, so they grow with the circle; only at
+  // the very end (edges 0.85 → 1) does it open to the whole screen
   if (r0 !== null) {
-    inner = r0 * 1.05 + (d * 0.9 - r0 * 1.05) * edges;
-    outer = inner + d * (0.2 + 0.5 * edges);
+    const own = r0 * (1.05 + 0.35 * edges),
+      end = smooth(0.85, 1, edges);
+    inner = own + (d * 0.9 - own) * end;
+    outer = inner + r0 * (0.55 + 0.45 * edges) + d * 0.5 * end;
   }
   const dark = 0.95 - 0.35 * edges,
     at = (k) => (inner + (outer - inner) * k).toFixed(1) + "px";
@@ -406,6 +409,8 @@ export function drawArcs() {
   $("circle-label-path")?.setAttribute("d", arcPath(m + GAP, m + GAP + Math.PI, LABEL_R));
   $("cal-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("cal-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("cal-cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
+  $("cal-cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
   $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("pic-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
@@ -591,8 +596,9 @@ function step(now) {
     breathAhead(now, BreathVoice.lead() + SOUND_OFFSET),
     guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
-  // Create your refuge: the brightness veil comes in over 4 s (it started at 45 % at once: a flash, Gwen 17.12)
-  Companion.update(b, guideFade * (origin === "create" ? smooth(0, 4, (now - sessionT0) / 1000) : 1), $("dim"));
+  // Create your refuge: no brightness veil (Gwen 17.12: the session must start exactly as the home looks, and the
+  // veil darkened it by up to 45 % on each exhale); the vignette already breathes with the guide there
+  Companion.update(b, guideFade, origin === "create" ? null : $("dim"));
   // Create your refuge: the particles follow the person's actual state (Gwen 17.12: a downpour while calm was wrong),
   // as on the home: from the home's level, then the measured state (Bio.state), only ever calmer (positive
   // feedback); the session's progress (stab) can only add to it. Elsewhere: progress and calm, from a tense start.
