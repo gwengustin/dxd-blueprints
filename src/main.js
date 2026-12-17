@@ -5,6 +5,7 @@ import { Settings, mountSettings, particleListeners } from "./settings.js";
 import { store } from "./store.js";
 import { SYMPTOMS, EXERCISE_AFTER, EXERCISE_WARNING } from "./symptoms.js";
 import { Particles, WORLD_PARTICLES, PARTICLE_STYLES, createParticles } from "./particles.js";
+import { createFlight } from "./fireflies.js";
 import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 import "./style.css";
 
@@ -1128,7 +1129,6 @@ function checkSimData() {
 
 /* ---------- Three tracks: v1 (prefilled videos), Create your refuge, In game ---------- */
 const MINE = WORLDS.find((w) => w.id === "mine");
-const MAX_SYMPTOMS = 4; // small circles under the refuge (and a "+" to change them)
 const HOLD_MS = 700; // holding the refuge's circle changes its video
 let mode = null; // what the refuge home shows: "create" or "game"
 const previews = new Set(); // circle and calibration players, laid out again on resize
@@ -1625,10 +1625,11 @@ function videoPreview(box, w, f) {
   return p;
 }
 
-/* Refuge home: the refuge in the big circle, the symptoms in the small ones below.
+/* Refuge home: the refuge in the big circle, the symptoms in the small ones around it.
  * Create: empty circle with a "+" → link, excerpt, framing, calibration; then the circle starts a session
- * (hold it to change the video) and the "+" below chooses up to 4 symptoms to work on: one small circle each,
- * which opens its exercise over the refuge. In game: the circle opens the game. */
+ * (hold it to change the video) and the small "My symptoms" circle below chooses the symptoms to work on: one
+ * small circle each, drifting over the page like a firefly, which opens its exercise over the refuge.
+ * In game: the circle opens the game. */
 let homePv = null;
 /* A preview of the particles outside a session (picture screen, refuge home): the breathing screen's layer,
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
@@ -1754,6 +1755,7 @@ onLeave["screen-refuge"] = () => {
   homePv?.destroy();
   homePv = null;
   homeFx.stop();
+  flight.stop();
   clearTimeout(entering);
   entering = null;
   $("screen-refuge").classList.remove("entering");
@@ -1780,43 +1782,67 @@ function enterSession(crisis = false) {
 }
 backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : mode === "game" ? openGames() : openLanding());
 
+// a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock
+const smallCaption = (key, words) => `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
+      <path id="sym-path-${key}" d="M 15 50 A 35 35 0 0 1 85 50" fill="none" />
+      <text><textPath href="#sym-path-${key}" startOffset="50%" text-anchor="middle">${words}</textPath></text>
+    </svg>`;
+const flight = createFlight(); // the symptoms' circles drift like fireflies (src/fireflies.js)
+// what the flying circles keep away from, in #moments px: the big circle with its arcs and labels, the
+// "My symptoms" circle and the buttons at the top
+function flightObstacles() {
+  const b = $("moments").getBoundingClientRect(),
+    circle = (el, k = 1) => {
+      const r = el.getBoundingClientRect();
+      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, r: (r.width / 2) * k };
+    },
+    circles = [circle($("refuge-circle"), 300 / 230)], // the arcs and "Change refuge" go out to r 150 of 115
+    add = $("moments").querySelector(".small-circle.add");
+  if (add) circles.push(circle(add));
+  const rects = ["back-btn", "gear", "quick", "reset-proto"]
+    .map((id) => $(id))
+    .filter((el) => el && !el.hidden && el.offsetParent)
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - b.left, t: r.top - b.top, r: r.right - b.left, b: r.bottom - b.top };
+    });
+  return { w: b.width, h: b.height, circles, rects };
+}
 function renderMoments(m, refuge) {
   const box = $("moments");
+  flight.stop();
   box.innerHTML = "";
   if (m === "create" && !refuge) return; // symptoms come once the refuge is set
   const list = m === "create" ? chosenSymptoms() : [];
-  // one small circle per symptom, in their order (its name curved along the inside of the edge): opens its exercise
-  list.forEach((id, i) => {
-    const sy = SYMPTOMS.find((s) => s.id === id),
-      el = document.createElement("button");
-    el.className = "small-circle filled symptom";
-    el.style.setProperty("--slot", i); // place on the arc
-    el.setAttribute("aria-label", sy.name);
-    el.innerHTML = `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
-      <path id="sym-path-${i}" d="M 15 50 A 35 35 0 0 1 85 50" fill="none" />
-      <text><textPath href="#sym-path-${i}" startOffset="50%" text-anchor="middle">${sy.short}</textPath></text>
-    </svg>`;
-    el.addEventListener("click", () => openExercise(id));
-    box.appendChild(el);
-  });
-  // "+": chooses the symptoms (and changes them once chosen)
+  // "My symptoms" (with a "+"), on the arc under the big circle: chooses the symptoms (and changes them)
   const add = document.createElement("button");
   add.className = "small-circle add";
-  add.style.setProperty("--slot", list.length);
-  add.setAttribute("aria-label", list.length ? "Change the symptoms" : "Choose the symptoms to work on");
-  add.innerHTML = '<span class="plus"></span>';
+  add.style.setProperty("--slot", 0);
+  add.setAttribute("aria-label", "My symptoms");
+  add.innerHTML = '<span class="plus"></span>' + smallCaption("add", "My symptoms");
   if (m === "game")
     add.disabled = true; // in game: shown, not clickable yet
   else add.addEventListener("click", openSymptoms);
   box.appendChild(add);
+  // one small circle per symptom (its name curved along the inside of the edge): opens its exercise
+  const flies = list.map((id, i) => {
+    const sy = SYMPTOMS.find((s) => s.id === id),
+      el = document.createElement("button");
+    el.className = "small-circle filled symptom";
+    el.setAttribute("aria-label", sy.name);
+    el.innerHTML = smallCaption(i, sy.short);
+    el.addEventListener("click", () => openExercise(id));
+    box.appendChild(el);
+    return el;
+  });
+  flight.start(box, flies, flightObstacles);
 }
 
-/* The symptoms to work on: tapped in the order they will be trained (as on the game page), 4 at most */
+/* The symptoms to work on (the same list as the game page): as many as wanted, tapped again to take one out */
 let symptomDraft = [];
 function openSymptoms() {
   symptomDraft = chosenSymptoms();
-  $("symptoms-hint").textContent =
-    `Tap them in the order you want to train them, starting with the one that scares you least (${MAX_SYMPTOMS} at most). Tap again to take one out.`;
+  $("symptoms-hint").textContent = "Tap the ones you want to work on. Tap again to take one out.";
   $("symptoms-warning").textContent = EXERCISE_WARNING;
   renderSymptoms();
   show("screen-symptoms");
@@ -1826,11 +1852,9 @@ function renderSymptoms() {
   list.innerHTML = "";
   for (const sy of SYMPTOMS) {
     const i = symptomDraft.indexOf(sy.id),
-      full = i < 0 && symptomDraft.length >= MAX_SYMPTOMS,
       b = document.createElement("button");
     b.className = "row-btn symptom" + (i < 0 ? " off" : "");
-    b.disabled = full;
-    b.innerHTML = `<span class="badge">${i < 0 ? "" : i + 1}</span><span class="k">${sy.name}</span>`;
+    b.innerHTML = `<span class="badge"></span><span class="k">${sy.name}</span>`;
     b.addEventListener("click", () => {
       if (i < 0) symptomDraft.push(sy.id);
       else symptomDraft.splice(i, 1);

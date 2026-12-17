@@ -1740,11 +1740,38 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   font-size: 13px;
 }
 
-/* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge) */
+/* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge),
+ * drifting over the page like fireflies (src/fireflies.js sets their translate): they come in slowly and
+ * their warm glow comes and goes, each at its own pace */
 #moments .small-circle.symptom {
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform: none;
+  will-change: transform;
   cursor: pointer;
+  animation:
+    firefly-in 2.4s ease both,
+    firefly 6s ease-in-out var(--glow-delay, 0s) infinite;
 }
-/* the symptom list: tapped in order, the rank in the badge */
+@keyframes firefly-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes firefly {
+  50% {
+    box-shadow:
+      0 0 26px rgba(255, 232, 160, 0.32),
+      inset 0 0 16px rgba(255, 232, 160, 0.12);
+  }
+}
+/* "My symptoms": its caption over the "+" */
+#moments .small-circle.add .plus {
+  top: 56%;
+  width: 26%;
+}
+/* the symptom list: tapped to choose, a soft glowing dot in the badge */
 #screen-symptoms .question {
   max-width: 320px;
   text-align: center;
@@ -1760,9 +1787,13 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 .row-btn.symptom.off .k {
   color: #999;
 }
-.row-btn.symptom:disabled {
-  opacity: 0.35;
-  cursor: default;
+.row-btn.symptom:not(.off) .badge::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgba(255, 232, 160, 0.55);
 }
 
 /* a symptom's exercise over the refuge: the rest of the home fades out, the refuge shows in full, dimmed */
