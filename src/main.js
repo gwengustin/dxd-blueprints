@@ -1208,44 +1208,29 @@ function checkSimData() {
 /* ---------- Three tracks: v1 (prefilled videos), Create your refuge, In game ---------- */
 const MINE = WORLDS.find((w) => w.id === "mine");
 const HOLD_MS = 700; // holding the refuge's circle changes its video
-let mode = null; // what the refuge home shows: "create" or "game"
+let mode = null; // "create" once the refuge home of Create your refuge is open
 const previews = new Set(); // circle and calibration players, laid out again on resize
 
-// In game: the v0 games; the two Hollow Knight ones lead to the game page (src/game.js), the others not yet.
-// bench: its place there, and the circle's framing (on the knight) on the game's home
-const BENCH = {
-  // preview: the game page's opening framing (same video, zoom, ground line, fountain in the middle),
-  // so that "Save as refuge" flows into the fountain screen
-  hks: {
-    place: "hot-spring",
-    circle: { x: 0.575, y: 0.7, z: 2.4 },
-    preview: { src: "videos/hk-hs-bg.mp4", zoom: 1.5, focusY: 0.553, focusX: 0.48 },
-  },
-};
-// one Hollow Knight entry (Gwen, 15.12): it opens on Hot Spring in Deepnest, the place can be changed on the bench
-BENCH.hk = BENCH.hks;
 // parallax: the same game choice, but Hollow Knight is drawn in parallax (src/parallax.js): its tile shows the Hot Spring
 // scene at the fountain (no video picture; the Hot Spring video only plays for its sound), it opens the parallax game page
 const BENCH_PARALLAX = {
   hk: { page: "./game.html?parallax", scene: "hot-spring", sound: "videos/hk-hs-bg.mp4" },
 };
-let gameTrack = "game"; // "game" (In game) or "parallax": the game choice is the same screen
+const gameTrack = "parallax"; // the game choice leads to the parallax game page (In game, with videos, was removed 17.12)
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
 const GAMES = (() => {
   const first = ["mc", "hk"],
     g = WORLDS.filter((w) => !w.custom && !w.pickOnly && w.id !== "hks");
   return [...first.map((id) => g.find((w) => w.id === id)).filter(Boolean), ...g.filter((w) => !first.includes(w.id))];
 })();
-let gameId = null;
 
-// "v1", "create", "game", "game/<id>", "parallax" or "parallax/<id>"; anything else: the landing
+// "v1", "create", "parallax" or "parallax/<id>" (old "game" links too); anything else: the landing
 function route(r) {
   const [top, id] = r.split("/");
-  if (top === "game" || top === "parallax") return openGames(id, top);
+  if (top === "game" || top === "parallax") return openGames(id);
   const open = {
     v1: openV1,
     create: () => openRefugeHome("create"),
-    game: () => openGames(),
   }[top];
   (open || openLanding)();
 }
@@ -1312,45 +1297,23 @@ onLeave["screen-choose"] = () => {
 /* In game: game choice, one game per screen (its local video), swipe or the side arrows to change game,
  * "Save as refuge" opens the game page (games with a bench place) or a breathing session in that world */
 let gameIdx = 0;
-function openGames(id, track = gameTrack) {
-  gameTrack = track;
+function openGames(id) {
   const i = GAMES.findIndex((g) => g.id === id);
   if (i >= 0) gameIdx = i;
   show("screen-games");
   const box = $("games");
   box.innerHTML = "";
   GAMES.forEach((g) => {
-    if (track === "parallax" && BENCH_PARALLAX[g.id]) return box.appendChild(parallaxSlide(g, BENCH_PARALLAX[g.id]));
+    if (BENCH_PARALLAX[g.id]) return box.appendChild(parallaxSlide(g, BENCH_PARALLAX[g.id]));
     const sl = document.createElement("div");
     sl.className = "game-slide";
     sl.innerHTML = `<img class="bg" alt="" src="https://i.ytimg.com/vi/${g.video}/${g.thumb}.jpg">
       <video class="bg" muted loop playsinline preload="none" src="videos/${g.id}.mp4"></video>
       <h1 class="game-name">${g.name}</h1>
       <button class="game-save">Save as refuge</button>`;
-    const pv = BENCH[g.id]?.preview;
-    if (pv) {
-      // same framing as the fountain: video height = zoom × screen height, its focus point in the middle
-      const v = sl.querySelector("video");
-      v.src = pv.src;
-      v.classList.add("framed");
-      Object.assign(v.style, {
-        height: pv.zoom * 100 + "%",
-        top: `calc(50% - ${pv.focusY * pv.zoom * 100}%)`,
-        transform: `translateX(-${pv.focusX * 100}%)`,
-      });
-      sl.querySelector("img.bg").remove();
-      sl.classList.add("fountain");
-      // the character standing in the fountain, as on the game page (the person's idle sprite files,
-      // public/bench/hero): feet just under the water line, the part below it hidden
-      const hero = document.createElement("div");
-      hero.className = "pv-hero";
-      hero.innerHTML = `<img alt="" src="bench/hero/idle_01.png">`;
-      sl.appendChild(hero);
-    }
     // only the games with a game page (a bench place): the others show it greyed, not clickable
     const save = sl.querySelector(".game-save");
-    if (BENCH[g.id]) save.addEventListener("click", () => saveGame(g));
-    else save.disabled = true;
+    save.disabled = true; // only Hollow Knight has a game page (its parallax tile above)
     box.appendChild(sl);
   });
   goGame(gameIdx);
@@ -1484,7 +1447,7 @@ function fadeVol(v, to, s, done) {
     t0 = performance.now();
   const step = (now) => {
     const k = Math.min(1, (now - t0) / 1000 / s);
-    v.volume = from + (to - from) * k;
+    v.volume = Math.max(0, Math.min(1, from + (to - from) * k));
     if (k < 1) v._fade = requestAnimationFrame(step);
     else done && done();
   };
@@ -1519,7 +1482,7 @@ function tapForSound() {
   document.body.appendChild(t);
 }
 function saveGame(g) {
-  const bp = gameTrack === "parallax" && BENCH_PARALLAX[g.id];
+  const bp = BENCH_PARALLAX[g.id];
   if (bp) {
     // no black: only the interface fades out, the scene stays; the game page opens on a snapshot of this tile
     // and cross-fades into its own scene while its interface fades in
@@ -1542,21 +1505,6 @@ function saveGame(g) {
     }, 550);
     return;
   }
-  if (BENCH[g.id]) {
-    // fade to black, then the fountain picks up the video where the preview was
-    const v = document.querySelectorAll(".game-slide video")[gameIdx],
-      t = v && BENCH[g.id].preview ? "&t=" + v.currentTime.toFixed(2) : "";
-    const veil = document.createElement("div");
-    veil.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s ease;z-index:99;pointer-events:none";
-    document.body.appendChild(veil);
-    requestAnimationFrame(() => (veil.style.opacity = 1));
-    stopGameSound(0.6);
-    setTimeout(() => (location.href = "./game.html?place=" + BENCH[g.id].place + t), 650);
-    return;
-  }
-  store.set("world", g.id);
-  worldId = g.id;
-  startSession("v1");
 }
 $("game-prev").addEventListener("click", () => goGame(gameIdx - 1));
 $("game-next").addEventListener("click", () => goGame(gameIdx + 1));
@@ -1677,38 +1625,11 @@ function circlePlayer(box, v, onReady, fit = fitCircle, coverDelay = CIRCLE_COVE
   }, 250);
   return p;
 }
-// In game: the game's local video in the circle (its YouTube frame while it loads, or if the file is missing)
-function videoPreview(box, w, f) {
-  const pv = box.querySelector(".pv"),
-    cover = box.querySelector(".yt-cover");
-  cover.classList.add("off");
-  pv.innerHTML = "<video muted loop autoplay playsinline></video>";
-  const el = pv.firstChild;
-  el.poster = `https://i.ytimg.com/vi/${w.video}/${w.thumb}.jpg`;
-  el.src = localVideo(w);
-  el.muted = true;
-  el.play().catch(() => {});
-  const p = {
-    layout: () => fitImage(box, el, f),
-    destroy: () => {
-      previews.delete(p);
-      el.pause();
-      el.removeAttribute("src");
-      el.load();
-      pv.innerHTML = "";
-      resetCover(cover);
-    },
-  };
-  previews.add(p);
-  requestAnimationFrame(p.layout);
-  return p;
-}
 
 /* Refuge home: the refuge in the big circle, the symptoms in the small ones around it.
  * Create: empty circle with a "+" → link, excerpt, framing, calibration; then the circle starts a session
  * (hold it to change the video) and the small "My symptoms" circle below chooses the symptoms to work on: one
- * small circle each, drifting over the page like a firefly, which opens its exercise over the refuge.
- * In game: the circle opens the game. */
+ * small circle each, drifting over the page like a firefly, which opens its exercise over the refuge. */
 let homePv = null;
 /* A preview of the particles outside a session (picture screen, refuge home): the breathing screen's layer,
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
@@ -1814,11 +1735,10 @@ function applyHomeState(st) {
   pv.style.filter = "";
   homeVignette(circle);
 }
-function openRefugeHome(m, game) {
+function openRefugeHome(m) {
   const from = current;
   mode = m;
-  if (m === "game") gameId = game;
-  setRoute(m === "game" ? "game/" + game : "create");
+  setRoute("create");
   show("screen-refuge");
   homePv?.destroy();
   homePv = null;
@@ -1839,21 +1759,8 @@ function openRefugeHome(m, game) {
   // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
   circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
   circle.querySelector(".start-text").innerHTML = refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
-  circle.setAttribute(
-    "aria-label",
-    m === "game"
-      ? "Play"
-      : refuge || pic
-        ? "Breathe (hold to change)"
-        : "Add your refuge",
-  );
-  if (m === "game") {
-    homePv = videoPreview(
-      circle,
-      WORLDS.find((w) => w.id === game),
-      BENCH[game].circle,
-    );
-  } else if (refuge) {
+  circle.setAttribute("aria-label", refuge || pic ? "Breathe (hold to change)" : "Add your refuge");
+  if (refuge) {
     homePv = circlePlayer(circle, refuge);
     worldId = MINE.id;
     preloadWorld(); // the session's video buffers meanwhile
@@ -1976,7 +1883,7 @@ function enterSession(crisis = false) {
     if (current === "screen-refuge") startSession("create", crisis);
   }, (startLook() ? ENTER_LOOK_S : ENTER_S) * 1000);
 }
-backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : mode === "game" ? openGames() : openLanding());
+backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : openLanding());
 
 // a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock, or at
 // 6 o'clock (low), still upright (the letters then stand inward of the path, so it runs closer to the edge)
@@ -2027,9 +1934,7 @@ function renderMoments(m, refuge) {
   add.style.setProperty("--slot", 0);
   add.setAttribute("aria-label", "My symptoms");
   add.innerHTML = smallCaption("add", "My symptoms", true);
-  if (m === "game")
-    add.disabled = true; // in game: shown, not clickable yet
-  else add.addEventListener("click", () => openSymptoms());
+  add.addEventListener("click", () => openSymptoms());
   box.appendChild(add);
   // one small circle per symptom (its name curved along the inside of the edge): opens its exercise.
   // Half of them above the big circle, half under it; their names at the top or at the bottom of the circle,
@@ -2150,10 +2055,6 @@ $("ex-breathe").addEventListener("click", () => enterSession());
   circle.addEventListener("contextmenu", (e) => e.preventDefault());
   circle.addEventListener("click", () => {
     if (held) return;
-    if (mode === "game") {
-      location.href = "./game.html?place=" + BENCH[gameId].place;
-      return;
-    }
     if (hasRefuge()) enterSession();
     else openDefine();
   });
@@ -3031,7 +2932,7 @@ document.addEventListener("pointerup", (e) => {
     const keys = Object.keys(localStorage);
     if (current === "screen-games") {
       // In game (or Parallax): the refuge page starts over (tutorial, symptoms, places, saved refuge)
-      const pre = gameTrack === "parallax" ? "bench-parallax." : "bench.";
+      const pre = "bench-parallax.";
       keys.filter((k) => k.startsWith(pre) || k === "refuge.bench").forEach((k) => localStorage.removeItem(k));
     } else {
       // Create your refuge: its video or picture, excerpt, framing and symptoms

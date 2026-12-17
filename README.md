@@ -3,12 +3,12 @@
 Web prototype of Virtual refuge: follow a breathing circle while your chosen refuge and its music appear as the
 crisis settles.
 
-## Four tracks
+## Three tracks
 
-The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`, `#game`, `#game/hk`, `#parallax`, `#parallax/hk`):
+The app opens on a choice of three tracks (the address keeps it: `#v1`, `#create`, `#parallax`, `#parallax/hk`):
 
-- **v1 (prefilled videos)**: the refuge choice below (game videos or a YouTube link), then the breathing.
-- **Create your refuge**: at first only the breathing arcs (with their gaps) on black, a soft glowing "+" and
+- **YouTube video (v1)**: the refuge choice below (game videos or a YouTube link), then the breathing.
+- **Create your refuge (v2)**: at first only the breathing arcs (with their gaps) on black, a soft glowing "+" and
   the label "Define virtual refuge" (it reads "Guided breathing" once a refuge is set). Both labels follow the
   inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
@@ -86,14 +86,11 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     breathing session in the refuge, Back returns to the home.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
-- **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead
-  somewhere for now), then the same circles: the big one opens the game's bench (`game.html?place=…`, whose
-  back link comes back here); the small ones are shown but not clickable yet. The other games' "Save as refuge"
-  is greyed and not clickable.
-- **Parallax**: the same game choice as In game (the other games with their videos), but Hollow Knight is drawn in
-  parallax: its tile shows the Hot Spring scene at the fountain (the Hot Spring video only plays for its sound)
-  and opens its own game page (`game.html?parallax`, see below).
-- Hot Spring comes first on both tile pages (v1 and In game).
+- **In game parallax (v4)**: a game choice (one game per screen), where Hollow Knight is drawn in parallax: its
+  tile shows the Hot Spring scene at the fountain and opens its own game page (`game.html?parallax`, see below);
+  the other games' "Save as refuge" is greyed. The former **In game** track (the same page with the games' videos
+  as places) was removed on 17.12 (Gwen): videos are only used by v1 now; old `#game` links open this track.
+- Hot Spring comes first on the v1 tiles.
 
 ## How it works (v1)
 

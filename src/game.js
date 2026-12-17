@@ -20,7 +20,7 @@ import { SCENES, loadScene, drawScene, sceneCam } from "./parallax.js";
 // videos, its own saved state (bench-parallax.* keys). Refuges: Hot Spring and City of Tears (changed standing, under
 // the place's text); breathing on the bench (and in Hot Spring's fountain); the exercises' places are set on the
 // left, before the exit (only dizziness has one: Howling Cliffs)
-const PARALLAX = new URLSearchParams(location.search).has("parallax");
+const PARALLAX = true; // the In game track (video places) was removed 17.12: only the parallax places remain
 const KEY = PARALLAX ? "bench-parallax." : "bench.";
 
 const HS = "bench/places/hot-spring/";
@@ -46,36 +46,6 @@ function ceiling(from, to, step, depth, hMin, hMax, alpha, seed) {
 }
 
 const PLACES = [
-  {
-    // the local Hot Spring video as background, a few foreground pieces on top
-    id: "hot-spring",
-    name: "Hot Spring in Deepnest",
-    game: "hk", // its tile on the game choice (the back link goes there)
-    sound: "spring", // guide sound (src/ambience.js)
-    width: 2.4,
-    ground: 0.87, // the video's own ground / water line
-    benchX: 0.85, // on the right bank
-    // the spring in the video (share of the world width): walking there, the character wades in, up to "depth"
-    // (share of the screen height), and the part under the surface is veiled by the water
-    water: { from: 0.24, to: 0.72, depth: 0.035 }, // ~ the legs: the head stays out
-    music: null, // the background video's own sound is used (video.sound)
-    sky: ["#1a1d33", "#3b3f63"], // gradient top → bottom (shown until the video plays)
-    // background video (the person's local copy, public/videos, git-ignored): start (s), focus = point of the
-    // video kept in view (0 → 1), zoom (crops the game's interface out), depth = parallax with the camera
-    // world: true = the video IS the world (it scrolls with the ground, its own bench and water are used);
-    // zoom = video height × screen height, focusY = video point at mid-screen (chosen so its ground sits at "ground")
-    video: { src: "videos/hk-hs-bg.mp4", sound: true, start: 0, world: true, zoom: 1.5, focusY: 0.553 },
-    // props: x = left edge, optional w = width (world units, screen height = 1), y = top and h = height (share of screen height),
-    // depth: 0 = fixed, 1 = moves with the ground, > 1 = foreground
-    props: [
-      // foreground rocks (move faster than the ground)
-      { src: HS + "rocks-a.png", depth: 1.3, x: -0.1, y: 0.88, h: 0.3 },
-      { src: HS + "rocks-c.png", depth: 1.3, x: 0.75, y: 0.92, h: 0.22 },
-      { src: HS + "rocks-b.png", depth: 1.3, x: 1.5, y: 0.9, h: 0.28 },
-      { src: HS + "rocks-d.png", depth: 1.3, x: 2.4, y: 0.87, h: 0.32 },
-      { src: HS + "rocks-e.png", depth: 1.3, x: 3.0, y: 0.92, h: 0.2 },
-    ],
-  },
   {
     // parallax: the same cave drawn in parallax (src/parallax.js), no video picture
     id: "hot-spring-parallax",
@@ -168,10 +138,6 @@ function loadImg(src) {
 const loadAll = (list) => Promise.all(list.map(loadImg)).then((a) => a.filter(Boolean));
 const img = { idle: [], walk: [], sit: [], jump: [], bench: null, sign: null, layers: [], props: [] };
 let world = null; // the place's parallax scene once loaded (src/parallax.js), null otherwise
-const bgVideo = document.createElement("video");
-bgVideo.muted = true; // unmuted on "Enter" when the place uses the video's sound (video.sound)
-bgVideo.loop = true;
-bgVideo.playsInline = true;
 
 /* ---------- state ---------- */
 let place = PLACES[0];
@@ -204,27 +170,13 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   worldW = world ? world.w : place.width; // a parallax scene is as wide as its ground picture
 }
-// the camera stops at the world's edges (a world video or a parallax scene) instead of following freely
-const bounded = () => !!(place.video?.world || world);
+// the camera stops at the world's edges (a parallax scene) instead of following freely
+const bounded = () => !!world;
 window.addEventListener("resize", resize);
 
 let introDone = false;
 async function setPlace(p) {
   place = p;
-  // the previous place's sound stops (video sound or music)
-  bgVideo.pause();
-  if (!p.video) {
-    bgVideo.removeAttribute("src");
-    bgVideo.load();
-  }
-  if (p.video) {
-    bgVideo.src = p.video.src;
-    if (started) (bgVideo.muted = !p.video.sound), (bgVideo.volume = 1);
-    // ?t= : the time the game choice's preview was at, so the picture carries on
-    const t0 = parseFloat(new URLSearchParams(location.search).get("t"));
-    bgVideo.addEventListener("loadedmetadata", () => (bgVideo.currentTime = t0 >= 0 && !introDone ? t0 : p.video.start || 0), { once: true });
-    bgVideo.play().catch(() => {}); // muted until the first touch
-  } else bgVideo.removeAttribute("src");
   img.layers = (
     await Promise.all((p.layers || []).map(async (l) => ({ ...l, img: await loadImg(l.src) })))
   ).filter((l) => l.img);
@@ -437,11 +389,6 @@ function start() {
   if (started) return;
   started = true;
   if (place.music) music.play().catch(() => {});
-  if (place.video) {
-    bgVideo.muted = !place.video.sound;
-    bgVideo.volume = 0;
-    bgVideo.play().catch(() => {});
-  }
 }
 window.addEventListener("pointerdown", start);
 window.addEventListener("keydown", start);
@@ -576,26 +523,6 @@ function drawBackground(cam, unit, now, lungs) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  const v = place.video;
-  if (v && v.world && bgVideo.readyState >= 2) {
-    const dh = H * v.zoom,
-      dw = (dh * bgVideo.videoWidth) / bgVideo.videoHeight;
-    ctx.drawImage(bgVideo, -cam * unit, H / 2 - v.focusY * dh, dw, dh);
-  } else if (v && bgVideo.readyState >= 2) {
-    // cover the screen, zoomed in on the focus point, panning a little with the camera
-    const vw = bgVideo.videoWidth,
-      vh = bgVideo.videoHeight,
-      k = Math.max(W / vw, H / vh) * (v.zoom || 1),
-      dw = vw * k,
-      dh = vh * k,
-      pan = (cam - (worldW - W / unit) / 2) * unit * (v.depth || 0);
-    let x = W / 2 - v.focus[0] * dw - pan,
-      y = H / 2 - v.focus[1] * dh;
-    x = Math.min(0, Math.max(W - dw, x));
-    y = Math.min(0, Math.max(H - dh, y));
-    ctx.drawImage(bgVideo, x, y, dw, dh);
-  }
-
   if (world) {
     drawScene(ctx, W, H, world, cam, now, false, glow);
     drawProps(cam, unit, false, lungs);
@@ -612,10 +539,8 @@ function drawBackground(cam, unit, now, lungs) {
     return;
   }
   if (img.props.length) {
-    if (!place.video) {
-      ctx.fillStyle = "#101220"; // floor under the ground pieces, from the walking line down
-      ctx.fillRect(0, (place.ground + 0.02) * H, W, H);
-    }
+    ctx.fillStyle = "#101220"; // floor under the ground pieces, from the walking line down
+    ctx.fillRect(0, (place.ground + 0.02) * H, W, H);
     drawProps(cam, unit, false, lungs);
     drawMotes(cam, unit, now);
     return;
@@ -688,16 +613,7 @@ function frame(now) {
     return requestAnimationFrame(frame);
   }
 
-  // a "world" video sets the world width once its size is known
-  const vw0 = place.video?.world && bgVideo.videoWidth;
-  if (vw0) {
-    const w = (bgVideo.videoWidth / bgVideo.videoHeight) * place.video.zoom;
-    // the video's size arrives after the start: keep the character at the same place in the world
-    // (e.g. the fountain) instead of jumping when resting snaps it to the spot
-    if (w !== worldW) hero.x *= w / worldW;
-    worldW = w;
-    if (!leaving && !arriving) hero.x = Math.max(0.15, Math.min(worldW - 0.15, hero.x)); // leaving / arriving walks past the edge
-  }
+
   // parallax, first visit: no walking before the calibration; while it runs, its progress
   const calibStep = tutorialStep() === "calibrate";
   if (calibStep) input = 0;
@@ -1451,7 +1367,7 @@ let fall = null;
 const GAP_S = 0.6, // short black between the corridor and the cliff (the character keeps walking)
   JUMP_V = 1.1; // jump speed up (× screen height / s)
 // the refuge's own sound: its music, or its video's sound
-const refugeSnd = () => (place.music ? music : place.video?.sound ? bgVideo : null);
+const refugeSnd = () => (place.music ? music : null);
 /* the cliff's sound follows its scene on screen (fall.shown, 0 → 1: the same fades as the picture), the refuge's sound
    fades out meanwhile (it comes back with the refuge, see frame()); paused once silent */
 function cliffSound(dt) {
@@ -1704,11 +1620,7 @@ function drawFallParallax(now, dt) {
     introDone = true;
     requestAnimationFrame(() => $("intro").classList.add("gone"));
   };
-  if (place.video) {
-    bgVideo.addEventListener("playing", lift, { once: true });
-    bgVideo.addEventListener("seeked", lift, { once: true });
-    setTimeout(lift, 2500);
-  } else lift();
+  lift();
 })();
 
 /* ---------- reset of the app: first tap asks, second tap within 3 s clears everything saved ---------- */
@@ -1734,7 +1646,6 @@ function drawFallParallax(now, dt) {
 
 // leaving the page (Back, another page): its sound stops at once
 window.addEventListener("pagehide", () => {
-  bgVideo.pause();
   music.pause();
   cliffSnd.pause();
   BreathVoice.stop();
