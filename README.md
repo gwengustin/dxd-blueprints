@@ -34,8 +34,14 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
     the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.
     Holding it changes the video. **Finish** comes back here.
-  - A small "+" adds a moment (_Which part took your breath away?_, link, excerpt and framing), up to 4,
-    in small circles along the arc under the big one (beside it in landscape). They are only shown for now.
+  - A small "+" chooses the symptoms to work on (_Which symptoms do you want to work on?_): the same list as
+    the game page (`src/symptoms.js`), tapped in the order they will be trained, 4 at most, with the doctor's
+    warning. Each one becomes a small circle along the arc under the big one (beside it in landscape), its
+    short name curved along the inside of its edge, with no black background (only its edge over the video);
+    the "+" stays after them to change them. Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
+    on a chair, breathe through a straw…): the rest of the home fades out and the refuge shows in full, dimmed
+    under the text. **Breathe** then starts the
+    breathing session in the refuge, Back returns to the home.
 - The big circle is the breathing circle: same size and place (centre of the screen) on every screen, the
   settings go under it (beside it in landscape).
 - **In game**: choose a game (the v0 games; only the two Hollow Knight ones, Hot Spring and the cave, lead

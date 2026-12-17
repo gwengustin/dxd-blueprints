@@ -83,6 +83,24 @@
           <span class="loader" aria-hidden="true"></span>
         </div>
         <div id="moments"></div>
+        <!-- Create your refuge: a symptom's exercise, read over the refuge (main.js: openExercise) -->
+        <div id="exercise" hidden>
+          <p id="ex-symptom"></p>
+          <h2 id="ex-title"></h2>
+          <p id="ex-text"></p>
+          <p id="ex-after"></p>
+          <p id="ex-warning"></p>
+          <button id="ex-breathe" class="primary">Breathe</button>
+        </div>
+      </section>
+
+      <!-- Create your refuge: the symptoms to work on, ranked (as on the game page); one small circle each -->
+      <section id="screen-symptoms" class="screen list-screen">
+        <p class="question">Which symptoms do you want to work on?</p>
+        <p class="sub" id="symptoms-hint"></p>
+        <div id="symptom-list" class="list"></div>
+        <p class="sub" id="symptoms-warning"></p>
+        <button id="symptoms-save" class="primary">Save</button>
       </section>
 
       <!-- Create your refuge: the link of a video -->

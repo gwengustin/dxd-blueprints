@@ -1293,7 +1293,7 @@ button:focus:not(:focus-visible) {
     inset 0 0 14px rgba(255, 255, 255, 0.08);
 }
 
-/* filled moments: a small caption under the circle */
+/* filled moments: a small caption inside the circle */
 #moments .small-circle.filled {
   overflow: visible;
 }
@@ -1303,16 +1303,25 @@ button:focus:not(:focus-visible) {
   border-radius: 50%;
   overflow: hidden;
 }
+/* the symptom's name curved along the inside of the edge, centred at 12 o'clock (viewBox 100: edge r 50,
+ * path r 35, the letters standing outward of it) */
 #moments .small-circle .caption {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: #ccc;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); /* readable over the video */
+}
+#moments .small-circle .caption text {
+  fill: #ddd;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+/* no black background: the small circles are only their edge, over the video */
+#moments .small-circle {
+  background: transparent;
 }
 /* framing editor: same look as the refuge home (vignette inside the circle, dimmed outside, breathing arcs) */
 #set-circle .ring,
@@ -1709,6 +1718,106 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 .row-btn .dur {
   color: #777;
   font-size: 13px;
+}
+
+/* Create your refuge: the symptoms to work on, one small circle each (its name along the inside of the edge) */
+#moments .small-circle.symptom {
+  cursor: pointer;
+}
+/* the symptom list: tapped in order, the rank in the badge */
+#screen-symptoms .question {
+  max-width: 320px;
+  text-align: center;
+}
+#symptoms-hint,
+#symptoms-warning {
+  max-width: 320px;
+}
+#symptoms-warning {
+  font-size: 12px;
+  color: #666;
+}
+.row-btn.symptom.off .k {
+  color: #999;
+}
+.row-btn.symptom:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* a symptom's exercise over the refuge: the rest of the home fades out, the refuge shows in full, dimmed */
+#screen-refuge.exercise:not(.entering) #refuge-circle::after {
+  --dim: 0.72;
+  --hole: 0;
+}
+#screen-refuge.exercise #moments,
+#screen-refuge.exercise #refuge-circle .circle-label,
+#screen-refuge.exercise #refuge-circle .home-arcs {
+  opacity: 0;
+  pointer-events: none;
+}
+#screen-refuge.exercise #refuge-circle {
+  pointer-events: none;
+}
+#screen-refuge #refuge-circle .home-arcs {
+  transition: opacity 1.2s ease;
+}
+#exercise {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(56px + var(--sat)) calc(32px + var(--sar)) calc(32px + var(--sab)) calc(32px + var(--sal));
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+#exercise[hidden] {
+  display: none;
+}
+#exercise > p {
+  max-width: 340px;
+  margin: 0;
+}
+#screen-refuge.exercise #exercise {
+  opacity: 1;
+}
+#screen-refuge.entering #exercise {
+  opacity: 0;
+  transition-duration: 0.6s;
+}
+#ex-symptom {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #999;
+}
+#ex-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+}
+#ex-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #eee;
+}
+#ex-after {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #bbb;
+}
+#ex-warning {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #777;
+}
+#ex-breathe {
+  margin-top: 10px;
 }
 /* Create your refuge: preselected games (two columns of video frames) */
 .gamepick {

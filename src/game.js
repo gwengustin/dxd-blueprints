@@ -10,6 +10,7 @@
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
 import { BreathVoice } from "./ambience.js";
+import { SYMPTOMS } from "./symptoms.js";
 import { Bio, smooth } from "./biodata.js";
 import { Companion } from "./companion.js";
 import { Settings, mountSettings } from "./settings.js";
@@ -364,17 +365,6 @@ const sayings = () =>
           : SAYINGS[2],
       ]
     : SAYINGS;
-const SYMPTOMS = [
-  { id: "heart", name: "Pounding / irregular heartbeat" },
-  { id: "breath", name: "Short / difficult breathing" },
-  { id: "dizzy", name: "Dizziness" },
-  { id: "muscles", name: "Trembling / muscle tension" },
-  { id: "hyper", name: "Fast breathing (hyperventilation)" },
-  { id: "heat", name: "Hot flushes / sweating" },
-  { id: "throat", name: "Tight throat" },
-  { id: "nausea", name: "Nausea" },
-  { id: "dereal", name: "Feeling unreal (derealisation)" },
-];
 const store = {
   get order() {
     try {
