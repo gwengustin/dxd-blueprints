@@ -1926,6 +1926,16 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   height: 100%;
   pointer-events: none;
 }
+/* the refuge home's particles: around its circle, under its vignette */
+#home-fx {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .chip {
   flex: none;
   white-space: nowrap;

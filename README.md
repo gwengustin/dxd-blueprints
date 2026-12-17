@@ -162,9 +162,11 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 - Sharpness (blur `WIN_BLUR` 10 px → 0) ← drop of the tonic EDA from the session's peak, full at −30 %;
   a phasic EDA peak (above 0.5) pauses it, it moves again after 10 s without a peak
 
-### Particles (breathing screen)
+### Particles (breathing screen, refuge home)
 
 - A light layer over the refuge (`src/particles.js`), on by default; settings → **Particles**: on / off and the style.
+- Also on the refuge home (Create your refuge, under its vignette) and over the picture being chosen, following
+  the homes' slow breath (4 s in / 6 s out) as at the start of a session (`fxPreview` in `src/main.js`).
 - Style **Auto**: the game's preset (Hollow Knight glowing orbs, Life is Strange leaves, Firewatch fireflies, Minecraft
   rain, Outer Wilds fire sparks, Subnautica plankton bubbles, Skyrim and The Long Dark snow), fireflies for any
   other video or picture. Rain (e.g. City of Tears) can be chosen by hand.

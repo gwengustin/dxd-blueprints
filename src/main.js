@@ -1026,16 +1026,23 @@ function startSession(from, crisis = false) {
   if (pic) playPicMusic();
   else playWorldVideo();
 }
-// particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off
-function startParticles() {
+// particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off.
+// create: Create your refuge (its picture's choice applies)
+function refugeParticles(create) {
+  if (!Settings.particles) return null;
   let w = currentWorld();
-  const chosen = w?.id === MINE.id && origin === "create" ? savedPicture()?.particles : null; // picked under the picture
+  const chosen = w?.id === MINE.id && create ? savedPicture()?.particles : null; // picked under the picture
   if (w?.id === MINE.id) w = mineGame() || w; // Create your refuge with a preselected game: its particles
-  let style = Settings.particleStyle === "auto" ? chosen || WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
-  if (style === "none") style = null;
-  Particles.start($("particles"), Settings.particles ? style : null);
+  const style = Settings.particleStyle === "auto" ? chosen || WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
+  return style === "none" ? null : style;
 }
-particleListeners.push(() => current === "screen-breathe" && running && startParticles());
+function startParticles() {
+  Particles.start($("particles"), refugeParticles(origin === "create"));
+}
+particleListeners.push(() => {
+  if (current === "screen-breathe" && running) startParticles();
+  if (current === "screen-refuge") showHomeParticles();
+});
 // "Finish": the screen fades to black with the music and the guide sound, then back to the refuge choice
 const FADE_OUT = 1.5; // s
 let finishing = false;
@@ -1622,6 +1629,44 @@ function videoPreview(box, w, f) {
  * (hold it to change the video) and the "+" below chooses up to 4 symptoms to work on: one small circle each,
  * which opens its exercise over the refuge. In game: the circle opens the game. */
 let homePv = null;
+/* A preview of the particles outside a session (picture screen, refuge home): the breathing screen's layer,
+ * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
+ * (no calm, no progress yet). style null: no particles. */
+function fxPreview(id) {
+  const fx = createParticles();
+  let style = null,
+    raf = 0;
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    style = null;
+    fx.stop();
+  };
+  return {
+    stop,
+    show(s) {
+      if (!s) return stop();
+      if (s === style && raf) return;
+      const cv = $(id);
+      style = s;
+      fx.start(cv, s);
+      if (raf) return;
+      let last = performance.now();
+      const t0 = last;
+      const tick = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) fx.start(cv, style); // resized
+        const t = ((now - t0) / 1000) % 10,
+          fill = t < 4 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 4) : 0.5 + 0.5 * Math.cos((Math.PI * (t - 4)) / 6);
+        fx.update(dt, 0, 0, fill);
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    },
+  };
+}
+const homeFx = fxPreview("home-fx");
 function openRefugeHome(m, game) {
   const from = current;
   mode = m;
@@ -1665,6 +1710,7 @@ function openRefugeHome(m, game) {
   }
   circle.classList.toggle("pic", !!pic); // nothing to load: no loader during the check
   setStartLoading(startLoading);
+  showHomeParticles();
   renderMoments(m, refuge || pic);
   // like the in-game refuge: opening it from the landing first reads the biodata (loading);
   // calm → the rest of the interface appears, crisis → straight into a breathing session
@@ -1699,9 +1745,14 @@ function endHomeCheck() {
   $("screen-refuge").classList.remove("checking");
   document.body.classList.remove("home-checking");
 }
+// the refuge's particles on its home too (Create your refuge), as they will be on the breathing screen
+function showHomeParticles() {
+  homeFx.show(mode === "create" && !$("refuge-circle").classList.contains("empty") ? refugeParticles(true) : null);
+}
 onLeave["screen-refuge"] = () => {
   homePv?.destroy();
   homePv = null;
+  homeFx.stop();
   clearTimeout(entering);
   entering = null;
   $("screen-refuge").classList.remove("entering");
@@ -2329,39 +2380,9 @@ function renderPicParticles() {
     });
     box.appendChild(b);
   }
-  picFx.show(picDraft.img ? cur : null);
+  picFx.show(picDraft.img && cur !== "none" ? cur : null);
 }
-/* Preview of the chosen particles over the picture: the breathing screen's layer, following a slow
- * breath (6 per minute), at the start of a session (no calm, no progress yet) */
-const picFx = {
-  fx: createParticles(),
-  style: null,
-  raf: 0,
-  show(style) {
-    const cv = $("pic-fx");
-    if (!style) return this.stop(); // no picture yet
-    if (style === this.style && this.raf) return;
-    this.style = style;
-    this.fx.start(cv, style === "none" ? null : style);
-    if (this.raf) return;
-    let last = performance.now();
-    const t0 = last;
-    const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) this.fx.start(cv, this.style === "none" ? null : this.style); // resized
-      this.fx.update(dt, 0, 0, 0.5 - 0.5 * Math.cos(((now - t0) / 10000) * 2 * Math.PI));
-      this.raf = requestAnimationFrame(tick);
-    };
-    this.raf = requestAnimationFrame(tick);
-  },
-  stop() {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.style = null;
-    this.fx.stop();
-  },
-};
+const picFx = fxPreview("pic-fx");
 onLeave["screen-picture"] = () => {
   picPv?.destroy();
   picPv = null;
