@@ -1408,7 +1408,7 @@ document.addEventListener("pointerup", (e) => {
 });
 
 // for the shared app shell (src/shared/app.js)
-Object.assign(T, { openRefugeHome, savedRefuge, playable, savedPicture, showHomeParticles, circleOrigin, mineGame, picParticles, playPicMusic, usePicture, homeVignette, arOf });
+Object.assign(T, { homeLevel, homeParticleLevel: () => homeLevel(homeState), openRefugeHome, savedRefuge, playable, savedPicture, showHomeParticles, circleOrigin, mineGame, picParticles, playPicMusic, usePicture, homeVignette, arOf });
 Object.defineProperties(T, {
   picAudio: { get: () => picAudio },
   picShown: { get: () => picShown },

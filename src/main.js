@@ -1,6 +1,6 @@
 // the shared styles first: each prototype's own styles (imported by its code) come after them
 import "./shared/style.css";
-import { current, openLanding } from "./shared/app.js";
+import { current, drawArcs, openLanding } from "./shared/app.js";
 import { $ } from "./shared/dom.js";
 import { Settings } from "./shared/settings.js";
 import { MINE } from "./shared/worlds.js";
@@ -36,6 +36,8 @@ function route(r) {
 document
   .querySelectorAll("#tracks button")
   .forEach((b) => b.addEventListener("click", () => route(b.dataset.go)));
+
+drawArcs(); // again, now that every prototype's screens are in the page (home, calibration, framing arcs)
 
 // first screen: from the address (#v1, #v2, #v4, #v4/hk: the game page comes back there), landing otherwise
 route(location.hash.slice(1));

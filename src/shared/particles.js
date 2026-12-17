@@ -5,7 +5,7 @@
 const PRESETS = {
   fireflies: { n: 36, color: "255,232,160", size: [1.4, 2.8], vx: [-7, 7], vy: [-7, 7], glow: true, wander: 9 },
   orbs: { n: 28, color: "190,225,255", size: [2, 4.5], vx: [-4, 4], vy: [-12, -4], glow: true, wander: 5 },
-  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [-40, -25], vy: [520, 720], rain: true, panic: 4, flow: true }, // heavy downpour in a crisis
+  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [0, 0], vy: [520, 720], rain: true, panic: 4, flow: true }, // heavy downpour in a crisis; straight down (Gwen 17.12)
   leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14 },
   sparks: { n: 40, color: "255,160,70", size: [1, 2.2], vx: [-8, 8], vy: [-45, -20], glow: true, wander: 14 },
   snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8, flow: true },

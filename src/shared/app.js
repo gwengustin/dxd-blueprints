@@ -394,7 +394,7 @@ function arcPath(a, b, r = ARC.r) {
 // path), starting where the exhale arc starts (~11 o'clock)
 const LABEL_R = 102,
   CUE_R = 124; // "Breathe in / out" along the breathing screen's arcs (Create your refuge)
-function drawArcs() {
+export function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
   $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
@@ -516,6 +516,7 @@ let lastLook = null; // Create your refuge: the session's last look, eased back 
 let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
+let partLvl = 0; // Create your refuge: the particles' level in a session (0 = tense → 1 = calm), only rises
 let sessionT0 = 0,
   musicVol = 0;
 function step(now) {
@@ -592,7 +593,14 @@ function step(now) {
   );
   // Create your refuge: the brightness veil comes in over 4 s (it started at 45 % at once: a flash, Gwen 17.12)
   Companion.update(b, guideFade * (origin === "create" ? smooth(0, 4, (now - sessionT0) / 1000) : 1), $("dim"));
-  Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
+  // Create your refuge: the particles follow the person's actual state (Gwen 17.12: a downpour while calm was wrong),
+  // as on the home: from the home's level, then the measured state (Bio.state), only ever calmer (positive
+  // feedback); the session's progress (stab) can only add to it. Elsewhere: progress and calm, from a tense start.
+  if (origin === "create") {
+    const st = Bio.state;
+    partLvl = Math.max(partLvl, stab, st == null ? 0 : T.homeLevel(st));
+    Particles.update(dt, partLvl, partLvl, fill, true);
+  } else Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
   musicVol = Math.min(
@@ -725,6 +733,7 @@ function startSession(from, crisis = false) {
   const now = performance.now();
   musicVol = 0;
   sessionT0 = lastFrame = now;
+  partLvl = origin === "create" ? T.homeParticleLevel() : 0; // the particles carry on from the home
   Bio.start(now);
   resetPacer(now);
   // a preselected game: its own sound; one's own picture: the breathing sound chosen with it (wind by default)

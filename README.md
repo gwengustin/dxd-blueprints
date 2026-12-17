@@ -18,7 +18,7 @@ address bar.
     games' places (City of Tears with Quirrel in place of the Hollow Knight cave), photo `public/shared/games/<id>.jpg`
     (in the repo: Gwen's screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a
     file to change it). A tap saves it at once, with no settings: the game's own music (the sound of its local
-    recording `public/v1/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
+    recording `public/shared/audio/<id>.mp3`, City of Tears `hk-city.mp3`, git-ignored) and its preset particles.
     The first circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
   - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (one instruction,
@@ -34,7 +34,7 @@ address bar.
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
     Apple Music, YouTube Music, Tidal, Deezer (a "Connect your … account" step, then a search field:
     **mock-ups**, nothing is connected; a double tap on the field searches "hollow knight" and lists the
-    soundtrack; only City of Tears plays, from the local `public/v1/videos/hk-city.m4a`), a file on this phone (plays for real,
+    soundtrack; only City of Tears plays, from the local `public/shared/audio/hk-city.mp3`), a file on this phone (plays for real,
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
@@ -243,7 +243,7 @@ edges). Elsewhere they still fill the whole screen.
 Exception: **rain and snow** (`flow`) still come from the top of the screen; the circle is a wall for them: they
 slide just outside its line (a small sideways push as they leave it), never cross it, except through the gaps between
 the arcs (6 o'clock, and between inhale and exhale), then they stay inside until they leave by a gap. Rain streaks
-are drawn behind the drop, so they never reach into the circle.
+are drawn behind the drop, so they never reach into the circle. Rain falls straight down (Gwen 17.12).
 
 - A light layer over the refuge (`src/shared/particles.js`), on by default; settings → **Particles**: on / off and the style.
 - Also on the refuge home (Create your refuge, under its vignette) and over the picture being chosen, following
@@ -259,6 +259,9 @@ are drawn behind the drop, so they never reach into the circle.
 - They follow the guide (rise a little on the inhale, sink on the exhale, glow with it). In a session, a tense
   body shows many fast particles: 2.5 × the preset's number at 2.6 × its speed, down to 0.3 × (progress 1) and
   0.4 × its speed (calm 1). The refuge home keeps the preset's quiet number and pace.
+- Create your refuge: the session's particles carry on from the home's level (the person's state read there,
+  `homeParticleLevel`) and only rise from it, with progress and the absolute state (`Bio.state`), so a calm person
+  never gets a downpour on pressing Start (`partLvl` in `src/shared/app.js`).
 
 ### Breathing guide
 
@@ -356,7 +359,7 @@ Its places:
   frames, 10 frames/s, only on the panes, and on the painted glass column at the right end through its mask, not on
   its bars); the knight sits on his left, turned towards
   him; at the right end the knight stops a step before the floor's edge, the hall stops at mid-screen and the city in the
-  rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/v1/videos/hk-city.m4a`).
+  rain fills the other half; its sound is an ambience recording at Quirrel's bench, `public/shared/audio/hk-city.mp3`).
 - Dizziness: **Howling Cliffs** (the shells in the fog, the cliff and its lamp; its sound is an ambience recording,
   `public/v1/videos/hk-cliffs.m4a`: it fades in and out with the cliff's picture, while the refuge's sound fades out
   with the black and comes back with the refuge).
@@ -470,7 +473,8 @@ Each prototype has its own folder for its code and its assets; what they share i
   settings and quick controls. Each prototype puts its own screens in it (its `screens.html`, before the
   breathing screen).
 - `src/main.js`: the landing, the router (`#v1`, `#v2`, `#v4`, `#v4/<game>`; older `#create`, `#parallax`,
-  `#game` links still work), Reset and the quick controls.
+  `#game` links still work), Reset and the quick controls. Once every prototype's screens are in the page it
+  draws the arcs again (`drawArcs`), as the v2 home, calibration and framing arcs are injected after `app.js` runs.
 - `src/shared/`: what the prototypes share
   - `app.js`: the app shell (screens, back arrow, address) and the breathing screen (YouTube / picture layer,
     vignette, breathing guide, session loop, end of a session, settings panel mounting). It never imports a
@@ -497,7 +501,9 @@ Each prototype has its own folder for its code and its assets; what they share i
   git-ignored
 - `public/v1/videos/<id>.mp4`: the local game videos, only for v1 (`tools/fetch-videos.sh`), git-ignored
 - `public/v4/bench/`: the game page's sprites, places and UI (`tools/copy-bench-assets.sh`, `tools/make-*.py`),
-  git-ignored
+  git-ignored. `zones/` holds only the 3 zone pictures the parallax menu shows (refuge_hotspring, refuge_quirrel,
+  dizzy_cliffs). The In game track's leftovers (Hot Spring video-place pieces, sheets, previews, home.mp3, other
+  zone pictures) were set aside in `public/v4/_to_delete/` (git-ignored) on 17.12, to delete by hand.
 - `android/app/src/main/java/…/`: the app's own native plugins (`BrightnessPlugin`, `GlyphPlugin`, `TorchPlugin`, `SmoothLight`)
 - `capacitor.config.json`, `android/`: Android app (Capacitor)
 
