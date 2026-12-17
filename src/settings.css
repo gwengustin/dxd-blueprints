@@ -60,10 +60,15 @@
 }
 #readout {
   font:
-    11px/1.4 ui-monospace,
+    12.5px/1.55 ui-monospace,
+    Consolas,
     monospace;
-  color: #7c7;
-  white-space: pre-wrap;
+  color: #9d9;
+  white-space: pre; /* aligned columns; the panel scrolls sideways if it is narrow */
+  overflow-x: auto;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #222;
 }
 /* SimData state, next to its option */
 #sim-state {

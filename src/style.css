@@ -1437,13 +1437,13 @@ button:focus:not(:focus-visible) {
     top: 24px;
     right: 24px;
     left: auto;
-    width: 340px;
+    width: 440px; /* wide enough for the readout's lines: no horizontal scroll */
     max-width: none;
     max-height: calc(100% - 48px);
     margin: 0;
   }
   body.v2:has(> #debug.show) #phone {
-    margin-right: 388px; /* the panel, 24 px on each side */
+    margin-right: 488px; /* the panel, 24 px on each side */
   }
 }
 /* these three are now outside the settings panel */

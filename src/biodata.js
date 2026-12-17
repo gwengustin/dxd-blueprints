@@ -471,24 +471,38 @@ function readout() {
       trend.edaPeak && d.edaTonic !== undefined
         ? (trend.edaPeak - d.edaTonic) / trend.edaPeak
         : 0;
+  const sec = (t) => `\n\n${t.toUpperCase()}`;
+  const paused = win.quiet < PHASIC_QUIET ? `paused by an EDA peak (${Math.floor(win.quiet)}/${PHASIC_QUIET} s)` : "";
   return (
+    "SOURCE  " +
     (sim
       ? checking && simCalmStart
-      ? "Source: embedded scenario, launch check (calm)"
-      : `Source: simulation, ${simInfo()}`
-      : `Source: SimData (${d.state || "live"})`) +
-    `\nBreathing ${(60 / ub.cycle).toFixed(1)}/min → goal 6/min` +
-    `\nCoherence ${f2(d.coh)}, 10 s mean ${f2(dbg.coh)} → glow from 0.4, refuge fully open at 0.7` +
-    `\nHeart ${Math.round(d.bpm) || "–"} bpm → 75  ·  RMSSD ${Math.round(d.rmssd) || "–"} ms → 55  ·  sweat (EDA) −${pct(Math.max(0, drop))} from peak → −30 %` +
-    `\nCalm score ${f2(dbg.avg)} → 1  ·  gain since worst moment ${pct(dbg.gain)}  ·  state now ${f2(state())} (crisis under ${CRISIS})` +
-    `\nCheck: ${dbg.moving ? "MOVEMENT, data ignored" : validFor > STAB_WINDOW ? "stable" : `stable ${Math.floor(validFor)}/${STAB_WINDOW} s`}  ·  breaths ${trend.breaths}${trend.breaths <= DARK_BREATHS ? ` (the first ${DARK_BREATHS} stay dark)` : ""}` +
-    `\nWindow: circle ${pct(win.size)} · colour ${pct(win.color)} · sharpness ${pct(win.sharp)}${win.quiet < PHASIC_QUIET ? ` (EDA peak, paused ${Math.floor(win.quiet)}/${PHASIC_QUIET} s)` : ""}` +
-    `\nProgress ${f2(stab)}  ·  calm now ${f2(calm)}, aims at ${f2(target)}` +
-    (src === "simdata" && !simdataLive()
-      ? `\nSimData ${last.closed ? "disconnected" : "not found"}: simulation used`
-      : "")
+        ? "embedded scenario, launch check (calm)"
+        : `simulation, ${simInfo()}`
+      : `SimData (${d.state || "live"})`) +
+    (src === "simdata" && !simdataLive() ? `\n        SimData ${last.closed ? "disconnected" : "not found"}: simulation used` : "") +
+    sec("Body") +
+    row("Breathing", `${(60 / ub.cycle).toFixed(1)} /min`, "6 /min") +
+    row("Coherence", `${f2(d.coh)} (10 s ${f2(dbg.coh)})`, "glow 0.4, full 0.7") +
+    row("Heart", `${Math.round(d.bpm) || "–"} bpm`, "75") +
+    row("RMSSD", `${Math.round(d.rmssd) || "–"} ms`, "55") +
+    row("EDA tonic", `−${pct(Math.max(0, drop))} from peak`, "−30 %") +
+    row("EDA phasic", f2(d.edaPhasic), `peak above ${PHASIC_PEAK}`) +
+    sec("Window (each only grows)") +
+    row("Circle", pct(win.size), "breathing 20 → 6 /min") +
+    row("Colour", pct(win.color), "coherence + RMSSD") +
+    row("Sharpness", pct(win.sharp), paused || "EDA tonic drop") +
+    sec("State") +
+    row("Check", dbg.moving ? "MOVEMENT, ignored" : validFor > STAB_WINDOW ? "stable" : `${Math.floor(validFor)}/${STAB_WINDOW} s`, `breaths ${trend.breaths}${trend.breaths <= DARK_BREATHS ? `, first ${DARK_BREATHS} dark` : ""}`) +
+    row("Calm score", f2(dbg.avg), "1") +
+    row("Gain", pct(dbg.gain), "since worst moment") +
+    row("State now", f2(state()), `crisis under ${CRISIS}`) +
+    row("Calm now", f2(calm), `aims at ${f2(target)}`) +
+    row("Progress", f2(stab), "only rises")
   );
 }
+// one aligned line of the readout: label, value, goal / note
+const row = (label, value, note = "") => `\n${label.padEnd(12)}${String(value).padEnd(20)}${note}`;
 
 export const Bio = {
   get calm() {
@@ -547,6 +561,7 @@ export const Bio = {
   live: simdataLive,
   probe,
   readout,
+  row,
   // heart rate now (bpm): SimData, or the simulation when it is not running
   get bpm() {
     return (usingSim() ? simFrame(0).bpm : last.bpm) || null;

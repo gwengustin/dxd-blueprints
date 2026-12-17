@@ -904,8 +904,11 @@ function step(now) {
   const pct = (x) => Math.round(x * 100) + " %";
   Settings.readout(
     Bio.readout() +
-      `\nGuide ${(60 / pacer.cycle).toFixed(1)}/min, ${pacer.dIn.toFixed(1)} s in / ${pacer.dOut.toFixed(1)} s out` +
-      `\nRefuge ${pct(world)} (full at progress 0.5)  ·  music ${vol} % (full at 0.9)  ·  guide ${pct(guideFade)} (15 % when calm = 1)`,
+      "\n\nOUTPUT" +
+      Bio.row("Guide", `${(60 / pacer.cycle).toFixed(1)} /min`, `${pacer.dIn.toFixed(1)} s in / ${pacer.dOut.toFixed(1)} s out`) +
+      Bio.row("Refuge", pct(world), "full at progress 0.5") +
+      Bio.row("Music", vol + " %", "full at progress 0.9") +
+      Bio.row("Guide shown", pct(guideFade), "15 % when calm = 1"),
   );
 }
 
