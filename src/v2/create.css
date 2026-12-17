@@ -328,28 +328,13 @@
 #screen-calibrate.ending::after {
   opacity: 0;
 }
+/* the refuge, top left on the quick buttons' line: a small pill with its photo (style.css .pill.sm) */
 #home-refuge {
   position: absolute;
   top: calc(10px + var(--sat));
-  height: 32px;
-  box-sizing: border-box;
   left: calc(12px + var(--sal));
   z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 12px 3px 3px;
-  border: 1px solid var(--c-line);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.4);
-  color: var(--c-grey);
-  font-size: var(--fs-small);
   transition: opacity 0.6s ease;
-}
-#home-refuge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 #home-face {
   position: absolute;
@@ -357,12 +342,6 @@
   bottom: calc(40px + var(--sab));
   transform: translateX(-50%);
   z-index: 6;
-  padding: 10px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--c-white);
-  font-size: var(--fs-text);
   transition: opacity 0.6s ease;
 }
 #home-refuge[hidden],
@@ -431,10 +410,6 @@
 #pic-circle {
   cursor: pointer;
   outline: none;
-}
-#pic-save:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 /* a row: badge, name (+ small note), chevron */
 .row-btn.selected {
@@ -751,17 +726,6 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-#home-face {
-  --line: rgba(255, 255, 255, 0.45);
-}
-#home-refuge {
-  --line: rgba(
-    255,
-    255,
-    255,
-    0.45
-  ); /* light, as Face my symptoms: var(--c-line) looked black on light refuges */
-}
 
 /* the refuge's name, above its music (Gwen 17.12) */
 #pic-name {
@@ -934,14 +898,11 @@
   gap: 14px;
 }
 
-/* Save: top right, on the back button's line (36 px high from 12 px), a smaller pill */
+/* Save: top right, centred on the back button's line (36 px high from 12 px): a small pill (style.css .pill.sm) */
 #pic-save {
   position: absolute;
-  top: calc(12px + var(--sat));
+  top: calc(14px + var(--sat));
   right: calc(14px + var(--sar));
-  height: 36px;
-  padding: 0 20px;
-  font-size: var(--fs-text);
   z-index: 6;
 }
 

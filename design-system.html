@@ -84,34 +84,32 @@
             ><span class="ds-cap">primary</span>
           </div>
           <div class="ds-cell">
-            <button id="pic-save" class="primary" disabled>Save</button
-            ><span class="ds-cap"
-              >small, top right · disabled until there is something to
-              save</span
-            >
-          </div>
-          <div class="ds-cell">
             <button class="link">Change my symptoms</button
             ><span class="ds-cap">link · secondary action under a list</span>
           </div>
           <div class="ds-cell ds-refuge">
-            <button id="stop-btn">I feel good</button
-            ><span class="ds-cap">glass · ends a session</span>
-          </div>
-          <div class="ds-cell ds-refuge">
-            <button id="home-face">Face my symptoms</button
-            ><span class="ds-cap">soft · home, at the bottom</span>
-          </div>
-          <div class="ds-cell ds-refuge">
-            <button
-              id="home-refuge"
-              class="top-chip"
-              aria-label="Change refuge"
+            <div class="ds-row">
+              <button class="pill">I feel good</button>
+              <button class="pill">Face my symptoms</button>
+            </div>
+            <span class="ds-cap"
+              >pill · over the refuge: ends a session, opens the symptoms</span
             >
-              <span class="ph"><img alt="" src="./shared/games/hkc.jpg" /></span
-              ><span>Refuge</span>
-            </button>
-            <span class="ds-cap">top chip · the refuge, with its photo</span>
+          </div>
+          <div class="ds-cell ds-refuge">
+            <div class="ds-row">
+              <button class="pill sm" aria-label="Change refuge">
+                <span class="ph"
+                  ><img alt="" src="./shared/games/hkc.jpg" /></span
+                ><span>Refuge</span>
+              </button>
+              <button class="pill sm">Save</button>
+              <button class="pill sm" disabled>Save</button>
+            </div>
+            <span class="ds-cap"
+              >small pill · top bar, with a photo or without; disabled until
+              there is something to save</span
+            >
           </div>
           <div class="ds-cell ds-refuge" id="screen-picture">
             <button id="pic-play" title="Play" aria-label="Play the preview">

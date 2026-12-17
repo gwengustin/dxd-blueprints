@@ -103,7 +103,7 @@ body.ds {
   color: #fff;
 }
 .ds-t-button {
-  /* .primary, #stop-btn: the body's size */
+  /* .primary, .pill: the body's size */
   font-size: var(--fs-text);
 }
 .ds-t-start {
@@ -146,18 +146,7 @@ body.ds {
   border-radius: 14px;
   border: 1px solid #1a1a1a;
 }
-.ds
-  .ds-cell
-  :is(
-    #stop-btn,
-    #home-face,
-    #pic-save,
-    #home-refuge,
-    #pic-play,
-    #back-btn,
-    #gear,
-    #reset-proto
-  ) {
+.ds .ds-cell :is(#pic-play, #back-btn, #gear, #reset-proto) {
   position: relative;
   inset: auto;
   margin: 0;
@@ -512,4 +501,12 @@ body.ds {
   .ds-zoom .ds-full {
     animation: none;
   }
+}
+
+/* several samples side by side in one cell */
+.ds .ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
