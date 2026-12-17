@@ -1027,13 +1027,14 @@ function startSession(from, crisis = false) {
   else playWorldVideo();
 }
 // particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off.
-// create: Create your refuge (its picture's choice applies)
+// create: Create your refuge, where the particles picked under its picture win over the settings' style
+// (they are what its picture screen showed)
 function refugeParticles(create) {
   if (!Settings.particles) return null;
   let w = currentWorld();
   const chosen = w?.id === MINE.id && create ? savedPicture()?.particles : null; // picked under the picture
   if (w?.id === MINE.id) w = mineGame() || w; // Create your refuge with a preselected game: its particles
-  const style = Settings.particleStyle === "auto" ? chosen || WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle;
+  const style = chosen || (Settings.particleStyle === "auto" ? WORLD_PARTICLES[w?.id] || "fireflies" : Settings.particleStyle);
   return style === "none" ? null : style;
 }
 function startParticles() {
