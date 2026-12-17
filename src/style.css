@@ -642,8 +642,7 @@ button:focus:not(:focus-visible) {
     opacity: 0.45;
   }
 }
-#refuge-circle.empty .plus,
-.small-circle.add .plus {
+#refuge-circle.empty .plus {
   display: block;
 }
 #refuge-circle.empty .yt-cover {
@@ -683,9 +682,6 @@ button:focus:not(:focus-visible) {
 }
 .small-circle.add {
   cursor: pointer;
-}
-.small-circle.add .plus {
-  width: 34%;
 }
 .small-circle.add:disabled {
   opacity: 0.35;
@@ -1771,10 +1767,25 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
       inset 0 0 16px rgba(255, 232, 160, 0.12);
   }
 }
-/* "My symptoms": its caption over the "+" */
-#moments .small-circle.add .plus {
-  top: 56%;
-  width: 26%;
+/* "My symptoms": its caption at the bottom; it drifts a little around its place, slowly */
+#moments .small-circle.add {
+  animation: drift 17s ease-in-out infinite;
+}
+@keyframes drift {
+  25% {
+    translate: 6px -4px;
+  }
+  50% {
+    translate: -2px 6px;
+  }
+  75% {
+    translate: -6px -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #moments .small-circle.add {
+    animation: none;
+  }
 }
 /* the symptom list: tapped to choose, a soft glowing dot in the badge */
 #screen-symptoms .question {

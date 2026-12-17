@@ -1,7 +1,9 @@
 /* The symptoms' small circles on the refuge home (Create your refuge): they drift slowly over the page like
  * fireflies (the "fireflies" particles, src/particles.js), around the big circle and never over it, over the
  * interface or over each other; their glow comes and goes (style.css). A circle stops under the pointer or
- * the focus, so that it can be tapped. Reduced motion: they stay where they first landed. */
+ * the focus, so that it can be tapped. Each one keeps to its half of the page (data-zone "top": above the big
+ * circle's centre, "bottom": under it), so that they stay balanced around it. Reduced motion: they stay where
+ * they first landed. */
 const SPEED = 9; // px/s: the wander's pace
 const MAX_V = 22; // px/s: never faster, even when pushed away
 const GAP = 12; // px always kept free around a circle
@@ -11,7 +13,7 @@ const K = 3; // push strength (px/s² per px of closeness)
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 // box: the layer they fly in; els: the circles (buttons); obstacles(): what they keep away from, in box px:
-// { w, h, circles: [{ x, y, r }], rects: [{ l, t, r, b }] }
+// { w, h, split, circles: [{ x, y, r }], rects: [{ l, t, r, b }] }; split: the y between the two halves
 export function createFlight() {
   let box = null,
     els = [],
@@ -23,6 +25,8 @@ export function createFlight() {
     t = 0,
     ro = null;
 
+  // a fly's half of the page: the y its centre stays between
+  const zone = (f) => (f.zone === "top" ? [0, obs.split] : f.zone === "bottom" ? [obs.split, obs.h] : [0, obs.h]);
   // how close a circle at (x, y) of radius r comes to an obstacle, the edges or the other flies (px, < 0: overlap)
   function clearance(x, y, r, self) {
     let m = Math.min(x - r, y - r, obs.w - x - r, obs.h - y - r);
@@ -39,9 +43,10 @@ export function createFlight() {
   function place(f) {
     let best = null,
       bestC = -Infinity;
+    const [lo, hi] = zone(f);
     for (let i = 0; i < 300; i++) {
       const x = f.r + Math.random() * Math.max(0, obs.w - 2 * f.r),
-        y = f.r + Math.random() * Math.max(0, obs.h - 2 * f.r),
+        y = Math.max(lo, f.r) + Math.random() * Math.max(0, Math.min(hi, obs.h - f.r) - Math.max(lo, f.r)),
         c = clearance(x, y, f.r, f);
       if (c > bestC) [best, bestC] = [{ x, y }, c];
       if (c > GAP + SOFT) break;
@@ -72,6 +77,10 @@ export function createFlight() {
       if (f.x > obs.w - room) a.x -= K * (f.x - obs.w + room);
       if (f.y < room) a.y += K * (room - f.y);
       if (f.y > obs.h - room) a.y -= K * (f.y - obs.h + room);
+      // its half: the centre turns back before crossing the line between the halves
+      const [lo, hi] = zone(f);
+      if (lo > 0 && f.y < lo + SOFT) a.y += K * (lo + SOFT - f.y);
+      if (hi < obs.h && f.y > hi - SOFT) a.y -= K * (f.y - hi + SOFT);
       for (const c of obs.circles) push(f, c.x, c.y, c.r + room, a);
       for (const q of obs.rects) {
         const nx = Math.min(q.r, Math.max(q.l, f.x)),
@@ -116,7 +125,8 @@ export function createFlight() {
       f.r = f.el.offsetWidth / 2;
       if (!f.placed) place(f);
       f.x = Math.min(Math.max(f.x, f.r), Math.max(f.r, obs.w - f.r));
-      f.y = Math.min(Math.max(f.y, f.r), Math.max(f.r, obs.h - f.r));
+      const [lo, hi] = zone(f);
+      f.y = Math.min(Math.max(f.y, f.r, lo), Math.max(f.r, obs.h - f.r, lo), hi);
       draw(f);
     }
   }
@@ -147,6 +157,7 @@ export function createFlight() {
           r: 0,
           placed: false,
           hold: false,
+          zone: el.dataset.zone,
           ph: Math.random() * 6.28,
           p1: Math.random() * 6.28,
           p2: Math.random() * 6.28,

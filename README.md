@@ -41,12 +41,14 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     session with it: the dimming around it darkens to black and its clear centre closes (1.6 s), the rest of
     the interface fades out and only the arcs stay, so that the exercise follows from black without a cut.
     Holding it changes the video. **Finish** comes back here.
-  - A small circle under the big one, "My symptoms" with a "+", chooses the symptoms to work on (_Which
+  - A small circle under the big one, "My symptoms" (its caption at the bottom, drifting a little around its
+    place), chooses the symptoms to work on (_Which
     symptoms do you want to work on?_): the same list as the game page (`src/symptoms.js`), as many as wanted
     (a tap chooses one, a soft glowing dot shows it, a second tap takes it out), with the doctor's warning.
-    Each one becomes a small circle, its short name curved along the inside of its edge, with no black
-    background (only its edge over the video), that drifts slowly over the page like a firefly
-    (`src/fireflies.js`): around the big circle and its labels, never over them, the top buttons or each other,
+    Each one becomes a small circle, its short name curved along the inside of its edge (at the top or at the
+    bottom, in turn), with no black background (only its edge over the video), that drifts slowly over the page
+    like a firefly (`src/fireflies.js`): half of them above the big circle, half under it, each staying in its
+    half; around the big circle and its labels, never over them, the top buttons or each other,
     its warm glow coming and going; it stops under the pointer so that it can be tapped (and stays still with
     reduced motion). Tapping one shows its exercise over the refuge (an interoceptive exposure: spin
     on a chair, breathe through a straw…): the rest of the home fades out and the refuge shows in full, dimmed

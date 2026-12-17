@@ -1784,23 +1784,25 @@ function enterSession(crisis = false) {
 }
 backTo["screen-refuge"] = () => (inExercise() ? closeExercise() : mode === "game" ? openGames() : openLanding());
 
-// a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock
-const smallCaption = (key, words) => `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
-      <path id="sym-path-${key}" d="M 15 50 A 35 35 0 0 1 85 50" fill="none" />
+// a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock, or at
+// 6 o'clock (low), still upright (the letters then stand inward of the path, so it runs closer to the edge)
+const smallCaption = (key, words, low = false) => `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
+      <path id="sym-path-${key}" d="${low ? "M 9 50 A 41 41 0 0 0 91 50" : "M 15 50 A 35 35 0 0 1 85 50"}" fill="none" />
       <text><textPath href="#sym-path-${key}" startOffset="50%" text-anchor="middle">${words}</textPath></text>
     </svg>`;
 const flight = createFlight(); // the symptoms' circles drift like fireflies (src/fireflies.js)
 // what the flying circles keep away from, in #moments px: the big circle with its arcs and labels, the
-// "My symptoms" circle and the buttons at the top
+// "My symptoms" circle (it drifts a little: a margin) and the buttons at the top; split: the big circle's centre
 function flightObstacles() {
   const b = $("moments").getBoundingClientRect(),
-    circle = (el, k = 1) => {
+    circle = (el, k = 1, m = 0) => {
       const r = el.getBoundingClientRect();
-      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, r: (r.width / 2) * k };
+      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, r: (r.width / 2) * k + m };
     },
-    circles = [circle($("refuge-circle"), 300 / 230)], // the arcs and "Change refuge" go out to r 150 of 115
+    big = circle($("refuge-circle"), 300 / 230), // the arcs and "Change refuge" go out to r 150 of 115
+    circles = [big],
     add = $("moments").querySelector(".small-circle.add");
-  if (add) circles.push(circle(add));
+  if (add) circles.push(circle(add, 1, 8));
   const rects = ["back-btn", "gear", "quick", "reset-proto"]
     .map((id) => $(id))
     .filter((el) => el && !el.hidden && el.offsetParent)
@@ -1808,7 +1810,7 @@ function flightObstacles() {
       const r = el.getBoundingClientRect();
       return { l: r.left - b.left, t: r.top - b.top, r: r.right - b.left, b: r.bottom - b.top };
     });
-  return { w: b.width, h: b.height, circles, rects };
+  return { w: b.width, h: b.height, split: big.y, circles, rects };
 }
 function renderMoments(m, refuge) {
   const box = $("moments");
@@ -1816,23 +1818,27 @@ function renderMoments(m, refuge) {
   box.innerHTML = "";
   if (m === "create" && !refuge) return; // symptoms come once the refuge is set
   const list = m === "create" ? chosenSymptoms() : [];
-  // "My symptoms" (with a "+"), on the arc under the big circle: chooses the symptoms (and changes them)
+  // "My symptoms" (its caption at the bottom), on the arc under the big circle, drifting a little around its
+  // place: chooses the symptoms (and changes them)
   const add = document.createElement("button");
   add.className = "small-circle add";
   add.style.setProperty("--slot", 0);
   add.setAttribute("aria-label", "My symptoms");
-  add.innerHTML = '<span class="plus"></span>' + smallCaption("add", "My symptoms");
+  add.innerHTML = smallCaption("add", "My symptoms", true);
   if (m === "game")
     add.disabled = true; // in game: shown, not clickable yet
   else add.addEventListener("click", openSymptoms);
   box.appendChild(add);
-  // one small circle per symptom (its name curved along the inside of the edge): opens its exercise
+  // one small circle per symptom (its name curved along the inside of the edge): opens its exercise.
+  // Half of them above the big circle, half under it; their names at the top or at the bottom of the circle,
+  // in turn within each half
   const flies = list.map((id, i) => {
     const sy = SYMPTOMS.find((s) => s.id === id),
       el = document.createElement("button");
     el.className = "small-circle filled symptom";
+    el.dataset.zone = i % 2 ? "bottom" : "top";
     el.setAttribute("aria-label", sy.name);
-    el.innerHTML = smallCaption(i, sy.short);
+    el.innerHTML = smallCaption(i, sy.short, i % 4 === 1 || i % 4 === 2);
     el.addEventListener("click", () => openExercise(id));
     box.appendChild(el);
     return el;
