@@ -1,6 +1,6 @@
 import { T } from "../shared/tracks.js";
 import { BreathVoice } from "../shared/ambience.js";
-import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
+import { ARC, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, circleCenter, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
 import { PARTICLE_STYLES, Particles, WORLD_PARTICLES, createParticles } from "../shared/particles.js";
@@ -848,13 +848,18 @@ function openCalibration() {
   calCircle(c);
 }
 /* Calibration: the breathing circle at its starting size, its ball following the person's own breathing
- * (Bio.breathNow: measured with SimData, the simulation's pace otherwise); no guide, nothing to follow */
+ * (Bio.breathNow: measured with SimData, the simulation's pace otherwise); no guide, nothing to follow.
+ * The arcs and cues are split as their own inhale / exhale (not the guide's 4 s / 6 s), so the ball keeps
+ * the same speed on both: on the guide's arcs it ran ~1.8× faster on a short exhale (Gwen 17.12). */
 function calCircle(c) {
-  const m = 2 * Math.PI * inRatio(),
-    tick = () => {
+  let m = 0; // split drawn (rad)
+  const tick = () => {
       if (cal !== c) return;
       const b = Bio.breathNow(),
-        phi = b.phase === "in" ? GAP + b.u * (m - 2 * GAP) : m + GAP + b.u * (2 * Math.PI - m - 2 * GAP),
+        share = Number.isFinite(b.inShare) ? Math.min(0.8, Math.max(0.2, b.inShare)) : inRatio(),
+        mNow = 2 * Math.PI * share;
+      if (Math.abs(mNow - m) > 0.002) drawCalArcs((m = mNow));
+      const phi = b.phase === "in" ? GAP + b.u * (m - 2 * GAP) : m + GAP + b.u * (2 * Math.PI - m - 2 * GAP),
         [x, y] = arcPt(phi);
       $("cal-ball").setAttribute("cx", x.toFixed(2));
       $("cal-ball").setAttribute("cy", y.toFixed(2));

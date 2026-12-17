@@ -29,7 +29,9 @@ address bar.
     → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
-    session, the one under way bright, following that same breath (`#cal-cues`) → the refuge home (no exercise starts on its own).
+    session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as
+    the person's own inhale / exhale (`inShare`, kept within 20–80 %), not the guide's 4 s / 6 s, so the ball
+    keeps the same speed on both (`drawCalArcs`) → the refuge home (no exercise starts on its own).
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,

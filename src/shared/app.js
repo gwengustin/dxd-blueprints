@@ -397,6 +397,13 @@ function arcPath(a, b, r = ARC.r) {
 // path), starting where the exhale arc starts (~11 o'clock)
 const LABEL_R = 102,
   CUE_R = 124; // "Breathe in / out" along the breathing screen's arcs (Create your refuge)
+// the calibration's arcs and cues, split at m (rad): the guide's split here, the person's own while it runs
+export function drawCalArcs(m) {
+  $("cal-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("cal-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  $("cal-cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
+  $("cal-cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
+}
 export function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
@@ -407,10 +414,7 @@ export function drawArcs() {
   $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("circle-label-path")?.setAttribute("d", arcPath(m + GAP, m + GAP + Math.PI, LABEL_R));
-  $("cal-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
-  $("cal-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
-  $("cal-cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
-  $("cal-cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
+  drawCalArcs(m);
   $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("pic-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
