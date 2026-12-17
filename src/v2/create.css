@@ -922,6 +922,10 @@
 #explain-ball {
   fill: #fff;
 }
+/* the feedback step: no ball (Gwen 17.12), only the circle and the dark around it */
+#screen-explain[data-step="0"] #explain-ball {
+  display: none;
+}
 #explain-cues text {
   fill: #fff;
   font-size: calc(var(--fs-small) * var(--cue-k, 1));

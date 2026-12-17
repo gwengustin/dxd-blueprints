@@ -612,8 +612,9 @@ $("home-refuge").addEventListener("click", () => openDefine());
  * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
  * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
 /* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
- * line shows it again. The shown sign plays on a loop (EX_LOOP: it rises over 2.5 s, then holds); the signs before
- * it stay reached, the ones after it not yet. */
+ * line shows it again. Only the shown sign plays, on a loop (EX_LOOP: it rises over 2.5 s, then holds); the rest
+ * stays still and clear (circle at its largest, colours, sharp, no particles, no ball), so that each effect reads
+ * alone. */
 const EX_LOOP = 4,
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
@@ -623,6 +624,9 @@ let exStep = 0,
 function explainSign(i) {
   exSign = i;
   exSignT0 = performance.now();
+  // the particles only on their own line
+  if (i === 3) exFx.show(refugeParticles(true) || "fireflies");
+  else exFx.stop();
   $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, j) => li.classList.toggle("on", j === i));
 }
 $("screen-explain")
@@ -671,7 +675,7 @@ function explainTick(t0) {
     }
     if (exStep === 0) {
       const u = ((now - exSignT0) / 1000) % EX_LOOP,
-        k = (j) => (j < exSign ? 1 : j > exSign ? 0 : smooth(0, 2.5, u));
+        k = (j) => (j === exSign ? smooth(0, 2.5, u) : j === 3 ? 0 : 1);
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
     }
     exRaf = requestAnimationFrame(tick);
@@ -693,10 +697,7 @@ function explainShow(i) {
     exFx.stop();
     renderExplainVoices();
     BreathVoice.start(currentVoice());
-  } else {
-    BreathVoice.stop();
-    exFx.show(refugeParticles(true) || "fireflies");
-  }
+  } else BreathVoice.stop(); // (particles: explainSign)
 }
 // the breathing sound: chosen here (voice.mine), else the picture's, else the game's, wind by default
 function currentVoice() {

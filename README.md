@@ -14,7 +14,7 @@ address bar.
   the label "Define virtual refuge" (it reads "Guided breathing" once a refuge is set). Both labels follow the
   inside of the circle's edge from ~11 o'clock, where the exhale arc starts; once a refuge is set, "Change
   refuge" follows the outside of the edge at 4 o'clock and opens the refuge choice (like holding the circle).
-  - "+" → **Choose your refuge**: one screen of circles, two per row. The existing refuges are the prefilled
+  - "+" → **What is your refuge?**: one screen of circles, two per row. The existing refuges are the prefilled
     games' places (City of Tears with Quirrel in place of the Hollow Knight cave), photo `public/shared/games/<id>.jpg`
     (in the repo: Gwen's screenshots for Hollow Knight, a frame of the game's local video otherwise; replace a
     file to change it). A tap saves it at once, with no settings: the game's own music (the sound of its local
@@ -24,16 +24,16 @@ address bar.
   - **Tutorial (first time only)**: welcome → refuge → calibration → How it works → symptoms → reminders →
     home. Done once (`breather.tutorial.mine`, set by the reminders' **Done**, cleared by Reset). **Welcome**
     (`#screen-welcome`, shown by `openRefugeHome` while there is no refuge and no tutorial done): black with
-    fireflies all over (`#welcome-fx`), one big title in the middle ("This is your virtual refuge. Come back whenever you want."), **Choose my refuge**. The calibration comes right after the refuge, so
+    fireflies all over (`#welcome-fx`), one big title in the middle ("This app is your virtual refuge. Come back whenever you want."), **Choose my refuge**. The calibration comes right after the refuge, so
     the resting values are read before the person learns to slow down. **How it works** (2 steps, Next / Back,
     create.js `explainShow`; title, then a live demo circle, then one text style): 1 the feedback, the refuge's
     picture in the circle, one sign (line) at a time: size = breathing, colour = heart coherence, sharpness =
-    skin (EDA), particles; the shown sign plays on a 4 s loop (earlier signs reached, later ones not yet), Next
-    goes to the next line then to step 2, a tap on a line shows it again, no page dots; 2 the instruction as the
-    title ("Whenever you need it, follow the light…"), the circle alone, ball and Breathe in / out with the
+    skin (EDA), particles; only the shown sign plays, on a 4 s loop, the rest still and clear (largest circle, colours, sharp, no particles, no ball), Next
+    goes to the next line then to step 2, a tap on a line shows it again, no page dots; 2 "When it gets hard, you can
+    breathe in a safe place, guided by light and sound", the circle alone, ball and Breathe in / out with the
     breathing sound, chosen there by chips under "A sound to go with you" (`breather.voice.mine`, used by the session first,
     replaced when a picture refuge is saved) → symptoms. After the tutorial, the settings panel (⚙, on the refuge
-    home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · This is your refuge. Breathe normally while it learns your rhythm.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), the refuge's particles over the whole screen (`#cal-fx`), its
+    home) has **How it works** and **Reminders** (`#refuge-links`, `T.refugeLinks`): both open again and return home. **Calibration** ("Calibration · Breathe calmly and normally. We need to know your usual state.", text and progress line in the middle of the screen, the refuge in full as How it works left it, no circle shown (`#cal-guide` kept at opacity 0 for the ending's vignette), the refuge's particles over the whole screen (`#cal-fx`), its
     music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
     person's own breathing (`Bio.breathNow`, no guide) and "Breathe in" / "Breathe out" along the arcs as in a
     session, the one under way bright, following that same breath (`#cal-cues`). The arcs and cues are split as
@@ -42,8 +42,8 @@ address bar.
     through the gaps, where it fades out (no jump from one arc to the next); a phase measured early is caught up
     smoothly. At the end, no black: the texts, ball and cues fade out with the music while the refuge takes the
     home's look (dimmer, greyer, blurred, its dark vignette around the circle, `#screen-calibrate.ending`) and the
-    arcs go back to the guide's split → in the tutorial, the symptoms screen (one instruction, "Choose the symptoms
-    you feel during a panic attack", **Next**; later changed from the exercises with **Save**) → the reminders
+    arcs go back to the guide's split → in the tutorial, the symptoms screen (one instruction, "To face panic attacks better, you can do small
+    exercises. What are your symptoms?", **Next**; later changed from the exercises with **Save**) → the reminders
     (`#screen-reminders`: every day / 3 times a week / once a week, and a time (`<input type="time">`, 20:00 by
     default); saved as `breather.reminders.mine` {every, time}, no notification sent yet) → home; otherwise
     the refuge home opens as it was left, its buttons and labels fading in

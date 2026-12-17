@@ -67,7 +67,7 @@
      flying circle each -->
 <section id="screen-symptoms" class="screen list-screen">
   <!-- one instruction (Gwen 17.12) -->
-  <p class="question">Choose the symptoms you feel during a panic attack</p>
+  <p class="question">To face panic attacks better, you can do small exercises. What are your symptoms?</p>
   <p class="sub" id="symptoms-hint" hidden></p>
   <div id="symptom-list" class="list"></div>
   <p class="sub" id="symptoms-warning"></p>
@@ -77,7 +77,7 @@
 <!-- Create your refuge, tutorial's last step, after the symptoms (Gwen 17.12): how often (one choice, as the
      symptoms' rows) and at what time the refuge invites the person to breathe -->
 <section id="screen-reminders" class="screen list-screen">
-  <p class="question">When should your refuge invite you to breathe?</p>
+  <p class="question">Do you want a reminder to come and breathe or do your exercises?</p>
   <div id="reminder-list" class="list"></div>
   <label class="field" id="reminder-time-field">At
     <input id="reminder-time" type="time" value="20:00" />
@@ -90,7 +90,7 @@
   <canvas id="welcome-fx" aria-hidden="true"></canvas>
   <!-- one big title only (Gwen 17.12), in the middle -->
   <span aria-hidden="true"></span>
-  <h1>This is your virtual refuge.<br />Come back whenever<br />you want.</h1>
+  <h1>This app is your virtual refuge.<br />Come back whenever<br />you want.</h1>
   <button id="welcome-next" class="primary">Choose my refuge</button>
 </section>
 
@@ -99,8 +99,8 @@
 <section id="screen-explain" class="screen" data-step="0">
   <!-- the title on top, the visual, then the text (Gwen 17.12); one text style under the title -->
   <div class="explain-titles">
-    <h1 class="explain-step">Your refuge answers your body</h1>
-    <h1 class="explain-step">Whenever you need it, follow the light around the circle: in on the short arc, out on the long one, slowly.</h1>
+    <h1 class="explain-step">Your refuge adapts to how you feel</h1>
+    <h1 class="explain-step">When it gets hard, you can breathe in a safe place, guided by light and sound</h1>
   </div>
   <div id="explain-demo">
     <div class="pv"></div>
@@ -156,8 +156,7 @@
 <section id="screen-source" class="screen">
   <!-- one place: an existing refuge (a game's place, ready: its music and particles) or your own
        (picture + music). Circles, as the rest of the app (main.js openSource) -->
-  <h1>Choose your refuge</h1>
-  <p class="sub">Breathe to reach it</p>
+  <h1>What is your refuge?</h1>
   <div id="refuge-pick" class="refuge-pick"></div>
 </section>
 
@@ -314,7 +313,7 @@
   </svg>
   <div id="cal-text">
     <p class="cal-title">Calibration</p>
-    <p>This is your refuge. Breathe normally while it learns your rhythm.</p>
+    <p>Breathe calmly and normally. We need to know your usual state.</p>
     <div id="cal-bar"><i></i></div>
   </div>
 </section>

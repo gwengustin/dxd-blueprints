@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 /* ---------- Text levels ---------- */
 // [name, where it is used, the sample's markup (the app's class or element; ds-t-* for the ones the app styles by id)]
 const LEVELS = [
-  ["title · 23", "One per screen", `<h1>Choose your refuge</h1>`],
+  ["title · 23", "One per screen", `<h1>What is your refuge?</h1>`],
   ["text · 16", "Everything else: texts, buttons, rows, words in and along the circle", `<span class="ds-t-button">I feel good</span>`],
   ["small · 13", "Secondary lines only (dimmer): a row's value, a chip, a label", `<p class="sub">Breathe to reach it</p>`],
 ];
