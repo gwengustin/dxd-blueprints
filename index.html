@@ -115,8 +115,9 @@
       <!-- Create your refuge: the symptoms to work on (the game page's list), as many as wanted; one small
            flying circle each -->
       <section id="screen-symptoms" class="screen list-screen">
-        <p class="question">Which symptoms do you want to work on?</p>
-        <p class="sub" id="symptoms-hint"></p>
+        <!-- one instruction (Gwen 17.12) -->
+        <p class="question">Choose the symptoms you feel during a panic attack</p>
+        <p class="sub" id="symptoms-hint" hidden></p>
         <div id="symptom-list" class="list"></div>
         <p class="sub" id="symptoms-warning"></p>
         <button id="symptoms-save" class="primary">Save</button>
@@ -286,6 +287,12 @@
       <section id="screen-calibrate" class="screen">
         <div class="pv"></div>
         <div class="yt-cover"></div>
+        <!-- the breathing circle, following the person's own breathing (no guide yet) -->
+        <svg id="cal-guide" viewBox="0 0 300 300" aria-hidden="true">
+          <path id="cal-arc-in" class="arc" />
+          <path id="cal-arc-out" class="arc" />
+          <circle id="cal-ball" r="5" cx="150" cy="265" />
+        </svg>
         <div id="cal-text">
           <p class="cal-title">Calibration</p>
           <p>Keep breathing normally</p>

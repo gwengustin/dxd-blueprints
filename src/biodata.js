@@ -46,6 +46,20 @@ function trackRespiration(phase) {
   } else meas.outStart = now;
   meas.phase = ph;
 }
+// where the person is in their breath right now: phase "in" / "out" and u 0 → 1 through it (measured from
+// SimData's respiration phase; the simulation's pace otherwise). For the calibration's circle.
+function breathNow() {
+  const now = performance.now(),
+    ub = userBreath(),
+    dIn = ub.cycle * (1 - ub.ratio),
+    dOut = ub.cycle * ub.ratio;
+  if (ub.real && meas.phase) {
+    const t0 = meas.phase === "in" ? meas.inStart : meas.outStart;
+    return { phase: meas.phase, u: Math.min(1, (now - t0) / 1000 / (meas.phase === "in" ? dIn : dOut)) };
+  }
+  const t = (now / 1000) % ub.cycle;
+  return t < dIn ? { phase: "in", u: t / dIn } : { phase: "out", u: (t - dIn) / dOut };
+}
 const userBreath = () =>
   simdataLive() && meas.cycle
     ? { cycle: meas.cycle, ratio: meas.ratio, real: true }
@@ -567,6 +581,7 @@ export const Bio = {
     return (usingSim() ? simFrame(0).bpm : last.bpm) || null;
   },
   userBreath, // the person's breathing: measured, or the simulation's
+  breathNow, // where they are in it now (calibration's circle)
   simFrame, // moves the simulation to now (its simulated breathing included)
   // resting values right now (SimData only), for the calibration
   sample: () =>

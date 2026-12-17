@@ -736,6 +736,8 @@ function drawArcs() {
   $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("circle-label-path")?.setAttribute("d", arcPath(m + GAP, m + GAP + Math.PI, LABEL_R));
+  $("cal-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("cal-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("set-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
   $("set-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   $("pic-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
@@ -1811,6 +1813,9 @@ function openRefugeHome(m, game) {
   // blurred; starting the exercise then only hides the buttons (style.css: #refuge-circle.start-look)
   circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
   requestAnimationFrame(() => homeVignette(circle));
+  // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
+  circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
+  circle.querySelector(".start-text").innerHTML = refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
   circle.setAttribute(
     "aria-label",
     m === "game"
@@ -1995,9 +2000,7 @@ function openSymptoms(tutorial = false) {
   symptomsTutorial = tutorial === true;
   symptomDraft = chosenSymptoms();
   $("symptoms-save").textContent = symptomsTutorial ? "Next" : "Save";
-  $("symptoms-hint").textContent = symptomsTutorial
-    ? "The ones you feel during a panic attack. You can change them later, with their exercises."
-    : "Tap the ones you want to work on. Tap again to take one out.";
+  $("symptoms-hint").textContent = ""; // one instruction only: the question says it all
   $("symptoms-warning").textContent = EXERCISE_WARNING;
   renderSymptoms();
   show("screen-symptoms");
@@ -2373,6 +2376,7 @@ function openCalibration() {
     };
     c.timer = setInterval(() => calTick(c), 200);
     cal = c;
+    calCircle(c);
     return;
   }
   c.p = circlePlayer(
@@ -2387,6 +2391,22 @@ function openCalibration() {
   ); // in full, like the breathing screen
   c.timer = setInterval(() => calTick(c), 200);
   cal = c;
+  calCircle(c);
+}
+/* Calibration: the breathing circle at its starting size, its ball following the person's own breathing
+ * (Bio.breathNow: measured with SimData, the simulation's pace otherwise); no guide, nothing to follow */
+function calCircle(c) {
+  const m = 2 * Math.PI * inRatio(),
+    tick = () => {
+      if (cal !== c) return;
+      const b = Bio.breathNow(),
+        phi = b.phase === "in" ? GAP + b.u * (m - 2 * GAP) : m + GAP + b.u * (2 * Math.PI - m - 2 * GAP),
+        [x, y] = arcPt(phi);
+      $("cal-ball").setAttribute("cx", x.toFixed(2));
+      $("cal-ball").setAttribute("cy", y.toFixed(2));
+      requestAnimationFrame(tick);
+    };
+  requestAnimationFrame(tick);
 }
 function calTick(c) {
   const t = (performance.now() - c.t0) / 1000,

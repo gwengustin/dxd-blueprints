@@ -934,6 +934,19 @@ button:focus:not(:focus-visible) {
   text-transform: uppercase;
   color: #aaa;
 }
+#cal-guide {
+  position: absolute;
+  width: 88%;
+  max-width: 360px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.55); /* the breathing screen's starting size (WIN_MIN) */
+  overflow: visible;
+  z-index: 1;
+}
+#cal-ball {
+  fill: #fff;
+}
 /* tutorial: how it works (three short points) */
 #screen-explain {
   gap: 22px;
@@ -1315,6 +1328,11 @@ button:focus:not(:focus-visible) {
 #refuge-circle .start-text {
   display: none;
 }
+#refuge-circle.define-look .plus,
+#refuge-circle.define-look .circle-label {
+  display: none !important;
+}
+#refuge-circle.define-look .start-text,
 #refuge-circle.start-look .start-text {
   display: block;
   position: absolute;
@@ -2074,6 +2092,28 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
 #symptoms-warning {
   font-size: 12px;
   color: #666;
+}
+/* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
+   (at 6 o'clock, and between inhale and exhale: 144° on, clockwise), drawn by ::before so that the dot stays whole */
+.row-btn.symptom {
+  border: none;
+  padding: 8px 4px;
+}
+.row-btn.symptom .badge {
+  position: relative;
+  border: none;
+}
+.row-btn.symptom .badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #666;
+  border-radius: 50%;
+  -webkit-mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
+  mask: conic-gradient(from 180deg, transparent 0 14deg, #000 14deg 130deg, transparent 130deg 158deg, #000 158deg 346deg, transparent 346deg);
+}
+.row-btn.symptom:not(.off) .badge::before {
+  border-color: #fff;
 }
 .row-btn.symptom.off .k {
   color: #999;

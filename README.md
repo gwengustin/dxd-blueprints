@@ -19,12 +19,14 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     recording `public/videos/<id>.mp4`, City of Tears `hk-city.m4a`, git-ignored) and its preset particles.
     The first circle, **Create your own**, opens the picture screen below. The current refuge has a white edge.
     The video option is gone (a video refuge saved before still plays; its screens stay in the code).
-  - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (**Next**;
-    "You can change them later, with their exercises"), then the refuge home. Done once (`breather.tutorial.mine`,
+  - **Tutorial (first time only)**: after the first refuge is chosen, the symptoms screen follows (one instruction,
+    "Choose the symptoms you feel during a panic attack"; rows without frames, check circles with the main circle's
+    two gaps; **Next**), then the rest below. Done once (`breather.tutorial.mine`,
     cleared by Reset); afterwards the symptoms are changed from the exercises (**Save**). Then **How it works**
     (three points: breathe with the circle; your watch feels your body; reach your refuge: the calmer, the closer)
     → **Start the calibration** ("Calibration · Keep breathing normally", the refuge dim, grey and blurred, its
-    music softly; also for picture refuges) → the first exercise starts on its own, through the refuge home.
+    music softly; also for picture refuges) with the breathing circle at its starting size, its ball following the
+    person's own breathing (`Bio.breathNow`, no guide) → the first exercise starts on its own, through the refuge home.
   - **Create your own** (picture and music): a picture from the phone, framed like a video: shown in the circle with the rest
     of it dimmed around, drag to move it, pinch to zoom (mouse wheel on a computer), a tap on the circle
     chooses another one; the framing is kept for the refuge home and the breathing screen. Then a music source: Spotify,
@@ -45,6 +47,7 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     is dim, grey and blurred (at most the exercise's start; a crisis makes it greyer). A tap then only fades the
     labels and buttons out (0.8 s); a picture refuge is on the breathing screen from its first frame (no black).
     The circle reads **Start breathing**, centred in its middle (where the exercise's cue will be).
+    Without a refuge it reads **Define virtual refuge** the same way (no "+", no label on the edge).
     The home is the breathing screen's first frame exactly: same picture framing (`fitCircle` at the guide's full
     size), same grey and blur, same darkness (60 %), same vignette (`homeVignette`, the stops of `drawVignette` at
     edges 0), on black. Entering and **I feel good** have no black and no flash: on the way back, the session's
