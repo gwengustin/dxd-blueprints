@@ -1022,6 +1022,33 @@
 .explain-signs li.on {
   opacity: 1;
 }
+/* the scale under the circle: calm left, stressed right, the ball at --x (0 calm → 1 stressed) */
+#explain-scale {
+  --x: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 18px;
+  font-size: var(--fs-small);
+  color: #aaa;
+}
+#explain-scale .scale-track {
+  position: relative;
+  height: 1px;
+  background: #555;
+}
+#explain-scale .scale-track i {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x) * 100%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
 /* the breathing sound's chips under the text */
 #explain-voices {
   margin-top: 10px;

@@ -617,7 +617,14 @@ $("home-refuge").addEventListener("click", () => openDefine());
  * stays still and clear (circle at its largest, colours, sharp, no particles, no ball), so that each effect reads
  * alone. */
 const EX_LOOP = 4,
-  EX_SIGNS = ["size", "color", "sharp", "part"];
+  EX_SIGNS = ["size", "color", "sharp", "part"],
+  // the scale under the circle: [calm, stressed] words of each sign (Gwen 17.12)
+  EX_SCALE = [
+    ["Slow breathing", "Fast breathing"],
+    ["Calm heart", "Racing heart"],
+    ["Relaxed", "Tense"],
+    ["Calm", "Stressed"],
+  ];
 let exStep = 0,
   exSign = 0,
   exSignT0 = 0,
@@ -625,6 +632,9 @@ let exStep = 0,
 function explainSign(i) {
   exSign = i;
   exSignT0 = performance.now();
+  const sc = $("explain-scale");
+  sc.querySelector(".scale-calm").textContent = EX_SCALE[i][0];
+  sc.querySelector(".scale-stress").textContent = EX_SCALE[i][1];
   // the particles only on their own line
   if (i === 3) exFx.show(refugeParticles(true) || "fireflies");
   else exFx.stop();
@@ -635,7 +645,7 @@ $("screen-explain")
   .forEach((li, j) => {
     li.addEventListener("click", () => explainSign(j));
     // "?": what is measured, one short line under it (Gwen 17.12); also shows that line's effect
-    li.querySelector(".sign-info").addEventListener("click", () => li.classList.toggle("open"));
+    li.querySelector(".sign-info")?.addEventListener("click", () => li.classList.toggle("open"));
   });
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {
@@ -685,6 +695,7 @@ function explainTick(t0) {
         wave = smooth(0, 2.5, u),
         k = (j) => (j === exSign ? wave : j === 3 ? 0 : 1);
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
+      $("explain-scale").style.setProperty("--x", (1 - wave).toFixed(3)); // stressed (right) → calm (left)
     }
     exRaf = requestAnimationFrame(tick);
   };
