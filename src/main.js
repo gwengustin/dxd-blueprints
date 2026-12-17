@@ -405,6 +405,17 @@ let show = function (screen) {
     screen === "screen-games"; // v3 in game
   $("gear").hidden = !gear;
   $("quick").hidden = !gear;
+  // v2: the settings panel leaves the phone (#phone clips it) so that on desktop it sits on the screen's right
+  // (style.css); elsewhere it stays inside the phone
+  let v2 = false;
+  try {
+    v2 =
+      (create && ["screen-refuge", "screen-define", "screen-settings", "screen-calibrate"].includes(screen)) ||
+      (screen === "screen-breathe" && origin === "create");
+  } catch {} // (origin is declared further down)
+  document.body.classList.toggle("v2", v2);
+  const host = v2 ? document.body : $("phone");
+  if (Settings.el && Settings.el.parentNode !== host) host.appendChild(Settings.el);
   document.querySelectorAll("#quick .q.open").forEach((q) => q.classList.remove("open"));
   if (!gear) Settings.el?.classList.remove("show");
   if (screen === "screen-choose") checkSimData(); // the refuge choice shows whether SimData runs
@@ -670,14 +681,17 @@ function drawVignette(edges) {
   screen.addEventListener("pointerup", end);
   screen.addEventListener("pointercancel", end);
 }
-window.addEventListener("resize", () => {
+function relayout() {
   layoutWorld();
   previews.forEach((p) => p.layout());
   if (!running) {
     layoutTiles();
     layoutPreview();
   }
-});
+}
+window.addEventListener("resize", relayout);
+// the phone can change size without a window resize (v2 on a computer: the open settings push it to the left)
+new ResizeObserver(relayout).observe($("phone"));
 
 /* ---------- Respiration ---------- */
 // fixed in code (no longer in the settings): 4 s in / 6 s out = 6 breaths/min
@@ -993,6 +1007,7 @@ function startSession(from, crisis = false) {
   void layer.offsetWidth;
   layer.style.transition = "";
   $("stop-btn").textContent = crisis ? "I feel better" : "Finish";
+  origin = from; // before show(): it places the settings panel (v2)
   show("screen-breathe");
   pan = 0;
   layoutWorld();
@@ -1007,7 +1022,6 @@ function startSession(from, crisis = false) {
   startParticles();
   if (pic) playPicMusic();
   else playWorldVideo();
-  origin = from;
 }
 // particles over the refuge: the game's preset ("auto"), fireflies for any other video or picture; none if off
 function startParticles() {

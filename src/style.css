@@ -1428,6 +1428,24 @@ button:focus:not(:focus-visible) {
 .q.open input[type="range"] {
   display: block;
 }
+/* v2 on a computer (mouse, not touch): the settings panel sits on the screen's right and, while open, pushes the
+   phone to the left so they never overlap (the phone narrows if the window is too small for both).
+   main.js moves the panel out of #phone in v2. */
+@media (min-width: 481px) and (hover: hover) and (pointer: fine) {
+  body.v2 > #debug {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    left: auto;
+    width: 340px;
+    max-width: none;
+    max-height: calc(100% - 48px);
+    margin: 0;
+  }
+  body.v2:has(> #debug.show) #phone {
+    margin-right: 388px; /* the panel, 24 px on each side */
+  }
+}
 /* these three are now outside the settings panel */
 #debug .row:has(#guide-vol),
 #debug .row:has(#music-vol),

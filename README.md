@@ -183,7 +183,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
 ### Settings panel
 
 ⚙ or the `D` key, the same panel on every page (`src/settings.js`: on the breathing screen, during the
-calibration and on the game page), choices saved:
+calibration and on the game page). In Create your refuge on a computer (mouse, not touch), it
+opens on the right of the screen and pushes the phone frame to the left, so they never overlap. Choices saved:
 
 - First, in Create your refuge and on the Parallax game page (the places with a calibration): the calibration
   length, whatever the source
