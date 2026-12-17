@@ -36,8 +36,8 @@ The app opens on a choice of four tracks (the address keeps it: `#v1`, `#create`
     kept until the page reloads), calm sounds of the app (the guide's ambience) or no music → **Save** →
     back to the circle (no calibration). The breathing screen shows the picture instead of a video; a music
     file rises with calm like a video's sound.
-    Layout (Gwen 17.12): **Particles** above the circle (shown from the start, even before a picture), then under it
-    the hint, **Breathing sound**, Music and Save. Breathing sound = the guide's sound for this refuge, one chip per
+    Layout (Gwen 17.12): **Particles** above the circle (shown and changeable from the start, even before a
+    picture), then under it the hint, Music, **Breathing sound** and Save. Breathing sound = the guide's sound for this refuge, one chip per
     sound of `src/ambience.js` (wind by default, then cave, spring, dusk, meadow, campfire, snow, forest, reef,
     aurora); a tap picks it and plays it over a slow breath (4 s in / 6 s out); the speaker next to the title
     stops or replays it; leaving the screen stops it. Saved as `voice` in `breather.pic.mine` and used by the
@@ -209,6 +209,8 @@ Three channels, each 0 → 1 and only ever rising (`Bio.win`, `src/biodata.js`),
   `#screen-breathe.stage`, `#refuge-circle.staged`) with the same particles (`stageFx`, shared with the session:
   `Particles.start(..., keep)`). Going into a session or coming back only fades the texts and buttons (0.8 s): the
   picture, the circle and the particles stay where they are.
+  No jump either: the browser's brightness veil (`#dim`, the companion) comes in over 4 s instead of at 45 % at once,
+  and eases out with the rest on **I feel good**; the home coming back has no screen fade-in (`calm-return`).
 
 - Follows the biodata with the same rules: the state read during the opening check (`Bio.state`, smoothed;
   the Manual slider is followed live)

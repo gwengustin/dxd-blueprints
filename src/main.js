@@ -392,6 +392,7 @@ let show = function (screen) {
     .querySelectorAll(".screen")
     .forEach((s) => s.classList.remove("active"));
   $(screen).classList.add("active");
+  if (screen !== "screen-refuge") $("screen-refuge").classList.remove("calm-return");
   if (screen !== "screen-refuge" && screen !== "screen-breathe") {
     $("screen-breathe").classList.remove("stage");
     $("refuge-circle").classList.remove("staged");
@@ -926,7 +927,8 @@ function step(now) {
     breathAhead(now, BreathVoice.lead() + SOUND_OFFSET),
     guideFade * (1 - MUSIC_DUCK * (musicVol / 100)),
   );
-  Companion.update(b, guideFade, $("dim"));
+  // Create your refuge: the brightness veil comes in over 4 s (it started at 45 % at once: a flash, Gwen 17.12)
+  Companion.update(b, guideFade * (origin === "create" ? smooth(0, 4, (now - sessionT0) / 1000) : 1), $("dim"));
   Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
   // the music follows progress, but never rises faster than MUSIC_RISE (no sudden entry)
@@ -1113,7 +1115,8 @@ $("stop-btn").addEventListener("click", () => {
     black.style.transition = `opacity ${FADE_OUT}s linear`; // same linear ramp as the sound
     black.style.opacity = 1;
   }
-  const from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
+  const veil0 = +$("dim").style.opacity || 0, // Create your refuge: the veil eases out with the rest
+    from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
     picFrom = picAudio ? picAudio.volume : 0,
     t0 = performance.now();
   const tick = setInterval(() => {
@@ -1131,6 +1134,7 @@ $("stop-btn").addEventListener("click", () => {
       $("world-layer").style.opacity = 0.6 + (L.world - 0.6) * e;
       setWorldFilter(`saturate(${(0.15 + 0.85 * L.color * e).toFixed(3)}) blur(${(WIN_BLUR * (1 - L.sharp * e)).toFixed(2)}px)`);
     }
+    if (toHome) $("dim").style.opacity = (veil0 * (1 - k)).toFixed(3);
     if (k < 1) return;
     clearInterval(tick);
     if (ytPlayer && ytReady) ytPlayer.pauseVideo();
@@ -1142,7 +1146,7 @@ $("stop-btn").addEventListener("click", () => {
       // back to the home without black: it opens as the exercise left it (small arcs, no labels), then the
       // circle grows back and the rest fades in (style.css: #screen-refuge.returning)
       const scr = $("screen-refuge");
-      scr.classList.add("returning");
+      scr.classList.add("returning", "calm-return"); // calm-return: no screen fade-in (only its texts fade in)
       openRefugeHome("create");
       $("screen-breathe").classList.remove("leaving");
       requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove("returning")));
@@ -2817,7 +2821,7 @@ framingGestures($("screen-picture"), {
   apply: applyPicFrame,
   ar: picAr,
   circle: $("pic-circle"),
-  skip: "#pic-controls, #back-btn",
+  skip: "#pic-controls, #pic-pick, #back-btn",
   onTap: () => $("pic-file").click(),
 });
 $("pic-circle").addEventListener("keydown", (e) => {

@@ -2478,7 +2478,8 @@ body.ui-out :is(#back-btn, #gear, #reset-proto, #quick, #tap-sound, .game-arrow,
   animation: screen-in 0.45s ease;
 }
 #screen-breathe.active,
-#screen-refuge.returning.active {
+#screen-refuge.returning.active,
+#screen-refuge.calm-return.active {
   animation: none;
 }
 
