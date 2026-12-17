@@ -996,38 +996,45 @@
 .explain-dots i.on {
   background: #fff;
 }
-/* step 3: the refuge takes the whole screen, the circle goes (Gwen 17.12); the text stays readable over it */
-.explain-bg {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 1s ease;
-  pointer-events: none;
+
+/* the breathing sound's chips under the text */
+#explain-voices {
+  margin-top: 10px;
 }
-.explain-bg img {
+.explain-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Welcome: a refuge in full behind, the title on top, the text in the middle, the button at the bottom */
+#screen-welcome {
+  justify-content: space-between;
+  padding-top: calc(72px + var(--sat));
+  padding-bottom: calc(40px + var(--sab));
+  text-align: center;
+}
+#screen-welcome > * {
+  position: relative;
+  margin: 0;
+}
+#screen-welcome p {
+  max-width: 300px;
+  font-size: var(--fs-text);
+  line-height: 1.5;
+}
+.welcome-bg {
+  position: absolute !important;
+  inset: 0;
+}
+.welcome-bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  filter: saturate(0.6) blur(2px);
 }
-.explain-bg::after {
+.welcome-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 25%, transparent 45%, rgba(0, 0, 0, 0.75) 75%);
-}
-#screen-explain[data-step="2"] .explain-bg {
-  opacity: 1;
-}
-#explain-demo {
-  transition: opacity 0.8s ease;
-}
-#screen-explain[data-step="2"] #explain-demo {
-  opacity: 0;
-}
-#screen-explain > :not(.explain-bg) {
-  position: relative;
-}
-#screen-explain[data-step="2"] .explain-step p {
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.45);
 }

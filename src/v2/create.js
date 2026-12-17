@@ -260,6 +260,8 @@ function applyHomeState(st) {
   homeVignette(circle);
 }
 function openRefugeHome(m) {
+  // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
+  if (m === "create" && !tutorialDone() && !playable(savedRefuge()) && !savedPicture()) return openWelcome();
   const from = current;
   setMode(m);
   setRoute("v2");
@@ -604,12 +606,11 @@ function renderFace() {
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
 $("home-refuge").addEventListener("click", () => openDefine());
-/* Tutorial, after the refuge: how it works, in 3 steps around one live demo circle (Gwen 17.12), then the
- * calibration, then the symptoms. 1 the feedback first: a calming plays on a loop, one sign after the other
- * (its line lit): the circle grows, colours come back, the picture gets sharp, particles calm down. 2 how to
- * calm down: breathing, the ball going round the arcs on a slow breath (10 s) with "Breathe in / out", the
- * circle alone. 3 that is how the refuge is reached: no circle, the picture over the whole screen.
- * Back steps back, then to the refuge choice. */
+/* Tutorial (Gwen 17.12): welcome → refuge → calibration → how it works → symptoms → reminders → home.
+ * How it works, in 2 steps around one live demo circle with the refuge just chosen: 1 the feedback, a calming on a
+ * loop, one sign after the other (its line lit): the circle grows, colours come back, the picture gets sharp,
+ * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
+ * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
 const EX_LOOP = 16, // s: step 2's calming loop (4 signs × 3 s, then 4 s held)
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
@@ -650,6 +651,11 @@ function explainTick(t0) {
     ball.setAttribute("cy", y.toFixed(2));
     ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
     $("explain-cues").dataset.phase = t < dIn ? "in" : "out";
+    if (exStep === 1) {
+      // the breathing sound with the ball, a little ahead to be heard in sync (as the picture screen's preview)
+      const ts = (el + BreathVoice.lead()) % PV_CYCLE;
+      BreathVoice.update(ts < dIn ? { phase: "in", u: ts / dIn } : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) }, 1);
+    }
     if (exStep === 0) {
       // one sign after the other, 3 s each, then held; the loop starts again from the start look
       const u = el % EX_LOOP,
@@ -666,22 +672,46 @@ function explainShow(i) {
   exStep = i;
   const scr = $("screen-explain");
   scr.dataset.step = i;
-  $("explain-next").textContent = i < 2 ? "Next" : "Start the calibration";
+
   for (const box of scr.querySelectorAll(".explain-titles, .explain-steps"))
     [...box.children].forEach((el, j) => el.classList.toggle("on", j === i));
   scr.querySelectorAll(".explain-dots i").forEach((el, j) => el.classList.toggle("on", j === i));
   if (i === 1) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
-  if (i === 2) applyExplainLook({ size: 1, color: 1, sharp: 1, part: 1, open: 1 });
   cancelAnimationFrame(exRaf);
   explainTick(performance.now());
-  if (i === 1) exFx.stop();
-  else exFx.show(refugeParticles(true) || "fireflies");
+  if (i === 1) {
+    exFx.stop();
+    renderExplainVoices();
+    BreathVoice.start(currentVoice());
+  } else {
+    BreathVoice.stop();
+    exFx.show(refugeParticles(true) || "fireflies");
+  }
+}
+// the breathing sound: chosen here (voice.mine), else the picture's, else the game's, wind by default
+function currentVoice() {
+  return store.get("voice." + MINE.id, null) || (!mineGame() && savedPicture()?.voice) || mineGame()?.sound || "wind";
+}
+function renderExplainVoices() {
+  const box = $("explain-voices"),
+    cur = currentVoice();
+  box.innerHTML = "";
+  for (const id of VOICES) {
+    const b = document.createElement("button");
+    b.className = "chip" + (id === cur ? " on" : "");
+    b.textContent = id;
+    b.addEventListener("click", () => {
+      store.set("voice." + MINE.id, id);
+      renderExplainVoices();
+      BreathVoice.start(id);
+    });
+    box.appendChild(b);
+  }
 }
 function openExplain() {
   const img = explainPicture(),
     pv = $("explain-demo").querySelector(".pv");
   pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
-  $("screen-explain").querySelector(".explain-bg").innerHTML = img ? `<img alt="" src="${img}">` : "";
   $("explain-demo").classList.toggle("no-pic", !img);
   show("screen-explain");
   // the home's arcs and the calibration's cue paths (app.js drawArcs)
@@ -695,17 +725,26 @@ function leaveExplain() {
   cancelAnimationFrame(exRaf);
   exRaf = 0;
   exFx.stop();
+  BreathVoice.stop();
 }
+onLeave["screen-explain"] = leaveExplain;
 backTo["screen-explain"] = () => {
   if (exStep > 0) return explainShow(exStep - 1);
   leaveExplain();
   openSource();
 };
 $("explain-next").addEventListener("click", () => {
-  if (exStep < 2) return explainShow(exStep + 1);
+  if (exStep < 1) return explainShow(exStep + 1);
   leaveExplain();
-  openCalibration();
+  openSymptoms(true);
 });
+/* Welcome (the tutorial's first screen): a refuge in full behind (the first game's place), then the refuge choice */
+function openWelcome() {
+  const w = WORLDS.find((x) => !(x.hidden && !x.pickOnly) && !x.custom && x.id !== "hk");
+  $("screen-welcome").querySelector(".welcome-bg").innerHTML = w ? `<img alt="" src="${gamePhoto(w)}">` : "";
+  show("screen-welcome");
+}
+$("welcome-next").addEventListener("click", () => openSource());
 
 /* A symptom's exercise, read over the refuge on the symptoms' dark background; "Breathe" then starts the guided
  * breathing in that refuge (the vignette opening again into the session's start), Back returns to the symptoms */
@@ -1188,7 +1227,7 @@ function endCalibration(c) {
     if (k < 1) return;
     clearInterval(fade);
     // then, in the tutorial, the symptoms to work on (Gwen 17.12: after the calibration); later the refuge home
-    if (!tutorialDone()) return openSymptoms(true);
+    if (!tutorialDone()) return openExplain(); // the tutorial goes on: how it works
     const home = $("screen-refuge");
     home.classList.add("returning", "calm-return");
     openRefugeHome("create");
@@ -1202,7 +1241,7 @@ function stopCalibration() {
   cal = null;
 }
 onLeave["screen-calibrate"] = stopCalibration;
-backTo["screen-calibrate"] = () => (tutorialDone() ? openRefugeHome("create") : openExplain());
+backTo["screen-calibrate"] = () => (tutorialDone() ? openRefugeHome("create") : openSource());
 // resting values (SimData only, not saved with the simulation); not used yet
 function saveBaseline(samples) {
   if (!samples.length) return;
@@ -1335,7 +1374,7 @@ function pickGame(w) {
 const tutorialDone = () => !!store.get("tutorial." + MINE.id, false);
 function afterRefuge() {
   if (tutorialDone()) openRefugeHome("create");
-  else openExplain();
+  else openCalibration(); // the tutorial: calibrate first, before learning to breathe slowly (Gwen 17.12)
 }
 function endTutorial() {
   store.set("tutorial." + MINE.id, true);
@@ -1595,6 +1634,9 @@ $("pic-file").addEventListener("change", (e) => {
 $("pic-sound").addEventListener("click", openSound);
 $("pic-save").addEventListener("click", () => {
   store.set("pic." + MINE.id, picDraft);
+  // its breathing sound wins over one chosen before (a game's photo: the game's sound)
+  if (picDraft.voice && !picDraft.game) store.set("voice." + MINE.id, picDraft.voice);
+  else localStorage.removeItem("breather.voice." + MINE.id);
   // a picture refuge replaces a video one
   for (const k of ["yt.", "seg.", "frame.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
   if (picDraft.game) store.set("game." + MINE.id, picDraft.game); // a game's photo keeps the game's guide sound

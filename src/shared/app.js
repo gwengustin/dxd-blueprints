@@ -779,7 +779,12 @@ function startSession(from, crisis = false) {
   Bio.start(now, false, home && { size: home.size, color: home.color, sharp: home.sharp });
   resetPacer(now);
   // a preselected game: its own sound; one's own picture: the breathing sound chosen with it (wind by default)
-  BreathVoice.start((w.id === MINE.id && !T.mineGame() && T.savedPicture()?.voice) || ((w.id === MINE.id && T.mineGame()) || w).sound);
+  // the one chosen in the tutorial's breathing step (voice.mine) wins
+  BreathVoice.start(
+    (w.id === MINE.id && store.get("voice." + MINE.id, null)) ||
+      (w.id === MINE.id && !T.mineGame() && T.savedPicture()?.voice) ||
+      ((w.id === MINE.id && T.mineGame()) || w).sound,
+  );
   running = true;
   requestAnimationFrame(frame);
   startParticles();
