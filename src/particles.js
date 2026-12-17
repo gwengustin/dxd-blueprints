@@ -5,10 +5,10 @@
 const PRESETS = {
   fireflies: { n: 36, color: "255,232,160", size: [1.4, 2.8], vx: [-7, 7], vy: [-7, 7], glow: true, wander: 9 },
   orbs: { n: 28, color: "190,225,255", size: [2, 4.5], vx: [-4, 4], vy: [-12, -4], glow: true, wander: 5 },
-  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [-40, -25], vy: [520, 720], rain: true, panic: 4 }, // heavy downpour in a crisis
+  rain: { n: 140, color: "200,212,235", size: [0.8, 1.3], vx: [-40, -25], vy: [520, 720], rain: true, panic: 4, flow: true }, // heavy downpour in a crisis
   leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14 },
   sparks: { n: 40, color: "255,160,70", size: [1, 2.2], vx: [-8, 8], vy: [-45, -20], glow: true, wander: 14 },
-  snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8 },
+  snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8, flow: true },
   bubbles: { n: 30, color: "140,240,230", size: [1.5, 4], vx: [-4, 4], vy: [-32, -12], ring: true, wander: 5 },
 };
 const PANIC_COUNT = 2.5, // × the preset's number of particles at the start of a session (tense body)
@@ -64,7 +64,9 @@ export function createParticles() {
     p.ph = Math.random() * 6.28;
     p.rot = Math.random() * 6.28;
     p.a = p.a ?? 0;
-    if (origin) return emit(p, anywhere);
+    p.kick = false;
+    // rain and snow (flow): from the top as usual, they slide around the circle (update), not out of it
+    if (origin && !P.flow) return emit(p, anywhere);
     p.x = Math.random() * W;
     p.y = anywhere ? Math.random() * H : falls ? -10 : H + 10;
     p.vx = rnd(P.vx);
@@ -113,18 +115,46 @@ export function createParticles() {
         lift = (0.5 - fill) * 14, // px: up on the inhale, down on the exhale
         glow = 0.55 + 0.45 * fill;
       g.globalCompositeOperation = P.rain ? "source-over" : "lighter";
+      const o = origin && P.flow ? origin() : null; // the circle rain and snow slide around
       parts.forEach((p, i) => {
         p.a += ((i < count ? 1 : 0) - p.a) * Math.min(1, dt / 1.5); // extra particles fade out slowly
         const w = P.wander ? Math.sin(t * 0.7 + p.ph) * P.wander : 0;
-        p.x += (p.vx + w) * speed * dt;
-        p.y += p.vy * speed * dt;
+        let vx = p.vx + w,
+          vy = p.vy;
+        if (o) {
+          // on (or in) the circle: pushed out to its edge, the inward part of the motion taken away: it slides
+          const dx = p.x - o.x,
+            dy = p.y - o.y,
+            d = Math.hypot(dx, dy) || 1,
+            R = o.r * 1.06;
+          if (d < R) {
+            const nx = dx / d,
+              ny = dy / d,
+              vr = vx * nx + vy * ny;
+            p.x = o.x + nx * R;
+            p.y = o.y + ny * R;
+            if (vr < 0) {
+              vx -= vr * nx;
+              vy -= vr * ny;
+            }
+            // leaving the edge on the side: a little sideways push, so they don't all fall in two lines
+            if (ny > -0.3 && !p.kick) {
+              p.kick = true;
+              p.vx += nx * rnd([10, 70]);
+            }
+          }
+        }
+        p.dx = vx;
+        p.dy = vy;
+        p.x += vx * speed * dt;
+        p.y += vy * speed * dt;
         p.rot += dt * 0.8 * speed;
         if (p.x < -20) p.x = W + 20;
         if (p.x > W + 20) p.x = -20;
         if (p.y < -20 || p.y > H + 20) spawn(p, false);
         // out of the circle: fade with the distance from its edge, then born again on it
         let far = 1;
-        if (origin) {
+        if (origin && !P.flow) {
           const d = Math.hypot(p.x - p.ox, p.y - p.oy) - p.or,
             D = Math.max(W, H);
           far = d < 0 ? 0 : Math.min(1, d / 30) * (1 - Math.min(1, Math.max(0, (d - 0.25 * D) / (0.25 * D))));
@@ -145,7 +175,7 @@ export function createParticles() {
           g.lineWidth = p.s * (0.7 + 0.35 * k);
           g.beginPath();
           g.moveTo(p.x, y);
-          g.lineTo(p.x + p.vx * len, y + p.vy * len);
+          g.lineTo(p.x + p.dx * len, y + p.dy * len); // along its motion (sliding on the circle too)
           g.stroke();
         } else if (P.leaf) {
           g.fillStyle = col + 0.75 * A + ")";
