@@ -229,7 +229,15 @@ const HOME_TENSE = 0.3,
  * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
   const L = homeLook();
-  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), lookEdges(L.size)));
+  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), lookEdges(L.size), "center", farD(circle)));
+}
+// distance from an element's centre to the screen's farthest corner (the vignette's falloff, as in a session)
+function farD(el) {
+  const r = el.getBoundingClientRect(),
+    ph = $("phone").getBoundingClientRect(),
+    x = r.left + r.width / 2 - ph.left,
+    y = r.top + r.height / 2 - ph.top;
+  return Math.hypot(Math.max(x, ph.width - x), Math.max(y, ph.height - y));
 }
 // the home's clear area: the session's circle at the size read on the home (its arcs: viewBox 300, as the guide)
 const homeClearR = (circle) =>
@@ -1027,7 +1035,7 @@ function endCalibration(c) {
     g = $("cal-guide").getBoundingClientRect(),
     ph = $("phone").getBoundingClientRect(),
     at = `${(g.left + g.width / 2 - ph.left).toFixed(1)}px ${(g.top + g.height / 2 - ph.top).toFixed(1)}px`;
-  $("cal-vignette").style.background = circleVignette((g.width / 300) * ARC.r, 0, at); // the home's (homeVignette)
+  $("cal-vignette").style.background = circleVignette((g.width / 300) * ARC.r, 0, at, farD($("cal-guide"))); // the home's (homeVignette)
   scr.style.setProperty("--end", FADE_OUT + "s");
   scr.classList.add("ending");
   const from = c.p.ready && c.p.player ? c.p.player.getVolume() : 0,

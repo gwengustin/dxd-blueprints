@@ -321,22 +321,20 @@ function layoutWorld() {
 /* The refuge appears from the centre outwards: a soft dark vignette, centred on the circle,
  * opens up as edges goes from 0 (a wide glow in the middle) to 1 (whole screen, nothing left).
  * Eased stops make a long, gradual falloff instead of a hard ring. */
-/* Create your refuge: the dark around the circle (Gwen 17.12). Its falloff is centred on the circle's line (r: the arc's
- * radius on screen) and darkens very smoothly (many eased stops) over VIG_FALL radii on the home and the session's
- * first frame; during the exercise that falloff shrinks to the circle's edge as the circle grows (edges 0 → 0.85),
- * then at the very end (0.85 → 1) it opens to the whole screen. at: the gradient's centre (CSS position);
- * d: distance from there to the farthest corner. The home (homeVignette), the calibration's end and the session
- * all draw it here, so that one follows on from the other without a jump. */
-const VIG_FALL = 2.1, // falloff at the start, in circle radii (to about the screen's sides)
+/* Create your refuge: the dark around the circle (Gwen 17.12, "the wide soft style"): clear inside the circle
+ * (r: the arc's radius on screen), then a long, very smooth falloff (many eased stops) that only gets dark near
+ * the screen's sides (VIG_FALL × d, d: distance from the centre to the farthest corner; without d, in circle
+ * radii); it opens with the circle (r follows its size), and at the very end (edges 0.85 → 1) to the whole
+ * screen. at: the gradient's centre (CSS position). The home (homeVignette), the calibration's end and the
+ * session all draw it here, so that one follows on from the other without a jump. */
+const VIG_FALL = 0.85, // falloff, as a share of d (to about the screen's corners)
+  VIG_FALL_R = 3, // … in circle radii when d is not known (the home's CSS vignette)
   VIG_STOPS = 16;
 export function circleVignette(r, edges, at = "center", d = 0) {
   const end = d ? smooth(0.85, 1, edges) : 0,
-    shrink = smooth(0, 0.85, edges),
-    band = r * (VIG_FALL * (1 - shrink) + 0.08), // never a hard edge
-    // the falloff is centred on the circle's line (Gwen 17.12): half inside, half outside
-    inner = Math.max(0, r - (band / 2) * (1 - end)) + (d * 0.9 - r) * end,
-    fall = band + d * 0.5 * end,
-    dark = 0.95 - 0.35 * edges,
+    inner = r * 0.95 + (d * 0.9 - r * 0.95) * end,
+    fall = (d ? d * VIG_FALL : r * VIG_FALL_R) + d * 0.5 * end,
+    dark = 0.65 - 0.3 * edges,
     stops = [];
   for (let i = 0; i <= VIG_STOPS; i++) {
     const k = i / VIG_STOPS;
