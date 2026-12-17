@@ -1519,6 +1519,10 @@ body.home-entering #back-btn {
 #screen-refuge.checking #refuge-circle .loader {
   display: block;
 }
+/* a picture refuge has nothing to load: no loader, the rest of the interface simply comes after */
+#screen-refuge.checking #refuge-circle.pic .loader {
+  display: none;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);

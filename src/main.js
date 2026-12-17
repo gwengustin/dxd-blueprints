@@ -1663,6 +1663,7 @@ function openRefugeHome(m, game) {
     worldId = MINE.id;
     preloadWorld(); // (no video: nothing to wait for)
   }
+  circle.classList.toggle("pic", !!pic); // nothing to load: no loader during the check
   setStartLoading(startLoading);
   renderMoments(m, refuge || pic);
   // like the in-game refuge: opening it from the landing first reads the biodata (loading);
