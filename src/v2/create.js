@@ -612,10 +612,11 @@ $("home-refuge").addEventListener("click", () => openDefine());
  * particles calm down; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
  * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
 /* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
- * line shows it again. Only the shown sign plays, on a loop (EX_LOOP: it rises over 2.5 s, then holds); the rest
+ * line shows it again. Only the shown sign plays, back and forth without a jump (EX_LOOP: 2.5 s up, 0.5 s held,
+ * 2.5 s down, 0.5 s held; Gwen 17.12); the rest
  * stays still and clear (circle at its largest, colours, sharp, no particles, no ball), so that each effect reads
  * alone. */
-const EX_LOOP = 4,
+const EX_LOOP = 6,
   EX_SIGNS = ["size", "color", "sharp", "part"];
 let exStep = 0,
   exSign = 0,
@@ -650,8 +651,9 @@ function applyExplainLook(L) {
   const demo = $("explain-demo");
   demo.style.setProperty("--k", L.size.toFixed(3));
   demo.style.setProperty("--open", L.open.toFixed(3));
+  // colours: from black and white (more visible than the session's SAT0, Gwen 17.12) to full
   demo.querySelector(".pv").style.filter =
-    `saturate(${(SAT0 + (1 - SAT0) * L.color).toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
+    `saturate(${L.color.toFixed(3)}) blur(${(10 * (1 - L.sharp)).toFixed(2)}px)`;
 }
 function explainTick(t0) {
   const tick = (now) => {
@@ -675,7 +677,8 @@ function explainTick(t0) {
     }
     if (exStep === 0) {
       const u = ((now - exSignT0) / 1000) % EX_LOOP,
-        k = (j) => (j === exSign ? smooth(0, 2.5, u) : j === 3 ? 0 : 1);
+        wave = u < 3 ? smooth(0, 2.5, u) : 1 - smooth(3, 5.5, u),
+        k = (j) => (j === exSign ? wave : j === 3 ? 0 : 1);
       applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
     }
     exRaf = requestAnimationFrame(tick);
