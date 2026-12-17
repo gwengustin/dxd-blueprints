@@ -251,7 +251,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.7));
+  background: linear-gradient(transparent 25%, rgba(0, 0, 0, 0.55) 50%, transparent 75%);
 }
 #cal-text {
   z-index: 1;
@@ -259,7 +259,8 @@
   left: 24px;
   right: 24px;
   text-align: center;
-  bottom: calc(48px + var(--sab));
+  top: 50%;
+  transform: translateY(-50%); /* in the middle of the screen (Gwen 17.12) */
   display: flex;
   flex-direction: column;
   align-items: center;
