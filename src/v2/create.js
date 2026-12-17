@@ -1,14 +1,74 @@
 import { T } from "../shared/tracks.js";
 import { BreathVoice } from "../shared/ambience.js";
-import { ARC, SAT0, applyLook, homeEndLook, lookEdges, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, circleVignette, current, currentWorld, drawCalArcs, drawVignette, fitCircle, fitImage, fmtTime, framing, guideR, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseYouTube, preloadWorld, previews, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, updateCover, ytInfoFor, ytPlayer } from "../shared/app.js";
+import {
+  ARC,
+  SAT0,
+  applyLook,
+  homeEndLook,
+  lookEdges,
+  CIRCLE_COVER_DELAY,
+  FADE_OUT,
+  GAP,
+  HOLD_MS,
+  PS,
+  WIN_BLUR,
+  WIN_MIN,
+  arcPt,
+  backTo,
+  ballInGap,
+  circleCenter,
+  circleVignette,
+  current,
+  currentWorld,
+  drawCalArcs,
+  drawVignette,
+  fitCircle,
+  fitImage,
+  fmtTime,
+  framing,
+  guideR,
+  inRatio,
+  layoutWorld,
+  loadYtApi,
+  mode,
+  onLeave,
+  openLanding,
+  parseYouTube,
+  preloadWorld,
+  previews,
+  refugeParticles,
+  resetCover,
+  resetYt,
+  setMode,
+  setRoute,
+  setStartLoading,
+  setWorldFilter,
+  setWorldId,
+  show,
+  startLoading,
+  startSession,
+  updateCover,
+  ytInfoFor,
+  ytPlayer,
+} from "../shared/app.js";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
-import { PARTICLE_STYLES, Particles, WORLD_PARTICLES, createParticles } from "../shared/particles.js";
+import {
+  PARTICLE_STYLES,
+  Particles,
+  WORLD_PARTICLES,
+  createParticles,
+} from "../shared/particles.js";
 import { Settings } from "../shared/settings.js";
 import { store } from "../shared/store.js";
-import { EXERCISE_AFTER, EXERCISE_WARNING, SYMPTOMS } from "../shared/symptoms.js";
+import {
+  EXERCISE_AFTER,
+  EXERCISE_WARNING,
+  SYMPTOMS,
+} from "../shared/symptoms.js";
 import { MINE, WORLDS, gamePhoto } from "../shared/worlds.js";
 import { createFlight } from "./fireflies.js";
+import { SOURCE_ICONS } from "./icons.js";
 import screens from "./screens.html?raw";
 import "./create.css";
 
@@ -21,9 +81,16 @@ $("screen-breathe").insertAdjacentHTML("beforebegin", screens);
     move = (u) =>
       u
         ?.replace(/^\.\/games\//, "./shared/games/")
-        .replace(/^\.\/(?:videos|audio)\/([\w-]+)\.(?:mp4|m4a|mp3)$/, "./shared/audio/$1.mp3");
+        .replace(
+          /^\.\/(?:videos|audio)\/([\w-]+)\.(?:mp4|m4a|mp3)$/,
+          "./shared/audio/$1.mp3",
+        );
   if (p && (move(p.img) !== p.img || move(p.sound?.url) !== p.sound?.url))
-    store.set("pic." + MINE.id, { ...p, img: move(p.img), sound: p.sound && { ...p.sound, url: move(p.sound.url) } });
+    store.set("pic." + MINE.id, {
+      ...p,
+      img: move(p.img),
+      sound: p.sound && { ...p.sound, url: move(p.sound.url) },
+    });
 }
 
 /* Create your refuge: the saved refuge (big circle) and the symptoms to work on (small circles) */
@@ -61,10 +128,18 @@ const frameOf = (s) => ({
 });
 // the symptoms chosen, in the order they are trained (ids of SYMPTOMS)
 const chosenSymptoms = () =>
-  store.get("symptoms." + MINE.id, []).filter((id) => SYMPTOMS.some((s) => s.id === id));
+  store
+    .get("symptoms." + MINE.id, [])
+    .filter((id) => SYMPTOMS.some((s) => s.id === id));
 
 /* A looped excerpt of a YouTube video framed in a box (circles, calibration), muted: the caller may unmute it */
-function circlePlayer(box, v, onReady, fit = fitCircle, coverDelay = CIRCLE_COVER_DELAY) {
+function circlePlayer(
+  box,
+  v,
+  onReady,
+  fit = fitCircle,
+  coverDelay = CIRCLE_COVER_DELAY,
+) {
   const pv = box.querySelector(".pv"),
     cover = box.querySelector(".yt-cover");
   pv.innerHTML = "<div></div>";
@@ -176,9 +251,13 @@ function fxPreview(id, opts = {}) {
       const tick = (now) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) fx.start(cv, style, opts.origin?.(cv) || null); // resized
+        if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight)
+          fx.start(cv, style, opts.origin?.(cv) || null); // resized
         const t = ((now - t0) / 1000) % 10,
-          fill = t < 4 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 4) : 0.5 + 0.5 * Math.cos((Math.PI * (t - 4)) / 6);
+          fill =
+            t < 4
+              ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 4)
+              : 0.5 + 0.5 * Math.cos((Math.PI * (t - 4)) / 6);
         // the refuge home: the biodata rules as in a session (opts.state: 0 = tense → 1 = calm)
         const st = opts.state?.();
         if (st == null) fx.update(dt, 0, 0, fill);
@@ -215,7 +294,8 @@ function homeLook() {
 const homeEdges = (L) => (homeEndLook() ? lookEdges(L.size) : 0);
 const homeFx = fxPreview("home-fx", {
   // out of the home circle's arcs, as on the breathing screen
-  origin: (cv) => circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
+  origin: (cv) =>
+    circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
   state: () => {
     if (mode !== "create") return null;
     // manual slider: followed live on the home (the other sources: the opening check's reading)
@@ -233,7 +313,10 @@ const HOME_TENSE = 0.3,
  * starting size), as the CSS variable --vig for #refuge-circle.start-look::after (style.css) */
 function homeVignette(circle) {
   const L = homeLook();
-  circle.style.setProperty("--vig", circleVignette(homeClearR(circle), homeEdges(L), "center", farD(circle)));
+  circle.style.setProperty(
+    "--vig",
+    circleVignette(homeClearR(circle), homeEdges(L), "center", farD(circle)),
+  );
 }
 // distance from an element's centre to the screen's farthest corner (the vignette's falloff, as in a session)
 function farD(el) {
@@ -266,7 +349,13 @@ function applyHomeState(st) {
 function openRefugeHome(m) {
   stopMenuMusic();
   // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
-  if (m === "create" && !tutorialDone() && !playable(savedRefuge()) && !savedPicture()) return openWelcome();
+  if (
+    m === "create" &&
+    !tutorialDone() &&
+    !playable(savedRefuge()) &&
+    !savedPicture()
+  )
+    return openWelcome();
   // a refuge already defined once: the tutorial is never shown again (Gwen 17.12)
   if (m === "create" && !tutorialDone()) store.set("tutorial." + MINE.id, true);
   const from = current;
@@ -282,7 +371,9 @@ function openRefugeHome(m) {
   circle.classList.toggle("empty", m === "create" && !refuge && !pic);
   // no refuge yet: the label invites to define it
   circle.querySelector(".circle-label textPath").textContent =
-    m === "create" && !refuge && !pic ? "Define virtual refuge" : "Guided breathing";
+    m === "create" && !refuge && !pic
+      ? "Define virtual refuge"
+      : "Guided breathing";
   circle.classList.toggle("can-change", m === "create" && !!(refuge || pic));
   // the home looks like the start of the exercise (Gwen 17.12): small circle, only its centre clear, grey and
   // blurred; starting the exercise then only hides the buttons (style.css: #refuge-circle.start-look)
@@ -292,8 +383,12 @@ function openRefugeHome(m) {
   if (m === "create" && pic && !refuge) regZoomOut();
   // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
   circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
-  circle.querySelector(".start-text").innerHTML = refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
-  circle.setAttribute("aria-label", refuge || pic ? "Breathe (hold to change)" : "Add your refuge");
+  circle.querySelector(".start-text").innerHTML =
+    refuge || pic ? "Start<br />breathing" : "Define<br />virtual refuge";
+  circle.setAttribute(
+    "aria-label",
+    refuge || pic ? "Breathe (hold to change)" : "Add your refuge",
+  );
   if (refuge) {
     homePv = circlePlayer(circle, refuge);
     setWorldId(MINE.id);
@@ -326,7 +421,10 @@ function homeCheck(later = true) {
   const scr = $("screen-refuge");
   if (later) {
     scr.classList.add("symptoms-later");
-    symptomsLater = setTimeout(() => scr.classList.remove("symptoms-later"), SYMPTOMS_LATER_S * 1000);
+    symptomsLater = setTimeout(
+      () => scr.classList.remove("symptoms-later"),
+      SYMPTOMS_LATER_S * 1000,
+    );
   }
   Bio.start(performance.now(), true); // a launch reading (no session)
   homeState = 1;
@@ -353,11 +451,15 @@ function easeHomeSize() {
     const dt = Math.min(0.1, Math.max(0, now - last) / 1000),
       d = homeSize - homeSizeShown;
     last = now;
-    homeSizeShown = Math.abs(d) < 1e-4 ? homeSize : homeSizeShown + d * (1 - Math.exp(-dt / HOME_EASE_S));
+    homeSizeShown =
+      Math.abs(d) < 1e-4
+        ? homeSize
+        : homeSizeShown + d * (1 - Math.exp(-dt / HOME_EASE_S));
     const on = current === "screen-refuge";
     if (on && $("screen-breathe").classList.contains("stage")) stageLook();
     else if (on && startLook()) homeVignette($("refuge-circle"));
-    homeSizeRaf = on && homeSizeShown !== homeSize ? requestAnimationFrame(tick) : 0;
+    homeSizeRaf =
+      on && homeSizeShown !== homeSize ? requestAnimationFrame(tick) : 0;
   };
   homeSizeRaf = requestAnimationFrame(tick);
 }
@@ -371,7 +473,10 @@ function endHomeCheck() {
 }
 // the refuge's particles on its home too (Create your refuge), as they will be on the breathing screen
 function showHomeParticles() {
-  const style = mode === "create" && !$("refuge-circle").classList.contains("empty") ? refugeParticles(true) : null,
+  const style =
+      mode === "create" && !$("refuge-circle").classList.contains("empty")
+        ? refugeParticles(true)
+        : null,
     staged = $("screen-breathe").classList.contains("stage");
   homeFx.show(staged ? null : style);
   if (staged) stageFx.show(style);
@@ -430,23 +535,35 @@ let entering = null;
 function enterSession(crisis = false) {
   if (entering) return;
   // video still buffering or missing: no transition, startSession waits or shows its hint
-  if (startLoading || (!ytInfoFor(currentWorld()) && !savedPicture())) return startSession("create", crisis);
+  if (startLoading || (!ytInfoFor(currentWorld()) && !savedPicture()))
+    return startSession("create", crisis);
   const scr = $("screen-refuge");
   // the home already looks like the exercise's start: only the buttons and labels fade out, quickly
-  scr.style.setProperty("--enter", (startLook() ? ENTER_LOOK_S : ENTER_S) + "s");
+  scr.style.setProperty(
+    "--enter",
+    (startLook() ? ENTER_LOOK_S : ENTER_S) + "s",
+  );
   scr.classList.add("entering");
   document.body.classList.add("home-entering");
-  entering = setTimeout(() => {
-    entering = null;
-    if (current === "screen-refuge") startSession("create", crisis);
-  }, (startLook() ? ENTER_LOOK_S : ENTER_S) * 1000);
+  entering = setTimeout(
+    () => {
+      entering = null;
+      if (current === "screen-refuge") startSession("create", crisis);
+    },
+    (startLook() ? ENTER_LOOK_S : ENTER_S) * 1000,
+  );
 }
 // (no back arrow on the home itself: veilHome shows it over the symptoms and their exercises)
-backTo["screen-refuge"] = () => (inExercise() ? openFace() : inFace() ? unveilHome() : openLanding());
+backTo["screen-refuge"] = () =>
+  inExercise() ? openFace() : inFace() ? unveilHome() : openLanding();
 
 // a small circle's caption: its words curved along the inside of the edge, centred at 12 o'clock, or at
 // 6 o'clock (low), still upright (the letters then stand inward of the path, so it runs closer to the edge)
-const smallCaption = (key, words, low = false) => `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
+const smallCaption = (
+  key,
+  words,
+  low = false,
+) => `<svg class="caption" viewBox="0 0 100 100" aria-hidden="true">
       <path id="sym-path-${key}" d="${low ? "M 9 50 A 41 41 0 0 0 91 50" : "M 15 50 A 35 35 0 0 1 85 50"}" fill="none" />
       <text><textPath href="#sym-path-${key}" startOffset="50%" text-anchor="middle">${words}</textPath></text>
     </svg>`;
@@ -457,7 +574,11 @@ function flightObstacles() {
   const b = $("moments").getBoundingClientRect(),
     circle = (el, k = 1, m = 0) => {
       const r = el.getBoundingClientRect();
-      return { x: (r.left + r.right) / 2 - b.left, y: (r.top + r.bottom) / 2 - b.top, r: (r.width / 2) * k + m };
+      return {
+        x: (r.left + r.right) / 2 - b.left,
+        y: (r.top + r.bottom) / 2 - b.top,
+        r: (r.width / 2) * k + m,
+      };
     },
     big = circle($("refuge-circle"), 300 / 230), // the arcs and "Change refuge" go out to r 150 of 115
     circles = [big],
@@ -468,7 +589,12 @@ function flightObstacles() {
     .filter((el) => el && !el.hidden && el.offsetParent)
     .map((el) => {
       const r = el.getBoundingClientRect();
-      return { l: r.left - b.left, t: r.top - b.top, r: r.right - b.left, b: r.bottom - b.top };
+      return {
+        l: r.left - b.left,
+        t: r.top - b.top,
+        r: r.right - b.left,
+        b: r.bottom - b.top,
+      };
     });
   return { w: b.width, h: b.height, split: big.y, circles, rects };
 }
@@ -482,7 +608,9 @@ function renderMoments(m, refuge) {
   $("home-face").hidden = !ui;
   if (ui) {
     const pic = savedPicture();
-    $("home-refuge").querySelector(".ph").innerHTML = pic ? `<img alt="" src="${pic.img}">` : "";
+    $("home-refuge").querySelector(".ph").innerHTML = pic
+      ? `<img alt="" src="${pic.img}">`
+      : "";
   }
   if (m === "create") return; // symptoms come once the refuge is set, in their own section
   const list = m === "create" ? chosenSymptoms() : [];
@@ -541,10 +669,12 @@ function renderSymptoms() {
     list.appendChild(b);
   }
 }
-backTo["screen-symptoms"] = () => (symptomsTutorial ? openExplain() : openFace());
+backTo["screen-symptoms"] = () =>
+  symptomsTutorial ? openExplain() : openFace();
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
-  if (symptomsTutorial) openReminders(true); // then the reminders, the tutorial's last step (Gwen 17.12)
+  if (symptomsTutorial)
+    openReminders(true); // then the reminders, the tutorial's last step (Gwen 17.12)
   else openFace(); // changed from the symptoms' section: back there
 });
 /* Reminders (Gwen 17.12: every day, 3 times a week or once a week, and the time): how often and when the refuge
@@ -557,11 +687,16 @@ const REMINDER_EVERY = [
 ];
 let reminderDraft = null,
   remindersTutorial = false;
-const savedReminders = () => ({ every: "day", time: "20:00", ...store.get("reminders." + MINE.id, {}) });
+const savedReminders = () => ({
+  every: "day",
+  time: "20:00",
+  ...store.get("reminders." + MINE.id, {}),
+});
 function openReminders(tutorial = false) {
   remindersTutorial = tutorial === true;
   reminderDraft = savedReminders();
-  if (!REMINDER_EVERY.some(([id]) => id === reminderDraft.every)) reminderDraft.every = "day"; // an older choice
+  if (!REMINDER_EVERY.some(([id]) => id === reminderDraft.every))
+    reminderDraft.every = "day"; // an older choice
   if (!/^\d\d:\d\d$/.test(reminderDraft.time)) reminderDraft.time = "20:00";
   $("reminder-time").value = reminderDraft.time;
   $("reminders-save").textContent = remindersTutorial ? "Done" : "Save";
@@ -584,8 +719,12 @@ function renderReminders() {
     list.appendChild(b);
   }
 }
-$("reminder-time").addEventListener("change", (e) => (reminderDraft.time = e.target.value || "20:00"));
-backTo["screen-reminders"] = () => (remindersTutorial ? openSymptoms(true) : openRefugeHome("create"));
+$("reminder-time").addEventListener(
+  "change",
+  (e) => (reminderDraft.time = e.target.value || "20:00"),
+);
+backTo["screen-reminders"] = () =>
+  remindersTutorial ? openSymptoms(true) : openRefugeHome("create");
 $("reminders-save").addEventListener("click", () => {
   store.set("reminders." + MINE.id, reminderDraft);
   T.remindersSet();
@@ -604,7 +743,9 @@ function openFace() {
 function renderFace() {
   const list = $("face-list"),
     ids = chosenSymptoms();
-  list.innerHTML = ids.length ? "" : '<p class="sub">No symptoms chosen yet.</p>';
+  list.innerHTML = ids.length
+    ? ""
+    : '<p class="sub">No symptoms chosen yet.</p>';
   for (const id of ids) {
     const sy = SYMPTOMS.find((s) => s.id === id),
       b = document.createElement("button");
@@ -649,7 +790,9 @@ function explainSign(i) {
   // the particles only on their own line
   if (i === 3) exFx.show(tutorialParticles() || "fireflies");
   else exFx.stop();
-  $("screen-explain").querySelectorAll(".explain-signs li").forEach((li, j) => li.classList.toggle("on", j === i));
+  $("screen-explain")
+    .querySelectorAll(".explain-signs li")
+    .forEach((li, j) => li.classList.toggle("on", j === i));
 }
 $("screen-explain")
   .querySelectorAll(".explain-signs li")
@@ -660,7 +803,10 @@ $("screen-explain")
 const explainInfo = (open) => ($("explain-info").hidden = !open);
 $("explain-more").addEventListener("click", () => explainInfo(true));
 $("explain-info-close").addEventListener("click", () => explainInfo(false));
-$("explain-info").addEventListener("click", (e) => e.target === e.currentTarget && explainInfo(false));
+$("explain-info").addEventListener(
+  "click",
+  (e) => e.target === e.currentTarget && explainInfo(false),
+);
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
 function explainPicture() {
   const pic = savedPicture();
@@ -669,7 +815,8 @@ function explainPicture() {
   return yt ? `https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg` : null;
 }
 const exFx = fxPreview("explain-fx", {
-  origin: (cv) => circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
+  origin: (cv) =>
+    circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
   state: () => exLook.part,
   boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
   fade: 0.25, // the extra ones go fast, within the loop's 2.5 s rise (Gwen 17.12)
@@ -690,26 +837,43 @@ function explainTick(t0) {
     const el = (now - t0) / 1000,
       dIn = PV_CYCLE * inRatio(),
       t = el % PV_CYCLE,
-      s = t < dIn
-        ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
-        : inRatio() + ((1 - inRatio()) * (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) / 2,
+      s =
+        t < dIn
+          ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
+          : inRatio() +
+            ((1 - inRatio()) *
+              (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) /
+              2,
       phi = 2 * Math.PI * s,
       [x, y] = arcPt(phi),
       ball = $("explain-ball");
     ball.setAttribute("cx", x.toFixed(2));
     ball.setAttribute("cy", y.toFixed(2));
-    ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
+    ball.style.opacity = ballInGap(
+      Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())),
+    );
     $("explain-cues").dataset.phase = t < dIn ? "in" : "out";
     if (exStep === 1) {
       // the breathing sound with the ball, a little ahead to be heard in sync (as the picture screen's preview)
       const ts = (el + BreathVoice.lead()) % PV_CYCLE;
-      BreathVoice.update(ts < dIn ? { phase: "in", u: ts / dIn } : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) }, 1);
+      BreathVoice.update(
+        ts < dIn
+          ? { phase: "in", u: ts / dIn }
+          : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) },
+        1,
+      );
     }
     if (exStep === 0) {
       const u = ((now - exSignT0) / 1000) % EX_LOOP,
         wave = smooth(0, 2.5, u),
         k = (j) => (j === exSign ? wave : j === 3 ? 0 : 1);
-      applyExplainLook({ size: 0.55 + 0.45 * k(0), color: k(1), sharp: k(2), part: k(3), open: 0.35 * k(0) });
+      applyExplainLook({
+        size: 0.55 + 0.45 * k(0),
+        color: k(1),
+        sharp: k(2),
+        part: k(3),
+        open: 0.35 * k(0),
+      });
       $("explain-scale").style.setProperty("--x", wave.toFixed(3)); // stressed (left) → calm (right)
     }
     exRaf = requestAnimationFrame(tick);
@@ -724,7 +888,8 @@ function explainShow(i) {
   for (const box of scr.querySelectorAll(".explain-titles, .explain-steps"))
     [...box.children].forEach((el, j) => el.classList.toggle("on", j === i));
   if (i === 0) explainSign(0);
-  if (i === 1) applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
+  if (i === 1)
+    applyExplainLook({ size: 0.55, color: 0, sharp: 0, part: 0, open: 0 });
   cancelAnimationFrame(exRaf);
   explainTick(performance.now());
   if (i === 1) {
@@ -735,7 +900,12 @@ function explainShow(i) {
 }
 // the breathing sound: chosen here (voice.mine), else the picture's, else the game's, wind by default
 function currentVoice() {
-  return store.get("voice." + MINE.id, null) || (!mineGame() && savedPicture()?.voice) || mineGame()?.sound || "wind";
+  return (
+    store.get("voice." + MINE.id, null) ||
+    (!mineGame() && savedPicture()?.voice) ||
+    mineGame()?.sound ||
+    "wind"
+  );
 }
 function renderExplainVoices() {
   const box = $("explain-voices"),
@@ -763,8 +933,14 @@ function openExplain() {
   // the home's arcs and the calibration's cue paths (app.js drawArcs)
   $("explain-arc-in").setAttribute("d", $("home-arc-in").getAttribute("d"));
   $("explain-arc-out").setAttribute("d", $("home-arc-out").getAttribute("d"));
-  $("explain-cue-in-path").setAttribute("d", $("cal-cue-in-path").getAttribute("d"));
-  $("explain-cue-out-path").setAttribute("d", $("cal-cue-out-path").getAttribute("d"));
+  $("explain-cue-in-path").setAttribute(
+    "d",
+    $("cal-cue-in-path").getAttribute("d"),
+  );
+  $("explain-cue-out-path").setAttribute(
+    "d",
+    $("cal-cue-out-path").getAttribute("d"),
+  );
   explainShow(0);
 }
 function leaveExplain() {
@@ -783,14 +959,17 @@ backTo["screen-explain"] = () => {
   }
   if (exSign > 0) return explainSign(exSign - 1);
   leaveExplain();
-  if (tutorialDone()) openRefugeHome("create"); // opened again from the settings
+  if (tutorialDone())
+    openRefugeHome("create"); // opened again from the settings
   else openSource();
 };
 $("explain-next").addEventListener("click", () => {
-  if (exStep === 0 && exSign < EX_SIGNS.length - 1) return explainSign(exSign + 1); // the next line
+  if (exStep === 0 && exSign < EX_SIGNS.length - 1)
+    return explainSign(exSign + 1); // the next line
   if (exStep < 1) return explainShow(exStep + 1);
   leaveExplain();
-  if (tutorialDone()) openRefugeHome("create"); // opened again from the settings: back home
+  if (tutorialDone())
+    openRefugeHome("create"); // opened again from the settings: back home
   else openSymptoms(true);
 });
 /* Welcome (the tutorial's first screen): black with fireflies all over (Gwen 17.12: no refuge chosen yet), then the
@@ -803,7 +982,8 @@ function openWelcome() {
 onLeave["screen-welcome"] = () => welcomeFx.stop();
 $("welcome-next").addEventListener("click", () => openSource());
 /* After the tutorial, the settings panel (⚙) opens How it works and the reminders again, from the refuge home */
-T.refugeLinks = () => mode === "create" && current === "screen-refuge" && tutorialDone();
+T.refugeLinks = () =>
+  mode === "create" && current === "screen-refuge" && tutorialDone();
 document.addEventListener("click", (e) => {
   const b = e.target.closest("#open-help, #open-reminders");
   if (!b) return;
@@ -840,7 +1020,8 @@ function showOverHome(which, atOnce = false) {
   el.hidden = false;
   el.scrollTop = 0;
   // the vignette closes first, the text comes in as it darkens (Gwen 17.12); at once when it is already dark
-  el.style.transitionDelay = atOnce || scr.classList.contains("veiled") ? "0s" : VEIL_TEXT_DELAY_S + "s";
+  el.style.transitionDelay =
+    atOnce || scr.classList.contains("veiled") ? "0s" : VEIL_TEXT_DELAY_S + "s";
   void el.offsetWidth; // fades in
   scr.classList.add(which);
   veilHome();
@@ -856,12 +1037,17 @@ function veilGeometry() {
   const scr = $("screen-refuge"),
     circle = $("refuge-circle"),
     staged = circle.classList.contains("staged"),
-    b = (staged ? $("guide") : circle.querySelector(".home-arcs")).getBoundingClientRect(),
+    b = (
+      staged ? $("guide") : circle.querySelector(".home-arcs")
+    ).getBoundingClientRect(),
     s = scr.getBoundingClientRect(),
     v = $("face-veil").style;
   v.setProperty("--cx", (b.left + b.width / 2 - s.left).toFixed(1) + "px");
   v.setProperty("--cy", (b.top + b.height / 2 - s.top).toFixed(1) + "px");
-  v.setProperty("--r", (staged ? guideR() : homeClearR(circle)).toFixed(1) + "px");
+  v.setProperty(
+    "--r",
+    (staged ? guideR() : homeClearR(circle)).toFixed(1) + "px",
+  );
 }
 function veilHome() {
   const scr = $("screen-refuge");
@@ -883,7 +1069,8 @@ function unveilHome(atOnce = false) {
   document.body.classList.remove("home-veiled");
   // the texts fade out with the vignette opening (at once when the home is left)
   const hide = () => {
-    if (!scr.classList.contains("veiled")) $("face").hidden = $("exercise").hidden = true;
+    if (!scr.classList.contains("veiled"))
+      $("face").hidden = $("exercise").hidden = true;
   };
   if (atOnce) hide();
   else setTimeout(hide, 1200);
@@ -1227,7 +1414,9 @@ function calCircle(c) {
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     const b = Bio.breathNow(),
-      share = Number.isFinite(b.inShare) ? Math.min(0.8, Math.max(0.2, b.inShare)) : inRatio(),
+      share = Number.isFinite(b.inShare)
+        ? Math.min(0.8, Math.max(0.2, b.inShare))
+        : inRatio(),
       // ending: the arcs ease back to the guide's split, as the home draws them
       mTo = TAU * (c.ending ? inRatio() : share);
     const mNow = m && c.ending ? m + (mTo - m) * Math.min(1, dt * 3) : mTo;
@@ -1247,7 +1436,10 @@ function calCircle(c) {
     ball.setAttribute("cx", x.toFixed(2));
     ball.setAttribute("cy", y.toFixed(2));
     const gone = c.ending ? smooth(0, FADE_OUT, (now - c.endT0) / 1000) : 0; // ending: the ball fades out
-    ball.style.opacity = (ballInGap(Math.min(shown, TAU - shown, Math.abs(shown - m))) * (1 - gone)).toFixed(3);
+    ball.style.opacity = (
+      ballInGap(Math.min(shown, TAU - shown, Math.abs(shown - m))) *
+      (1 - gone)
+    ).toFixed(3);
     $("cal-cues").dataset.phase = b.phase; // the text along the arc under way (Gwen 17.12: guide with the text too)
     requestAnimationFrame(tick);
   };
@@ -1258,7 +1450,9 @@ function calTick(c) {
     k = Math.min(1, t / Settings.calibS);
   $("cal-bar").firstElementChild.style.width = (k * 100).toFixed(1) + "%";
   if (picAudio && !c.p.player && !c.ending)
-    picAudio.volume = Settings.muted ? 0 : (CAL_VOL / 100) * Settings.musicVolume * Math.min(1, t / CAL_RISE);
+    picAudio.volume = Settings.muted
+      ? 0
+      : (CAL_VOL / 100) * Settings.musicVolume * Math.min(1, t / CAL_RISE);
   if (c.p.ready && c.p.player && !c.ending)
     c.p.player.setVolume(
       Settings.muted
@@ -1283,7 +1477,12 @@ function endCalibration(c) {
     g = $("cal-guide").getBoundingClientRect(),
     ph = $("phone").getBoundingClientRect(),
     at = `${(g.left + g.width / 2 - ph.left).toFixed(1)}px ${(g.top + g.height / 2 - ph.top).toFixed(1)}px`;
-  $("cal-vignette").style.background = circleVignette((g.width / 300) * ARC.r, 0, at, farD($("cal-guide"))); // the home's (homeVignette)
+  $("cal-vignette").style.background = circleVignette(
+    (g.width / 300) * ARC.r,
+    0,
+    at,
+    farD($("cal-guide")),
+  ); // the home's (homeVignette)
   scr.style.setProperty("--end", FADE_OUT + "s");
   scr.classList.add("ending");
   // the tutorial: the music goes on into its menus (how it works…), no fade (Gwen 17.12)
@@ -1297,7 +1496,8 @@ function endCalibration(c) {
   const fade = setInterval(() => {
     const k = Math.min(1, (performance.now() - t0) / (FADE_OUT * 1000));
     if (cal !== c) return clearInterval(fade); // left meanwhile
-    if (c.p.ready && c.p.player) c.p.player.setVolume(Math.round(from * (1 - k)));
+    if (c.p.ready && c.p.player)
+      c.p.player.setVolume(Math.round(from * (1 - k)));
     if (picAudio && !c.p.player) picAudio.volume = picFrom * (1 - k);
     if (k < 1) return;
     clearInterval(fade);
@@ -1306,7 +1506,9 @@ function endCalibration(c) {
     const home = $("screen-refuge");
     home.classList.add("returning", "calm-return");
     openRefugeHome("create");
-    requestAnimationFrame(() => requestAnimationFrame(() => home.classList.remove("returning")));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => home.classList.remove("returning")),
+    );
   }, 50);
 }
 function stopCalibration() {
@@ -1317,7 +1519,8 @@ function stopCalibration() {
   cal = null;
 }
 onLeave["screen-calibrate"] = stopCalibration;
-backTo["screen-calibrate"] = () => (tutorialDone() ? openRefugeHome("create") : openSource());
+backTo["screen-calibrate"] = () =>
+  tutorialDone() ? openRefugeHome("create") : openSource();
 // resting values (SimData only, not saved with the simulation); not used yet
 function saveBaseline(samples) {
   if (!samples.length) return;
@@ -1346,18 +1549,25 @@ const savedPicture = () => store.get("pic." + MINE.id, null);
 /* One's own refuges (Gwen 17.12: create others, each with a name, "Your own" by default): own.mine = [{ id, name,
  * img, sound, frame, particles, voice }]; the chosen one is also pic.mine (with its ownId) */
 const OWN_NAME = "Your refuge"; // (Gwen 17.12: "refuge" everywhere; was "Your own")
-const escapeHtml = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const escapeHtml = (t) =>
+  t.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
 function ownRefuges() {
   let list = store.get("own." + MINE.id, null);
   if (!list) {
     // before 17.12: one own refuge at most, the saved picture
     const p = savedPicture();
     list = p && !p.game && p.img ? [{ ...p, id: 1, name: OWN_NAME }] : [];
-    if (list.length) store.set("pic." + MINE.id, { ...p, ownId: 1, name: OWN_NAME });
+    if (list.length)
+      store.set("pic." + MINE.id, { ...p, ownId: 1, name: OWN_NAME });
     store.set("own." + MINE.id, list);
   }
   // a name given before the rename: the new default
-  return list.map((r) => (r.name === "Your own" ? { ...r, name: OWN_NAME } : r));
+  return list.map((r) =>
+    r.name === "Your own" ? { ...r, name: OWN_NAME } : r,
+  );
 }
 // framing of a picture: the whole picture by default (a picture saved before framing existed has none)
 // a game's picture: its subject at the circle's centre (the HQ Hollow Knight pictures, 17.12: the knight off centre)
@@ -1371,7 +1581,8 @@ function picturePreview(box, pic) {
   const img = pv.firstChild;
   const p = {
     pic,
-    layout: () => img.naturalWidth && fitCircle(box, img, picFrame(p.pic), arOf(img)),
+    layout: () =>
+      img.naturalWidth && fitCircle(box, img, picFrame(p.pic), arOf(img)),
     destroy: () => {
       previews.delete(p);
       pv.innerHTML = "";
@@ -1403,7 +1614,10 @@ function menuMusic() {
   const tick = () => {
     if (menuAudio) {
       const to = Settings.muted ? 0 : MENU_VOL * Settings.musicVolume;
-      menuAudio.volume = Math.min(1, Math.max(0, menuAudio.volume + (to - menuAudio.volume) * 0.04));
+      menuAudio.volume = Math.min(
+        1,
+        Math.max(0, menuAudio.volume + (to - menuAudio.volume) * 0.04),
+      );
     }
     menuRaf = requestAnimationFrame(tick);
   };
@@ -1429,7 +1643,9 @@ const REG_ZOOM = 1.8, // × the framing's zoom at level 0
   REG_ANIM = 4; // s: the zoom out when the home opens
 const demoLevel = () => {
   const v = new URLSearchParams(location.search).get("level");
-  return v != null && v !== "" && !isNaN(+v) ? Math.min(REG_LEVELS, Math.max(0, Math.round(+v))) : null;
+  return v != null && v !== "" && !isNaN(+v)
+    ? Math.min(REG_LEVELS, Math.max(0, Math.round(+v)))
+    : null;
 };
 // the end of the first appointment: the next reminder time (one period after the reminders are set at the latest)
 function regFirstEnd(now = Date.now()) {
@@ -1443,12 +1659,17 @@ function regFirstEnd(now = Date.now()) {
 // the state brought up to now: each appointment over without a session is a miss
 function regState(now = Date.now()) {
   const P = (REG_PERIOD[savedReminders().every] || 1) * 864e5,
-    st = store.get("regState." + MINE.id, null) || { level: 0, miss: 0, next: regFirstEnd(now), done: false };
+    st = store.get("regState." + MINE.id, null) || {
+      level: 0,
+      miss: 0,
+      next: regFirstEnd(now),
+      done: false,
+    };
   while (now >= st.next) {
-    if (!st.done && ++st.miss >= REG_MISS) (st.level = 0), (st.miss = 0);
+    if (!st.done && ++st.miss >= REG_MISS) ((st.level = 0), (st.miss = 0));
     st.done = false;
     st.next += P;
-    if (now - st.next > REG_MISS * P) st.next = now - (REG_MISS * P); // a long absence: no need to count further
+    if (now - st.next > REG_MISS * P) st.next = now - REG_MISS * P; // a long absence: no need to count further
   }
   store.set("regState." + MINE.id, st);
   return st;
@@ -1464,7 +1685,10 @@ const regTarget = () => levelZoom(regLevel());
 let regAnim = null; // { from, to, t0 }
 function regZoom() {
   if (!regAnim) return regTarget();
-  const k = Math.min(1, Math.max(0, (performance.now() - regAnim.t0) / (REG_ANIM * 1000))),
+  const k = Math.min(
+      1,
+      Math.max(0, (performance.now() - regAnim.t0) / (REG_ANIM * 1000)),
+    ),
     e = k * k * (3 - 2 * k);
   if (k >= 1) regAnim = null;
   return regAnim ? regAnim.from + (regAnim.to - regAnim.from) * e : regTarget();
@@ -1473,7 +1697,10 @@ function regZoom() {
 function regZoomOut() {
   const to = regTarget(),
     demo = demoLevel(),
-    from = demo != null ? levelZoom(Math.max(0, demo - 1)) : store.get("regZoom." + MINE.id, REG_ZOOM);
+    from =
+      demo != null
+        ? levelZoom(Math.max(0, demo - 1))
+        : store.get("regZoom." + MINE.id, REG_ZOOM);
   store.set("regZoom." + MINE.id, to);
   if (!(from > to + 0.01)) return;
   regAnim = { from, to, t0: performance.now() + 600 }; // once the home is there
@@ -1485,7 +1712,7 @@ function regZoomOut() {
     setTimeout(() => body.classList.remove("reg-zoom"), 900);
   };
   const tick = () => {
-    if (current !== "screen-refuge") return (regAnim = null), done();
+    if (current !== "screen-refuge") return ((regAnim = null), done());
     layoutWorld();
     if (regAnim) requestAnimationFrame(tick);
     else setTimeout(done, 1000); // the text stays a moment on the wide view
@@ -1495,7 +1722,13 @@ function regZoomOut() {
 // a session done: the current appointment kept (one level up, once)
 T.sessionDone = () => {
   const st = regState();
-  if (!st.done) store.set("regState." + MINE.id, { ...st, done: true, miss: 0, level: Math.min(REG_LEVELS, st.level + 1) });
+  if (!st.done)
+    store.set("regState." + MINE.id, {
+      ...st,
+      done: true,
+      miss: 0,
+      level: Math.min(REG_LEVELS, st.level + 1),
+    });
 };
 // music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
 let picFileUrl = null,
@@ -1567,22 +1800,34 @@ function openSource() {
   });
   // then one's own refuges (Gwen 17.12: several, each with a name)
   for (const r of ownRefuges())
-    add("own", r.img || null, escapeHtml(r.name || OWN_NAME), !curGame && cur?.ownId === r.id, () => {
-      picDraft = {
-        img: r.img || null,
-        sound: r.sound || NO_MUSIC,
-        frame: picFrame(r),
-        particles: r.particles ?? null,
-        voice: r.voice ?? null,
-        game: null,
-        name: r.name || OWN_NAME,
-        ownId: r.id,
-      };
-      openPicture();
-    });
+    add(
+      "own",
+      r.img || null,
+      escapeHtml(r.name || OWN_NAME),
+      !curGame && cur?.ownId === r.id,
+      () => {
+        picDraft = {
+          img: r.img || null,
+          sound: r.sound || NO_MUSIC,
+          frame: picFrame(r),
+          particles: r.particles ?? null,
+          voice: r.voice ?? null,
+          game: null,
+          name: r.name || OWN_NAME,
+          ownId: r.id,
+        };
+        openPicture();
+      },
+    );
   for (const w of WORLDS) {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
-    add("game", gamePhoto(w), w.name.replace(": ", "<br>"), curGame === w.id, () => pickGame(w));
+    add(
+      "game",
+      gamePhoto(w),
+      w.name.replace(": ", "<br>"),
+      curGame === w.id,
+      () => pickGame(w),
+    );
   }
 }
 // an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)
@@ -1594,7 +1839,8 @@ function pickGame(w) {
     particles: WORLD_PARTICLES[w.id] || "fireflies",
     game: w.id,
   });
-  for (const k of ["yt.", "seg.", "frame."]) localStorage.removeItem("breather." + k + MINE.id);
+  for (const k of ["yt.", "seg.", "frame."])
+    localStorage.removeItem("breather." + k + MINE.id);
   store.set("game." + MINE.id, w.id);
   afterRefuge();
 }
@@ -1612,8 +1858,19 @@ function endTutorial() {
 }
 backTo["screen-source"] = () => openRefugeHome("create");
 /* A preselected game: the refuge is that game's video (excerpt, framing), its guide sound and particles */
-const mineGame = () => WORLDS.find((w) => w.id === store.get("game." + MINE.id, null) && !w.custom) || null;
-const PARTICLE_NAMES = { orbs: "glowing orbs", rain: "rain", leaves: "flying leaves", sparks: "fire sparks", snow: "snow", bubbles: "plankton bubbles", fireflies: "fireflies" };
+const mineGame = () =>
+  WORLDS.find(
+    (w) => w.id === store.get("game." + MINE.id, null) && !w.custom,
+  ) || null;
+const PARTICLE_NAMES = {
+  orbs: "glowing orbs",
+  rain: "rain",
+  leaves: "flying leaves",
+  sparks: "fire sparks",
+  snow: "snow",
+  bubbles: "plankton bubbles",
+  fireflies: "fireflies",
+};
 function openGamePick() {
   show("screen-gamepick");
   const box = $("gamepick");
@@ -1622,15 +1879,25 @@ function openGamePick() {
     if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
     const b = document.createElement("button");
     // the selected game: as saved (its particles, framing and music may have been changed)
-    const saved = mineGame()?.id === w.id && savedPicture()?.game === w.id ? savedPicture() : null;
-    const parts = saved ? picParticles(saved) : WORLD_PARTICLES[w.id] || "fireflies";
+    const saved =
+      mineGame()?.id === w.id && savedPicture()?.game === w.id
+        ? savedPicture()
+        : null;
+    const parts = saved
+      ? picParticles(saved)
+      : WORLD_PARTICLES[w.id] || "fireflies";
     b.className = "gp" + (mineGame()?.id === w.id ? " selected" : "");
     b.innerHTML = `<img alt="" src="${gamePhoto(w)}"><span class="name">${w.name}<small>${parts === "none" ? "no particles" : PARTICLE_NAMES[parts]}</small></span>`;
     // a game = a photo of its place + its particles (changeable) + music, on the picture screen
     b.addEventListener("click", () => {
       picDraft = {
         img: gamePhoto(w),
-        sound: saved?.sound || GAME_MUSIC[w.id] || { service: "builtin", name: "Calm sounds", item: "Soft wind" },
+        sound: saved?.sound ||
+          GAME_MUSIC[w.id] || {
+            service: "builtin",
+            name: "Calm sounds",
+            item: "Soft wind",
+          },
         frame: saved ? picFrame(saved) : null,
         particles: parts,
         game: w.id,
@@ -1643,13 +1910,28 @@ function openGamePick() {
 backTo["screen-gamepick"] = () => openSource(); // (no longer reached: games are picked on the refuge choice)
 // music preset for a game (mock Spotify; City of Tears plays its local recording)
 const GAME_MUSIC = {
-  hkc: { service: "spotify", name: "Spotify", item: "City of Tears", url: "./shared/audio/hk-city.mp3" },
+  hkc: {
+    service: "spotify",
+    name: "Spotify",
+    item: "City of Tears",
+    url: "./shared/audio/hk-city.mp3",
+  },
 };
 // an existing refuge's music: the sound of its game's local recording (public/videos, git-ignored)
 const gameMusic = (w) =>
   w.id === "hkc"
-    ? { service: "game", name: "Game", item: "City of Tears", url: "./shared/audio/hk-city.mp3" }
-    : { service: "game", name: "Game", item: w.name, url: `./shared/audio/${w.id}.mp3` };
+    ? {
+        service: "game",
+        name: "Game",
+        item: "City of Tears",
+        url: "./shared/audio/hk-city.mp3",
+      }
+    : {
+        service: "game",
+        name: "Game",
+        item: w.name,
+        url: `./shared/audio/${w.id}.mp3`,
+      };
 
 /* The picture's screen is also its framing: as for a video, drag the picture to move it, pinch to zoom
  * (the mouse wheel on a computer); a tap on the circle chooses another picture */
@@ -1663,23 +1945,36 @@ function openPicture() {
     has = !!picDraft.img;
   circle.classList.toggle("empty", !has);
   $("screen-picture").classList.toggle("framing", has);
-  circle.setAttribute("aria-label", has ? "Choose another picture" : "Choose a picture");
+  circle.setAttribute(
+    "aria-label",
+    has ? "Choose another picture" : "Choose a picture",
+  );
   // the framing set here is the one of a regular practice: less regular, the refuge is shown closer (regZoom)
   $("pic-hint").textContent = has
     ? "Frame it as you will see it when you come regularly: drag, pinch to zoom, tap to change it"
     : "Choose a large picture, ideally 3000 px wide or more: the more regularly you come, the more of it you see";
   if (has) {
-    const p = (picPv = picturePreview(circle, { img: picDraft.img, frame: picDraft.frame }));
+    const p = (picPv = picturePreview(circle, {
+      img: picDraft.img,
+      frame: picDraft.frame,
+    }));
     // its shape is known once loaded: the framing then stays within what the picture allows
     circle
       .querySelector("img")
-      .addEventListener("load", () => p === picPv && applyPicFrame(picFrame(picDraft)));
+      .addEventListener(
+        "load",
+        () => p === picPv && applyPicFrame(picFrame(picDraft)),
+      );
   }
   $("pic-name").hidden = !!picDraft.game; // a name for one's own refuges only
   $("pic-voice-pick").hidden = !tutorialDone(); // the breathing sound: chosen in How it works the first time (Gwen 17.12)
   $("pic-name").value = picDraft.name || OWN_NAME;
   const s = picDraft.sound;
-  $("pic-sound").querySelector(".v").textContent = s ? s.item ? `${s.item} · ${s.name}` : s.name : "Choose";
+  $("pic-sound").querySelector(".v").textContent = s
+    ? s.item
+      ? `${s.item} · ${s.name}`
+      : s.name
+    : "Choose";
   $("pic-save").disabled = !(picDraft.img && picDraft.sound);
   renderPicParticles();
   renderPicVoices();
@@ -1688,7 +1983,12 @@ function openPicture() {
 }
 // particle choice under the picture: preset by the game (fireflies for a photo of one's own), can be changed.
 // Short names on the chips (they all fit, wrapped): the preview over the picture shows what they are.
-const PARTICLE_CHIPS = { orbs: "orbs", leaves: "leaves", sparks: "sparks", bubbles: "bubbles" };
+const PARTICLE_CHIPS = {
+  orbs: "orbs",
+  leaves: "leaves",
+  sparks: "sparks",
+  bubbles: "bubbles",
+};
 // a picture's particles ({ particles, game }): picked under it, else its game's preset, else fireflies
 // the refuge just chosen in the tutorial: its own particles (the current world may not be "mine" yet)
 function tutorialParticles() {
@@ -1698,7 +1998,9 @@ function tutorialParticles() {
   return s === "none" ? null : s;
 }
 function picParticles(pic) {
-  return pic.particles || (pic.game && WORLD_PARTICLES[pic.game]) || "fireflies";
+  return (
+    pic.particles || (pic.game && WORLD_PARTICLES[pic.game]) || "fireflies"
+  );
 }
 function renderPicParticles() {
   const box = $("pic-particles");
@@ -1708,7 +2010,8 @@ function renderPicParticles() {
   for (const id of [...PARTICLE_STYLES, "none"]) {
     const b = document.createElement("button");
     b.className = "chip" + (id === cur ? " on" : "");
-    b.textContent = id === "none" ? "none" : PARTICLE_CHIPS[id] || PARTICLE_NAMES[id];
+    b.textContent =
+      id === "none" ? "none" : PARTICLE_CHIPS[id] || PARTICLE_NAMES[id];
     b.title = id === "none" ? "No particles" : PARTICLE_NAMES[id];
     b.addEventListener("click", () => {
       picDraft.particles = id;
@@ -1722,7 +2025,18 @@ function renderPicParticles() {
  * The preview (play / pause in the circle once a picture is set): the guide's ball goes round the arcs over a
  * slow breath (10 s, split as the arcs), with the chosen breathing sound and the chosen music, so that both can
  * be heard together and set with their volume bars. Tapping a breathing sound starts it too. */
-const VOICES = ["wind", "cave", "spring", "dusk", "meadow", "campfire", "snow", "forest", "reef", "aurora"];
+const VOICES = [
+  "wind",
+  "cave",
+  "spring",
+  "dusk",
+  "meadow",
+  "campfire",
+  "snow",
+  "forest",
+  "reef",
+  "aurora",
+];
 const PV_CYCLE = 10, // s per breath in the preview (4 s in / 6 s out with the default guide)
   PV_MUSIC = 0.6, // the music's level in the preview (× its volume): halfway through a session's rise
   PV_MUSIC_RISE = 4; // s: the music comes in slowly, after the breathing sound (no sudden entry)
@@ -1741,7 +2055,12 @@ function picMusic() {
   pvMusicUrl = url;
   const t0 = performance.now();
   const tick = (now) => {
-    if (pvAudio) pvAudio.volume = Settings.muted ? 0 : PV_MUSIC * Settings.musicVolume * smooth(0, PV_MUSIC_RISE, (now - t0) / 1000);
+    if (pvAudio)
+      pvAudio.volume = Settings.muted
+        ? 0
+        : PV_MUSIC *
+          Settings.musicVolume *
+          smooth(0, PV_MUSIC_RISE, (now - t0) / 1000);
     pvMusicRaf = requestAnimationFrame(tick);
   };
   pvMusicRaf = requestAnimationFrame(tick);
@@ -1764,17 +2083,28 @@ function playVoice(name) {
       dIn = PV_CYCLE * inRatio();
     // the sound a little ahead of the ball, to be heard in sync with it
     const ts = (el + BreathVoice.lead()) % PV_CYCLE;
-    BreathVoice.update(ts < dIn ? { phase: "in", u: ts / dIn } : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) }, 1);
+    BreathVoice.update(
+      ts < dIn
+        ? { phase: "in", u: ts / dIn }
+        : { phase: "out", u: (ts - dIn) / (PV_CYCLE - dIn) },
+      1,
+    );
     // the ball as on the breathing screen: eased on each arc, gone into the gaps
     const t = el % PV_CYCLE,
-      s = t < dIn
-        ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
-        : inRatio() + ((1 - inRatio()) * (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) / 2,
+      s =
+        t < dIn
+          ? (inRatio() * (1 - Math.cos((Math.PI * t) / dIn))) / 2
+          : inRatio() +
+            ((1 - inRatio()) *
+              (1 - Math.cos((Math.PI * (t - dIn)) / (PV_CYCLE - dIn)))) /
+              2,
       phi = 2 * Math.PI * s,
       [x, y] = arcPt(phi);
     ball.setAttribute("cx", x.toFixed(2));
     ball.setAttribute("cy", y.toFixed(2));
-    ball.style.opacity = ballInGap(Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())));
+    ball.style.opacity = ballInGap(
+      Math.min(phi, 2 * Math.PI - phi, Math.abs(phi - 2 * Math.PI * inRatio())),
+    );
     voicePv = requestAnimationFrame(tick);
   };
   voicePv = requestAnimationFrame(tick);
@@ -1865,7 +2195,12 @@ function applyPicFrame(f) {
   picPv.layout();
 }
 framingGestures($("screen-picture"), {
-  active: () => !!(picPv && picDraft?.frame && $("pic-circle").querySelector("img")?.naturalWidth),
+  active: () =>
+    !!(
+      picPv &&
+      picDraft?.frame &&
+      $("pic-circle").querySelector("img")?.naturalWidth
+    ),
   get: () => picDraft.frame,
   apply: applyPicFrame,
   ar: picAr,
@@ -1901,14 +2236,18 @@ $("pic-file").addEventListener("change", (e) => {
   im.src = url;
 });
 $("pic-sound").addEventListener("click", openSound);
-$("pic-name").addEventListener("input", (e) => (picDraft.name = e.target.value));
+$("pic-name").addEventListener(
+  "input",
+  (e) => (picDraft.name = e.target.value),
+);
 $("pic-save").addEventListener("click", () => {
   if (!picDraft.game) {
     // one's own: added to the list, or the one being edited updated
     picDraft.name = (picDraft.name || "").trim() || OWN_NAME;
     const list = ownRefuges(),
       { game, ...r } = picDraft;
-    if (picDraft.ownId == null) picDraft.ownId = Math.max(0, ...list.map((x) => x.id)) + 1;
+    if (picDraft.ownId == null)
+      picDraft.ownId = Math.max(0, ...list.map((x) => x.id)) + 1;
     const i = list.findIndex((x) => x.id === picDraft.ownId),
       entry = { ...r, id: picDraft.ownId };
     if (i < 0) list.push(entry);
@@ -1917,10 +2256,12 @@ $("pic-save").addEventListener("click", () => {
   }
   store.set("pic." + MINE.id, picDraft);
   // its breathing sound wins over one chosen before (a game's photo: the game's sound)
-  if (picDraft.voice && !picDraft.game) store.set("voice." + MINE.id, picDraft.voice);
+  if (picDraft.voice && !picDraft.game)
+    store.set("voice." + MINE.id, picDraft.voice);
   else localStorage.removeItem("breather.voice." + MINE.id);
   // a picture refuge replaces a video one
-  for (const k of ["yt.", "seg.", "frame.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
+  for (const k of ["yt.", "seg.", "frame.", "game."])
+    localStorage.removeItem("breather." + k + MINE.id);
   if (picDraft.game) store.set("game." + MINE.id, picDraft.game); // a game's photo keeps the game's guide sound
   afterRefuge();
 });
@@ -1929,11 +2270,30 @@ $("pic-save").addEventListener("click", () => {
 // order (Gwen 17.12): no music (the default), calm sounds, a file, then 3 streaming apps
 const SOUND_SOURCES = [
   { id: "none", name: "No music", note: "Only the breathing sound" },
-  { id: "builtin", name: "Ambient sounds", note: "Recorded in the games, no account needed" },
+  {
+    id: "builtin",
+    name: "Ambient sounds",
+    note: "Recorded in the games, no account needed",
+  },
   { id: "file", name: "A file on this phone", note: "MP3, M4A, WAV…" },
-  { id: "spotify", name: "Spotify", note: "Connect your account", account: true },
-  { id: "apple", name: "Apple Music", note: "Connect your account", account: true },
-  { id: "ytmusic", name: "YouTube Music", note: "Connect your account", account: true },
+  {
+    id: "spotify",
+    name: "Spotify",
+    note: "Connect your account",
+    account: true,
+  },
+  {
+    id: "apple",
+    name: "Apple Music",
+    note: "Connect your account",
+    account: true,
+  },
+  {
+    id: "ytmusic",
+    name: "YouTube Music",
+    note: "Connect your account",
+    account: true,
+  },
 ];
 const NO_MUSIC = { service: "none", name: "No music", item: null };
 // "Ambient sounds": the games' ambiences without music (Gwen 17.12), with where they come from
@@ -1956,17 +2316,7 @@ const MOCK_TRACKS = [
   ["Hive Knight", "2:02"],
 ];
 const initial = (n) => n[0];
-// the sources that are not a service: a small line icon instead of an initial
-const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const SOURCE_ICONS = {
-  file: icon("M7 3h7l4 4v14H7zM14 3v4h4"),
-  builtin: icon("M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"),
-  none: icon("M5 5l14 14M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"),
-  // the apps: simple white line marks (not their logos)
-  spotify: icon("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M7 9.5c3.5-1 7-.6 10 1M7.8 12.6c2.8-.7 5.6-.4 8 .9M8.6 15.5c2-.5 4-.3 5.8.7"),
-  apple: icon("M9 17V6l10-2v11M9 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M19 15a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0"),
-  ytmusic: icon("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M10.8 10v4l3.2-2z"),
-};
+// a row of the music screen: the source's line mark (icons.js), else its initial
 function sourceRow(src, sub, onClick) {
   const b = document.createElement("button");
   b.className = "row-btn";
@@ -1989,11 +2339,18 @@ function openSound() {
         if (src.account) return openConnect(src);
         if (src.id === "file") return $("sound-file").click();
         if (src.id === "builtin") return openAmbient();
-        picDraft.sound = { service: src.id, name: src.name, item: src.item || null };
+        picDraft.sound = {
+          service: src.id,
+          name: src.name,
+          item: src.item || null,
+        };
         openPicture();
       }),
     );
-    row.classList.toggle("selected", (picDraft.sound?.service || "none") === src.id);
+    row.classList.toggle(
+      "selected",
+      (picDraft.sound?.service || "none") === src.id,
+    );
   }
 }
 // the ambient sounds' list, in the same screen
@@ -2007,7 +2364,12 @@ function openAmbient() {
   for (const [id, name, from] of AMBIENT_SOUNDS) {
     const row = list.appendChild(
       sourceRow({ id: "builtin", name }, from, () => {
-        picDraft.sound = { service: "builtin", name: "Ambient sounds", item: name, url: `./shared/audio/${id}.mp3` };
+        picDraft.sound = {
+          service: "builtin",
+          name: "Ambient sounds",
+          item: name,
+          url: `./shared/audio/${id}.mp3`,
+        };
         openPicture();
       }),
     );
@@ -2021,7 +2383,11 @@ $("sound-file").addEventListener("change", (e) => {
   if (!f) return;
   if (picFileUrl) URL.revokeObjectURL(picFileUrl);
   picFileUrl = URL.createObjectURL(f);
-  picDraft.sound = { service: "file", name: "File", item: f.name.replace(/\.[^.]+$/, "") };
+  picDraft.sound = {
+    service: "file",
+    name: "File",
+    item: f.name.replace(/\.[^.]+$/, ""),
+  };
   openPicture();
 });
 
@@ -2031,7 +2397,9 @@ function openConnect(src) {
   clearTimeout(connecting);
   const connected = store.get("connected." + src.id, false);
   $("connect-badge").innerHTML = SOURCE_ICONS[src.id] || initial(src.name);
-  $("connect-title").textContent = connected ? src.name : `Connect your ${src.name} account`;
+  $("connect-title").textContent = connected
+    ? src.name
+    : `Connect your ${src.name} account`;
   $("connect-text").textContent = connected
     ? "Search what plays in your refuge"
     : `Virtual refuge only reads your playlists and plays the one you choose during a session. You sign in on ${src.name}: your password is never seen here.`;
@@ -2061,7 +2429,9 @@ function showResults(q) {
   list.innerHTML = "";
   list.hidden = !q;
   if (!q) return;
-  const hits = MOCK_TRACKS.filter(([t]) => /hollow|knight|larkin/.test(q) || t.toLowerCase().includes(q));
+  const hits = MOCK_TRACKS.filter(
+    ([t]) => /hollow|knight|larkin/.test(q) || t.toLowerCase().includes(q),
+  );
   if (!hits.length) {
     list.innerHTML = '<p class="sub">No results</p>';
     return;
@@ -2071,19 +2441,28 @@ function showResults(q) {
     b.className = "row-btn track";
     b.innerHTML = `<span class="n">${i + 1}</span><span class="k">${title}<small>Christopher Larkin</small></span><span class="dur">${dur}</span>`;
     b.addEventListener("click", () => {
-      picDraft.sound = { service: connectSrc.id, name: connectSrc.name, item: title, url: url || null };
+      picDraft.sound = {
+        service: connectSrc.id,
+        name: connectSrc.name,
+        item: title,
+        url: url || null,
+      };
       openPicture();
     });
     list.appendChild(b);
   });
 }
-$("connect-search").addEventListener("input", (e) => showResults(e.target.value));
+$("connect-search").addEventListener("input", (e) =>
+  showResults(e.target.value),
+);
 onLeave["screen-connect"] = () => clearTimeout(connecting);
 backTo["screen-connect"] = openSound;
 
 // demo shortcut: a double-click on a YouTube link field fills it with Gwen's video
-const DEMO_URL = "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U";
-const demoField = (e) => e.target.closest?.("#define-url, input.url, #connect-search");
+const DEMO_URL =
+  "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U";
+const demoField = (e) =>
+  e.target.closest?.("#define-url, input.url, #connect-search");
 let filledAt = 0;
 function fillDemo(inp) {
   if (performance.now() - filledAt < 600) return; // a double tap that also fires dblclick: filled once
@@ -2104,7 +2483,12 @@ document.addEventListener("pointerup", (e) => {
   if (e.pointerType === "mouse") return;
   const inp = demoField(e),
     t = performance.now();
-  if (inp && lastTap?.inp === inp && t - lastTap.t < 400 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+  if (
+    inp &&
+    lastTap?.inp === inp &&
+    t - lastTap.t < 400 &&
+    Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40
+  ) {
     lastTap = null;
     return fillDemo(inp); // (setting the value also drops the word the double tap selected)
   }
@@ -2112,7 +2496,22 @@ document.addEventListener("pointerup", (e) => {
 });
 
 // for the shared app shell (src/shared/app.js)
-Object.assign(T, { homeLevel, homeLook, openRefugeHome, savedRefuge, playable, savedPicture, showHomeParticles, circleOrigin, mineGame, picParticles, playPicMusic, usePicture, homeVignette, arOf });
+Object.assign(T, {
+  homeLevel,
+  homeLook,
+  openRefugeHome,
+  savedRefuge,
+  playable,
+  savedPicture,
+  showHomeParticles,
+  circleOrigin,
+  mineGame,
+  picParticles,
+  playPicMusic,
+  usePicture,
+  homeVignette,
+  arOf,
+});
 Object.defineProperties(T, {
   picAudio: { get: () => picAudio },
   picShown: { get: () => picShown },

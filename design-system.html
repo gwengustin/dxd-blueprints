@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Virtual refuge – design system</title>
     <!-- Elms Sans (Google Fonts), as the app (index.html) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,35 +16,177 @@
     />
   </head>
   <!-- The design system of Create your refuge (v2), apart from the app: every sample uses the app's own
-       stylesheets and particles (src/design/design.js imports them), so this page follows the app's changes -->
+       stylesheets, classes and ids, particles and data (src/design/design.js imports them), so this page follows
+       the app's changes -->
   <body class="ds">
     <main>
       <header>
         <h1>Design system</h1>
-        <p class="sub">Create your refuge (v2): text levels, buttons, chips, sliders, particles</p>
+        <p class="sub">
+          Create your refuge (v2): every piece of its interface, drawn with the
+          app's own styles
+        </p>
+        <nav class="ds-nav" aria-label="Sections">
+          <a href="#s-colours">Colours</a><a href="#s-type">Text</a
+          ><a href="#s-icons">Icons</a><a href="#s-buttons">Buttons</a
+          ><a href="#s-chips">Chips</a><a href="#s-fields">Fields</a
+          ><a href="#s-lists">Lists</a><a href="#s-sliders">Sliders</a
+          ><a href="#s-choice">Refuge choice</a
+          ><a href="#s-circle">Breathing circle</a><a href="#s-home">Home</a
+          ><a href="#s-overlays">Overlays</a
+          ><a href="#s-particles">Particles</a>
+        </nav>
         <a class="ds-link" href="./index.html#v2">Open the app ›</a>
       </header>
 
-      <section>
+      <section id="s-colours">
+        <p class="pick-title">Colours</p>
+        <p class="ds-note">
+          Five colours: black, white and three greys for what matters less
+          (grey, dim, line), plus one warm glow for what is chosen. The refuge's
+          picture brings the colour. Use the tokens, never a new grey.
+        </p>
+        <div id="ds-colours" class="ds-colours"></div>
+      </section>
+
+      <section id="s-type">
         <p class="pick-title">Text levels</p>
-        <p class="ds-note">One family, Elms Sans. Light (300) and wide spacing for the words of the breathing; regular (400) for everything you tap. The values are read from the app's styles.</p>
+        <p class="ds-note">
+          One family, Elms Sans, four levels. Each screen: its question or
+          instruction as the title, the rest one text, small for what matters
+          less. Light and spaced only for the words of the breathing. The values
+          are read from the app's styles.
+        </p>
         <div id="ds-type" class="ds-type"></div>
       </section>
 
-      <section>
+      <section id="s-icons">
+        <p class="pick-title">Icons</p>
+        <p class="ds-note">
+          Thin line icons (1.5–1.6 px, round ends) in the text's colour; never
+          emoji or filled shapes, except the play triangle. Music services get
+          simple marks, not their logos.
+        </p>
+        <div id="ds-icons" class="ds-icons"></div>
+      </section>
+
+      <section id="s-buttons">
         <p class="pick-title">Buttons</p>
-        <p class="ds-note">Pills with a thin outline cut twice, like the breathing circle's gaps: top left and bottom right. One primary button per screen; short, calm words.</p>
+        <p class="ds-note">
+          Pills with a thin outline cut twice, like the breathing circle's gaps:
+          top left and bottom right. One primary button per screen; short, calm
+          words. The top bar's buttons are grey icons on one line; Reset and
+          settings are dimmed (prototype tools).
+        </p>
         <div class="ds-grid">
-          <div class="ds-cell"><button class="primary">Save</button><span class="ds-cap">primary</span></div>
-          <div class="ds-cell ds-refuge"><button id="stop-btn">I feel good</button><span class="ds-cap">glass, over the refuge</span></div>
-          <div class="ds-cell ds-refuge"><button id="home-face">Face my symptoms</button><span class="ds-cap">soft, over the refuge</span></div>
-          <div class="ds-cell"><button id="pic-save" class="primary" disabled>Save</button><span class="ds-cap">small, top right · disabled until there is something to save</span></div>
+          <div class="ds-cell">
+            <button class="primary">Save</button
+            ><span class="ds-cap">primary</span>
+          </div>
+          <div class="ds-cell">
+            <button id="pic-save" class="primary" disabled>Save</button
+            ><span class="ds-cap"
+              >small, top right · disabled until there is something to
+              save</span
+            >
+          </div>
+          <div class="ds-cell">
+            <button class="link">Change my symptoms</button
+            ><span class="ds-cap">link · secondary action under a list</span>
+          </div>
+          <div class="ds-cell ds-refuge">
+            <button id="stop-btn">I feel good</button
+            ><span class="ds-cap">glass · ends a session</span>
+          </div>
+          <div class="ds-cell ds-refuge">
+            <button id="home-face">Face my symptoms</button
+            ><span class="ds-cap">soft · home, at the bottom</span>
+          </div>
+          <div class="ds-cell ds-refuge">
+            <button
+              id="home-refuge"
+              class="top-chip"
+              aria-label="Change refuge"
+            >
+              <span class="ph"><img alt="" src="./shared/games/hkc.jpg" /></span
+              ><span>Refuge</span>
+            </button>
+            <span class="ds-cap">top chip · the refuge, with its photo</span>
+          </div>
+          <div class="ds-cell ds-refuge" id="screen-picture">
+            <button id="pic-play" title="Play" aria-label="Play the preview">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play" d="M8 5.5v13l10.5-6.5z" />
+                <path class="pause" d="M8 5.5v13M16 5.5v13" />
+              </svg>
+            </button>
+            <span class="ds-cap"
+              >play / pause · the picture's preview (tap it)</span
+            >
+          </div>
+          <div class="ds-cell">
+            <div class="ds-bar">
+              <button id="back-btn" aria-label="Back">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 12H5M11 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <button id="reset-proto">Reset</button>
+              <button id="gear" aria-label="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                  />
+                </svg>
+              </button>
+              <span class="ds-quick">
+                <button
+                  class="q-btn"
+                  id="q-vibe"
+                  aria-label="Vibration"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="4" width="8" height="16" rx="1.5" />
+                    <path d="M5 8v8M3 10v4M19 8v8M21 10v4" />
+                  </svg>
+                </button>
+                <span class="q"
+                  ><button class="q-btn" aria-label="Music">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M9 18V6l10-2v12" />
+                      <circle cx="6.5" cy="18" r="2.5" />
+                      <circle cx="16.5" cy="16" r="2.5" />
+                      <path class="strike" d="M4 4l16 16" />
+                    </svg></button
+                ></span>
+                <span class="q zero"
+                  ><button class="q-btn" aria-label="Breathing sound">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"
+                      />
+                      <path class="strike" d="M4 4l16 16" />
+                    </svg></button
+                ></span>
+              </span>
+            </div>
+            <span class="ds-cap"
+              >top bar · back, Reset, settings, vibration (tap it), music,
+              breathing sound (at 0: struck through)</span
+            >
+          </div>
         </div>
       </section>
 
-      <section>
+      <section id="s-chips">
         <p class="pick-title">Chips</p>
-        <p class="ds-note">One choice among a few short lowercase words, under an uppercase label. Selected: a white outline and white text, nothing else. Tap one to select it.</p>
+        <p class="ds-note">
+          One choice among a few short lowercase words, under a white label.
+          Selected: a white outline and white text, nothing else. Tap one to
+          select it.
+        </p>
         <div class="ds-stack">
           <p class="pick-title">Particles</p>
           <div id="ds-chips-parts" class="chips"></div>
@@ -50,28 +195,334 @@
         </div>
       </section>
 
-      <section>
-        <p class="pick-title">Sliders</p>
-        <p class="ds-note">A volume bar right under the sound it sets: a 1px track and a white dot, no label (its place says what it sets). The two groups sit a little apart.</p>
-        <div class="ds-stack">
-          <p class="pick-title">Breathing sound</p>
-          <input class="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Breathing sound volume" />
-          <span class="ds-val"></span>
-          <button class="row-btn ds-gap">
-            <span class="k">Music</span><span class="v">City of Tears · Spotify</span><span class="chev">›</span>
-          </button>
-          <input class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Music volume" />
-          <span class="ds-val"></span>
+      <section id="s-fields">
+        <p class="pick-title">Fields</p>
+        <p class="ds-note">
+          Black, a thin grey outline, no shadow. A refuge's name is written like
+          a title, on a single line. A time is a large pill.
+        </p>
+        <div class="ds-grid ds-grid-wide">
+          <div class="ds-cell">
+            <input
+              id="pic-name"
+              type="text"
+              maxlength="30"
+              placeholder="Your refuge"
+              aria-label="Name of this refuge"
+            /><span class="ds-cap">refuge name · picture screen</span>
+          </div>
+          <div class="ds-cell">
+            <label class="search"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" /></svg
+              ><input
+                type="search"
+                autocomplete="off"
+                placeholder="Search a song, an artist, a game…"
+            /></label>
+            <span class="ds-cap"
+              >search · a connected music service (mock-up)</span
+            >
+          </div>
+          <div class="ds-cell">
+            <label class="field"
+              >At <input id="reminder-time" type="time" value="20:00" /></label
+            ><span class="ds-cap">time · reminders</span>
+          </div>
+          <div class="ds-cell">
+            <label class="field"
+              >Link
+              <input
+                inputmode="url"
+                autocomplete="off"
+                placeholder="https://www.youtube.com/watch?v=…" /></label
+            ><span class="ds-cap">field with its label · a link</span>
+          </div>
         </div>
       </section>
 
-      <section>
+      <section id="s-lists">
+        <p class="pick-title">Lists</p>
+        <p class="ds-note">
+          Rows: an optional badge, the name (and a dimmer line), a value or a
+          chevron. The symptoms are a list without frames, chosen with a check
+          circle cut like the breathing circle and a warm dot. Tap them.
+        </p>
+        <div class="ds-lists">
+          <div class="ds-stack">
+            <p class="ds-cap">symptoms · as many as wanted</p>
+            <div id="ds-symptoms" class="list"></div>
+          </div>
+          <div class="ds-stack">
+            <p class="ds-cap">music sources · badge, name, note, chevron</p>
+            <div id="ds-sources" class="list"></div>
+            <p class="ds-cap ds-gap">
+              Face my symptoms · name, exercise, chevron
+            </p>
+            <div id="ds-face" class="list"></div>
+            <p class="ds-cap ds-gap">search results · number, title, length</p>
+            <div id="ds-tracks" class="list"></div>
+            <p class="ds-cap ds-gap">connecting a service · a big badge</p>
+            <span id="ds-connect-badge" class="badge big"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-sliders">
+        <p class="pick-title">Sliders and progress</p>
+        <p class="ds-note">
+          A volume bar right under the sound it sets, its sound icon on the
+          left: a 1px track and a white dot. Progress is a single line; the How
+          it works scale puts a dot between stressed and calm.
+        </p>
+        <div class="ds-stack">
+          <button class="row-btn">
+            <span class="k">Music</span
+            ><span class="v">City of Tears · Spotify</span
+            ><span class="chev">›</span>
+          </button>
+          <div class="vol-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"
+              /></svg
+            ><input
+              class="vol"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="1"
+              aria-label="Music volume"
+            />
+          </div>
+          <span class="ds-val"></span>
+          <p class="pick-title ds-gap">Breathing sound</p>
+          <div class="vol-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"
+              /></svg
+            ><input
+              class="vol"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.6"
+              aria-label="Breathing sound volume"
+            />
+          </div>
+          <span class="ds-val"></span>
+          <p class="ds-cap ds-gap">calibration · a thin progress line</p>
+          <div id="cal-bar"><i></i></div>
+          <p class="ds-cap ds-gap">How it works · stressed → calm</p>
+          <div id="explain-scale" aria-hidden="true">
+            <span class="scale-stress">Fast breathing</span>
+            <div class="scale-track"><i></i></div>
+            <span class="scale-calm">Slow breathing</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-choice">
+        <p class="pick-title">Refuge choice</p>
+        <p class="ds-note">
+          Circles, two per row: "Create a refuge" first, then your own refuges,
+          then the games' places. The current one has a white edge. Tap one.
+        </p>
+        <div id="ds-pick" class="refuge-pick"></div>
+      </section>
+
+      <section id="s-circle">
+        <p class="pick-title">Breathing circle</p>
+        <p class="ds-note">
+          The same circle everywhere, the centre of every screen. Two arcs with
+          two gaps: up the left to breathe in (4 s), down the right to breathe
+          out (6 s). The ball follows them; "Breathe in" / "Breathe out" run
+          along the outside, the one under way bright. No refuge yet: a soft
+          glowing "+".
+        </p>
+        <div class="ds-grid ds-grid-wide">
+          <div class="ds-cell ds-circle-cell">
+            <svg
+              id="ds-breath"
+              class="ds-breath"
+              viewBox="0 0 300 300"
+              aria-hidden="true"
+            >
+              <path class="arc" data-arc="in" />
+              <path class="arc" data-arc="out" />
+              <path id="ds-cue-in-path" fill="none" data-cue="in" />
+              <path id="ds-cue-out-path" fill="none" data-cue="out" />
+              <text class="cue-in">
+                <textPath
+                  href="#ds-cue-in-path"
+                  startOffset="50%"
+                  text-anchor="middle"
+                >
+                  Breathe in
+                </textPath>
+              </text>
+              <text class="cue-out">
+                <textPath
+                  href="#ds-cue-out-path"
+                  startOffset="50%"
+                  text-anchor="middle"
+                >
+                  Breathe out
+                </textPath>
+              </text>
+              <circle class="ds-ball" r="5" cx="150" cy="265" />
+            </svg>
+            <span class="ds-cap">a session · 4 s in / 6 s out</span>
+          </div>
+          <div class="ds-cell ds-circle-cell">
+            <div class="ds-ring">
+              <svg
+                class="ds-arcs ds-glow"
+                viewBox="0 0 300 300"
+                aria-hidden="true"
+              >
+                <path class="arc" data-arc="in" />
+                <path class="arc" data-arc="out" />
+              </svg>
+              <span class="plus" aria-hidden="true"></span>
+            </div>
+            <span class="ds-cap">no refuge yet · "+" (picture screen)</span>
+          </div>
+          <div class="ds-cell ds-circle-cell">
+            <div class="ds-ring">
+              <svg
+                class="ds-arcs ds-glow"
+                viewBox="0 0 300 300"
+                aria-hidden="true"
+              >
+                <path class="arc" data-arc="in" />
+                <path class="arc" data-arc="out" />
+              </svg>
+              <span class="ds-t-start">Define virtual<br />refuge</span>
+            </div>
+            <span class="ds-cap">home without a refuge</span>
+          </div>
+          <div class="ds-cell ds-circle-cell">
+            <div class="ds-ring">
+              <svg class="ds-arcs" viewBox="0 0 300 300" aria-hidden="true">
+                <path class="arc" data-arc="in" />
+                <path class="arc" data-arc="out" />
+              </svg>
+              <span class="loader"></span>
+            </div>
+            <span class="ds-cap">loading · a video refuge</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-home">
+        <p class="pick-title">Home and refuge look</p>
+        <p class="ds-note">
+          The home is the session's first frame: the refuge clear only inside
+          the circle, grey, blurred and dim around it, in a dark vignette that
+          breathes with the guide (4 s opens, 6 s closes). Calm brings back the
+          colours and the sharpness and opens the circle; it never goes back.
+        </p>
+        <div class="ds-homes">
+          <div class="ds-phone" style="--calm: 0">
+            <div class="ds-pic"></div>
+            <div class="ds-pic ds-clear"></div>
+            <div class="ds-vig"></div>
+            <svg class="ds-arcs" viewBox="0 0 300 300" aria-hidden="true">
+              <path class="arc" data-arc="in" />
+              <path class="arc" data-arc="out" />
+            </svg>
+            <span class="ds-t-start">Start<br />breathing</span>
+            <span class="ds-phone-cap">home · start of a session</span>
+          </div>
+          <div class="ds-phone" style="--calm: 1">
+            <div class="ds-pic"></div>
+            <div class="ds-pic ds-clear"></div>
+            <div class="ds-vig"></div>
+            <svg class="ds-arcs" viewBox="0 0 300 300" aria-hidden="true">
+              <path class="arc" data-arc="in" />
+              <path class="arc" data-arc="out" />
+            </svg>
+            <span class="ds-phone-cap">calm · colours, sharp, open</span>
+          </div>
+          <div class="ds-phone ds-zoom">
+            <div class="ds-pic ds-full"></div>
+            <p class="ds-t-note">
+              You come back regularly:<br />your refuge opens up
+            </p>
+            <span class="ds-phone-cap">regularity zoom · the refuge alone</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-overlays">
+        <p class="pick-title">Overlays</p>
+        <p class="ds-note">
+          Read over the refuge on a dark veil: an exercise (its symptom, a
+          title, one paragraph, Breathe, the doctor's warning at the bottom) and
+          the How it works popup.
+        </p>
+        <div class="ds-grid ds-grid-wide">
+          <div class="ds-cell ds-overlay ds-exercise">
+            <p id="ex-symptom"></p>
+            <h2 id="ex-title"></h2>
+            <p id="ex-text"></p>
+            <button id="ex-breathe" class="primary">Breathe</button>
+            <p id="ex-warning"></p>
+          </div>
+          <div class="ds-cell ds-overlay">
+            <div id="explain-info">
+              <div
+                class="info-card"
+                role="dialog"
+                aria-labelledby="explain-info-title"
+              >
+                <h1 id="explain-info-title">Advanced info</h1>
+                <dl>
+                  <dt>Circle size</dt>
+                  <dd>
+                    Breathing rate (breaths per minute). Small at about 20 a
+                    minute, largest at 6.
+                  </dd>
+                  <dt>Colours</dt>
+                  <dd>Heart rate variability (HRV): coherence and RMSSD.</dd>
+                </dl>
+                <p>
+                  During a session the feedback only moves forward: nothing goes
+                  back down.
+                </p>
+                <button class="primary">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-particles">
         <p class="pick-title">Particles</p>
-        <p class="ds-note">Born on the circle's line, they move out and fade (rain and snow fall and slide around it). They rise on the inhale, sink on the exhale, and calm slows and thins them. The app's own particles, scaled to each tile.</p>
+        <p class="ds-note">
+          Born on the circle's line, they move out and fade (rain and snow fall
+          and slide around it). They rise on the inhale, sink on the exhale, and
+          calm slows and thins them. The app's own particles, scaled to each
+          tile.
+        </p>
         <div id="ds-parts" class="ds-parts"></div>
         <div class="ds-calm">
           <span>tense</span>
-          <input id="ds-calm" class="vol" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="The body's state, from tense to calm" />
+          <input
+            id="ds-calm"
+            class="vol"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.35"
+            aria-label="The body's state, from tense to calm"
+          />
           <span>calm</span>
         </div>
       </section>

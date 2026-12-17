@@ -95,13 +95,6 @@ body.ds {
   padding: 0;
 }
 /* the text styles the app sets by id (their source in brackets) */
-.ds-t-cue-large {
-  /* #refuge-circle.start-look .circle-label text */
-  font-size: var(--fs-text);
-  font-weight: 300;
-  letter-spacing: 2.7px;
-  color: #fff;
-}
 .ds-t-cue {
   /* #cue */
   font-size: var(--fs-text);
@@ -113,22 +106,27 @@ body.ds {
   /* .primary, #stop-btn: the body's size */
   font-size: var(--fs-text);
 }
-.ds-t-arc-cue {
-  /* #arc-cues text */
-  font-size: var(--fs-small);
-  letter-spacing: 1.5px;
+.ds-t-start {
+  /* #refuge-circle .start-text: in the middle of the circle */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: var(--fs-text);
+  font-weight: 300;
+  letter-spacing: 2px;
+  line-height: 1.5;
   color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
-.ds-t-hint {
-  /* #pic-hint, #set-hint */
-  font-size: var(--fs-small);
-  color: #777;
-}
-.ds-t-circle-label {
-  /* #refuge-circle .circle-label text */
-  font-size: var(--fs-small);
-  letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.85);
+.ds-t-note {
+  /* #reg-note */
+  font-size: var(--fs-title);
+  font-weight: 300;
+  color: #fff;
+  text-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
 }
 
 /* buttons: the app places some by id (absolute, in a corner): here they stay in their cell */
@@ -148,10 +146,23 @@ body.ds {
   border-radius: 14px;
   border: 1px solid #1a1a1a;
 }
-.ds .ds-cell :is(#stop-btn, #home-face, #pic-save) {
+.ds
+  .ds-cell
+  :is(
+    #stop-btn,
+    #home-face,
+    #pic-save,
+    #home-refuge,
+    #pic-play,
+    #back-btn,
+    #gear,
+    #reset-proto
+  ) {
   position: relative;
   inset: auto;
+  margin: 0;
   transform: none;
+  white-space: nowrap;
 }
 /* a stand-in for the refuge behind the buttons that float over it */
 .ds-refuge {
@@ -236,5 +247,269 @@ body.ds {
   }
   .ds-spec {
     grid-column: 2;
+  }
+}
+
+/* ---------- sections added with the full v2 inventory ---------- */
+.ds-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: var(--fs-small);
+}
+.ds-nav a {
+  color: #777;
+  text-decoration: none;
+}
+.ds-nav a:hover {
+  color: #eee;
+}
+.ds-grid-wide {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* colours: a swatch, its value (read from a sample) and its use */
+.ds-colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px 12px;
+}
+.ds-colour {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: #777;
+}
+.ds-swatch {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #262626;
+}
+.ds-colour b {
+  font-weight: 400;
+  color: #ddd;
+}
+
+/* icons: each in a small cell with its name */
+.ds-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+.ds-ic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 6px 12px;
+  border: 1px solid #1a1a1a;
+  border-radius: 14px;
+  font-size: var(--fs-small);
+  color: #777;
+  text-align: center;
+}
+.ds-ic-box {
+  width: 28px;
+  height: 28px;
+  color: #eee;
+}
+.ds-ic-box svg {
+  /* the app's line icons (.q-btn svg, .badge svg…) */
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the top bar's buttons on one line */
+.ds-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ds-quick {
+  display: flex;
+  gap: 4px;
+}
+
+/* lists: two columns */
+.ds-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+.ds-lists .ds-stack {
+  max-width: none;
+}
+
+/* sliders and progress */
+.ds #cal-bar {
+  width: 70%;
+}
+.ds #explain-scale {
+  margin: 0;
+}
+
+/* the breathing circle */
+.ds-circle-cell {
+  min-height: 280px;
+}
+.ds-breath {
+  width: 200px;
+  overflow: visible;
+}
+.ds-breath text {
+  /* #arc-cues text */
+  fill: #fff;
+  font-size: var(--fs-small);
+  font-weight: 300;
+  letter-spacing: 2px;
+  opacity: 0.3;
+  transition: opacity 0.8s ease;
+}
+.ds-breath[data-phase="in"] .cue-in,
+.ds-breath[data-phase="out"] .cue-out {
+  opacity: 1;
+}
+.ds-ball {
+  fill: #fff;
+}
+.ds-ring {
+  position: relative;
+  width: 160px;
+  aspect-ratio: 1;
+}
+.ds-arcs {
+  /* #refuge-circle .home-arcs */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.ds-arcs .arc {
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.ds-glow {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+.ds-ring .plus,
+.ds-ring .loader {
+  display: block;
+}
+
+/* home and refuge look: an illustration (the app draws it on the breathing screen: applyLook, circleVignette in
+   src/shared/app.js); --calm 0 = the start of a session, 1 = calm */
+.ds-homes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ds-phone {
+  --calm: 0;
+  --d: calc(
+    (42 + 35 * var(--calm)) * 1cqw
+  ); /* the circle: 55 % of its full size at the start */
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1a1a1a;
+  container-type: inline-size;
+}
+.ds-pic {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transform: scale(1.06); /* no blurred edge */
+  filter: saturate(calc(0.4 + 0.6 * var(--calm)))
+    blur(calc((1 - var(--calm)) * 4px))
+    brightness(calc(0.6 + 0.4 * var(--calm)));
+}
+.ds-pic.ds-clear {
+  filter: saturate(calc(0.4 + 0.6 * var(--calm)))
+    brightness(calc(0.6 + 0.4 * var(--calm)));
+  clip-path: circle(calc(var(--d) / 2) at 50% 50%);
+}
+.ds-vig {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--d) / 2),
+    rgba(0, 0, 0, calc(0.95 - 0.6 * var(--calm))) calc(var(--d) / 2 + 22cqw)
+  );
+  animation: home-breath 10s ease-in-out infinite;
+}
+.ds-phone .ds-arcs {
+  width: calc(var(--d) * 300 / 230);
+}
+.ds-phone-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: #ccc;
+  text-shadow: 0 1px 4px #000;
+}
+.ds-zoom .ds-full {
+  filter: none;
+  animation: ds-zoom 8s ease-in-out infinite;
+}
+@keyframes ds-zoom {
+  0% {
+    transform: scale(1.8);
+  }
+  50%,
+  100% {
+    transform: scale(1.06);
+  }
+}
+.ds-zoom .ds-t-note {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* overlays: over the refuge, on a dark veil */
+.ds-overlay {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  border-color: transparent;
+  background: center / cover no-repeat;
+}
+.ds-exercise {
+  gap: 14px;
+  padding: 28px 22px;
+  text-align: center;
+}
+.ds-exercise p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-vig,
+  .ds-zoom .ds-full {
+    animation: none;
   }
 }
