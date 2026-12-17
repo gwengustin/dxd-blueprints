@@ -193,7 +193,8 @@ function fxPreview(id, opts = {}) {
  * particles from the person's state (Bio.state, 0 = tense → 1 = calm), read during the opening check and kept
  * after it (no data yet, or back from a session: calm). Same ranges as the session (WIN_MIN, WIN_BLUR). */
 let homeState = 1,
-  homeSize = 0; // the breathing rate read on the home (Bio.win.size of the launch reading, a mean)
+  homeSize = 0, // the breathing rate read on the home (Bio.win.size of the launch reading, a mean)
+  homeSizeShown = 0; // the size drawn: eases towards homeSize on every frame (easeHomeSize)
 /* The home's look (Gwen 17.12): the exercise's starting image (grey, blurred, never fully grey), its circle and
  * clear area following the breathing rate read on the home, and the particles from the person's state; after a
  * session, the look it ended on (until the app is opened again), still growing if the rate read is slower.
@@ -201,7 +202,7 @@ let homeState = 1,
 function homeLook() {
   const end = homeEndLook();
   return {
-    size: Math.max(end?.size ?? 0, homeSize),
+    size: Math.max(end?.size ?? 0, homeSizeShown),
     color: end?.color ?? 0,
     sharp: end?.sharp ?? 0,
     world: end?.world ?? 0.6,
@@ -320,9 +321,27 @@ function homeCheck(later = true) {
     homeState = first ? st : homeState + (st - homeState) * 0.15; // first reading at once, then smoothed
     first = false;
     homeSize = Bio.win.size;
-    if ($("screen-breathe").classList.contains("stage")) stageLook();
-    else if (startLook()) homeVignette($("refuge-circle"));
+    easeHomeSize();
   }, 200);
+}
+/* The reading comes 5 times a second: drawn as it is, the circle would grow by small jumps. The size drawn
+ * follows it smoothly on every frame instead (as the session's circle), until it has caught up. */
+const HOME_EASE_S = 0.8; // time constant of the size's easing
+let homeSizeRaf = 0;
+function easeHomeSize() {
+  if (homeSizeRaf) return;
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000),
+      d = homeSize - homeSizeShown;
+    last = now;
+    homeSizeShown = Math.abs(d) < 1e-4 ? homeSize : homeSizeShown + d * (1 - Math.exp(-dt / HOME_EASE_S));
+    const on = current === "screen-refuge";
+    if (on && $("screen-breathe").classList.contains("stage")) stageLook();
+    else if (on && startLook()) homeVignette($("refuge-circle"));
+    homeSizeRaf = on && homeSizeShown !== homeSize ? requestAnimationFrame(tick) : 0;
+  };
+  homeSizeRaf = requestAnimationFrame(tick);
 }
 function endHomeCheck() {
   clearInterval(homeChecking);
