@@ -1,7 +1,8 @@
 /* Optional companions of the breathing guide (settings panel), part of the guide like the circle and
  * its sound: they fade with it as calm settles, and come back with it if calm drops.
  * - brightness: the screen brightens on the inhale and dims on the exhale
- * - vibration: a soft pulse when the inhale starts, a lighter tick when the exhale starts
+ * - vibration: a soft pulse when the inhale starts, a lighter tick when the exhale starts; v2 (swell): the
+ *   exhale starts with a longer, lighter swell instead (android/…/VibePlugin.java), clearly not the inhale
  * - glyph (Nothing phone, Android app only, android/…/GlyphPlugin.java), one effect or "none":
  *   - "strip": the C strip of the Glyph fills up on the inhale and empties on the exhale
  *   - "glow": every Glyph LED glows up on the inhale and fades on the exhale
@@ -25,6 +26,8 @@ const Brightness = registerPlugin("Brightness");
 const Glyph = registerPlugin("Glyph");
 // the app's own plugin (android/…/TorchPlugin.java): flashlight strength, 0..1
 const Torch = registerPlugin("Torch");
+// the app's own plugin (android/…/VibePlugin.java): a vibration with a strength (segments of 0..255)
+const Vibe = registerPlugin("Vibe");
 const HI = 0.8; // brightness at the top of the inhale, and once calm (native, 0..1)
 const LO = 0.3; // brightness at the end of the exhale, guide fully present
 const VEIL = 0.45; // browser: veil opacity at the end of the exhale, guide fully present
@@ -81,7 +84,26 @@ function setLevel(level) {
   touched = true;
   Brightness.set({ level }).catch(() => {});
 }
-function pulse(phase) {
+/* v2's exhale (Gwen 18.12: different from the inhale, longer and lighter; the two taps were too subtle): a swell
+ * of about half a second, rising and falling softly (no sharp attack), at about half the strength */
+const SWELL = [40, 70, 95, 110, 118, 118, 110, 95, 70, 40], // 0..255, one per SWELL_STEP
+  SWELL_STEP = 50; // ms
+function swell() {
+  if (native)
+    Vibe.wave({ timings: SWELL.map(() => SWELL_STEP), amplitudes: SWELL }).catch(() =>
+      Haptics.vibrate({ duration: 300 }).catch(() => {}),
+    );
+  else if (navigator.vibrate)
+    // a browser cannot set the strength: short taps, closer together in the middle
+    navigator.vibrate(
+      SWELL.flatMap((a) => {
+        const on = Math.max(8, Math.round((SWELL_STEP * a) / 255));
+        return [on, SWELL_STEP - on];
+      }),
+    );
+}
+function pulse(phase, soft) {
+  if (phase === "out" && soft) return swell();
   if (phase === "in")
     Haptics.vibrate({ duration: 70 }).catch(() => {}); // soft, longer: start of the inhale
   else {
@@ -96,8 +118,9 @@ export const Companion = {
   vibration: false,
   glyph: "none", // "none" | "strip" | "glow" | "around"
   torch: false,
-  // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1)
-  update(b, presence, veil) {
+  // b = { phase: 'in'|'out', u: 0..1 } (the ball's own position); presence = guide visibility (0..1);
+  // softOut: v2's exhale vibration, a light swell (see swell)
+  update(b, presence, veil, softOut = false) {
     const fill =
       b.phase === "in"
         ? (1 - Math.cos(b.u * Math.PI)) / 2
@@ -114,7 +137,7 @@ export const Companion = {
       glyphLight.set(fill * presence, { mode: this.glyph });
     if (native && this.torch) torchLight.set(fill * presence);
     if (this.vibration && b.phase && b.phase !== lastPhase)
-      if (presence > MIN_PRESENCE) pulse(b.phase);
+      if (presence > MIN_PRESENCE) pulse(b.phase, softOut);
     lastPhase = b.phase;
   },
   // end of the session or companion turned off: the user's own brightness comes back

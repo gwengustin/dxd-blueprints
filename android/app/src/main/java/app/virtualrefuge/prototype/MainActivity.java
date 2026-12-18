@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BrightnessPlugin.class);
         registerPlugin(GlyphPlugin.class);
         registerPlugin(TorchPlugin.class);
+        registerPlugin(VibePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
