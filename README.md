@@ -20,6 +20,8 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
   Refuge choice: a search bar, games sorted alphabetically after your own refuges; a game opens a preview
   (`#screen-gameprev`: picture, music, particles) before "Choose this refuge". Reset also on the calibration and the
   tutorial's steps after it.
+  No game found: mock YouTube Music results (double tap on the search fills "Zelda breath of the wild"); the 3rd
+  plays `public/shared/audio/zelda-botw.mp3` (local file, git-ignored); a result opens the picture screen with it.
   Works in portrait and landscape: sideways, the circle fits the height, the lists go beside their title and the
   picture's settings beside the circle (`src/v2/create.css`, end of the file).
 - **In game parallax (v4)**: Hollow Knight's places drawn in layers (`game.html?parallax`): walk to the bench or

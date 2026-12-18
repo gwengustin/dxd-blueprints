@@ -652,6 +652,13 @@ body .row-btn.symptom:not(.off) .badge::after {
 .rp[hidden] {
   display: none;
 }
+#source-yt {
+  max-width: 360px;
+  padding-bottom: 24px;
+}
+#source-yt[hidden] {
+  display: none;
+}
 /* A game's preview (Gwen 18.12): the refuge in full, its name on top, "Choose this refuge" at the bottom */
 #screen-gameprev {
   padding: 0;

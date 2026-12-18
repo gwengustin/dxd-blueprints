@@ -1926,12 +1926,64 @@ function openSource() {
     box.lastElementChild.dataset.name = w.name.toLowerCase();
   }
   $("source-search").value = "";
+  showYtResults("");
 }
 $("source-search").addEventListener("input", (e) => {
   const q = e.target.value.trim().toLowerCase();
-  for (const b of $("refuge-pick").querySelectorAll(".rp.game"))
+  let found = 0;
+  for (const b of $("refuge-pick").querySelectorAll(".rp.game")) {
     b.hidden = !!q && !b.dataset.name.includes(q);
+    if (!b.hidden) found++;
+  }
+  showYtResults(found ? "" : e.target.value.trim());
 });
+/* No game found (Gwen 18.12): results on YouTube Music, a mock-up. "zelda" / "breath of the wild" (a double tap on
+ * the field fills it): her real search's first results; only the 3rd one plays, its music being a local file
+ * (public/shared/audio/zelda-botw.mp3, git-ignored, put there by Gwen; nothing is taken from YouTube). A pasted
+ * YouTube link: one result, without sound. A result opens the picture screen with that music, the picture to
+ * choose there. */
+const ZELDA_RESULTS = [
+  ["The Legend of Zelda: Breath of the Wild Soundtrack", "Playlist • Peaches Lamb"],
+  ["Breath of the Wild Full Game Soundtrack", "Playlist • Arnheim"],
+  ["1 Hour of Relaxing Zelda: Breath of the Wild Music", "Video • Charles D. Hummell", "./shared/audio/zelda-botw.mp3"],
+  ["Breath of the Wild Full OST", "Playlist • Nintendo Vibes"],
+  ["Best of Zelda: Breath of the Wild OST", "Video • Oakleaf Oasis"],
+  ["BO The Legend of Zelda : Breath of the Wild (OST bande originale)", "Video • Thibaut Parent (TiPi)"],
+  ["The Legend of Zelda: Breath of the Wild - Music Soundtrack OST Extended", "Playlist • Vector Harbor"],
+  ['Life in the Ruins for Piano (From "The Legend of Zelda: Breath of the Wild")', "Song • Franco Albertini"],
+];
+function showYtResults(q) {
+  const box = $("source-yt");
+  box.innerHTML = "";
+  box.hidden = !q;
+  if (!q) return;
+  const zelda = /zelda|breath|wild|botw/i.test(q),
+    link = !zelda && parseYouTube(q);
+  const hits = zelda ? ZELDA_RESULTS : link ? [["YouTube video", "Video • YouTube"]] : [];
+  const note = document.createElement("p");
+  note.className = "sub";
+  note.textContent = hits.length ? "No game found. On YouTube Music:" : "No game found. Paste a YouTube link.";
+  box.appendChild(note);
+  for (const [title, sub, url] of hits) {
+    const b = document.createElement("button");
+    b.className = "row-btn track";
+    b.innerHTML = `<span class="k">${escapeHtml(title)}<small>${escapeHtml(sub)}</small></span><span class="chev">›</span>`;
+    b.addEventListener("click", () => {
+      picDraft = {
+        img: null,
+        sound: { service: "ytmusic", name: "YouTube Music", item: title, url: url || null },
+        frame: null,
+        particles: null,
+        voice: null,
+        game: null,
+        name: zelda ? "Zelda: Breath of the Wild" : OWN_NAME,
+        ownId: null,
+      };
+      openPicture();
+    });
+    box.appendChild(b);
+  }
+}
 // an existing refuge: first its preview (Gwen 18.12), then saved, nothing to set (its music: the game's own
 // recording; its particles: its preset)
 function pickGame(w) {
@@ -2621,12 +2673,17 @@ backTo["screen-connect"] = openSound;
 const DEMO_URL =
   "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U";
 const demoField = (e) =>
-  e.target.closest?.("#define-url, input.url, #connect-search");
+  e.target.closest?.("#define-url, input.url, #connect-search, #source-search");
 let filledAt = 0;
 function fillDemo(inp) {
   if (performance.now() - filledAt < 600) return; // a double tap that also fires dblclick: filled once
   filledAt = performance.now();
-  inp.value = inp.id === "connect-search" ? "hollow knight" : DEMO_URL; // (mock music search)
+  inp.value =
+    inp.id === "connect-search"
+      ? "hollow knight" // (mock music search)
+      : inp.id === "source-search"
+        ? "Zelda breath of the wild" // (mock YouTube Music results, Gwen 18.12)
+        : DEMO_URL;
   inp.dispatchEvent(new Event("input", { bubbles: true }));
   inp.dispatchEvent(new Event("change", { bubbles: true }));
 }
