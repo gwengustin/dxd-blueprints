@@ -1079,6 +1079,14 @@ button:focus:not(:focus-visible) {
   vector-effect: non-scaling-stroke;
   opacity: 1;
 }
+/* a 1 px curve shares its light between two screen pixels on a standard screen (half as bright as the button's
+   straight line, measured): 2 px there; on a phone (2× or 3×) 1 px is already as bright */
+@media (max-resolution: 1.5dppx) {
+  #refuge-circle .home-arcs .arc,
+  #screen-breathe.stage:not(.active) #guide .arc {
+    stroke-width: 2px;
+  }
+}
 /* no refuge yet: the same arcs, with the soft glow the empty circle had */
 #refuge-circle.empty .home-arcs {
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));

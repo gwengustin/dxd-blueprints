@@ -296,7 +296,7 @@ body.ds {
   overflow: visible;
 }
 .ds-arcs .arc {
-  /* #refuge-circle .home-arcs .arc: the button's line */
+  /* #refuge-circle .home-arcs .arc: the button's line (2 px on a standard screen, as there) */
   stroke: rgba(255, 255, 255, 0.6);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
@@ -474,4 +474,9 @@ body.ds {
 }
 .ds-state .ds-phone {
   width: 180px;
+}
+@media (max-resolution: 1.5dppx) {
+  .ds-arcs .arc {
+    stroke-width: 2px;
+  }
 }
