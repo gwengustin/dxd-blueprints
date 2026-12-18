@@ -1069,9 +1069,11 @@ button:focus:not(:focus-visible) {
   pointer-events: none;
   z-index: 3;
 }
-/* the home's circle (Start breathing): the button's line (.pill: 1 px, white at 60 %), also on the staged home */
+/* the home's circle (Start breathing): the button's line (.pill: 1 px, white at 60 %), also on the staged home and
+   on v2's breathing screen, so that the line does not change when the exercise starts (Gwen 18.12) */
 #refuge-circle .home-arcs .arc,
-#screen-breathe.stage:not(.active) #guide .arc {
+#screen-breathe.stage:not(.active) #guide .arc,
+body.v2 #screen-breathe #guide .arc {
   stroke: rgba(255, 255, 255, 0.6);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
@@ -1081,7 +1083,8 @@ button:focus:not(:focus-visible) {
    straight line, measured): 2 px there; on a phone (2× or 3×) 1 px is already as bright */
 @media (max-resolution: 1.5dppx) {
   #refuge-circle .home-arcs .arc,
-  #screen-breathe.stage:not(.active) #guide .arc {
+  #screen-breathe.stage:not(.active) #guide .arc,
+  body.v2 #screen-breathe #guide .arc {
     stroke-width: 2px;
   }
 }
@@ -1341,9 +1344,9 @@ body.home-checking #reset-proto,
 body.home-checking #gear,
 body.home-checking #quick,
 body.home-checking #back-btn,
+/* (entering the exercise: the sound buttons stay, the breathing screen has them too, Gwen 18.12) */
 body.home-entering #reset-proto,
 body.home-entering #gear,
-body.home-entering #quick,
 body.home-entering #back-btn {
   opacity: 0;
   pointer-events: none;

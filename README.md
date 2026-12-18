@@ -67,6 +67,8 @@ Older `#create`, `#parallax` and `#game` links still work.
   over 20 s at least; the guide fades out as calm settles and comes back if calm drops.
 - **Music outside a session (v2)**: on the home, Face my symptoms and the menus, the refuge's music plays softly
   (volume in the sound buttons); it fades out when a session starts, whose music rises from silence.
+- **Home → session (v2)**: only the home's texts and buttons fade out; the sound buttons stay and the circle keeps
+  the home's line (1 px, white at 60 %) as the breathing guide.
 - **Breathing window (v2)**: three channels that only rise, from the 4th breath on: circle size ← breathing rate,
   colour ← HRV coherence + RMSSD, sharpness ← tonic EDA drop. The vignette breathes with the guide. On the home it is always closed (clear area =
   the white circle) until a session is done; a session opens it to the circle's size over 20 s.
