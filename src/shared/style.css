@@ -1264,7 +1264,7 @@ button:focus:not(:focus-visible) {
   display: block;
 }
 /* v2 on a computer (mouse, not touch): the settings panel sits on the screen's right and, while open, pushes the
-   phone to the left so they never overlap (the phone narrows if the window is too small for both).
+   phone to the left so they never overlap.
    main.js moves the panel out of #phone in v2. */
 @media (min-width: 481px) and (hover: hover) and (pointer: fine) {
   body.v2 > #debug {
@@ -1273,10 +1273,14 @@ button:focus:not(:focus-visible) {
     right: 24px;
     left: auto;
     width: 440px; /* wide enough for the readout's lines: no horizontal scroll */
-    max-width: none;
+    max-width: calc(100% - 48px);
     max-height: calc(100% - 48px);
     margin: 0;
   }
+}
+/* …only when there is room for both (the phone's 420 px and the panel's 488 px): otherwise the panel goes over the
+   phone instead of squeezing it (Gwen 18.12) */
+@media (min-width: 940px) and (hover: hover) and (pointer: fine) {
   body.v2:has(> #debug.show) #phone {
     margin-right: 488px; /* the panel, 24 px on each side */
   }
