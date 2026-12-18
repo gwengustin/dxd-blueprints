@@ -16,6 +16,8 @@ import {
   arcPt,
   backTo,
   ballInGap,
+  currentArcGap,
+  setArcGap,
   circleCenter,
   circleVignette,
   current,
@@ -211,7 +213,8 @@ let homePv = null;
  * following the homes' slow breath (4 s in / 6 s out, as their vignette), at the start of a session
  * (no calm, no progress yet). style null: no particles. */
 // the circle particles come out of, in a canvas's px: centre and radius of el()'s box (its drawn circle: r 115/300)
-function circleOrigin(cv, el, k = 115 / 300) {
+// half: the gaps' half-width now (rad), 0 for a whole circle (the particles never cross it)
+function circleOrigin(cv, el, k = 115 / 300, half = () => 0) {
   return () => {
     const c = cv.getBoundingClientRect(),
       r = el().getBoundingClientRect();
@@ -221,7 +224,7 @@ function circleOrigin(cv, el, k = 115 / 300) {
       y: r.top + r.height / 2 - c.top,
       r: r.width * k,
       gaps: [0, 2 * Math.PI * inRatio()],
-      half: GAP,
+      half: half(),
     };
   };
 }
@@ -486,7 +489,7 @@ function showHomeParticles() {
 const stageFx = fxPreview("particles", {
   fx: Particles,
   keep: true,
-  origin: (cv) => circleOrigin(cv, () => $("guide")),
+  origin: (cv) => circleOrigin(cv, () => $("guide"), undefined, currentArcGap),
   state: () => homeLook().part,
 });
 /* Create your refuge with a picture (Gwen 17.12): the home is drawn by the breathing screen itself, as its
@@ -496,6 +499,8 @@ function setStage(pic) {
   const scr = $("screen-breathe");
   scr.classList.toggle("stage", !!pic);
   $("refuge-circle").classList.toggle("staged", !!pic);
+  // the home's circle is whole: the session arcs close their gaps (eased when coming back from a session)
+  setArcGap(pic ? 0 : GAP, pic && $("screen-breathe").classList.contains("active") ? 800 : 0);
   if (!pic) return;
   usePicture(pic);
   layoutWorld();
@@ -816,7 +821,7 @@ function explainPicture() {
 }
 const exFx = fxPreview("explain-fx", {
   origin: (cv) =>
-    circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
+    circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs"), undefined, () => GAP),
   state: () => exLook.part,
   boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
   fade: 0.25, // the extra ones go fast, within the loop's 2.5 s rise (Gwen 17.12)
@@ -931,9 +936,9 @@ function openExplain() {
   pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
   $("explain-demo").classList.toggle("no-pic", !img);
   show("screen-explain");
-  // the home's arcs and the calibration's cue paths (app.js drawArcs)
-  $("explain-arc-in").setAttribute("d", $("home-arc-in").getAttribute("d"));
-  $("explain-arc-out").setAttribute("d", $("home-arc-out").getAttribute("d"));
+  // the breathing circle's arcs, with their gaps (the ball runs on them), and its cue paths (app.js drawCalArcs)
+  $("explain-arc-in").setAttribute("d", $("cal-arc-in").getAttribute("d"));
+  $("explain-arc-out").setAttribute("d", $("cal-arc-out").getAttribute("d"));
   $("explain-cue-in-path").setAttribute(
     "d",
     $("cal-cue-in-path").getAttribute("d"),
