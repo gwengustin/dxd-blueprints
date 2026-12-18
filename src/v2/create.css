@@ -1266,18 +1266,19 @@ body.v2 .q-btn {
   background: rgba(0, 0, 0, 0.35);
   color: var(--c-white);
 }
-#phone[data-screen="screen-refuge"] #reset-proto,
-#phone[data-screen="screen-refuge"] #gear {
+/* on every v2 screen (Gwen 18.12): ⚙ at the bottom right, Reset at the bottom left */
+body.v2 #reset-proto,
+body.v2 #gear {
   top: auto;
   bottom: calc(16px + var(--sab));
+}
+body.v2 #reset-proto {
+  left: calc(12px + var(--sal));
   right: auto;
 }
-#phone[data-screen="screen-refuge"] #reset-proto {
+body.v2 #gear {
   left: auto;
-  right: calc(12px + var(--sar)); /* bottom right (Gwen 18.12) */
-}
-#phone[data-screen="screen-refuge"] #gear {
-  left: calc(12px + var(--sal));
+  right: calc(12px + var(--sar));
 }
 /* the tutorial's Skip, top right */
 #tuto-skip {
