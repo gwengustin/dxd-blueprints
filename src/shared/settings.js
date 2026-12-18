@@ -14,9 +14,12 @@ const HTML = `
     <option value="v2">Create your refuge (v2)</option>
     <option value="v4">In game parallax (v4)</option>
   </select></div>
-  <!-- Create your refuge, on its home once the tutorial is done: its explanation and reminders again (create.js) -->
-  <div class="row" id="refuge-links" hidden>
-    <button id="open-help" class="chip">How it works</button><button id="open-reminders" class="chip">Reminders</button>
+  <!-- v2 demos (create.js, T.demo): the onboarding from scratch, or the refuge home on a day of regularity -->
+  <div id="demo-tiles">
+    <button data-demo="onboarding">V2<b>Onboarding</b><span>reset</span></button>
+    <button data-demo="day1">V2<b>Day 1</b><span>level 1</span></button>
+    <button data-demo="day5">V2<b>Day 5</b><span>level 5</span></button>
+    <button data-demo="away">V2<b>Long away</b><span>back to 0</span></button>
   </div>
   <!-- first: the same whatever the biodata source -->
   <div class="row" id="cal-row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
@@ -29,14 +32,6 @@ const HTML = `
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>
   <div class="row">Music <input id="music-vol" type="range" min="0" max="1" step="0.05" /><span id="music-vol-v"></span></div>
-  <div class="row"><b>Particles</b></div>
-  <label><input type="checkbox" id="opt-particles" /> Particles over the refuge</label>
-  <div class="row">Style <select id="particle-style">
-    <option value="auto">Auto (the game's, fireflies otherwise)</option>
-    <option value="fireflies">Fireflies</option><option value="orbs">Glowing orbs</option>
-    <option value="rain">Rain</option><option value="leaves">Leaves</option><option value="sparks">Fire sparks</option>
-    <option value="snow">Snow</option><option value="bubbles">Plankton bubbles</option>
-  </select></div>
   <div class="row"><b>With the guide</b></div>
   <label><input type="checkbox" id="opt-bright" /> Brightness follows the breathing</label>
   <label><input type="checkbox" id="opt-vibe" /> Vibration at each breath</label>
@@ -60,8 +55,9 @@ export const Settings = {
   guideVolume: store.get("guideVolume", 0.6), // guide sound (0 → 1)
   musicVolume: store.get("musicVolume", 1), // the refuge's music / video sound at its fullest (0 → 1)
   calibS: store.get("calibS", 60), // calibration of "Create your refuge" (s)
-  particles: store.get("particles", true), // particles over the refuge (src/particles.js)
-  particleStyle: store.get("particleStyle", "auto"),
+  // particles over the refuge (src/particles.js): always on, the game's preset (no longer in the panel, Gwen 18.12)
+  particles: true,
+  particleStyle: "auto",
   el: null,
   shown: () => !!Settings.el?.classList.contains("show"),
   // fn(Settings) now and whenever the sound settings change
@@ -95,7 +91,6 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   const toggle = () => {
     if (!canOpen() || !el.classList.toggle("show")) return;
     $("cal-row").hidden = !calibration();
-    $("refuge-links").hidden = !T.refugeLinks?.();
     Settings.probe(); // opening re-checks SimData
   };
   gear.addEventListener("click", toggle);
@@ -184,18 +179,7 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
       if (id.endsWith("-vol")) soundListeners.forEach((fn) => fn(Settings));
     });
   }
-  $("opt-particles").checked = Settings.particles;
-  $("opt-particles").addEventListener("change", () => {
-    Settings.particles = $("opt-particles").checked;
-    store.set("particles", Settings.particles);
-    particleListeners.forEach((fn) => fn(Settings));
-  });
-  $("particle-style").value = Settings.particleStyle;
-  $("particle-style").addEventListener("change", () => {
-    Settings.particleStyle = $("particle-style").value;
-    store.set("particleStyle", Settings.particleStyle);
-    particleListeners.forEach((fn) => fn(Settings));
-  });
+  el.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => T.demo?.(b.dataset.demo)));
   $("opt-mute").checked = !Settings.muted;
   $("opt-mute").addEventListener("change", () =>
     Settings.setMuted(!$("opt-mute").checked),

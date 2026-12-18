@@ -1020,16 +1020,24 @@ function openWelcome() {
 }
 onLeave["screen-welcome"] = () => welcomeFx.stop();
 $("welcome-next").addEventListener("click", () => openSource());
-/* After the tutorial, the settings panel (⚙) opens How it works and the reminders again, from the refuge home */
-T.refugeLinks = () =>
-  mode === "create" && current === "screen-refuge" && tutorialDone();
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("#open-help, #open-reminders");
-  if (!b) return;
-  Settings.el?.classList.remove("show");
-  if (b.id === "open-help") openExplain();
-  else openReminders();
-});
+/* Demo tiles of the developer menu (settings.js, Gwen 18.12): the onboarding from scratch (as Reset), or the refuge
+ * home on a day of regularity (the ?level demo link: day 1 = level 1, day 5 = level 5, a long absence = back to 0),
+ * with the tutorial done and a refuge chosen (the first game's place if there is none yet). The page reloads. */
+T.demo = (what) => {
+  if (what === "onboarding")
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("breather.") && (k.includes("." + MINE.id) || k.startsWith("breather.connected.")))
+      .forEach((k) => localStorage.removeItem(k));
+  else {
+    if (!playable(savedRefuge()) && !savedPicture())
+      saveGame(WORLDS.find((w) => !(w.hidden && !w.pickOnly) && !w.custom && w.id !== "hk"));
+    store.set("tutorial." + MINE.id, true);
+    localStorage.removeItem("breather.tutorialPending." + MINE.id);
+  }
+  const level = { day1: 1, day5: 5, away: 0 }[what];
+  history.replaceState(null, "", location.pathname + (level == null ? "" : "?level=" + level) + "#v2");
+  location.reload();
+};
 
 /* A symptom's exercise, read over the refuge on the symptoms' dark background; "Breathe" then starts the guided
  * breathing in that refuge (the vignette opening again into the session's start), Back returns to the symptoms */
@@ -1915,6 +1923,10 @@ function openSource() {
 }
 // an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)
 function pickGame(w) {
+  saveGame(w);
+  afterRefuge();
+}
+function saveGame(w) {
   store.set("pic." + MINE.id, {
     img: gamePhoto(w),
     sound: gameMusic(w),
@@ -1925,7 +1937,6 @@ function pickGame(w) {
   for (const k of ["yt.", "seg.", "frame."])
     localStorage.removeItem("breather." + k + MINE.id);
   store.set("game." + MINE.id, w.id);
-  afterRefuge();
 }
 /* The first time (a one-time tutorial, Gwen 17.12): refuge → how it works → calibration → symptoms → home;
  * later, back to the refuge home.
