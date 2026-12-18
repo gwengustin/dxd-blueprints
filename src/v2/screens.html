@@ -37,9 +37,16 @@
   <div id="moments"></div>
   <!-- Create your refuge: the UI apart from the visual (Gwen 17.12): the refuge at the top with the other
        settings, the symptoms at the bottom (main.js openFace) -->
-  <button id="home-refuge" class="link" hidden aria-label="Change refuge">
-    <span class="ph"></span><span>Refuge</span>
-  </button>
+  <!-- top left (Gwen 18.12): the person's settings (refuge, reminders) and How it works (i); the ⚙ of the bottom
+       right corner is the developer menu -->
+  <div id="home-refuge" hidden>
+    <button id="home-settings" class="q-btn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></button>
+    <button id="home-info" class="q-btn" aria-label="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg></button>
+    <div id="home-menu" hidden>
+      <button id="menu-refuge" class="pill sm">Refuge</button>
+      <button id="menu-reminders" class="pill sm">Reminders</button>
+    </div>
+  </div>
   <button id="home-face" class="pill sm" hidden aria-label="Face my symptoms">Face it</button>
   <!-- the regularity zoom out on the home: alone on the refuge, the rest of the UI out (create.js regZoomOut) -->
   <p id="reg-note" aria-live="polite">You come back regularly:<br />your refuge opens up</p>

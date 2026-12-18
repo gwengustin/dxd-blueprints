@@ -1294,3 +1294,30 @@ body.track-v2 #gear {
 #reminder-time-field[hidden] {
   display: none;
 }
+
+/* the person's settings and How it works, top left (Gwen 18.12) */
+#home-refuge {
+  display: flex;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+}
+#home-refuge::before {
+  display: none;
+}
+#home-refuge[hidden],
+#home-menu[hidden] {
+  display: none;
+}
+#home-menu {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
