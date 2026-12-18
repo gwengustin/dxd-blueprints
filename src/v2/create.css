@@ -1256,9 +1256,11 @@ body.reg-zooming #vignette {
 #home-refuge .ph {
   display: none;
 }
-#phone[data-screen="screen-refuge"] #quick {
-  left: calc(12px + var(--sal) + 64px + 4px);
+/* the sound buttons in the middle of the top bar, on every v2 screen (Gwen 18.12) */
+body.v2 #quick {
+  left: 50%;
   right: auto;
+  transform: translateX(-50%);
   gap: 4px;
 }
 #home-face {
