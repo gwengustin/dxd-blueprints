@@ -328,7 +328,7 @@
 #screen-calibrate.ending::after {
   opacity: 0;
 }
-/* the refuge, top left on the quick buttons' line: a small pill with its photo (style.css .pill.sm) */
+/* the refuge, top left on the quick buttons' line: a text button (style.css .link) */
 #home-refuge {
   position: absolute;
   top: calc(10px + var(--sat));
@@ -1243,28 +1243,26 @@ body.reg-zooming #vignette {
   margin-top: 14px;
 }
 
-/* The home's top bar (Gwen 18.12): Refuge (text only) then the sound buttons, all outlined; Face my symptoms on the
-   right; Reset and ⚙ at the bottom left */
+/* The home's top bar (Gwen 18.12): Refuge (a text button) then the sound buttons (icon buttons, as the back
+   arrow); Face my symptoms on the right; Reset and ⚙ at the bottom */
 #home-refuge {
-  width: 88px;
+  width: 64px;
+  height: 32px; /* on the quick buttons' line */
+  display: flex;
+  align-items: center;
   padding: 0;
+  text-shadow: 0 1px 4px #000; /* readable over the refuge */
 }
 #home-refuge .ph {
   display: none;
 }
 #phone[data-screen="screen-refuge"] #quick {
-  left: calc(12px + var(--sal) + 88px + 8px);
+  left: calc(12px + var(--sal) + 64px + 4px);
   right: auto;
   gap: 4px;
 }
 #home-face {
   padding: 0 12px;
-}
-body.v2 .q-btn {
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--c-white);
 }
 /* on every v2 screen (Gwen 18.12): ⚙ at the bottom right, Reset at the bottom left */
 body.v2 #reset-proto,
