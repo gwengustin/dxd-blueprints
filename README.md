@@ -135,7 +135,7 @@ npm run android:sync     # after a change, if Android Studio is already open
   in `android/app/libs/`): three effects following the breathing. They need Glyph debug mode (48 h, phone
   plugged in): `adb shell settings put global nt_glyph_interface_debug_enable 1`.
 - **Vibration** (guide companion): a short pulse when the inhale starts; at the start of the exhale, two short taps
-  in v1, a longer, steady and lighter vibration in v2 (0.5 s at about 40 % strength, one level so it is not jerky,
+  in v1, a longer, steady and lighter vibration in v2 (0.9 s at about 25 % strength, one level so it is not jerky,
   `VibePlugin.java`; one buzz shorter than the inhale's on a phone whose motor cannot set its strength).
 
 ### Files

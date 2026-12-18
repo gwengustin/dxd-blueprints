@@ -85,10 +85,10 @@ function setLevel(level) {
   Brightness.set({ level }).catch(() => {});
 }
 /* v2's exhale (Gwen 18.12: different from the inhale, longer and lighter; the two taps were too subtle): one
- * steady, light vibration of about half a second, weaker than the inhale's pulse. A single strength: the earlier
+ * steady, light vibration of about a second, weaker than the inhale's pulse. A single strength: the earlier
  * swell (ten 50 ms steps rising then falling) felt jerky, each step being a jolt of the motor */
-const SWELL_MS = 500,
-  SWELL_AMP = 100, // 0..255, the inhale's pulse is the phone's default (full) strength
+const SWELL_MS = 900, // Gwen 18.12: a bit longer and not strong (was 500 ms at 100)
+  SWELL_AMP = 60, // 0..255, the inhale's pulse is the phone's default (full) strength
   SWELL_FALLBACK_MS = 40; // no strength control: one buzz shorter than the inhale's 70 ms
 function swell() {
   if (native)
