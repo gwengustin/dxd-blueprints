@@ -299,7 +299,8 @@
 #screen-calibrate.ending #cal-vignette,
 #screen-calibrate.ending .pv,
 #screen-calibrate.ending #cal-text,
-#screen-calibrate.ending #cal-cues {
+#screen-calibrate.ending #cal-cues,
+#screen-calibrate.ending #cal-fx {
   transition:
     opacity var(--end, 1.5s) ease-in-out,
     filter var(--end, 1.5s) ease-in-out;
@@ -312,8 +313,9 @@
   filter: saturate(0.4) blur(10px) brightness(0.55); /* SAT0 */
 }
 #screen-calibrate.ending #cal-text,
-#screen-calibrate.ending #cal-cues {
-  opacity: 0;
+#screen-calibrate.ending #cal-cues,
+#screen-calibrate.ending #cal-fx {
+  opacity: 0; /* the particles go with the refuge (Gwen 18.12), not left alone over the dark screen */
 }
 #cal-fx {
   position: absolute;
