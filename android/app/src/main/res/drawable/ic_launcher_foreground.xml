@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: the breathing circle on black, its inhale arc (40 %, left) and exhale arc (60 %) with their gaps,
+     and the ball on the exhale arc; inside the adaptive icon's 66 dp safe zone. Same drawing as public/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M49.23,77.52 A24,24 0 0,1 36.32,37.77 M44.03,32.17 A24,24 0 1,1 58.77,77.52"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.75"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M67.57,37.03 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0"
+        android:fillColor="#FFFFFF" />
+</vector>

@@ -118,6 +118,8 @@ npm run android:sync     # after a change, if Android Studio is already open
 ```
 
 - On the phone, once: tap **Build number** 7 times, then turn on **USB debugging**.
+- App icon: the breathing circle on black, a vector adaptive icon (`res/drawable/ic_launcher_foreground.xml`, also the
+  themed icon); the same drawing is the site's favicon (`public/icon.svg`).
 - SimData is looked for on the PC that built the app (`SIMDATA_HOST=192.168.x.x` overrides it, also changeable in
   the settings). On Android 17+, allow **local network access** at first launch.
 - **Glyph lights** (Nothing phone, [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit)
