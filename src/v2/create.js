@@ -699,7 +699,7 @@ function renderSymptoms() {
   }
 }
 backTo["screen-symptoms"] = () =>
-  symptomsTutorial ? openExplain(true) : openFace(); // How it works' last step (Gwen 18.12)
+  symptomsTutorial ? openExplain(1) : openFace(); // How it works' last step (Gwen 18.12)
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
   if (symptomsTutorial)
@@ -825,14 +825,20 @@ function closeHomeMenu() {
   $("home-menu").hidden = true;
   $("home-settings").setAttribute("aria-expanded", "false");
 }
-// the person's settings, top left (Gwen 18.12): a small menu (Refuge, Reminders); i = How it works
+// the person's settings, top left (Gwen 18.12): a small menu (Refuge, Breathing sound, Reminders, Recalibrate);
+// i = How it works
 $("home-settings").addEventListener("click", (e) => {
   e.stopPropagation();
   const menu = $("home-menu");
   menu.hidden = !menu.hidden;
   $("home-settings").setAttribute("aria-expanded", String(!menu.hidden));
 });
-$("home-info").addEventListener("click", () => openExplain());
+// after the tutorial (Gwen 18.12): i = only the feedback's part of How it works, the settings' "Breathing sound" =
+// only its breathing step (the sound changed there); each with Close, back home
+$("home-info").addEventListener("click", () =>
+  openExplain(0, tutorialDone() ? 0 : null),
+);
+$("menu-voice").addEventListener("click", () => openExplain(1, 1));
 $("menu-refuge").addEventListener("click", () => openDefine());
 $("menu-reminders").addEventListener("click", () => openReminders(false));
 $("menu-calibrate").addEventListener("click", () => openCalibration()); // then back home (tutorial done)
@@ -862,9 +868,14 @@ const EX_LOOP = 4,
 let exStep = 0,
   exSign = 0,
   exSignT0 = 0,
-  exRaf = 0;
+  exRaf = 0,
+  exOnly = null; // after the tutorial: the one step shown (0 the feedback, 1 breathing); null: both (tutorial)
+// Close instead of Next where How it works ends: the last line of the feedback (i), the breathing step (settings)
+const explainCloses = () =>
+  exOnly === 1 || (exOnly === 0 && exSign === EX_SIGNS.length - 1);
 function explainSign(i) {
   exSign = i;
+  $("explain-next").textContent = explainCloses() ? "Close" : "Next";
   exSignT0 = performance.now();
   const sc = $("explain-scale");
   sc.querySelector(".scale-calm").textContent = EX_SCALE[i][0];
@@ -982,6 +993,7 @@ function explainShow(i) {
     renderExplainVoices();
     BreathVoice.start(currentVoice());
   } else BreathVoice.stop(); // (particles: explainSign)
+  $("explain-next").textContent = explainCloses() ? "Close" : "Next";
 }
 // the breathing sound: chosen here (voice.mine), else the picture's, else the game's, wind by default
 function currentVoice() {
@@ -1008,8 +1020,9 @@ function renderExplainVoices() {
     box.appendChild(b);
   }
 }
-// last: on its last step (back from the symptoms), else from its start
-function openExplain(last = false) {
+// step: the one it opens on (1: back from the symptoms, or the settings' breathing sound); only: see exOnly
+function openExplain(step = 0, only = null) {
+  exOnly = only;
   $("explain-voice-vol").value = Settings.guideVolume;
   menuMusic();
   const img = explainPicture(),
@@ -1033,7 +1046,7 @@ function openExplain(last = false) {
     "d",
     $("cal-cue-out-path").getAttribute("d"),
   );
-  explainShow(last ? 1 : 0);
+  explainShow(step);
 }
 function leaveExplain() {
   exPv?.destroy();
@@ -1047,23 +1060,23 @@ function leaveExplain() {
 onLeave["screen-explain"] = leaveExplain;
 backTo["screen-explain"] = () => {
   if (!$("explain-info").hidden) return explainInfo(false);
-  if (exStep > 0) {
+  if (exStep > 0 && exOnly == null) {
     explainShow(exStep - 1);
     return explainSign(EX_SIGNS.length - 1); // back on the last line
   }
-  if (exSign > 0) return explainSign(exSign - 1);
+  if (exStep === 0 && exSign > 0) return explainSign(exSign - 1);
   leaveExplain();
   if (tutorialDone())
-    openRefugeHome("create"); // opened again from the settings
+    openRefugeHome("create"); // opened again from the home (i, settings)
   else openCalibration(); // the tutorial's step before (Gwen 18.12)
 };
 $("explain-next").addEventListener("click", () => {
   if (exStep === 0 && exSign < EX_SIGNS.length - 1)
     return explainSign(exSign + 1); // the next line
-  if (exStep < 1) return explainShow(exStep + 1);
+  if (exStep < 1 && exOnly == null) return explainShow(exStep + 1);
   leaveExplain();
   if (tutorialDone())
-    openRefugeHome("create"); // opened again from the settings: back home
+    openRefugeHome("create"); // opened again from the home (i, settings): Close, back home
   else openSymptoms(true);
 });
 /* Welcome (the tutorial's first screen): black with fireflies all over (Gwen 17.12: no refuge chosen yet), then the
