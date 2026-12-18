@@ -86,7 +86,7 @@ Older `#create`, `#parallax` and `#game` links still work.
 
 ### Settings panel (`src/shared/settings.js`)
 
-⚙ or the `D` key, the same panel on every page: track, four v2 demo tiles (Onboarding: reset to the tutorial; Day 1
+⚙ or the `D` key, the same panel on every page (the landing too): track, four v2 demo tiles (Onboarding: reset to the tutorial; Day 1
 and Day 5: the refuge home at regularity level 1 / 5; Long away: back to level 0; a refuge is chosen if there is none),
 calibration length, biodata source, sound (guide sound and
 music volumes), guide companions (brightness, vibration; flashlight and Glyph lights in the Android app, all off by

@@ -74,7 +74,9 @@ let show = function (screen) {
     (create && ["screen-refuge", "screen-define", "screen-settings"].includes(screen)) ||
     screen === "screen-games" || // v4 in game parallax
     screen === "screen-choose"; // v1 (the settings also change the version)
-  $("gear").hidden = !gear;
+  // the developer menu also on the landing, the tracks' choice (Gwen 18.12), without the quick sound controls
+  const dev = gear || screen === "screen-home";
+  $("gear").hidden = !dev;
   // also in v2's menus while their music plays; never during v2's tutorial (Gwen 18.12)
   $("quick").hidden = (!gear && !T.menuMusicOn?.(screen)) || !!T.inTutorial?.();
   $("q-vibe").hidden = !window.Capacitor?.isNativePlatform?.(); // vibration: in the phone app only
@@ -93,7 +95,7 @@ let show = function (screen) {
   const host = v2 ? document.body : $("phone");
   if (Settings.el && Settings.el.parentNode !== host) host.appendChild(Settings.el);
   document.querySelectorAll("#quick .q.open").forEach((q) => q.classList.remove("open"));
-  if (!gear) Settings.el?.classList.remove("show");
+  if (!dev) Settings.el?.classList.remove("show");
   if (screen === "screen-choose") checkSimData(); // the refuge choice shows whether SimData runs
   // Reset: on the refuge home of "Create your refuge" (2) and on the game choice (3)
   try {
