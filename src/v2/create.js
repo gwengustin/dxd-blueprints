@@ -1677,7 +1677,8 @@ const REG_ZOOM = 1.48, // × the framing's zoom at level 0 (Gwen 18.12: the form
   REG_LEVELS = 5,
   REG_MISS = 5,
   REG_PERIOD = { day: 1, "3week": 7 / 3, week: 7 }, // days between appointments
-  REG_ANIM = 4; // s: the zoom out when the home opens
+  REG_ANIM = 4, // s: the zoom out when the home opens
+  REG_AWAY = 30 * 60e3; // ms in the background before a return to the app counts as a new visit
 // the demo link's level, read once: the address is then cleaned (Gwen 18.12), the level kept until a reload
 const DEMO_LEVEL = (() => {
   const v = new URLSearchParams(location.search).get("level");
@@ -1724,8 +1725,11 @@ const regLevel = () => demoLevel() ?? regState().level;
 const levelZoom = (l) => 1 + (REG_ZOOM - 1) * (1 - l / REG_LEVELS);
 const regTarget = () => levelZoom(regLevel());
 let regAnim = null; // { from, to, t0 }
+// after "I feel good", the zoom shown is kept until the next visit: the zoom out ("You come back regularly") is
+// for coming back, not for the end of a session (Gwen 18.12)
+let regHeld = null;
 function regZoom() {
-  if (!regAnim) return regTarget();
+  if (!regAnim) return regHeld ?? regTarget();
   const k = Math.min(
       1,
       Math.max(0, (performance.now() - regAnim.t0) / (REG_ANIM * 1000)),
@@ -1736,6 +1740,7 @@ function regZoom() {
 }
 // on the home: from the zoom last shown (the demo link: always from the least regular) to today's, if it is wider
 function regZoomOut() {
+  if (regHeld != null) return; // back from a session: the zoom out waits for the next visit (stored zoom kept)
   const to = regTarget(),
     demo = demoLevel(),
     from =
@@ -1763,6 +1768,7 @@ function regZoomOut() {
 }
 // a session done: the current appointment kept (one level up, once)
 T.sessionDone = () => {
+  regHeld ??= regZoom();
   const st = regState();
   if (!st.done)
     store.set("regState." + MINE.id, {
@@ -1772,6 +1778,14 @@ T.sessionDone = () => {
       level: Math.min(REG_LEVELS, st.level + 1),
     });
 };
+// a new visit: the app back after a while in the background (a reload also starts one)
+let regHiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return void (regHiddenAt = Date.now());
+  if (regHeld == null || Date.now() - regHiddenAt < REG_AWAY) return;
+  regHeld = null;
+  if (current === "screen-refuge" && mode === "create" && picShown) regZoomOut();
+});
 // music of a picture refuge: a file chosen on the phone (kept only until the page reloads)
 let picFileUrl = null,
   picAudio = null,
