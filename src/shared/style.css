@@ -712,10 +712,7 @@ button:focus:not(:focus-visible) {
    exercise's starting look only at the end (create.css #screen-calibrate.ending) */
 #screen-calibrate .pv .pic {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: none; /* placed with its framing (create.js fullPicture) */
 }
 #screen-calibrate .pv iframe {
   position: absolute;

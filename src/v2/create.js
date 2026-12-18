@@ -25,6 +25,7 @@ import {
   fitCircle,
   fitImage,
   fmtTime,
+  frameRect,
   framing,
   guideR,
   inRatio,
@@ -36,6 +37,7 @@ import {
   parseYouTube,
   preloadWorld,
   previews,
+  px,
   refugeParticles,
   resetCover,
   resetYt,
@@ -851,6 +853,7 @@ $("explain-info").addEventListener(
   (e) => e.target === e.currentTarget && explainInfo(false),
 );
 // the refuge's picture for the demo: one's own or the game's picture, a video's thumbnail; null: none yet
+let exPv = null; // How it works' picture, with its framing (fullPicture)
 function explainPicture() {
   const pic = savedPicture();
   if (pic?.img) return pic.img;
@@ -971,8 +974,13 @@ function openExplain() {
   $("explain-voice-vol").value = Settings.guideVolume;
   menuMusic();
   const img = explainPicture(),
+    pic = savedPicture(),
     pv = $("explain-demo").querySelector(".pv");
-  pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
+  exPv?.destroy();
+  exPv = null;
+  // a picture refuge: with its framing (fullPicture); a video refuge: its YouTube thumbnail
+  if (pic?.img) exPv = fullPicture($("explain-demo"), pic, true);
+  else pv.innerHTML = img ? `<img alt="" src="${img}">` : "";
   $("explain-demo").classList.toggle("no-pic", !img);
   show("screen-explain");
   // the breathing circle's arcs, with their gaps (the ball runs on them), and its cue paths (app.js drawCalArcs)
@@ -989,6 +997,8 @@ function openExplain() {
   explainShow(0);
 }
 function leaveExplain() {
+  exPv?.destroy();
+  exPv = null;
   explainInfo(false);
   cancelAnimationFrame(exRaf);
   exRaf = 0;
@@ -1422,15 +1432,14 @@ function openCalibration() {
     pic = !refuge && savedPicture();
   // a picture refuge (a game's place or your own): the picture, and its music softly
   if (pic) {
-    const pv = $("screen-calibrate").querySelector(".pv");
-    pv.innerHTML = `<img class="pic" alt="" src="${pic.img}">`;
+    const pv = fullPicture($("screen-calibrate"), pic);
     $("screen-calibrate").querySelector(".yt-cover")?.classList.add("off");
     playPicMusic();
     c.p = {
       ready: true,
       player: null,
       destroy: () => {
-        pv.innerHTML = "";
+        pv.destroy();
         picAudio?.pause();
         picAudio = null;
       },
@@ -1644,6 +1653,32 @@ function picturePreview(box, pic) {
     pic,
     layout: () =>
       img.naturalWidth && fitCircle(box, img, picFrame(p.pic), arOf(img)),
+    destroy: () => {
+      previews.delete(p);
+      pv.innerHTML = "";
+    },
+  };
+  img.onload = p.layout;
+  img.src = pic.img;
+  previews.add(p);
+  return p;
+}
+/* A picture refuge in full (a game's preview, the calibration) or in a small demo box (How it works), always with
+ * the framing chosen with it (Gwen 18.12: the calibration and after showed it centred, not as when chosen).
+ * In full: as the breathing screen shows it (layoutWorld), its focus point at the circle's centre; in a box
+ * (inBox): its focus point at the box's centre. */
+function fullPicture(box, pic, inBox = false) {
+  const pv = box.querySelector(".pv");
+  pv.innerHTML = '<img class="pic" alt="">';
+  const img = pv.firstChild;
+  const p = {
+    layout: () => {
+      if (!img.naturalWidth) return;
+      const W = pv.clientWidth,
+        H = pv.clientHeight,
+        c = inBox ? { x: W / 2, y: H / 2 } : circleCenter();
+      Object.assign(img.style, px(frameRect(W, H, c.x, c.y, picFrame(pic), arOf(img))));
+    },
     destroy: () => {
       previews.delete(p);
       pv.innerHTML = "";
@@ -2031,7 +2066,8 @@ function pickGame(w) {
  * it and goes on (the tutorial's calibration, or the refuge home); back: the refuge choice */
 const GP_VOL = 0.8; // × the music volume
 let gpGame = null,
-  gpAudio = null;
+  gpAudio = null,
+  gpPv = null; // its picture (fullPicture)
 const gpFx = fxPreview("gp-fx", { state: () => 0.5 });
 function openGamePreview(w) {
   stopMenuMusic();
@@ -2041,10 +2077,8 @@ function openGamePreview(w) {
   $("gp-title").textContent = place;
   $("gp-game").textContent = game;
   $("gp-game").hidden = !game;
-  const f = { x: 0.5, y: 0.5, ...PIC_FOCUS[w.id] };
-  const pv = $("screen-gameprev").querySelector(".pv");
-  pv.innerHTML = `<img class="pic" alt="" src="${gamePhoto(w)}">`;
-  pv.firstElementChild.style.objectPosition = `${f.x * 100}% ${f.y * 100}%`;
+  gpPv?.destroy();
+  gpPv = fullPicture($("screen-gameprev"), { img: gamePhoto(w), game: w.id });
   const fx = WORLD_PARTICLES[w.id] || "fireflies";
   gpFx.show(Settings.particles && fx !== "none" ? fx : null);
   gpAudio = new Audio(gameMusic(w).url);
@@ -2053,6 +2087,8 @@ function openGamePreview(w) {
   gpAudio.play().catch(() => {});
 }
 onLeave["screen-gameprev"] = () => {
+  gpPv?.destroy();
+  gpPv = null;
   gpFx.stop();
   gpAudio?.pause();
   gpAudio = null;
