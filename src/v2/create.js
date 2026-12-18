@@ -2286,7 +2286,7 @@ function renderPicVoices() {
 // around it), at a neutral intensity (Gwen 18.12): a middle state, whatever the person's, and no boost
 const picFx = fxPreview("pic-fx", {
   // the circle itself (its arcs are hidden while it is empty): radius = half its width
-  origin: (cv) => circleOrigin(cv, () => $("pic-circle"), 0.5),
+  origin: (cv) => circleOrigin(cv, () => $("pic-circle"), 0.5, () => GAP),
   state: () => 0.5,
 });
 onLeave["screen-picture"] = () => {

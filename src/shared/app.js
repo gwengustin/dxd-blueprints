@@ -418,8 +418,8 @@ export function drawCalArcs(m) {
   $("cal-cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
 }
 /* The gaps (Gwen 18.12): the breathing circle has them, where its ball goes from one breath to the next, and so
- * does the refuge home's (its "Start breathing", the session's first frame); the other circles (picture screen,
- * feedback) are whole. The session's arcs are also the staged home's (a picture refuge). */
+ * does the refuge home's (its "Start breathing", the session's first frame) and the picture screen's (its preview's
+ * ball goes through them too); the other circles (feedback) are whole. The session's arcs are also the staged home's (a picture refuge). */
 function drawSessionArcs() {
   const m = 2 * Math.PI * inRatio();
   $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
@@ -431,11 +431,13 @@ function drawSessionArcs() {
 export function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   drawSessionArcs();
-  // the home: the breathing circle's gaps (Gwen 18.12)
-  $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
-  $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  // the home and the picture screen: the breathing circle's gaps (Gwen 18.12)
+  for (const id of ["home", "pic"]) {
+    $(id + "-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+    $(id + "-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
+  }
   // whole circles: two arcs that meet (the split stays, nothing shows it)
-  for (const id of ["set", "pic"]) {
+  for (const id of ["set"]) {
     $(id + "-arc-in")?.setAttribute("d", arcPath(0, m));
     $(id + "-arc-out")?.setAttribute("d", arcPath(m, 2 * Math.PI));
   }
