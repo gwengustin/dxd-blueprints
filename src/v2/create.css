@@ -1273,8 +1273,20 @@ body.v2 .q-btn {
   right: auto;
 }
 #phone[data-screen="screen-refuge"] #reset-proto {
-  left: calc(12px + var(--sal));
+  left: auto;
+  right: calc(12px + var(--sar)); /* bottom right (Gwen 18.12) */
 }
 #phone[data-screen="screen-refuge"] #gear {
-  left: calc(64px + var(--sal));
+  left: calc(12px + var(--sal));
+}
+/* the tutorial's Skip, top right */
+#tuto-skip {
+  position: absolute;
+  top: calc(10px + var(--sat));
+  right: calc(12px + var(--sar));
+  z-index: 7;
+}
+#tuto-skip[hidden],
+#reminder-time-field[hidden] {
+  display: none;
 }

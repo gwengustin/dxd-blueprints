@@ -359,7 +359,13 @@ function openRefugeHome(m) {
     !savedPicture()
   )
     return openWelcome();
-  // a refuge already defined once: the tutorial is never shown again (Gwen 17.12)
+  // a tutorial left before its end (back from the refuge choice, the app closed): nothing it chose is kept, it
+  // starts again (Gwen 18.12)
+  if (m === "create" && !tutorialDone() && store.get("tutorialPending." + MINE.id, false)) {
+    for (const k of ["pic.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
+    return openWelcome();
+  }
+  // a refuge already defined once (before the tutorial existed): the tutorial is never shown again (Gwen 17.12)
   if (m === "create" && !tutorialDone()) store.set("tutorial." + MINE.id, true);
   const from = current;
   setMode(m);
@@ -689,6 +695,7 @@ const REMINDER_EVERY = [
   ["day", "Every day"],
   ["3week", "3 times a week"],
   ["week", "Once a week"],
+  ["none", "None"], // no reminder (Gwen 18.12): no appointment missed either
 ];
 let reminderDraft = null,
   remindersTutorial = false;
@@ -712,6 +719,7 @@ function openReminders(tutorial = false) {
 function renderReminders() {
   const d = reminderDraft,
     list = $("reminder-list");
+  $("reminder-time-field").hidden = d.every === "none"; // no time without a reminder
   list.innerHTML = "";
   for (const [id, name] of REMINDER_EVERY) {
     const b = document.createElement("button");
@@ -982,6 +990,7 @@ $("explain-next").addEventListener("click", () => {
  * refuge choice */
 const welcomeFx = fxPreview("welcome-fx", { state: () => 1 });
 function openWelcome() {
+  store.set("tutorialPending." + MINE.id, true); // until its end (endTutorial)
   show("screen-welcome");
   welcomeFx.show("fireflies");
 }
@@ -1673,8 +1682,9 @@ function regState(now = Date.now()) {
       next: regFirstEnd(now),
       done: false,
     };
+  const noReminder = savedReminders().every === "none";
   while (now >= st.next) {
-    if (!st.done && ++st.miss >= REG_MISS) ((st.level = 0), (st.miss = 0));
+    if (!st.done && !noReminder && ++st.miss >= REG_MISS) ((st.level = 0), (st.miss = 0));
     st.done = false;
     st.next += P;
     if (now - st.next > REG_MISS * P) st.next = now - REG_MISS * P; // a long absence: no need to count further
@@ -1863,9 +1873,15 @@ function afterRefuge() {
 }
 function endTutorial() {
   store.set("tutorial." + MINE.id, true);
+  localStorage.removeItem("breather.tutorialPending." + MINE.id);
   openRefugeHome("create");
 }
-backTo["screen-source"] = () => openRefugeHome("create");
+// in the tutorial, back to its welcome, not to the home (Gwen 18.12)
+backTo["screen-source"] = () => (tutorialDone() ? openRefugeHome("create") : openWelcome());
+/* Skip, top right, on the tutorial's steps after the calibration (Gwen 18.12): straight to the home */
+T.skipOn = (screen) =>
+  T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen);
+$("tuto-skip").addEventListener("click", () => endTutorial());
 /* A preselected game: the refuge is that game's video (excerpt, framing), its guide sound and particles */
 const mineGame = () =>
   WORLDS.find(

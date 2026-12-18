@@ -78,6 +78,7 @@ let show = function (screen) {
   // also in v2's menus while their music plays; never during v2's tutorial (Gwen 18.12)
   $("quick").hidden = (!gear && !T.menuMusicOn?.(screen)) || !!T.inTutorial?.();
   $("q-vibe").hidden = !window.Capacitor?.isNativePlatform?.(); // vibration: in the phone app only
+  if ($("tuto-skip")) $("tuto-skip").hidden = !T.skipOn?.(screen); // v2: the tutorial's Skip
   // v2: the settings panel leaves the phone (#phone clips it) so that on desktop it sits on the screen's right
   // (style.css); elsewhere it stays inside the phone
   let v2 = false;
