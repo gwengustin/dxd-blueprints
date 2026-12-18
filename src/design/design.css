@@ -89,12 +89,6 @@ body.ds {
   color: #ddd;
 }
 /* a row's text without its box */
-.row-btn.ds-bare {
-  display: inline;
-  border: 0;
-  padding: 0;
-}
-/* the text styles the app sets by id (their source in brackets) */
 .ds-t-cue {
   /* #cue */
   font-size: var(--fs-text);
@@ -130,39 +124,6 @@ body.ds {
 }
 
 /* buttons: the app places some by id (absolute, in a corner): here they stay in their cell */
-.ds-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-}
-.ds-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 140px;
-  padding: 18px;
-  border-radius: 14px;
-  border: 1px solid #1a1a1a;
-}
-.ds .ds-cell :is(#pic-play, #back-btn, #gear, #reset-proto) {
-  position: relative;
-  inset: auto;
-  margin: 0;
-  transform: none;
-  white-space: nowrap;
-}
-/* a stand-in for the refuge behind the buttons that float over it */
-.ds-refuge {
-  border-color: transparent;
-  background: radial-gradient(circle at 40% 35%, #2e6b5c, #10241f 75%);
-}
-.ds-refuge .ds-cap {
-  color: #cfd8d4;
-}
-
-/* chips and sliders, as on the picture screen */
 .ds-stack {
   width: 100%;
   max-width: 340px;
@@ -170,21 +131,6 @@ body.ds {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-}
-.ds-stack .ds-gap {
-  margin-top: 22px;
-}
-.ds-val {
-  font-size: var(--fs-small);
-  color: #777;
-  min-height: 1.2em;
-}
-
-/* particles: a tile per preset */
-.ds-parts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
 }
 .ds-tile {
   position: relative;
@@ -210,13 +156,6 @@ body.ds {
 }
 .ds-tile .arc {
   stroke-width: 1.4;
-}
-.ds-tile-name {
-  position: absolute;
-  left: 10px;
-  bottom: 8px;
-  font-size: var(--fs-small);
-  color: #aaa;
 }
 .ds-calm {
   display: flex;
@@ -253,11 +192,6 @@ body.ds {
 .ds-nav a:hover {
   color: #eee;
 }
-.ds-grid-wide {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
-
-/* colours: a swatch, its value (read from a sample) and its use */
 .ds-colours {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -319,28 +253,6 @@ body.ds {
 }
 
 /* the top bar's buttons on one line */
-.ds-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.ds-quick {
-  display: flex;
-  gap: 4px;
-}
-
-/* lists: two columns */
-.ds-lists {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 32px;
-  align-items: start;
-}
-.ds-lists .ds-stack {
-  max-width: none;
-}
-
-/* sliders and progress */
 .ds #cal-bar {
   width: 70%;
 }
@@ -349,9 +261,6 @@ body.ds {
 }
 
 /* the breathing circle */
-.ds-circle-cell {
-  min-height: 280px;
-}
 .ds-breath {
   width: 200px;
   overflow: visible;
@@ -393,18 +302,12 @@ body.ds {
 .ds-glow {
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
 }
-.ds-ring .plus,
-.ds-ring .loader {
+.ds-ring .plus {
   display: block;
 }
 
 /* home and refuge look: an illustration (the app draws it on the breathing screen: applyLook, circleVignette in
    src/shared/app.js); --calm 0 = the start of a session, 1 = calm */
-.ds-homes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-}
 .ds-phone {
   --calm: 0;
   --d: calc(
@@ -445,16 +348,6 @@ body.ds {
 .ds-phone .ds-arcs {
   width: calc(var(--d) * 300 / 230);
 }
-.ds-phone-cap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  text-align: center;
-  font-size: var(--fs-small);
-  color: #ccc;
-  text-shadow: 0 1px 4px #000;
-}
 .ds-zoom .ds-full {
   filter: none;
   animation: ds-zoom 8s ease-in-out infinite;
@@ -480,22 +373,6 @@ body.ds {
 }
 
 /* overlays: over the refuge, on a dark veil */
-.ds-overlay {
-  position: relative;
-  min-height: 560px;
-  overflow: hidden;
-  border-color: transparent;
-  background: center / cover no-repeat;
-}
-.ds-exercise {
-  gap: 14px;
-  padding: 28px 22px;
-  text-align: center;
-}
-.ds-exercise p {
-  margin: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ds-vig,
   .ds-zoom .ds-full {
@@ -503,10 +380,95 @@ body.ds {
   }
 }
 
-/* several samples side by side in one cell */
-.ds .ds-row {
+/* ---------- components: one row of states each ---------- */
+.ds-part {
+  margin-bottom: -28px;
+  font-size: var(--fs-small);
+  letter-spacing: 2px;
+  color: var(--c-dim);
+}
+.ds-states {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  gap: 12px;
+}
+.ds-state {
+  margin: 0;
+  min-width: 120px;
+  min-height: 110px;
+  padding: 18px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid #1a1a1a;
+  border-radius: 14px;
+}
+.ds-state figcaption {
+  font-size: var(--fs-small);
+  color: var(--c-dim);
+}
+.ds-state.ds-wide {
+  flex: 1 1 260px;
+}
+.ds-state.ds-wide > * {
+  width: 100%;
+}
+.ds-state.ds-wide > figcaption {
+  text-align: center;
+}
+.ds-state.ds-big {
+  flex: 1 1 220px;
+}
+.ds-state.ds-rp {
+  width: 170px;
+}
+/* over the refuge: the component's glass shows */
+.ds-on-refuge .ds-state,
+.ds-popup {
+  border-color: transparent;
+  background-size: cover;
+  background-position: center;
+}
+.ds-on-refuge {
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  padding: 12px;
+}
+.ds-on-refuge .ds-state {
+  background: rgba(0, 0, 0, 0.25);
+}
+.ds-on-refuge figcaption {
+  color: var(--c-white);
+  text-shadow: 0 1px 4px #000;
+}
+/* the components the app places absolutely: here in their state */
+.ds .ds-state #pic-play {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+/* the popup: its veil fills the state */
+.ds-popup {
+  position: relative;
+  flex: 1 1 100%;
+  min-height: 360px;
+  padding: 0;
+}
+/* particles: the tile, its chips and the body's state beside it */
+.ds-parts {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 24px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .ds-parts {
+    grid-template-columns: 1fr;
+  }
+}
+.ds-state .ds-phone {
+  width: 180px;
 }
