@@ -1,7 +1,6 @@
 package app.virtualrefuge.prototype;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
@@ -17,8 +16,9 @@ import java.io.IOException;
  * The home screen widget (BreatheWidget) and the page (src/v2/create.js):
  * - "breathe" event: the app was opened from the widget, kept until the page listens, so that it also
  *   arrives when the app was not running;
- * - setRefuge({ image }): the refuge's picture for the widget's circle (base64 JPEG, square, framed as the
- *   home's circle), or null for a plain circle; kept in the app's files for the widget's next redraws.
+ * - setRefuge({ image, particles }): the refuge's picture for the widget (base64 JPEG, the widget's square, its
+ *   circle framed as the home's), or null for none; and its particle preset ("none": none). Kept for the
+ *   widget's next redraws.
  */
 @CapacitorPlugin(name = "Widget")
 public class WidgetPlugin extends Plugin {
@@ -48,18 +48,18 @@ public class WidgetPlugin extends Plugin {
                 call.reject("Not base64");
                 return;
             }
-            Bitmap src = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-            if (src == null) {
+            if (BitmapFactory.decodeByteArray(bytes, 0, bytes.length) == null) {
                 call.reject("Not a picture");
                 return;
             }
             try (FileOutputStream os = new FileOutputStream(file)) {
-                BreatheWidget.roundRefuge(src).compress(Bitmap.CompressFormat.PNG, 100, os);
+                os.write(bytes);
             } catch (IOException e) {
                 call.reject("Could not save the picture", e);
                 return;
             }
         }
+        BreatheWidget.setParticles(getContext(), call.getString("particles", "fireflies"));
         BreatheWidget.updateAll(getContext());
         call.resolve();
     }

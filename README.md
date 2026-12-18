@@ -122,12 +122,15 @@ npm run android:sync     # after a change, if Android Studio is already open
   themed icon); the same drawing is the site's favicon (`public/icon.svg`).
 - SimData is looked for on the PC that built the app (`SIMDATA_HOST=192.168.x.x` overrides it, also changeable in
   the settings). On Android 17+, allow **local network access** at first launch.
-- **Home screen widget** "Go to my refuge" (`BreatheWidget.java`, `res/layout/breathe_widget.xml`): the breathing
-  circle on a black disc with the chosen refuge in it, darkened, framed as the home's circle shows it (the page
-  sends it when the v2 home opens: `WidgetPlugin.setRefuge`, `syncWidget` in `src/v2/create.js`). 2 × 2 at first,
-  resizable from 1 × 1: the circle fits the smaller side, the label scales with it and is left out below 90 dp.
-  A tap opens the tutorial's welcome if it is not done yet, otherwise v2 straight into a breathing session, as the
-  home's "Start breathing" (`breathe` event). Add it with a long press on the home screen → Widgets → Virtual refuge.
+- **Home screen widget** "Go to my refuge" (`BreatheWidget.java`, `res/layout/breathe_widget.xml`), as the v2 home's
+  circle: a whole circle (1 dp, white at 60 %), the chosen refuge darkened, clear inside it and fading out towards
+  the edges (framed as on the home: the page sends it when the v2 home opens, `WidgetPlugin.setRefuge`,
+  `syncWidget` in `src/v2/create.js`), and the refuge's particles in a neutral loop, not driven by the biodata
+  (animated vectors `res/drawable/widget_fx_<preset>.xml`, written by `node tools/make-widget-particles.mjs`).
+  2 × 2 at first, resizable from 1 × 1: it fits the smaller side, the label scales with it and is left out below
+  90 dp. A tap opens the tutorial's welcome if it is not done yet, otherwise v2 straight into a breathing session,
+  as the home's "Start breathing" (`breathe` event). Add it with a long press on the home screen → Widgets →
+  Virtual refuge.
 - **Glyph lights** (Nothing phone, [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit)
   in `android/app/libs/`): three effects following the breathing. They need Glyph debug mode (48 h, phone
   plugged in): `adb shell settings put global nt_glyph_interface_debug_enable 1`.

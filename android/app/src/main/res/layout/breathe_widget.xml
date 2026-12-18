@@ -1,35 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget (BreatheWidget): a black disc, the chosen refuge in it (set by BreatheWidget), the
-     breathing circle over it and "Go to my refuge"; the whole widget is the button. The three pictures are
-     square and fit the same bounds, so they stay lined up at any size -->
+<!-- Home screen widget (BreatheWidget), as the v2 home's circle: the chosen refuge fading out towards the edges
+     (a bitmap drawn by BreatheWidget), its particles in a loop (one ProgressBar per preset: its animated
+     drawable is the only one a widget plays by itself; the refuge's shown, tools/make-widget-particles.mjs),
+     the circle (1 dp) and "Go to my refuge". The whole widget is the button; BreatheWidget keeps the layers
+     square and centred -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/breathe_widget"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="4dp"
     android:contentDescription="@string/widget_description">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/breathe_widget_disc" />
 
     <ImageView
         android:id="@+id/breathe_refuge"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:visibility="gone" />
+        android:scaleType="fitCenter" />
 
-    <ImageView
+    <ProgressBar
+        android:id="@+id/fx_fireflies"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/breathe_widget_circle" />
+        android:indeterminateDrawable="@drawable/widget_fx_fireflies"
+        android:indeterminateOnly="true"
+        android:visibility="visible" />
+
+    <ProgressBar
+        android:id="@+id/fx_orbs"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_orbs"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/fx_sparks"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_sparks"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/fx_snow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_snow"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/fx_rain"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_rain"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/fx_bubbles"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_bubbles"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/fx_leaves"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:indeterminateDrawable="@drawable/widget_fx_leaves"
+        android:indeterminateOnly="true"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/breathe_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/breathe_widget_ring" />
 
     <TextView
         android:id="@+id/breathe_label"
@@ -39,9 +96,12 @@
         android:fontFamily="sans-serif-light"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:shadowColor="#99000000"
+        android:letterSpacing="0.12"
+        android:lineSpacingMultiplier="1.15"
+        android:shadowColor="#B3000000"
+        android:shadowDy="1"
         android:shadowRadius="6"
         android:text="@string/widget_label"
-        android:textColor="#E6FFFFFF"
-        android:textSize="13sp" />
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
 </FrameLayout>

@@ -2644,10 +2644,13 @@ function breatheFromWidget() {
 }
 const Widget = Capacitor.isNativePlatform() ? registerPlugin("Widget") : null;
 Widget?.addListener("breathe", breatheFromWidget);
-/* The widget shows the chosen refuge in its circle, framed as the home's circle shows it (fitCircle on a
- * WIDGET_PX square canvas): sent as a JPEG when the home opens and the refuge changed; none: a plain circle.
- * A video refuge: its YouTube thumbnail (skipped if YouTube refuses it to a canvas) */
-const WIDGET_PX = 336;
+/* The widget shows the chosen refuge as the home's circle: framed as there (fitCircle), the circle's diameter
+ * 2 × WIDGET_RING of the widget's square (BreatheWidget.RING), the refuge going on around it (the widget fades
+ * it out); with its particle preset (a neutral loop there). Sent as a JPEG when the home opens and the refuge
+ * changed; none: the widget's plain circle. A video refuge: its YouTube thumbnail (none if YouTube refuses it
+ * to a canvas) */
+const WIDGET_PX = 400,
+  WIDGET_RING = 0.36;
 let widgetKey = null;
 function syncWidget() {
   if (!Widget) return;
@@ -2655,30 +2658,37 @@ function syncWidget() {
     yt = !pic && playable(savedRefuge()),
     src = pic?.img || (yt && `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg`),
     f = pic ? picFrame(pic) : yt && { x: yt.x, y: yt.y, z: yt.z },
-    key = src ? src + JSON.stringify(f) : "";
+    particles = pic ? picParticles(pic) : "fireflies",
+    key = src ? src + JSON.stringify(f) + particles : "";
   if (key === widgetKey) return;
   widgetKey = key;
-  if (!src) return Widget.setRefuge({ image: null }).catch(() => {});
+  const send = (image) =>
+    Widget.setRefuge({ image, particles }).catch(() => (widgetKey = null));
+  if (!src) return send(null);
   const img = new Image();
   if (/^https?:/.test(src)) img.crossOrigin = "anonymous";
   img.onload = () => {
     if (widgetKey !== key) return; // changed meanwhile
     const cv = document.createElement("canvas"),
+      d = 2 * WIDGET_RING * WIDGET_PX, // the circle in the square
       st = {};
     cv.width = cv.height = WIDGET_PX;
-    fitCircle({ clientWidth: WIDGET_PX }, { style: st }, f, pic ? arOf(img) : 16 / 9);
+    fitCircle({ clientWidth: d }, { style: st }, f, pic ? arOf(img) : 16 / 9);
     const [l, t, w, h] = [st.left, st.top, st.width, st.height].map(parseFloat);
     if (![l, t, w, h].every(isFinite)) return (widgetKey = null); // no layout yet: next time
-    cv.getContext("2d").drawImage(img, l, t, w, h);
+    const g = cv.getContext("2d");
+    g.fillStyle = "#000"; // beyond the picture, if the square goes past it
+    g.fillRect(0, 0, WIDGET_PX, WIDGET_PX);
+    g.drawImage(img, l + (WIDGET_PX - d) / 2, t + (WIDGET_PX - d) / 2, w, h);
     let image;
     try {
       image = cv.toDataURL("image/jpeg", 0.9).split(",")[1];
     } catch {
-      return; // a picture refused to the canvas: the widget keeps its plain circle
+      return send(null); // a picture refused to the canvas: the widget's plain circle
     }
-    Widget.setRefuge({ image }).catch(() => (widgetKey = null));
+    send(image);
   };
-  img.onerror = () => Widget.setRefuge({ image: null }).catch(() => {});
+  img.onerror = () => send(null);
   img.src = src;
 }
 
