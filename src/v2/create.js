@@ -1520,10 +1520,10 @@ function calTick(c) {
  * the sound while the refuge takes the home's look (dimmer, greyer, blurred, the dark vignette around the circle,
  * create.css #screen-calibrate.ending) and the arcs go back to the guide's split; the home then opens as it was
  * left (no screen fade-in, its buttons and labels fade in: #screen-refuge.returning) */
-function endCalibration(c) {
+function endCalibration(c, skipped = false) {
   c.ending = true;
   c.endT0 = performance.now();
-  saveBaseline(c.samples);
+  if (!skipped) saveBaseline(c.samples); // skipped: too short, the previous resting values stay
   const scr = $("screen-calibrate"),
     g = $("cal-guide").getBoundingClientRect(),
     ph = $("phone").getBoundingClientRect(),
@@ -1956,10 +1956,17 @@ function endTutorial() {
 }
 // in the tutorial, back to its welcome, not to the home (Gwen 18.12)
 backTo["screen-source"] = () => (tutorialDone() ? openRefugeHome("create") : openWelcome());
-/* Skip, top right, on the tutorial's steps after the calibration (Gwen 18.12): straight to the home */
+/* Skip, top right, on the tutorial's steps after the calibration (Gwen 18.12): straight to the home.
+ * Also during the calibration, in the tutorial or not (Gwen 18.12): it ends at once, with the usual soft
+ * ending, and goes on as it would have (the tutorial's how it works, or the refuge home) */
 T.skipOn = (screen) =>
-  T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen);
-$("tuto-skip").addEventListener("click", () => endTutorial());
+  screen === "screen-calibrate" ||
+  (T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen));
+$("tuto-skip").addEventListener("click", () => {
+  if (!cal) return endTutorial();
+  $("tuto-skip").hidden = true; // shown again by the next screen if it has one
+  if (!cal.ending) endCalibration(cal, true);
+});
 /* A preselected game: the refuge is that game's video (excerpt, framing), its guide sound and particles */
 const mineGame = () =>
   WORLDS.find(
