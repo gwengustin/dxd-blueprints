@@ -53,6 +53,7 @@ import {
   ytInfoFor,
   ytPlayer,
 } from "../shared/app.js";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Bio, smooth } from "../shared/biodata.js";
 import { $ } from "../shared/dom.js";
 import {
@@ -2626,5 +2627,16 @@ Object.defineProperties(T, {
   picAudio: { get: () => picAudio },
   picShown: { get: () => picShown },
 });
+
+/* Android home screen widget (android/…/BreatheWidget.java, WidgetPlugin.java): its button opens the app
+ * straight into a breathing session, from the refuge home as its "Start breathing"; no refuge or tutorial not
+ * done yet: the home (or the tutorial's welcome) as usual. Already breathing: nothing changes */
+function breatheFromWidget() {
+  if (current === "screen-breathe") return;
+  openRefugeHome("create");
+  if (current === "screen-refuge" && hasRefuge()) enterSession();
+}
+if (Capacitor.isNativePlatform())
+  registerPlugin("Widget").addListener("breathe", breatheFromWidget);
 
 export { openRefugeHome };
