@@ -71,7 +71,10 @@ export const Settings = {
     Settings.el.querySelector("#opt-mute").checked = !v;
     soundListeners.forEach((fn) => fn(Settings));
   },
+  // the live values, written on every frame of a breathing session (app.js step, game.js)
+  readoutAt: -1e9,
   readout(text) {
+    Settings.readoutAt = performance.now();
     if (Settings.shown())
       Settings.el.querySelector("#readout").textContent = text;
   },
@@ -91,6 +94,9 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   const toggle = () => {
     if (!canOpen() || !el.classList.toggle("show")) return;
     $("cal-row").hidden = !calibration();
+    // no session running: say where the live values show, rather than an empty box
+    if (performance.now() - Settings.readoutAt > 1000)
+      $("readout").textContent = "Live values: during a breathing session.";
     Settings.probe(); // opening re-checks SimData
   };
   gear.addEventListener("click", toggle);

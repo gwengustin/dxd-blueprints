@@ -90,7 +90,9 @@ Older `#create`, `#parallax` and `#game` links still work.
 and Day 5: the refuge home at regularity level 1 / 5; Long away: back to level 0; a refuge is chosen if there is none),
 calibration length, biodata source, sound (guide sound and
 music volumes), guide companions (brightness, vibration; flashlight and Glyph lights in the Android app, all off by
-default except the Glyph, which starts on its last effect: the strips around the camera), and the live values with their goal.
+default except the Glyph, which starts on its last effect: the strips around the camera), and the live values with their goal (filled during a
+breathing session only). In v2 the ⚙ is on every screen, the tutorial included, at the bottom right, and the panel
+always ends above it.
 
 ### Local media (git-ignored)
 

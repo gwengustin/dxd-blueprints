@@ -1300,6 +1300,18 @@ body.track-v2 #gear {
   left: auto;
   right: calc(12px + var(--sar));
 }
+/* the settings panel ends above that ⚙ (8 px gap), so it can always be closed (Gwen 18.12): its top is 44 px down,
+   the ⚙'s top 48 px up */
+body.track-v2 #debug {
+  max-height: calc(100% - 100px - var(--sat, 0px) - var(--sab, 0px));
+}
+/* on a computer, the panel over the phone (no room beside it, style.css): the phone is centred and at most 880 px
+   high, the panel 24 px from the top */
+@media (min-width: 481px) and (max-width: 939px) and (hover: hover) and (pointer: fine) {
+  body.track-v2.v2 > #debug {
+    max-height: calc((100vh + min(100vh, 880px)) / 2 - 104px);
+  }
+}
 /* the tutorial's Skip, top right */
 #tuto-skip {
   position: absolute;
