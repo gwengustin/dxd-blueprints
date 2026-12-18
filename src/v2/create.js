@@ -791,6 +791,7 @@ $("home-settings").addEventListener("click", (e) => {
 $("home-info").addEventListener("click", () => openExplain());
 $("menu-refuge").addEventListener("click", () => openDefine());
 $("menu-reminders").addEventListener("click", () => openReminders(false));
+$("menu-calibrate").addEventListener("click", () => openCalibration()); // then back home (tutorial done)
 document.addEventListener("click", (e) => {
   if (!$("home-refuge").contains(e.target)) closeHomeMenu();
 });
