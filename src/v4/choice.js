@@ -1,4 +1,4 @@
-import { backTo, current, onLeave, openLanding, setRoute, show } from "../shared/app.js";
+import { current, onLeave, setRoute, show } from "../shared/app.js";
 import { $ } from "../shared/dom.js";
 import { Settings } from "../shared/settings.js";
 import { WORLDS, gamePhoto } from "../shared/worlds.js";
@@ -249,7 +249,7 @@ $("game-next").addEventListener("click", () => goGame(gameIdx + 1));
     if (Math.abs(dx) > 40) goGame(gameIdx + (dx < 0 ? 1 : -1));
   });
 }
-backTo["screen-games"] = openLanding;
+// no back arrow on the game choice (Gwen 18.12): Reset and ⚙ stay; the URL leads back to the landing
 // coming back to the game choice from the history (page kept in memory): its interface is shown again
 addEventListener("pageshow", () => document.body.classList.remove("ui-out"));
 onLeave["screen-games"] = () => (stopGameSound(0.4), document.getElementById("tap-sound")?.remove()); // leaving the game choice (back, or a session): its sound fades
