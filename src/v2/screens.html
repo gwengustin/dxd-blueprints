@@ -56,10 +56,15 @@
   <div id="face-veil" aria-hidden="true"></div>
   <!-- Create your refuge: the symptoms and their exercises (changed here too), over the refuge (openFace) -->
   <div id="face" class="list-screen" hidden>
-    <h1>Face my symptoms</h1>
-    <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
-    <div id="face-list" class="list"></div>
-    <button id="face-change" class="link">Change my symptoms</button>
+    <!-- .ls-head / .ls-body: side by side in landscape, nothing in portrait (create.css) -->
+    <div class="ls-head">
+      <h1>Face my symptoms</h1>
+      <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
+    </div>
+    <div class="ls-body">
+      <div id="face-list" class="list"></div>
+      <button id="face-change" class="link">Change my symptoms</button>
+    </div>
   </div>
   <!-- Create your refuge: a symptom's exercise, read over the refuge (create.js: openExercise) -->
   <div id="exercise" hidden>
@@ -77,12 +82,16 @@
      flying circle each -->
 <section id="screen-symptoms" class="screen list-screen">
   <!-- one instruction (Gwen 17.12) -->
-  <h1 class="question">What are your symptoms?</h1>
-  <p class="sub">To face panic attacks better, you can do small exercises.</p>
-  <p class="sub" id="symptoms-hint" hidden></p>
-  <div id="symptom-list" class="list"></div>
-  <p class="sub" id="symptoms-warning"></p>
-  <button id="symptoms-save" class="pill">Save</button>
+  <div class="ls-head">
+    <h1 class="question">What are your symptoms?</h1>
+    <p class="sub">To face panic attacks better, you can do small exercises.</p>
+    <p class="sub" id="symptoms-hint" hidden></p>
+  </div>
+  <div class="ls-body">
+    <div id="symptom-list" class="list"></div>
+    <p class="sub" id="symptoms-warning"></p>
+    <button id="symptoms-save" class="pill">Save</button>
+  </div>
 </section>
 
 <!-- the tutorial's Skip, top right after the calibration (create.js T.skipOn, shown by app.js) -->
@@ -91,12 +100,16 @@
 <!-- Create your refuge, tutorial's last step, after the symptoms (Gwen 17.12): how often (one choice, as the
      symptoms' rows) and at what time the refuge invites the person to breathe -->
 <section id="screen-reminders" class="screen list-screen">
-  <h1 class="question">Do you want a reminder to come and breathe or do your exercises?</h1>
-  <div id="reminder-list" class="list"></div>
-  <label class="field" id="reminder-time-field">At
-    <input id="reminder-time" type="time" value="20:00" />
-  </label>
-  <button id="reminders-save" class="pill">Done</button>
+  <div class="ls-head">
+    <h1 class="question">Do you want a reminder to come and breathe or do your exercises?</h1>
+  </div>
+  <div class="ls-body">
+    <div id="reminder-list" class="list"></div>
+    <label class="field" id="reminder-time-field">At
+      <input id="reminder-time" type="time" value="20:00" />
+    </label>
+    <button id="reminders-save" class="pill">Done</button>
+  </div>
 </section>
 
 <!-- Create your refuge, tutorial's first screen (Gwen 17.12): what the app is, on black with particles (no refuge yet) -->
@@ -265,9 +278,13 @@
 
 <!-- Create your refuge: music sources (streaming services are mock-ups for now) -->
 <section id="screen-sound" class="screen list-screen">
-  <h1 id="sound-title">Music</h1>
-  <p class="sub" id="sound-sub">It starts softly and rises as you calm down</p>
-  <div id="sound-list" class="list"></div>
+  <div class="ls-head">
+    <h1 id="sound-title">Music</h1>
+    <p class="sub" id="sound-sub">It starts softly and rises as you calm down</p>
+  </div>
+  <div class="ls-body">
+    <div id="sound-list" class="list"></div>
+  </div>
   <input id="sound-file" type="file" accept="audio/*" hidden />
 </section>
 

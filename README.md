@@ -17,6 +17,8 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
 - **Create your refuge (v2)**: the main track. A first-time tutorial (choose a refuge, how it works, calibration,
   symptoms, reminders), then a home that is the first frame of the breathing session. The refuge is a game's
   place or a picture of your own with a music; **Face my symptoms** offers small exposure exercises.
+  Works in portrait and landscape: sideways, the circle fits the height, the lists go beside their title and the
+  picture's settings beside the circle (`src/v2/create.css`, end of the file).
 - **In game parallax (v4)**: Hollow Knight's places drawn in layers (`game.html?parallax`): walk to the bench or
   the hot spring and breathe there; the dizziness exercise takes place at the Howling Cliffs.
 

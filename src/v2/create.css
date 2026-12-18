@@ -450,11 +450,18 @@
   justify-content: flex-start;
   overflow-y: auto;
 }
-.list-screen > :first-child {
+.list-screen > :first-child,
+.list-screen > .ls-head:first-child > :first-child {
   margin-top: auto;
 }
-.list-screen > :last-child {
+.list-screen > :last-child,
+.list-screen > .ls-body:last-child > :last-child {
   margin-bottom: auto;
+}
+/* a list screen's title and its list: one column in portrait (no box of their own), side by side in landscape */
+.ls-head,
+.ls-body {
+  display: contents;
 }
 .list {
   width: 100%;
@@ -1330,4 +1337,178 @@ body.track-v2 #gear {
 /* the settings button, white while its menu is open (Gwen 18.12) */
 #home-settings[aria-expanded="true"] {
   color: var(--c-white);
+}
+
+/* Landscape (the same query as style.css: a phone or tablet held sideways): the circle fits the height (style.css
+   --g), what was above and under it goes beside it, and the lists go beside their title */
+@media (orientation: landscape) and (max-height: 600px),
+  (orientation: landscape) and (pointer: coarse) {
+  /* "I feel good" in the middle, under the circle (Gwen 18.12), not in the corner as in the other prototypes */
+  body.track-v2 #stop-btn {
+    right: auto;
+  }
+  /* lists: the title on the left, the list and its button on the right, scrolling on their own */
+  #screen-symptoms.active,
+  #screen-reminders.active,
+  #screen-sound.active,
+  #face:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 40px;
+    overflow: hidden;
+    padding: calc(56px + var(--sat))
+      max(calc(32px + var(--sar)), calc(50% - 400px)) calc(16px + var(--sab))
+      max(calc(32px + var(--sal)), calc(50% - 400px));
+  }
+  .ls-head,
+  .ls-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .list-screen > .ls-head,
+  .list-screen > .ls-body {
+    margin: 0; /* (not the portrait's auto margins: the grid places them) */
+  }
+  .ls-head {
+    align-self: center;
+    text-align: center;
+  }
+  .ls-head > * {
+    margin: 0 !important;
+  }
+  .ls-body {
+    align-self: stretch; /* (.screen centres its items) the screen's height, scrolling inside */
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+  .ls-body > :first-child {
+    margin-top: auto;
+  }
+  .ls-body > :last-child {
+    margin-bottom: auto;
+  }
+  .ls-body > * {
+    flex: none;
+  }
+
+  /* other screens that scroll: under the top bar (back arrow, sound buttons) */
+  .list-screen,
+  #screen-define {
+    padding-top: calc(56px + var(--sat));
+  }
+  #screen-connect {
+    padding-bottom: calc(16px + var(--sab));
+  }
+  .gamepick {
+    max-width: 720px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* the refuge choice: more circles per row */
+  #screen-source {
+    padding-top: calc(56px + var(--sat));
+  }
+  .refuge-pick {
+    max-width: 760px;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 18px 22px;
+  }
+
+  /* a symptom's exercise: the text on the left, Breathe and the doctor's warning on the right */
+  #exercise:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 48px;
+    row-gap: 12px;
+    padding: calc(56px + var(--sat))
+      max(calc(32px + var(--sar)), calc(50% - 400px)) calc(16px + var(--sab))
+      max(calc(32px + var(--sal)), calc(50% - 400px));
+    overflow-y: auto;
+  }
+  #exercise > * {
+    margin: 0 !important;
+    justify-self: center;
+  }
+  #ex-symptom {
+    grid-area: 2 / 1;
+  }
+  #ex-title {
+    grid-area: 3 / 1;
+  }
+  #ex-text {
+    grid-area: 4 / 1;
+  }
+  #ex-breathe {
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: end;
+  }
+  #ex-warning {
+    grid-area: 4 / 2;
+    align-self: start;
+  }
+
+  /* how it works: the title and the demo circle on the left, the step's text and Next on the right */
+  #screen-explain.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 40px;
+    row-gap: 8px;
+    padding: calc(56px + var(--sat))
+      max(calc(32px + var(--sar)), calc(50% - 400px)) calc(16px + var(--sab))
+      max(calc(32px + var(--sal)), calc(50% - 400px));
+  }
+  .explain-titles {
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+  #explain-demo {
+    grid-area: 2 / 1 / 4 / 2;
+    align-self: center;
+    justify-self: center;
+    width: min(300px, 100cqh - 160px - var(--sat) - var(--sab));
+    margin: 0;
+  }
+  .explain-steps {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    justify-self: center;
+  }
+  #explain-scale {
+    margin: 0 0 18px;
+  }
+  #screen-explain .explain-signs {
+    margin-block: 0;
+  }
+  #explain-next {
+    grid-area: 3 / 2;
+    justify-self: center;
+  }
+
+  /* the picture's and the video's settings beside the circle: the music and the name on its left, the particles,
+     breathing sound, excerpt and Save on its right */
+  #set-controls,
+  #pic-controls {
+    left: calc(50% + var(--g) * 115 / 300 + 32px);
+    right: calc(16px + var(--sar));
+    top: 50%;
+    transform: translateY(-50%);
+    max-height: calc(100% - 64px - var(--sat) - var(--sab));
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #screen-picture #pic-pick {
+    left: calc(16px + var(--sal));
+    right: calc(50% + var(--g) * 115 / 300 + 32px);
+    bottom: auto;
+    top: 50%;
+    width: auto;
+    transform: translateY(-50%);
+  }
 }
