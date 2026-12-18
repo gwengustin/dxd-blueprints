@@ -667,7 +667,7 @@ function step(now) {
   );
   // Create your refuge: no brightness veil (Gwen 17.12: the session must start exactly as the home looks, and the
   // veil darkened it by up to 45 % on each exhale); the vignette already breathes with the guide there
-  // and its exhale vibration is a long, light swell (Gwen 18.12)
+  // and its exhale vibration is long, steady and light (Gwen 18.12)
   Companion.update(b, guideFade, origin === "create" ? null : $("dim"), origin === "create");
   // Create your refuge: the particles follow the person's actual state (Gwen 17.12: a downpour while calm was wrong),
   // as on the home: from the home's level, then the measured state (Bio.state), only ever calmer (positive
