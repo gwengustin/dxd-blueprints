@@ -1285,6 +1285,9 @@ body.v2 .q-btn {
   top: calc(10px + var(--sat));
   right: calc(12px + var(--sar));
   z-index: 7;
+  height: 32px; /* on the top bar's line */
+  display: flex;
+  align-items: center;
 }
 #tuto-skip[hidden],
 #reminder-time-field[hidden] {

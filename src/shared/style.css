@@ -234,7 +234,9 @@ button:focus:not(:focus-visible) {
 }
 .link {
   color: var(--c-dim);
-  font-size: var(--fs-small);
+  font-size: var(--fs-text); /* text buttons: 16 and underlined (Gwen 18.12) */
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* the session's end button ("I feel good"): a pill (.pill), over the refuge */
 #stop-btn {
