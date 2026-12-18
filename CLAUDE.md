@@ -43,7 +43,7 @@
 ## Guide companions (`src/shared/companion.js`)
 
 - Brightness, vibration, the flashlight and the Glyph lights are part of the guide: they fade with it as calm settles and come back with it.
-- Off by default, switched on in the settings; no strong or sharp vibrations.
+- Off by default, switched on in the settings (except the Glyph lights: on by default, strips around the camera); no strong or sharp vibrations.
 
 ## Running
 

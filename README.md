@@ -81,7 +81,7 @@ Older `#create`, `#parallax` and `#game` links still work.
 
 ⚙ or the `D` key, the same panel on every page: track, calibration length, biodata source, sound (guide sound and
 music volumes), guide companions (brightness, vibration; flashlight and Glyph lights in the Android app, all off by
-default), and the live values with their goal.
+default except the Glyph, which starts on its last effect: the strips around the camera), and the live values with their goal.
 
 ### Local media (git-ignored)
 

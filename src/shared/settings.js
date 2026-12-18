@@ -224,7 +224,7 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
       ? "strip"
       : store.get("glyph", false)
         ? "glow"
-        : "none",
+        : "around", // on by default: the strips around the camera (Gwen 18.12)
   );
   if (!GLYPH_MODES.includes(glyphMode)) glyphMode = "none";
   Companion.glyph = glyphMode;
