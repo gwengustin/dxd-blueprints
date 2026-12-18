@@ -232,11 +232,6 @@ button {
 button:focus:not(:focus-visible) {
   outline: none;
 }
-.primary {
-  border: 1px solid #fff;
-  border-radius: 999px;
-  padding: 12px 36px;
-}
 .link {
   color: var(--c-dim);
   font-size: var(--fs-small);
@@ -946,9 +941,9 @@ button:focus:not(:focus-visible) {
 #refuge-circle.start-look .change-label {
   display: none !important;
 }
-/* the pill (Gwen 18.12: one button over the refuge, in two sizes, with or without a photo): a light cut outline
-   and a dark glass, readable over any refuge. I feel good, Face my symptoms; small (.sm, 32 px high): the top
-   bar's Refuge (with its photo, .ph) and Save */
+/* the pill: the only button (Gwen 18.12), in two sizes, with or without a photo; a light cut outline and a dark
+   glass, readable on black and over any refuge. Next, Save, Breathe, I feel good, Face my symptoms…; small (.sm,
+   32 px high): the top bar's Refuge (with its photo, .ph) and Save */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -961,12 +956,8 @@ button:focus:not(:focus-visible) {
   color: var(--c-white);
   font-size: var(--fs-text);
   white-space: nowrap;
-  --line: rgba(
-    255,
-    255,
-    255,
-    0.45
-  ); /* light: var(--c-line) looked black on light refuges */
+  /* light, never solid: var(--c-line) looked black on light refuges */
+  --line: rgba(255, 255, 255, 0.6);
 }
 .pill.sm {
   height: 32px;
@@ -1704,7 +1695,7 @@ body:has(#screen-refuge.veiled:not(.entering))
 .chip {
   border: 1px solid var(--c-line);
   border-radius: 999px;
-  padding: 5px 11px;
+  padding: 5px 9px; /* one size everywhere: the picture screen's chips fit on two lines */
   font-size: var(--fs-small);
   color: var(--c-grey);
 }
@@ -1746,7 +1737,6 @@ body:has(#screen-refuge.veiled:not(.entering))
 /* Design system (Gwen 17.12): pill buttons have two cuts in their outline, like the breathing circle's arcs:
    one in the top edge near the left, one in the bottom edge near the right (diagonally opposite). The outline is
    drawn by ::before (its colour: --line), masked where the cuts are. */
-.primary,
 .pill,
 .chip {
   position: relative;
@@ -1757,16 +1747,12 @@ body:has(#screen-refuge.veiled:not(.entering))
 #home-refuge {
   position: absolute;
 }
-.primary {
-  --line: #fff;
-}
 .chip {
   --line: var(--c-line);
 }
 .chip.on {
   --line: #fff;
 }
-.primary::before,
 .pill::before,
 .chip::before {
   content: "";

@@ -703,7 +703,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
 }
 /* their preview over the picture: the whole screen, above the circle's veil (as on the breathing screen),
@@ -770,12 +770,6 @@
 }
 #pic-voice-pick[hidden] {
   display: none;
-}
-#pic-controls .chips {
-  gap: 5px;
-}
-#pic-controls .chip {
-  padding: 5px 9px;
 }
 #pic-music-pick #pic-sound {
   margin-top: 0;

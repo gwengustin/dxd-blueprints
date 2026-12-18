@@ -59,7 +59,7 @@
     <h2 id="ex-title"></h2>
     <!-- the exercise and what to do after it, one paragraph (Gwen 17.12: fewer text styles) -->
     <p id="ex-text"></p>
-    <button id="ex-breathe" class="primary">Breathe</button>
+    <button id="ex-breathe" class="pill">Breathe</button>
     <!-- the doctor's warning at the bottom of the page -->
     <p id="ex-warning"></p>
   </div>
@@ -74,7 +74,7 @@
   <p class="sub" id="symptoms-hint" hidden></p>
   <div id="symptom-list" class="list"></div>
   <p class="sub" id="symptoms-warning"></p>
-  <button id="symptoms-save" class="primary">Save</button>
+  <button id="symptoms-save" class="pill">Save</button>
 </section>
 
 <!-- Create your refuge, tutorial's last step, after the symptoms (Gwen 17.12): how often (one choice, as the
@@ -85,7 +85,7 @@
   <label class="field" id="reminder-time-field">At
     <input id="reminder-time" type="time" value="20:00" />
   </label>
-  <button id="reminders-save" class="primary">Done</button>
+  <button id="reminders-save" class="pill">Done</button>
 </section>
 
 <!-- Create your refuge, tutorial's first screen (Gwen 17.12): what the app is, on black with particles (no refuge yet) -->
@@ -94,7 +94,7 @@
   <!-- one big title only (Gwen 17.12), in the middle -->
   <span aria-hidden="true"></span>
   <h1>This app is your virtual refuge.<br />Come back whenever<br />you want.</h1>
-  <button id="welcome-next" class="primary">Define my refuge</button>
+  <button id="welcome-next" class="pill">Define my refuge</button>
 </section>
 
 <!-- Create your refuge, tutorial: how it works, in 3 steps around one live demo circle (create.js explain):
@@ -145,7 +145,7 @@
       <div class="vol-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg><input id="explain-voice-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Breathing sound volume" /></div>
     </div>
   </div>
-  <button id="explain-next" class="primary">Next</button>
+  <button id="explain-next" class="pill">Next</button>
   <!-- "Advanced info": what each sign measures, in a popup (Gwen 17.12, instead of a "?" per line) -->
   <div id="explain-info" hidden>
     <div class="info-card" role="dialog" aria-labelledby="explain-info-title">
@@ -161,7 +161,7 @@
         <dd>Your overall calm (all these signals together): their speed follows how calm you are now, their number your progress.</dd>
       </dl>
       <p>During a session the feedback only moves forward: nothing goes back down.</p>
-      <button id="explain-info-close" class="primary">Close</button>
+      <button id="explain-info-close" class="pill">Close</button>
     </div>
   </div>
 </section>
@@ -178,7 +178,7 @@
       placeholder="https://www.youtube.com/watch?v=…"
   /></label>
   <p id="define-err" class="sub"></p>
-  <button id="define-next" class="primary">Next</button>
+  <button id="define-next" class="pill">Next</button>
 </section>
 
 <!-- Create your refuge: what the refuge is made of, a game, a picture + music or a video; the current one
@@ -263,7 +263,7 @@
   <span id="connect-badge" class="badge big"></span>
   <h1 id="connect-title"></h1>
   <p id="connect-text" class="sub"></p>
-  <button id="connect-btn" class="primary"></button>
+  <button id="connect-btn" class="pill"></button>
   <label class="search" id="connect-search-box" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
     <input id="connect-search" type="search" autocomplete="off" placeholder="Search a song, an artist, a game…" />
@@ -316,7 +316,7 @@
     <p class="sub" id="set-hint">
       Drag the video to move it, pinch to zoom
     </p>
-    <button id="set-save" class="primary">Save</button>
+    <button id="set-save" class="pill">Save</button>
   </div>
 </section>
 
