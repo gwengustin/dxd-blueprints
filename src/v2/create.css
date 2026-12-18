@@ -1321,3 +1321,7 @@ body.track-v2 #gear {
   align-items: flex-start;
   gap: 8px;
 }
+/* the settings button, white while its menu is open (Gwen 18.12) */
+#home-settings[aria-expanded="true"] {
+  color: var(--c-white);
+}

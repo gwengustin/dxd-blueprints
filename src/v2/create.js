@@ -629,7 +629,7 @@ function renderMoments(m, refuge) {
   const ui = m === "create" && !!refuge;
   $("home-refuge").hidden = !ui;
   $("home-face").hidden = !ui;
-  $("home-menu").hidden = true;
+  closeHomeMenu();
   if (m === "create") return; // symptoms come once the refuge is set, in their own section
   const list = m === "create" ? chosenSymptoms() : [];
   // "My symptoms" (its caption at the bottom), on the arc under the big circle, drifting a little around its
@@ -777,6 +777,10 @@ function renderFace() {
 }
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
+function closeHomeMenu() {
+  $("home-menu").hidden = true;
+  $("home-settings").setAttribute("aria-expanded", "false");
+}
 // the person's settings, top left (Gwen 18.12): a small menu (Refuge, Reminders); i = How it works
 $("home-settings").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -788,7 +792,7 @@ $("home-info").addEventListener("click", () => openExplain());
 $("menu-refuge").addEventListener("click", () => openDefine());
 $("menu-reminders").addEventListener("click", () => openReminders(false));
 document.addEventListener("click", (e) => {
-  if (!$("home-refuge").contains(e.target)) $("home-menu").hidden = true;
+  if (!$("home-refuge").contains(e.target)) closeHomeMenu();
 });
 /* Tutorial (Gwen 17.12): welcome → refuge → calibration → how it works → symptoms → reminders → home.
  * How it works, in 2 steps around one live demo circle with the refuge just chosen: 1 the feedback, a calming on a
