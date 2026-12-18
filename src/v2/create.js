@@ -232,6 +232,7 @@ function circleOrigin(cv, el, k = 115 / 300, half = () => 0) {
 function fxPreview(id, opts = {}) {
   const fx = opts.fx || createParticles();
   if (opts.fade) fx.fade = opts.fade;
+  if (opts.bright) fx.bright = opts.bright;
   fx.rich = true; // v2's look (particles.js)
   let style = null,
     raf = 0;
@@ -866,6 +867,7 @@ const exFx = fxPreview("explain-fx", {
     circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
   state: () => exLook.part,
   boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
+  bright: 2.2, // clearer, so that they read on the black around the circle (Gwen 18.12)
   fade: 0.25, // the extra ones go fast, within the loop's 2.5 s rise (Gwen 17.12)
 });
 let exLook = { size: 0.55, color: 0, sharp: 0, part: 0, open: 0 };
@@ -1418,8 +1420,9 @@ $("set-save").addEventListener("click", () => {
 const CAL_VOL = 50, // video sound during the calibration (%)…
   CAL_RISE = 6; // …reached slowly, in s
 let cal = null;
-// the refuge's particles all over the calibration (no circle to come out of), at a middle, quiet state
-const calFx = fxPreview("cal-fx", { state: () => 0.5 });
+// the refuge's particles all over the calibration (no circle to come out of), at a middle, quiet state;
+// clearer, as How it works' demo, so that they read over the picture (Gwen 18.12)
+const calFx = fxPreview("cal-fx", { state: () => 0.5, bright: 2.2 });
 function openCalibration() {
   stopMenuMusic();
   show("screen-calibrate");
@@ -2068,7 +2071,8 @@ const GP_VOL = 0.8; // × the music volume
 let gpGame = null,
   gpAudio = null,
   gpPv = null; // its picture (fullPicture)
-const gpFx = fxPreview("gp-fx", { state: () => 0.5 });
+// clearer, as How it works' demo, so that they read over the whole picture (Gwen 18.12)
+const gpFx = fxPreview("gp-fx", { state: () => 0.5, bright: 2.2 });
 function openGamePreview(w) {
   stopMenuMusic();
   show("screen-gameprev");

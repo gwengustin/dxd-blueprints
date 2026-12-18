@@ -680,6 +680,7 @@ body .row-btn.symptom:not(.off) .badge::after {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 1; /* over the dark edges (::after): the particles show up to the top and bottom (Gwen 18.12) */
 }
 #screen-gameprev::after {
   content: "";

@@ -142,6 +142,7 @@ export function createParticles() {
   const layer = {
     fade: 1.5, // s: how fast extra particles fade out (a demo can set it shorter)
     rich: false, // v2's look (see the top); set before start()
+    bright: 1, // × the rich particles' opacity, past their usual caps (How it works' demo: read on the black)
     // keep: the same canvas and style already running -> they go on as they are (no new particles): the refuge
     // home and the breathing screen share them (Create your refuge with a picture)
     start(canvas, style, from = null, keep = false) {
@@ -306,14 +307,15 @@ export function createParticles() {
 
   // the rich look of one particle at (p.x, y), opacity A
   function drawRich(p, y, A, speed, glow) {
-    const fz = p.z == null ? 1 : 0.45 + 0.55 * p.z; // far ones fainter
+    const B = layer.bright,
+      fz = p.z == null ? 1 : 0.45 + 0.55 * p.z; // far ones fainter
     if (P.rain) {
       // more transparent than v1, the streak fading into its tail
       const k = Math.max(0.5, speed),
         len = 0.022 * (0.6 + 0.6 * k),
         tx = p.x - p.dx * len,
         ty = y - p.dy * len,
-        a = Math.min(0.3, 0.08 + 0.07 * k) * A * fz,
+        a = Math.min(1, Math.min(0.3, 0.08 + 0.07 * k) * A * fz * B),
         gr = g.createLinearGradient(tx, ty, p.x, y);
       gr.addColorStop(0, `rgba(${P.color},0)`);
       gr.addColorStop(1, `rgba(${P.color},${a})`);
@@ -334,7 +336,7 @@ export function createParticles() {
       g.translate(p.x, y);
       g.rotate(p.rot);
       g.scale(1, 0.12 + 0.88 * Math.abs(flip));
-      g.globalAlpha = 0.72 * A;
+      g.globalAlpha = Math.min(1, 0.72 * A * B);
       g.fillStyle = `rgb(${(r * sh) | 0},${(gg * sh) | 0},${(b * sh) | 0})`;
       g.beginPath();
       g.moveTo(-s, 0);
@@ -343,7 +345,7 @@ export function createParticles() {
       g.fill();
       g.strokeStyle = `rgb(${(r * 0.55) | 0},${(gg * 0.5) | 0},${(b * 0.45) | 0})`;
       g.lineWidth = 0.7;
-      g.globalAlpha = 0.5 * A;
+      g.globalAlpha = Math.min(1, 0.5 * A * B);
       g.beginPath();
       g.moveTo(-1.3 * s, 0);
       g.lineTo(0.85 * s, 0);
@@ -351,17 +353,17 @@ export function createParticles() {
       g.restore();
     } else if (P.ring) {
       const rr = p.s * 1.5;
-      g.globalAlpha = Math.min(1, (0.55 + 0.35 * glow) * A * fz);
+      g.globalAlpha = Math.min(1, (0.55 + 0.35 * glow) * A * fz * B);
       g.drawImage(bubbleSprite(P.color), p.x - rr, y - rr, 2 * rr, 2 * rr);
     } else if (!P.glow) {
       // snow: a soft flake, lighter than v1
       const rr = p.s * 1.8;
-      g.globalAlpha = Math.min(1, 0.55 * (0.8 + 0.2 * glow) * A * fz);
+      g.globalAlpha = Math.min(1, 0.55 * (0.8 + 0.2 * glow) * A * fz * B);
       g.drawImage(flakeSprite(P.color), p.x - rr, y - rr, 2 * rr, 2 * rr);
     } else {
       // fireflies, orbs, embers: a soft glow (no hard halo edge), breathing slowly
       const flick = 0.6 + 0.4 * Math.sin(t * (P.ember ? 2.2 : 1.3) + p.ph * 3),
-        a = Math.min(1, A * glow * flick),
+        a = Math.min(1, A * glow * flick * B),
         rr = p.s * 4;
       if (P.ember) {
         // an ember's short trail along its way, thin and fading out
