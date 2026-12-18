@@ -843,7 +843,8 @@ function refugeParticles(create) {
   return style === "none" ? null : style;
 }
 function startParticles() {
-  // Create your refuge: they come out of the guide's circle (its size follows the breathing window)
+  // Create your refuge: they come out of the guide's circle (its size follows the breathing window), v2's look
+  Particles.rich = origin === "create";
   Particles.start(
     $("particles"),
     refugeParticles(origin === "create"),

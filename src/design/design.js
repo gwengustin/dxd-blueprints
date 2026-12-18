@@ -209,6 +209,7 @@ function particles() {
     cv = tile.querySelector("canvas"),
     svg = tile.querySelector("svg"),
     fx = createParticles();
+  fx.rich = true; // v2's look, as in the app
   // the drawn circle (r 115 of the svg's 300), as circleOrigin in src/v2/create.js
   const origin = () => {
     const c = cv.getBoundingClientRect(),

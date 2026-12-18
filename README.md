@@ -78,7 +78,9 @@ Older `#create`, `#parallax` and `#game` links still work.
   colour ← HRV coherence + RMSSD, sharpness ← tonic EDA drop. The vignette breathes with the guide. On the home it is always closed (clear area =
   the white circle) until a session is done; a session opens it to the circle's size over 20 s.
 - **Particles** (`src/shared/particles.js`): a preset per game (fireflies otherwise), many and fast when tense,
-  fewer and slower as calm settles.
+  fewer and slower as calm settles. v2 draws them in a richer look: lighter rain and snow, soft gradient
+  snowflakes, bubbles with a rim and a reflection, leaf shapes in autumn tones, soft glows, and depth (near
+  flakes, drops and bubbles bigger, faster and clearer than far ones).
 - **Regularity zoom (v2)**: the refuge's view widens one level (0–5) per kept reminder; 5 missed in a row bring
   it back to 0, silently.
 

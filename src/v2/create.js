@@ -231,6 +231,7 @@ function circleOrigin(cv, el, k = 115 / 300, half = () => 0) {
 function fxPreview(id, opts = {}) {
   const fx = opts.fx || createParticles();
   if (opts.fade) fx.fade = opts.fade;
+  fx.rich = true; // v2's look (particles.js)
   let style = null,
     raf = 0;
   // keep: shared particles (the breathing screen's): only this loop stops, they stay on screen
