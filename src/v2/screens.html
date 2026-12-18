@@ -214,7 +214,23 @@
   <!-- one place: an existing refuge (a game's place, ready: its music and particles) or your own
        (picture + music). Circles, as the rest of the app (main.js openSource) -->
   <h1>What is your refuge?</h1>
+  <!-- filters the games only, sorted alphabetically (Gwen 18.12); one's own refuges always stay -->
+  <label class="search" id="source-search-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+    <input id="source-search" type="search" autocomplete="off" placeholder="Search a game" />
+  </label>
   <div id="refuge-pick" class="refuge-pick"></div>
+</section>
+
+<!-- Create your refuge: a game's refuge before it is chosen (Gwen 18.12): in full, its music and particles -->
+<section id="screen-gameprev" class="screen">
+  <div class="pv"></div>
+  <canvas id="gp-fx" aria-hidden="true"></canvas>
+  <div id="gp-text">
+    <h1 id="gp-title"></h1>
+    <p class="sub" id="gp-game"></p>
+  </div>
+  <button id="gp-choose" class="pill">Choose this refuge</button>
 </section>
 
 <!-- Create your refuge: a preselected game place (its video, framing, sound and particles) -->

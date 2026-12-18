@@ -643,6 +643,76 @@ body .row-btn.symptom:not(.off) .badge::after {
 #screen-source h1 {
   margin: 0;
 }
+#source-search-box {
+  margin-top: 16px;
+}
+#source-search-box input::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(1.6);
+}
+.rp[hidden] {
+  display: none;
+}
+/* A game's preview (Gwen 18.12): the refuge in full, its name on top, "Choose this refuge" at the bottom */
+#screen-gameprev {
+  padding: 0;
+  background: #000;
+}
+#screen-gameprev .pv {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#screen-gameprev .pv .pic {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#gp-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#screen-gameprev::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 30%, transparent 75%, rgba(0, 0, 0, 0.5));
+}
+#gp-text {
+  z-index: 1;
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: calc(64px + var(--sat)); /* the title's place, as on the other screens */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  text-shadow: 0 1px 6px #000;
+}
+#gp-text h1 {
+  margin: 0;
+}
+#gp-text .sub {
+  margin: 0;
+  color: var(--c-white);
+}
+#gp-text .sub[hidden] {
+  display: none;
+}
+#gp-choose {
+  z-index: 1;
+  position: absolute;
+  left: 50%;
+  bottom: calc(84px + var(--sab));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
 .refuge-pick {
   width: 100%;
   max-width: 360px;

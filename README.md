@@ -17,6 +17,9 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
 - **Create your refuge (v2)**: the main track. A first-time tutorial (choose a refuge, how it works, calibration,
   symptoms, reminders; **Skip** top right from the calibration on, which it ends early), then a home that is the first frame of the breathing session. The refuge is a game's
   place or a picture of your own with a music; **Face my symptoms** offers small exposure exercises.
+  Refuge choice: a search bar, games sorted alphabetically after your own refuges; a game opens a preview
+  (`#screen-gameprev`: picture, music, particles) before "Choose this refuge". Reset also on the calibration and the
+  tutorial's steps after it.
   Works in portrait and landscape: sideways, the circle fits the height, the lists go beside their title and the
   picture's settings beside the circle (`src/v2/create.css`, end of the file).
 - **In game parallax (v4)**: Hollow Knight's places drawn in layers (`game.html?parallax`): walk to the bench or

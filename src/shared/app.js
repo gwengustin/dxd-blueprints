@@ -100,7 +100,11 @@ let show = function (screen) {
   if (screen === "screen-choose") checkSimData(); // the refuge choice shows whether SimData runs
   // Reset: on the refuge home of "Create your refuge" (2) and on the game choice (3)
   try {
-    $("reset-proto").hidden = !(screen === "screen-games" || (screen === "screen-refuge" && mode === "create"));
+    $("reset-proto").hidden = !(
+      screen === "screen-games" ||
+      (screen === "screen-refuge" && mode === "create") ||
+      T.resetOn?.(screen)
+    );
   } catch {} // (mode is declared further down)
 };
 $("back-btn").addEventListener("click", () => backTo[current]?.());

@@ -1911,8 +1911,11 @@ function openSource() {
         openPicture();
       },
     );
-  for (const w of WORLDS) {
-    if ((w.hidden && !w.pickOnly) || w.custom || w.id === "hk") continue; // City of Tears replaces the cave here
+  // the games, alphabetically (Gwen 18.12), after one's own refuges
+  const games = WORLDS.filter(
+    (w) => !((w.hidden && !w.pickOnly) || w.custom || w.id === "hk"), // City of Tears replaces the cave here
+  ).sort((a, b) => a.name.localeCompare(b.name));
+  for (const w of games) {
     add(
       "game",
       gamePhoto(w),
@@ -1920,13 +1923,56 @@ function openSource() {
       curGame === w.id,
       () => pickGame(w),
     );
+    box.lastElementChild.dataset.name = w.name.toLowerCase();
   }
+  $("source-search").value = "";
 }
-// an existing refuge: saved at once, nothing to set (its music: the game's own recording; its particles: its preset)
+$("source-search").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const b of $("refuge-pick").querySelectorAll(".rp.game"))
+    b.hidden = !!q && !b.dataset.name.includes(q);
+});
+// an existing refuge: first its preview (Gwen 18.12), then saved, nothing to set (its music: the game's own
+// recording; its particles: its preset)
 function pickGame(w) {
-  saveGame(w);
-  afterRefuge();
+  openGamePreview(w);
 }
+/* The game's preview: the refuge in full, its music clearly audible and its particles; "Choose this refuge" saves
+ * it and goes on (the tutorial's calibration, or the refuge home); back: the refuge choice */
+const GP_VOL = 0.8; // × the music volume
+let gpGame = null,
+  gpAudio = null;
+const gpFx = fxPreview("gp-fx", { state: () => 0.5 });
+function openGamePreview(w) {
+  stopMenuMusic();
+  show("screen-gameprev");
+  gpGame = w;
+  const [game, place] = w.name.includes(": ") ? w.name.split(": ") : ["", w.name];
+  $("gp-title").textContent = place;
+  $("gp-game").textContent = game;
+  $("gp-game").hidden = !game;
+  const f = { x: 0.5, y: 0.5, ...PIC_FOCUS[w.id] };
+  const pv = $("screen-gameprev").querySelector(".pv");
+  pv.innerHTML = `<img class="pic" alt="" src="${gamePhoto(w)}">`;
+  pv.firstElementChild.style.objectPosition = `${f.x * 100}% ${f.y * 100}%`;
+  const fx = WORLD_PARTICLES[w.id] || "fireflies";
+  gpFx.show(Settings.particles && fx !== "none" ? fx : null);
+  gpAudio = new Audio(gameMusic(w).url);
+  gpAudio.loop = true;
+  gpAudio.volume = Settings.muted ? 0 : Math.min(1, GP_VOL * Settings.musicVolume);
+  gpAudio.play().catch(() => {});
+}
+onLeave["screen-gameprev"] = () => {
+  gpFx.stop();
+  gpAudio?.pause();
+  gpAudio = null;
+};
+backTo["screen-gameprev"] = () => openSource();
+$("gp-choose").addEventListener("click", () => {
+  if (!gpGame) return;
+  saveGame(gpGame);
+  afterRefuge();
+});
 function saveGame(w) {
   store.set("pic." + MINE.id, {
     img: gamePhoto(w),
@@ -1959,6 +2005,10 @@ backTo["screen-source"] = () => (tutorialDone() ? openRefugeHome("create") : ope
  * Also during the calibration, in the tutorial or not (Gwen 18.12): it ends at once, with the usual soft
  * ending, and goes on as it would have (the tutorial's how it works, or the refuge home) */
 T.skipOn = (screen) =>
+  screen === "screen-calibrate" ||
+  (T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen));
+// Reset also on the calibration and the tutorial's steps after it (Gwen 18.12), at the bottom left (app.js show)
+T.resetOn = (screen) =>
   screen === "screen-calibrate" ||
   (T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen));
 $("tuto-skip").addEventListener("click", () => {
