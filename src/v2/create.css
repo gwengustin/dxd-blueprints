@@ -336,11 +336,11 @@
   z-index: 6;
   transition: opacity 0.6s ease;
 }
+/* under the refuge, top left: the bottom is kept for Next / Save on the other screens (Gwen 18.12) */
 #home-face {
   position: absolute;
-  left: 50%;
-  bottom: calc(40px + var(--sab));
-  transform: translateX(-50%);
+  top: calc(56px + var(--sat));
+  left: calc(12px + var(--sal));
   z-index: 6;
   transition: opacity 0.6s ease;
 }
