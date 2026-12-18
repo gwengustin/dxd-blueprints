@@ -1473,6 +1473,7 @@ body.track-v2 #gear {
   .explain-titles {
     grid-area: 1 / 1 / 2 / 3;
     justify-self: center;
+    max-width: 640px; /* wider than in portrait: fewer lines, more room for the circle (Gwen 18.12) */
   }
   #explain-demo {
     grid-area: 2 / 1;
