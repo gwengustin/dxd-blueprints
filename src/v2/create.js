@@ -2133,8 +2133,10 @@ backTo["screen-source"] = () => (tutorialDone() ? openRefugeHome("create") : ope
 T.skipOn = (screen) =>
   screen === "screen-calibrate" ||
   (T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen));
-// Reset also on the calibration and the tutorial's steps after it (Gwen 18.12), at the bottom left (app.js show)
+// Reset also on the tutorial's welcome, the calibration and the tutorial's steps after it (Gwen 18.12), at the
+// bottom left (app.js show)
 T.resetOn = (screen) =>
+  screen === "screen-welcome" ||
   screen === "screen-calibrate" ||
   (T.inTutorial() && ["screen-explain", "screen-symptoms", "screen-reminders"].includes(screen));
 $("tuto-skip").addEventListener("click", () => {

@@ -18,8 +18,8 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
   symptoms, reminders; **Skip** top right from the calibration on, which it ends early), then a home that is the first frame of the breathing session. The refuge is a game's
   place or a picture of your own with a music; **Face my symptoms** offers small exposure exercises.
   Refuge choice: a search bar, games sorted alphabetically after your own refuges; a game opens a preview
-  (`#screen-gameprev`: picture, music, particles) before "Choose this refuge". Reset also on the calibration and the
-  tutorial's steps after it.
+  (`#screen-gameprev`: picture, music, particles) before "Choose this refuge". Reset also on the tutorial's welcome, the
+  calibration and the tutorial's steps after it.
   No game found: once YouTube Music is connected (else its mock "Connect" row, which connects in place, like the
   music screen's services), mock YouTube Music results, videos only (double tap on the search fills "Zelda: Breath of the Wild
   field"); the 1st plays `public/shared/audio/zelda-botw.mp3` (local file, git-ignored); a result opens the picture
