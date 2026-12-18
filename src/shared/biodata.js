@@ -276,8 +276,9 @@ function updateWindow(dt, d, rate) {
   const color = 0.6 * (lin(coh, 0.3, 0.7) ?? 0) + 0.4 * (lin(d.rmssd, 15, 55) ?? 0);
   if (win0) {
     // once, after the baseline: down to what was measured, never more than SETTLE_DROP under the home's look
-    if (size !== null) win.size = Math.max(size, win0.size - SETTLE_DROP);
-    win.color = Math.max(color, win0.color - SETTLE_DROP);
+    // (never up here: a higher reading is reached through the smoothing below, no jump, Gwen 18.12)
+    if (size !== null) win.size = Math.min(win0.size, Math.max(size, win0.size - SETTLE_DROP));
+    win.color = Math.min(win0.color, Math.max(color, win0.color - SETTLE_DROP));
     win0 = null;
   }
   const up = (key, v) => {
