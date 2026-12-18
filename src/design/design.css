@@ -357,7 +357,7 @@ body.ds {
 }
 @keyframes ds-zoom {
   0% {
-    transform: scale(1.8);
+    transform: scale(1.48); /* REG_ZOOM, src/v2/create.js */
   }
   50%,
   100% {

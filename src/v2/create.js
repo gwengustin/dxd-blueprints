@@ -1651,11 +1651,11 @@ function stopMenuMusic() {
 T.menuMusicOn = (screen) => !!menuAudio && MENU_SCREENS.includes(screen);
 /* Regularity (Gwen 17.12): the refuge shows more of itself as one keeps one's appointments. An appointment = one
  * reminder (reminders.mine: every day / 3× a week / once a week); it is kept by a session before the next one.
- * Each kept appointment = one level up (one per appointment), 0 → 5: the zoom goes from ×1.8 down to the framing
+ * Each kept appointment = one level up (one per appointment), 0 → 5: the zoom goes from ×1.48 down to the framing
  * chosen (×1). A missed appointment changes nothing; 5 missed in a row = back to 0, without telling (Gwen).
  * regState.mine = { level, miss, next: the current appointment's end (ms), done: kept }.
  * Demo link: ?level=3 (0…5) before the #, e.g. /?level=5#v2: the home shows the step from level 2 to 3 each time. */
-const REG_ZOOM = 1.8, // × the framing's zoom at level 0
+const REG_ZOOM = 1.48, // × the framing's zoom at level 0 (Gwen 18.12: the former level 2; 1.8 was too strong)
   REG_LEVELS = 5,
   REG_MISS = 5,
   REG_PERIOD = { day: 1, "3week": 7 / 3, week: 7 }, // days between appointments
