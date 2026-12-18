@@ -853,7 +853,8 @@ function explainPicture() {
 }
 const exFx = fxPreview("explain-fx", {
   origin: (cv) =>
-    circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs"), undefined, () => GAP),
+    // the particles only play on the feedback step, whose circle is whole: no gaps to leave from
+    circleOrigin(cv, () => $("explain-demo").querySelector(".home-arcs")),
   state: () => exLook.part,
   boost: 2, // denser, as the picture screen's preview, so that they read in the small demo
   fade: 0.25, // the extra ones go fast, within the loop's 2.5 s rise (Gwen 17.12)

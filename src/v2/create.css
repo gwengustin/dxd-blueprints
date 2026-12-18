@@ -988,6 +988,12 @@
 #explain-ball {
   fill: var(--c-white);
 }
+/* the feedback step: a whole circle (Gwen 18.12); the gapped arcs only on the breathing step */
+#screen-explain[data-step="0"] #explain-arc-in,
+#screen-explain[data-step="0"] #explain-arc-out,
+#screen-explain:not([data-step="0"]) #explain-ring {
+  display: none;
+}
 /* the feedback step: no ball (Gwen 17.12), only the circle and the dark around it */
 #screen-explain[data-step="0"] #explain-ball {
   display: none;
