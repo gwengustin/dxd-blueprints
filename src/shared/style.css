@@ -411,7 +411,8 @@ button:focus:not(:focus-visible) {
   z-index: 5;
 }
 /* calibration: the refuge is in full, a dark ⚙ would be lost on it */
-#phone[data-screen="screen-calibrate"] #gear {
+#phone[data-screen="screen-calibrate"] #gear,
+#phone[data-screen="screen-calibrate"] #reset-proto {
   color: #ccc;
   text-shadow: 0 0 6px #000;
 }

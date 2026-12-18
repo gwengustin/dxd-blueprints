@@ -350,6 +350,10 @@ function applyHomeState(st) {
   homeVignette(circle);
 }
 function openRefugeHome(m) {
+  // the address says v2 from the start, the tutorial included: the "#v2" rules (top bar, ⚙ and Reset at the
+  // bottom, no sound buttons during the tutorial) also apply when v2 was opened without it (the phone app's
+  // landing, Gwen 18.12)
+  if (m === "create") setRoute("v2");
   // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
   if (
     m === "create" &&
