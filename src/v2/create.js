@@ -1938,28 +1938,40 @@ $("source-search").addEventListener("input", (e) => {
   showYtResults(found ? "" : e.target.value.trim());
 });
 /* No game found (Gwen 18.12): results on YouTube Music, a mock-up. "zelda" / "breath of the wild" (a double tap on
- * the field fills it): her real search's first results; only the 3rd one plays, its music being a local file
- * (public/shared/audio/zelda-botw.mp3, git-ignored, put there by Gwen; nothing is taken from YouTube). A pasted
- * YouTube link: one result, without sound. A result opens the picture screen with that music, the picture to
- * choose there. */
+ * the field fills Gwen's search "Zelda: Breath of the Wild field"): her real search's first results. Only the first
+ * one plays, its music being a local file (public/shared/audio/zelda-botw.mp3, git-ignored, put there by Gwen;
+ * nothing is taken from YouTube); its link (ZELDA_LINK, a double tap on a YouTube link field) too. Another YouTube
+ * link: one result, without sound. A result opens the picture screen with that music, the picture to choose there.
+ * Same results in YouTube Music's search (music screen, showResults). */
+const ZELDA_MP3 = "./shared/audio/zelda-botw.mp3",
+  ZELDA_LINK = "https://www.youtube.com/watch?v=xGi23M_5lXg",
+  ZELDA_QUERY = "Zelda: Breath of the Wild field";
+// her search filtered on videos (Gwen 18.12: no playlists)
 const ZELDA_RESULTS = [
-  ["The Legend of Zelda: Breath of the Wild Soundtrack", "Playlist • Peaches Lamb"],
-  ["Breath of the Wild Full Game Soundtrack", "Playlist • Arnheim"],
-  ["1 Hour of Relaxing Zelda: Breath of the Wild Music", "Video • Charles D. Hummell", "./shared/audio/zelda-botw.mp3"],
-  ["Breath of the Wild Full OST", "Playlist • Nintendo Vibes"],
-  ["Best of Zelda: Breath of the Wild OST", "Video • Oakleaf Oasis"],
-  ["BO The Legend of Zelda : Breath of the Wild (OST bande originale)", "Video • Thibaut Parent (TiPi)"],
-  ["The Legend of Zelda: Breath of the Wild - Music Soundtrack OST Extended", "Playlist • Vector Harbor"],
-  ['Life in the Ruins for Piano (From "The Legend of Zelda: Breath of the Wild")', "Song • Franco Albertini"],
+  ["Field - Day (The Legend of Zelda: Breath of the Wild OST)", "Peaches Lamb • 2:46", ZELDA_MP3],
+  ["Field (Day) Extended Zelda Breath of the Wild", "Lamonica Rupert • 35:25"],
+  ["Sounds of Hyrule 1- Hyrule Field (Day) from Breath of the Wild", "DragonRand100 • 1:14:10"],
+  ["1 Hour of Relaxing Zelda: Breath of the Wild Music", "Charles D. Hummell • 1:03:14"],
+  ["Field Battle (The Legend of Zelda: Breath of the Wild OST)", "Peaches Lamb • 2:03"],
+  ["Zelda Breath Of The Wild - Hyrule Field Theme", "Cutie Serena • 5:47"],
+  ["Field (Heat) - The Legend of Zelda: Breath of the Wild OST", "Divine Music • 1:43"],
+  ["Field (Day) - The Legend of Zelda: Breath of the Wild OST Extended", "Ghoulish • 30:32"],
+  ["Zelda | Breath Of The Wild | Exploring Central Hyrule | Layered Sounds [1 Hour]", "Luna Ambience • 1:22:41"],
 ];
+// the results for a search or a pasted link: [title, sub, url?], or [] (none)
+function ytHits(q) {
+  if (/zelda|breath|wild|botw/i.test(q)) return ZELDA_RESULTS;
+  const link = parseYouTube(q);
+  if (!link) return [];
+  return link.id === parseYouTube(ZELDA_LINK).id ? [ZELDA_RESULTS[0]] : [["YouTube video", "YouTube"]];
+}
 function showYtResults(q) {
   const box = $("source-yt");
   box.innerHTML = "";
   box.hidden = !q;
   if (!q) return;
-  const zelda = /zelda|breath|wild|botw/i.test(q),
-    link = !zelda && parseYouTube(q);
-  const hits = zelda ? ZELDA_RESULTS : link ? [["YouTube video", "Video • YouTube"]] : [];
+  const hits = ytHits(q),
+    zelda = hits.length && hits[0] === ZELDA_RESULTS[0];
   const note = document.createElement("p");
   note.className = "sub";
   note.textContent = hits.length ? "No game found. On YouTube Music:" : "No game found. Paste a YouTube link.";
@@ -2629,17 +2641,36 @@ function openConnect(src) {
   connectSrc = src;
   $("connect-search-box").hidden = !connected;
   $("connect-search").value = "";
+  // YouTube Music: a YouTube link can be pasted too (Gwen 18.12)
+  $("connect-url-box").hidden = !connected || src.id !== "ytmusic";
+  $("connect-url").value = "";
   $("screen-connect").classList.toggle("searching", connected);
   showResults("");
 }
 let connectSrc = null;
 // results of the mock search: the Hollow Knight soundtrack for "hollow" / "knight" / a track's name
 function showResults(q) {
-  const list = $("connect-list");
-  q = q.trim().toLowerCase();
+  const list = $("connect-list"),
+    raw = q.trim(); // (a link's id is case-sensitive)
+  q = raw.toLowerCase();
   list.innerHTML = "";
   list.hidden = !q;
   if (!q) return;
+  // YouTube Music: the Zelda mock-up or a pasted link (Gwen 18.12)
+  const yt = connectSrc.id === "ytmusic" ? ytHits(raw) : [];
+  if (yt.length) {
+    for (const [title, sub, url] of yt) {
+      const b = document.createElement("button");
+      b.className = "row-btn track";
+      b.innerHTML = `<span class="k">${escapeHtml(title)}<small>${escapeHtml(sub)}</small></span>`;
+      b.addEventListener("click", () => {
+        picDraft.sound = { service: "ytmusic", name: "YouTube Music", item: title, url: url || null };
+        openPicture();
+      });
+      list.appendChild(b);
+    }
+    return;
+  }
   const hits = MOCK_TRACKS.filter(
     ([t]) => /hollow|knight|larkin/.test(q) || t.toLowerCase().includes(q),
   );
@@ -2666,6 +2697,7 @@ function showResults(q) {
 $("connect-search").addEventListener("input", (e) =>
   showResults(e.target.value),
 );
+$("connect-url").addEventListener("input", (e) => showResults(e.target.value));
 onLeave["screen-connect"] = () => clearTimeout(connecting);
 backTo["screen-connect"] = openSound;
 
@@ -2673,17 +2705,21 @@ backTo["screen-connect"] = openSound;
 const DEMO_URL =
   "https://www.youtube.com/watch?v=GexxCkuNY9U&list=RDGexxCkuNY9U";
 const demoField = (e) =>
-  e.target.closest?.("#define-url, input.url, #connect-search, #source-search");
+  e.target.closest?.("#define-url, input.url, #connect-search, #connect-url, #source-search");
 let filledAt = 0;
 function fillDemo(inp) {
   if (performance.now() - filledAt < 600) return; // a double tap that also fires dblclick: filled once
   filledAt = performance.now();
   inp.value =
     inp.id === "connect-search"
-      ? "hollow knight" // (mock music search)
+      ? connectSrc?.id === "ytmusic"
+        ? ZELDA_QUERY // (mock YouTube Music results, Gwen 18.12)
+        : "hollow knight" // (mock music search)
       : inp.id === "source-search"
-        ? "Zelda breath of the wild" // (mock YouTube Music results, Gwen 18.12)
-        : DEMO_URL;
+        ? ZELDA_QUERY
+        : inp.id === "connect-url"
+          ? ZELDA_LINK // her music (Gwen 18.12)
+          : DEMO_URL;
   inp.dispatchEvent(new Event("input", { bubbles: true }));
   inp.dispatchEvent(new Event("change", { bubbles: true }));
 }
