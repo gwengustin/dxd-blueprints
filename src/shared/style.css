@@ -1733,10 +1733,10 @@ body:has(#screen-refuge.veiled:not(.entering))
   opacity: 0;
   pointer-events: none;
 }
-/* dev buttons (Reset, settings): half visible, so that they don't count in the demo */
+/* dev buttons (Reset, settings): barely visible, so that they don't count in the demo (Gwen 18.12); full on hover */
 #reset-proto,
 #gear {
-  opacity: 0.5;
+  opacity: 0.15;
 }
 #reset-proto:hover,
 #gear:hover {
