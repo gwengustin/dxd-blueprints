@@ -365,6 +365,9 @@ function openRefugeHome(m) {
   // a tutorial left before its end (back from the refuge choice, the app closed): nothing it chose is kept, it
   // starts again (Gwen 18.12)
   if (m === "create" && !tutorialDone() && store.get("tutorialPending." + MINE.id, false)) {
+    // …unless a refuge was already chosen in it (Gwen 18.12: the app reloaded, Android's permission, the app
+    // killed): it is kept and the tutorial goes on from the calibration (back to the welcome still drops it)
+    if (playable(savedRefuge()) || savedPicture()) return openCalibration();
     for (const k of ["pic.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
     return openWelcome();
   }
@@ -1019,6 +1022,8 @@ $("explain-next").addEventListener("click", () => {
 const welcomeFx = fxPreview("welcome-fx", { state: () => 1 });
 function openWelcome() {
   store.set("tutorialPending." + MINE.id, true); // until its end (endTutorial)
+  // back to the start of the tutorial: nothing it chose is kept (Gwen 18.12)
+  for (const k of ["pic.", "game."]) localStorage.removeItem("breather." + k + MINE.id);
   show("screen-welcome");
   syncWidget(); // no refuge yet (first time, Reset): the widget's plain circle
   welcomeFx.show("fireflies");
