@@ -525,8 +525,9 @@
   font-size: var(--fs-small);
   color: var(--c-dim);
 }
-/* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle has the main circle's two gaps
-   (at 6 o'clock, and between inhale and exhale: 144° on, clockwise), drawn by ::before so that the dot stays whole */
+/* the symptoms' list (Gwen 17.12): no frame around the rows; the check circle is whole (Gwen 18.12: no gaps, no
+   ring around a dot, which read as a radio button): empty when off, filled when on, the light fading out towards
+   the edge and a soft glow outside, as the main circle (body: over style.css's dot) */
 .row-btn.symptom {
   border: none;
   padding: 8px 4px;
@@ -535,28 +536,32 @@
   position: relative;
   border: none;
 }
-.row-btn.symptom .badge::before {
+body .row-btn.symptom .badge::before {
   content: "";
   position: absolute;
   inset: 0;
   border: 1px solid var(--c-dim);
   border-radius: 50%;
-  -webkit-mask: conic-gradient(
-    from 180deg,
-    transparent 0 14deg,
-    #000 14deg 130deg,
-    transparent 130deg 158deg,
-    #000 158deg 346deg,
-    transparent 346deg
+  transition:
+    border-color 0.4s ease,
+    background 0.4s ease,
+    box-shadow 0.4s ease;
+}
+body .row-btn.symptom:not(.off) .badge::before {
+  border-color: #fff;
+  background: radial-gradient(
+    circle closest-side,
+    #fff 0%,
+    rgba(255, 255, 255, 0.85) 35%,
+    rgba(var(--c-glow), 0.35) 75%,
+    rgba(var(--c-glow), 0.08) 100%
   );
-  mask: conic-gradient(
-    from 180deg,
-    transparent 0 14deg,
-    #000 14deg 130deg,
-    transparent 130deg 158deg,
-    #000 158deg 346deg,
-    transparent 346deg
-  );
+  box-shadow:
+    0 0 10px 1px rgba(var(--c-glow), 0.45),
+    inset 0 0 6px rgba(255, 255, 255, 0.5);
+}
+body .row-btn.symptom:not(.off) .badge::after {
+  content: none;
 }
 #exercise {
   position: absolute;
