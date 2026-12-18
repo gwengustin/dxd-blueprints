@@ -6,10 +6,10 @@ const PRESETS = {
   fireflies: { n: 36, color: "255,232,160", size: [1.4, 2.8], vx: [-7, 7], vy: [-7, 7], glow: true, wander: 9 },
   orbs: { n: 28, color: "190,225,255", size: [2, 4.5], vx: [-4, 4], vy: [-12, -4], glow: true, wander: 5 },
   rain: { n: 67, color: "200,212,235", size: [0.8, 1.3], vx: [0, 0], vy: [520, 720], rain: true, panic: 4, flow: true }, // a downpour in a crisis, straight down (Gwen 17.12); 48 % of the former 140 drops, crisis included, and fainter (Gwen 18.12)
-  leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14 },
+  leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14, flow: true }, // fall around the circle like snow (Gwen 18.12)
   sparks: { n: 40, color: "255,160,70", size: [1, 2.2], vx: [-8, 8], vy: [-45, -20], glow: true, wander: 14 },
   snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8, flow: true },
-  bubbles: { n: 30, color: "140,240,230", size: [1.5, 4], vx: [-4, 4], vy: [-32, -12], ring: true, wander: 5 },
+  bubbles: { n: 30, color: "140,240,230", size: [1.5, 4], vx: [-4, 4], vy: [-32, -12], ring: true, wander: 5, flow: true }, // the same, rising (Gwen 18.12)
 };
 const PANIC_COUNT = 2.5, // × the preset's number of particles at the start of a session (tense body)
   CALM_COUNT = 0.3, // … once progress is full
@@ -66,7 +66,8 @@ export function createParticles() {
     p.a = p.a ?? 0;
     p.kick = false;
     p.inside = false;
-    // rain and snow (flow): from the top as usual, they slide around the circle (update), not out of it
+    // rain, snow, leaves (flow): from the top as usual, they slide around the circle (update), not out of it;
+    // bubbles (flow, rising): the same from the bottom
     if (origin && !P.flow) return emit(p, anywhere);
     p.x = Math.random() * W;
     p.y = anywhere ? Math.random() * H : falls ? -10 : H + 10;
@@ -124,7 +125,8 @@ export function createParticles() {
         lift = (0.5 - fill) * 14, // px: up on the inhale, down on the exhale
         glow = 0.55 + 0.45 * fill;
       g.globalCompositeOperation = P.rain ? "source-over" : "lighter";
-      const o = origin && P.flow ? origin() : null; // the circle rain and snow slide around
+      const o = origin && P.flow ? origin() : null, // the circle rain, snow, leaves and bubbles slide around
+        down = P.vy[0] > 0 ? 1 : -1; // falling or rising
       parts.forEach((p, i) => {
         p.a += ((i < count ? 1 : 0) - p.a) * Math.min(1, dt / this.fade); // extra particles fade out slowly
         const w = P.wander ? Math.sin(t * 0.7 + p.ph) * P.wander : 0;
@@ -165,8 +167,8 @@ export function createParticles() {
               vx -= vr * nx;
               vy -= vr * ny;
             }
-            // leaving the outer edge on the side: a little sideways push, so they don't all fall in two lines
-            if (wall === Ro && ny > -0.3 && !p.kick) {
+            // leaving the outer edge on the side: a little sideways push, so they don't all fall (rise) in two lines
+            if (wall === Ro && ny * down > -0.3 && !p.kick) {
               p.kick = true;
               p.vx += nx * rnd([10, 70]);
             }
