@@ -16,7 +16,7 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
 - **YouTube video (v1)**: choose a game video, or any YouTube link, as the refuge, then breathe.
 - **Create your refuge (v2)**: the main track. A first-time tutorial (choose a refuge, how it works, calibration,
   symptoms, reminders; **Skip** top right from the calibration on, which it ends early), then a home that is the first frame of the breathing session. The refuge is a game's
-  place or a picture of your own with a music; **Face my symptoms** offers small exposure exercises.
+  place or a picture of your own with a music; **Face my symptoms** offers small exposure exercises (the symptoms are chosen with ticked boxes: several at once).
   Refuge choice: a search bar, games sorted alphabetically after your own refuges; a game opens a preview
   (`#screen-gameprev`: picture, music, particles) before "Choose this refuge". Reset also on the tutorial's welcome, the
   calibration and the tutorial's steps after it. Reset and the settings' code icon are barely visible (full under the

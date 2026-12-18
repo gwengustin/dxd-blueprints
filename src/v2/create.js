@@ -686,7 +686,9 @@ function renderSymptoms() {
   for (const sy of SYMPTOMS) {
     const i = symptomDraft.indexOf(sy.id),
       b = document.createElement("button");
-    b.className = "row-btn symptom" + (i < 0 ? " off" : "");
+    b.className = "row-btn symptom check" + (i < 0 ? " off" : "");
+    b.setAttribute("role", "checkbox");
+    b.setAttribute("aria-checked", String(i >= 0));
     b.innerHTML = `<span class="badge"></span><span class="k">${sy.name}</span>`;
     b.addEventListener("click", () => {
       if (i < 0) symptomDraft.push(sy.id);

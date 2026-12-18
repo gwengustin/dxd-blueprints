@@ -128,7 +128,7 @@ function components() {
   const check = (box, on) => {
     const sy = SYMPTOMS[on ? 0 : 1],
       b = document.createElement("button");
-    b.className = "row-btn symptom" + (on ? "" : " off");
+    b.className = "row-btn symptom check" + (on ? "" : " off");
     b.innerHTML = `<span class="badge"></span><span class="k">${sy.name}</span>`;
     b.addEventListener("click", () => b.classList.toggle("off"));
     $(box).appendChild(b);
