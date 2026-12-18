@@ -30,7 +30,7 @@ import java.io.File;
  * (not the biodata: res/drawable/widget_fx_*.xml, tools/make-widget-particles.mjs), a whole circle of 1 dp and
  * the label. 2 × 2 cells at first, resizable from 1 × 1: everything fits a square on the widget's smaller side,
  * the label scales with it and is left out when the widget is too small.
- * A tap opens the app: the tutorial if it is not done, otherwise a breathing session (src/v2/create.js).
+ * A tap opens the app: the tutorial if it is not done, otherwise the refuge home (src/v2/create.js).
  */
 public class BreatheWidget extends AppWidgetProvider {
 

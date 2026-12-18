@@ -130,8 +130,8 @@ npm run android:sync     # after a change, if Android Studio is already open
   `syncWidget` in `src/v2/create.js`), and the refuge's particles in a neutral loop, not driven by the biodata
   (animated vectors `res/drawable/widget_fx_<preset>.xml`, written by `node tools/make-widget-particles.mjs`).
   2 × 2 at first, resizable from 1 × 1: it fits the smaller side, the label scales with it and is left out below
-  90 dp. A tap opens the tutorial's welcome if it is not done yet, otherwise v2 straight into a breathing session,
-  as the home's "Start breathing" (`breathe` event). Add it with a long press on the home screen → Widgets →
+  90 dp. A tap opens the tutorial's welcome if it is not done yet, otherwise the v2 refuge home with its "Start
+  breathing" (`breathe` event; the session is not started). Add it with a long press on the home screen → Widgets →
   Virtual refuge; its picture there is only the circle (`breathe_widget_preview.xml`, not the app icon's ball).
 - **Glyph lights** (Nothing phone, [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit)
   in `android/app/libs/`): three effects following the breathing. They need Glyph debug mode (48 h, phone

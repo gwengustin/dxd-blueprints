@@ -2627,8 +2627,8 @@ Object.defineProperties(T, {
 });
 
 /* Android home screen widget (android/…/BreatheWidget.java, WidgetPlugin.java), "Go to my refuge": the tutorial
- * not done yet → its welcome (left as it is if it is already open); done → straight into a breathing session,
- * from the refuge home as its "Start breathing". Already breathing: nothing changes */
+ * not done yet → its welcome (left as it is if it is already open); done → the refuge home, its "Start breathing"
+ * (the session is not started). Already breathing: nothing changes */
 function breatheFromWidget() {
   if (current === "screen-breathe") return;
   if (!tutorialDone()) {
@@ -2636,7 +2636,6 @@ function breatheFromWidget() {
     return;
   }
   openRefugeHome("create");
-  if (current === "screen-refuge" && hasRefuge()) enterSession();
 }
 const Widget = Capacitor.isNativePlatform() ? registerPlugin("Widget") : null;
 Widget?.addListener("breathe", breatheFromWidget);
