@@ -22,13 +22,8 @@ const HTML = `
   <div class="row" id="cal-row">Calibration <input id="cal-len" type="range" min="5" max="60" step="5" /><span id="cal-len-v"></span></div>
   <div class="row"><b>Biodata source</b></div>
   <label><input id="src-simdata" type="radio" name="src" value="simdata" /> SimData <span id="sim-state"></span></label>
-  <label><input type="radio" name="src" value="auto" /> Embedded scenario (SimData panic scenario)</label>
   <label><input type="radio" name="src" value="manual" /> Manual slider</label>
   <input id="ws-url" aria-label="SimData address" />
-  <div id="sim-opts" class="group">
-    <label><input type="checkbox" id="sim-crisis" /> In crisis (off: calm at launch, the refuge home opens)</label>
-    <div class="row">Scenario length <input id="sim-len" type="range" min="1" max="8" step="0.5" /><span id="sim-len-v"></span></div>
-  </div>
   <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0" /></div>
   <div class="row" id="sound-head"><b>Sound</b></div>
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
@@ -126,7 +121,6 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   const showSource = () => {
     el.querySelector(`input[name=src][value=${Bio.src}]`).checked = true;
     $("calm-row").style.display = Bio.src === "manual" ? "" : "none"; // the Calm slider only drives manual mode
-    $("sim-opts").hidden = Bio.src !== "auto"; // length and demo: only with the simulation
   };
   el.querySelectorAll("input[name=src]").forEach((r) =>
     r.addEventListener("change", () => {
@@ -135,7 +129,8 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
     }),
   );
   showSource();
-  // SimData not found: its option is disabled and the source falls back to the simulation
+  // SimData not found: its option is disabled and the source falls back to the manual slider (the embedded
+  // scenario is gone, Gwen 18.12: demos with SimData or the slider)
   Settings.probe = () => {
     const state = $("sim-state");
     state.className = "";
@@ -153,9 +148,6 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
     Bio.wsUrl = $("ws-url").value;
     Settings.probe(); // new address: check it (and switch to it if the source is still SimData)
   });
-  // "In crisis" (on by default): off, the launch checks find a calm person
-  $("sim-crisis").checked = !Bio.simCalmStart;
-  $("sim-crisis").addEventListener("change", () => (Bio.simCalmStart = !$("sim-crisis").checked));
   $("stab-slider").addEventListener(
     "input",
     () => (Bio.manual = +$("stab-slider").value),
@@ -163,7 +155,6 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
 
   // sliders: [id, read, write, label]
   for (const [id, get, set, fmt] of [
-    ["sim-len", () => Bio.simMin, (v) => (Bio.simMin = v), (v) => v + " min"], // the 5 phases keep their share
     [
       "cal-len",
       () => Settings.calibS,

@@ -933,7 +933,7 @@ function checkSimData() {
         "SimData is not running (" +
         Bio.wsUrl +
         ")." +
-        (Bio.src === "auto" ? "<br>The simulation will be used instead." : "") +
+        (Bio.src === "manual" ? "<br>The manual slider (⚙) will be used instead." : "") +
         '<br><button class="link" id="sim-retry">Retry</button>';
       $("sim-retry").onclick = checkSimData;
     }

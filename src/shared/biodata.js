@@ -246,7 +246,8 @@ const simInfo = () => {
     `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
   return `phase ${sim.phase + 1}/5 ${p.name} (${mmss((from / SIM_LEN) * total)}–${mmss(((from + p.s) / SIM_LEN) * total)})  ${mmss(Math.min(sim.t, total))} / ${mmss(total)}`;
 };
-const usingSim = () => src === "auto" || (src === "simdata" && !simdataLive());
+// the embedded crisis scenario is no longer used (Gwen 18.12: SimData or the manual slider); its code stays dormant
+const usingSim = () => false;
 
 /* The breathing window (Create your refuge): three channels, each 0 → 1 and only ever rising
  * (positive feedback only), validated with Gwen on 17.12:
@@ -483,7 +484,7 @@ function probe() {
       () => {
         probing = null;
         const ok = simdataLive();
-        if (!ok && src === "simdata") setSource("auto");
+        if (!ok && src === "simdata") setSource("manual");
         else if (src !== "simdata" && ws) {
           ws.close(); // only used for the check
           ws = null;
