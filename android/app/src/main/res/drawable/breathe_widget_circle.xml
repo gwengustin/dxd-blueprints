@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget's button: the app icon's drawing (ic_launcher_foreground.xml, moved by -26 so that its circle is
-     centred) on a black disc, with a thinner line and a smaller ball, as on the v2 home -->
+<!-- The widget's breathing circle, over the refuge's picture: the app icon's drawing (ic_launcher_foreground.xml,
+     moved by -26 so that its circle, radius 24, is centred) with a thinner line and a smaller ball, as on the
+     v2 home -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="56dp"
     android:height="56dp"
     android:viewportWidth="56"
     android:viewportHeight="56">
-    <path
-        android:pathData="M0.5,28 a27.5,27.5 0 1,0 55,0 a27.5,27.5 0 1,0 -55,0"
-        android:fillColor="#000000"
-        android:fillAlpha="0.85" />
     <group
         android:translateX="-26"
         android:translateY="-26">

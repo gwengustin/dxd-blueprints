@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's black disc, under the refuge's picture (same 56-unit square as breathe_widget_circle.xml) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <path
+        android:pathData="M0.5,28 a27.5,27.5 0 1,0 55,0 a27.5,27.5 0 1,0 -55,0"
+        android:fillColor="#000000"
+        android:fillAlpha="0.85" />
+</vector>

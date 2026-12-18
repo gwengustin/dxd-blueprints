@@ -421,6 +421,7 @@ function openRefugeHome(m) {
   // the home always reads the biodata live (from the landing, back from a session, after a change of refuge);
   // the symptoms' circles arrive a little later only when coming from the landing
   if (m === "create" && (refuge || pic)) homeCheck(from === "screen-home");
+  if (m === "create") requestAnimationFrame(syncWidget); // the widget's preview, once the home is laid out
 }
 /* Opening the refuge home: no waiting screen, the home shows at once and follows the biodata read live
  * (homeState: circle size, colour, sharpness, particles); only the symptoms' circles arrive a little later
@@ -1019,6 +1020,7 @@ const welcomeFx = fxPreview("welcome-fx", { state: () => 1 });
 function openWelcome() {
   store.set("tutorialPending." + MINE.id, true); // until its end (endTutorial)
   show("screen-welcome");
+  syncWidget(); // no refuge yet (first time, Reset): the widget's plain circle
   welcomeFx.show("fireflies");
 }
 onLeave["screen-welcome"] = () => welcomeFx.stop();
@@ -2628,15 +2630,56 @@ Object.defineProperties(T, {
   picShown: { get: () => picShown },
 });
 
-/* Android home screen widget (android/…/BreatheWidget.java, WidgetPlugin.java): its button opens the app
- * straight into a breathing session, from the refuge home as its "Start breathing"; no refuge or tutorial not
- * done yet: the home (or the tutorial's welcome) as usual. Already breathing: nothing changes */
+/* Android home screen widget (android/…/BreatheWidget.java, WidgetPlugin.java), "Go to my refuge": the tutorial
+ * not done yet → its welcome (left as it is if it is already open); done → straight into a breathing session,
+ * from the refuge home as its "Start breathing". Already breathing: nothing changes */
 function breatheFromWidget() {
   if (current === "screen-breathe") return;
+  if (!tutorialDone()) {
+    if (!T.inTutorial() || current === "screen-home") openRefugeHome("create"); // → openWelcome
+    return;
+  }
   openRefugeHome("create");
   if (current === "screen-refuge" && hasRefuge()) enterSession();
 }
-if (Capacitor.isNativePlatform())
-  registerPlugin("Widget").addListener("breathe", breatheFromWidget);
+const Widget = Capacitor.isNativePlatform() ? registerPlugin("Widget") : null;
+Widget?.addListener("breathe", breatheFromWidget);
+/* The widget shows the chosen refuge in its circle, framed as the home's circle shows it (fitCircle on a
+ * WIDGET_PX square canvas): sent as a JPEG when the home opens and the refuge changed; none: a plain circle.
+ * A video refuge: its YouTube thumbnail (skipped if YouTube refuses it to a canvas) */
+const WIDGET_PX = 336;
+let widgetKey = null;
+function syncWidget() {
+  if (!Widget) return;
+  const pic = savedPicture(),
+    yt = !pic && playable(savedRefuge()),
+    src = pic?.img || (yt && `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg`),
+    f = pic ? picFrame(pic) : yt && { x: yt.x, y: yt.y, z: yt.z },
+    key = src ? src + JSON.stringify(f) : "";
+  if (key === widgetKey) return;
+  widgetKey = key;
+  if (!src) return Widget.setRefuge({ image: null }).catch(() => {});
+  const img = new Image();
+  if (/^https?:/.test(src)) img.crossOrigin = "anonymous";
+  img.onload = () => {
+    if (widgetKey !== key) return; // changed meanwhile
+    const cv = document.createElement("canvas"),
+      st = {};
+    cv.width = cv.height = WIDGET_PX;
+    fitCircle({ clientWidth: WIDGET_PX }, { style: st }, f, pic ? arOf(img) : 16 / 9);
+    const [l, t, w, h] = [st.left, st.top, st.width, st.height].map(parseFloat);
+    if (![l, t, w, h].every(isFinite)) return (widgetKey = null); // no layout yet: next time
+    cv.getContext("2d").drawImage(img, l, t, w, h);
+    let image;
+    try {
+      image = cv.toDataURL("image/jpeg", 0.9).split(",")[1];
+    } catch {
+      return; // a picture refused to the canvas: the widget keeps its plain circle
+    }
+    Widget.setRefuge({ image }).catch(() => (widgetKey = null));
+  };
+  img.onerror = () => Widget.setRefuge({ image: null }).catch(() => {});
+  img.src = src;
+}
 
 export { openRefugeHome };
