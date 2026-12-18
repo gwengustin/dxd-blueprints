@@ -1210,6 +1210,9 @@ button:focus:not(:focus-visible) {
 .q.open .q-btn {
   color: #fff;
 }
+#q-vibe[hidden] {
+  display: none;
+}
 .q input[type="range"] {
   display: none;
   position: absolute;

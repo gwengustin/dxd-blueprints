@@ -75,7 +75,9 @@ let show = function (screen) {
     screen === "screen-games" || // v4 in game parallax
     screen === "screen-choose"; // v1 (the settings also change the version)
   $("gear").hidden = !gear;
-  $("quick").hidden = !gear && !T.menuMusicOn?.(screen); // also in v2's menus while their music plays
+  // also in v2's menus while their music plays; never during v2's tutorial (Gwen 18.12)
+  $("quick").hidden = (!gear && !T.menuMusicOn?.(screen)) || !!T.inTutorial?.();
+  $("q-vibe").hidden = !window.Capacitor?.isNativePlatform?.(); // vibration: in the phone app only
   // v2: the settings panel leaves the phone (#phone clips it) so that on desktop it sits on the screen's right
   // (style.css); elsewhere it stays inside the phone
   let v2 = false;

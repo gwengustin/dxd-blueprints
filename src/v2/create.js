@@ -1856,6 +1856,7 @@ function pickGame(w) {
  * later, back to the refuge home.
  * tutorial.mine is set once the tutorial is over (cleared by Reset) */
 const tutorialDone = () => !!store.get("tutorial." + MINE.id, false);
+T.inTutorial = () => (/^#(v2|create)\b/.test(location.hash) || mode === "create") && !tutorialDone(); // no quick controls during it (app.js)
 function afterRefuge() {
   if (tutorialDone()) openRefugeHome("create");
   else openCalibration(); // the tutorial: calibrate first, before learning to breathe slowly (Gwen 17.12)
