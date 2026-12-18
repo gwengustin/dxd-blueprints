@@ -1660,12 +1660,15 @@ const REG_ZOOM = 1.48, // × the framing's zoom at level 0 (Gwen 18.12: the form
   REG_MISS = 5,
   REG_PERIOD = { day: 1, "3week": 7 / 3, week: 7 }, // days between appointments
   REG_ANIM = 4; // s: the zoom out when the home opens
-const demoLevel = () => {
+// the demo link's level, read once: the address is then cleaned (Gwen 18.12), the level kept until a reload
+const DEMO_LEVEL = (() => {
   const v = new URLSearchParams(location.search).get("level");
-  return v != null && v !== "" && !isNaN(+v)
-    ? Math.min(REG_LEVELS, Math.max(0, Math.round(+v)))
-    : null;
-};
+  if (v == null) return null;
+  history.replaceState(null, "", location.pathname + location.hash);
+  return v !== "" && !isNaN(+v) ? Math.min(REG_LEVELS, Math.max(0, Math.round(+v))) : null;
+})();
+let demoPlayed = false; // the demo's zoom out: once, at the first home (not again after a session)
+const demoLevel = () => DEMO_LEVEL;
 // the end of the first appointment: the next reminder time (one period after the reminders are set at the latest)
 function regFirstEnd(now = Date.now()) {
   const r = savedReminders(),
@@ -1718,9 +1721,10 @@ function regZoomOut() {
   const to = regTarget(),
     demo = demoLevel(),
     from =
-      demo != null
+      demo != null && !demoPlayed
         ? levelZoom(Math.max(0, demo - 1))
         : store.get("regZoom." + MINE.id, REG_ZOOM);
+  if (demo != null) demoPlayed = true;
   store.set("regZoom." + MINE.id, to);
   if (!(from > to + 0.01)) return;
   regAnim = { from, to, t0: performance.now() + 600 }; // once the home is there
