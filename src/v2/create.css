@@ -336,11 +336,11 @@
   z-index: 6;
   transition: opacity 0.6s ease;
 }
-/* under the refuge, top left: the bottom is kept for Next / Save on the other screens (Gwen 18.12) */
+/* top right: the bottom is kept for Next / Save on the other screens (Gwen 18.12) */
 #home-face {
   position: absolute;
-  top: calc(56px + var(--sat));
-  left: calc(12px + var(--sal));
+  top: calc(10px + var(--sat));
+  right: calc(12px + var(--sar));
   z-index: 6;
   transition: opacity 0.6s ease;
 }
@@ -1241,4 +1241,40 @@ body.reg-zooming #vignette {
 /* How it works: the breathing sound's volume under its chips (Gwen 17.12) */
 #screen-explain .vol-row {
   margin-top: 14px;
+}
+
+/* The home's top bar (Gwen 18.12): Refuge (text only) then the sound buttons, all outlined; Face my symptoms on the
+   right; Reset and ⚙ at the bottom left */
+#home-refuge {
+  width: 88px;
+  padding: 0;
+}
+#home-refuge .ph {
+  display: none;
+}
+#phone[data-screen="screen-refuge"] #quick {
+  left: calc(12px + var(--sal) + 88px + 8px);
+  right: auto;
+  gap: 4px;
+}
+#home-face {
+  padding: 0 12px;
+}
+body.v2 .q-btn {
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--c-white);
+}
+#phone[data-screen="screen-refuge"] #reset-proto,
+#phone[data-screen="screen-refuge"] #gear {
+  top: auto;
+  bottom: calc(16px + var(--sab));
+  right: auto;
+}
+#phone[data-screen="screen-refuge"] #reset-proto {
+  left: calc(12px + var(--sal));
+}
+#phone[data-screen="screen-refuge"] #gear {
+  left: calc(64px + var(--sal));
 }
