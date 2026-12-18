@@ -233,10 +233,8 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 .link {
-  color: var(--c-dim);
-  font-size: var(--fs-text); /* text buttons: 16 and underlined (Gwen 18.12) */
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--c-grey); /* the back arrow's grey (Gwen 18.12) */
+  font-size: var(--fs-text); /* text buttons: 16, no underline (Gwen 18.12) */
 }
 /* the session's end button ("I feel good"): a pill (.pill), over the refuge */
 #stop-btn {
@@ -539,7 +537,7 @@ button:focus:not(:focus-visible) {
   width: 36px;
   height: 36px;
   padding: 6px;
-  color: var(--c-grey);
+  color: var(--c-grey); /* as the text buttons (Gwen 18.12) */
 }
 #back-btn[hidden],
 #gear[hidden] {
@@ -1209,7 +1207,7 @@ button:focus:not(:focus-visible) {
   padding: 6px;
   background: none;
   border: none;
-  color: var(--c-grey);
+  color: var(--c-grey); /* as the back arrow and the text buttons */
 }
 .q-btn svg {
   width: 100%;
