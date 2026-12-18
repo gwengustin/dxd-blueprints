@@ -1749,8 +1749,9 @@ body:has(#screen-refuge.veiled:not(.entering))
 #gear {
   opacity: 0.15;
 }
-#reset-proto:hover,
-#gear:hover {
+/* .rest: just used, back to dim even under the mouse or a stuck touch :hover (create.js, v2) */
+#reset-proto:hover:not(.rest),
+#gear:hover:not(.rest) {
   opacity: 1;
 }
 

@@ -786,6 +786,39 @@ function renderFace() {
 }
 $("face-change").addEventListener("click", () => openSymptoms());
 $("home-face").addEventListener("click", openFace);
+/* The dev buttons (the code icon of the settings, Reset) are barely visible, full only under the mouse
+ * (style.css). Once used they go back to dim (Gwen 18.12): a tap leaves
+ * :hover stuck on a phone, and on a computer the mouse is still over them. They stay full while the settings are
+ * open and while Reset waits for its second tap; full again once the pointer has left and comes back. */
+{
+  const gear = $("gear"),
+    reset = $("reset-proto");
+  let resetWait = null;
+  // (v2 only: the other prototypes keep their hover)
+  const rest = (b, on = true) =>
+    b.classList.toggle("rest", on && document.body.classList.contains("track-v2"));
+  for (const b of [gear, reset])
+    b.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") rest(b, false); // (a touch "leaves" before its click: kept)
+    });
+  // after the panel's own click handler (settings.js): closed → dim, open → as it is
+  gear.addEventListener("click", () =>
+    setTimeout(() => rest(gear, !$("debug")?.classList.contains("show"))),
+  );
+  reset.addEventListener("click", () =>
+    setTimeout(() => {
+      clearTimeout(resetWait);
+      const armed = reset.textContent !== "Reset"; // "Reset? Tap again" for 3 s (main.js)
+      rest(reset, !armed);
+      if (armed) resetWait = setTimeout(() => rest(reset), 3000);
+    }),
+  );
+  // the settings closed another way (D key): the code icon goes back to dim too
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "d" && e.target.tagName !== "INPUT")
+      setTimeout(() => rest(gear, !$("debug")?.classList.contains("show")));
+  });
+}
 function closeHomeMenu() {
   $("home-menu").hidden = true;
   $("home-settings").setAttribute("aria-expanded", "false");
