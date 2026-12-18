@@ -581,13 +581,19 @@ const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
 let partLvl = 0; // Create your refuge: the particles' level in a session (0 = tense → 1 = calm), only rises
 let sessionT0 = 0,
-  musicVol = 0;
+  musicVol = 0,
+  sessionInit = { size: 0, color: 0, sharp: 0 };
 function step(now) {
   // on the first frame, the requestAnimationFrame timestamp can precede the click: durations are clamped to 0
   const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
   lastFrame = now;
   Bio.step(dt);
-  const { calm, stab } = Bio;
+  // what the visuals show: the data, held back at the start of the exercise (Bio.ramp)
+  const ramp = Bio.ramp,
+    calm = Math.min(Bio.calm, ramp),
+    stab = Math.min(Bio.stab, ramp),
+    win = {};
+  for (const k of ["size", "color", "sharp"]) win[k] = Math.min(Bio.win[k], Math.max(sessionInit[k], ramp));
 
   const b = breathAt(now);
   // full circle: starts at the bottom middle, goes up the left (inhale),
@@ -611,7 +617,7 @@ function step(now) {
   // Create your refuge: the refuge shows from the start, dim, in a small clear centre (grey and blurred by the
   // window's colour / sharpness), and the vignette opens as the window's channels grow (Gwen 17.12: not late)
   const create = origin === "create",
-    wAvg = create ? (Bio.win.size + Bio.win.color + Bio.win.sharp) / 3 : 0;
+    wAvg = create ? (win.size + win.color + win.sharp) / 3 : 0;
   const world = (create ? Math.max(0.6, smooth(0.1, 0.5, stab), wAvg) : smooth(0.1, 0.5, stab)) * intro;
   // the vignette breathes with the guide: it opens on the inhale, closes on the exhale
   // (Create your refuge: the opening follows the circle's size, Bio.win.size, Gwen 17.12)
@@ -619,7 +625,7 @@ function step(now) {
   // circle's size over the first 20 s, no jump)
   const open = create
       ? (endLook ? lookEdges(endLook.size) : 0) +
-        (lookEdges(Bio.win.size) - (endLook ? lookEdges(endLook.size) : 0)) * smooth(0, 20, (now - sessionT0) / 1000)
+        (lookEdges(win.size) - (endLook ? lookEdges(endLook.size) : 0)) * smooth(0, 20, (now - sessionT0) / 1000)
       : smooth(0.1, 0.8, stab),
     fill =
       b.phase === "in"
@@ -629,13 +635,13 @@ function step(now) {
     ? Math.min(1, open + VIGNETTE_BREATH * fill) // opens on the inhale from where it is, back on the exhale (Gwen 17.12)
     : Math.max(0, open + VIGNETTE_BREATH * (fill - 0.5) * smooth(0, 0.15, open));
   if (!create) drawVignette(edges, null);
-  if (create) lastLook = { world, color: Bio.win.color, sharp: Bio.win.sharp, size: Bio.win.size, part: partLvl };
+  if (create) lastLook = { world, color: win.color, sharp: win.sharp, size: win.size, part: partLvl };
   // if calm drops, only the guide comes back to lead again; nothing is taken away
   const guideFade = 1 - 0.85 * smooth(0.35, 1, calm);
   $("world-layer").style.opacity = world;
   // Create your refuge: the breathing window (Bio.win, src/biodata.js) — circle size = breathing rate,
   // colour = coherence + RMSSD, sharpness = tonic EDA (paused by phasic peaks); each only grows
-  if (origin === "create") applyLook(Bio.win, edges);
+  if (origin === "create") applyLook(win, edges);
   else {
     setWorldFilter("");
     $("blur-veil").style.backdropFilter = $("blur-veil").style.webkitBackdropFilter = "";
@@ -663,7 +669,7 @@ function step(now) {
   // feedback); the session's progress (stab) can only add to it. Elsewhere: progress and calm, from a tense start.
   if (origin === "create") {
     const st = Bio.state;
-    partLvl = Math.max(partLvl, stab, st == null ? 0 : T.homeLevel(st));
+    partLvl = Math.max(partLvl, stab, st == null ? 0 : Math.min(ramp, T.homeLevel(st)));
     Particles.update(dt, partLvl, partLvl, fill, true);
   } else Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
@@ -802,6 +808,7 @@ function startSession(from, crisis = false) {
   // Create your refuge: the session starts exactly as the home looks (window and particles), then only rises
   const home = origin === "create" ? T.homeLook() : null;
   partLvl = home ? home.part : 0; // the particles carry on from the home
+  sessionInit = home || { size: 0, color: 0, sharp: 0 }; // the look the visuals start from (step)
   Bio.start(now, false, home && { size: home.size, color: home.color, sharp: home.sharp });
   resetPacer(now);
   // a preselected game: its own sound; one's own picture: the breathing sound chosen with it (wind by default)

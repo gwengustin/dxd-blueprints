@@ -721,13 +721,15 @@ function frame(now) {
     // same rules as the refuges' screen: the light and the music follow progress (never back down);
     // if calm drops, only the guide (circle, text, sound, companions) comes back
     Bio.step(dt);
-    glow = Math.max(glow, smooth(0.1, 0.8, Bio.stab));
-    musicLvl = Math.max(musicLvl, Math.min(smooth(0.05, 0.9, Bio.stab), musicLvl + MUSIC_RISE * dt));
-    guideFade = 1 - 0.85 * smooth(0.35, 1, Bio.calm);
+    // what the visuals show: the data, held back at the start of the exercise (Bio.ramp)
+    const stab = Math.min(Bio.stab, Bio.ramp);
+    glow = Math.max(glow, smooth(0.1, 0.8, stab));
+    musicLvl = Math.max(musicLvl, Math.min(smooth(0.05, 0.9, stab), musicLvl + MUSIC_RISE * dt));
+    guideFade = 1 - 0.85 * smooth(0.35, 1, Math.min(Bio.calm, Bio.ramp));
     const cue = $("cue");
     if (b.phase) cue.dataset.phase = b.phase; // "in" / "out" cross-fade (game.css)
     if (b.phase) calmTime += dt * seatCalm;
-    cueGone = Math.max(cueGone, smooth(0.5, 0.9, Bio.stab), smooth(CUE_CALM_S[0], CUE_CALM_S[1], calmTime));
+    cueGone = Math.max(cueGone, smooth(0.5, 0.9, stab), smooth(CUE_CALM_S[0], CUE_CALM_S[1], calmTime));
     cue.style.opacity = b.phase ? guideFade * (1 - cueGone) : 0;
     if (b.phase) {
       const ahead = breath(now + BreathVoice.lead() * 1000); // computed ahead to be heard in sync
@@ -738,10 +740,10 @@ function frame(now) {
     Settings.readout(
       Bio.readout() + (b.c ? `\nGuide ${(60 / b.c).toFixed(1)}/min` : "") + `\nOut of crisis ${pct(seatCalm)} (${Math.round(calmTime)} s)  ·  text ${pct(1 - cueGone)}  ·  light ${pct(glow)}  ·  music ${pct(musicLvl)}  ·  guide ${pct(guideFade)}`);
   }
-  drawGuide(b, guideFade * (1 - smooth(0.85, 0.95, Bio.calm)));
+  drawGuide(b, guideFade * (1 - smooth(0.85, 0.95, Math.min(Bio.calm, Bio.ramp))));
   $("better").classList.toggle("on", !!b.phase); // crisis: "I feel better" fades in with the circle
   seat += ((training ? 1 : 0) - seat) * Math.min(1, dt / 1.5);
-  if (training) seatCalm = Math.max(seatCalm, smooth(SEAT_CALM[0], SEAT_CALM[1], Bio.state ?? 0));
+  if (training) seatCalm = Math.max(seatCalm, smooth(SEAT_CALM[0], SEAT_CALM[1], Math.min(Bio.ramp, Bio.state ?? 0)));
   const seatDark = seat * (1 - seatCalm); // the crisis' darkness and silence
   // music (or the video's own sound): soft while walking, rises with progress; breathing, it starts from silence
   // leaving for the cliff / coming back: it fades out and in with the black (the cliff has its own sound)
