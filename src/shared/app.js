@@ -88,6 +88,8 @@ let show = function (screen) {
       (screen === "screen-breathe" && origin === "create");
   } catch {} // (origin is declared further down)
   document.body.classList.toggle("v2", v2);
+  // the whole v2 track, whatever the screen (its top bar, Reset and ⚙ places: create.css); mode may not be set yet
+  document.body.classList.toggle("track-v2", create || /^#(v2|create)\b/.test(location.hash));
   const host = v2 ? document.body : $("phone");
   if (Settings.el && Settings.el.parentNode !== host) host.appendChild(Settings.el);
   document.querySelectorAll("#quick .q.open").forEach((q) => q.classList.remove("open"));
