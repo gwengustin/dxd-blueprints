@@ -425,7 +425,8 @@ function openRefugeHome(m) {
  * (style.css: #screen-refuge.symptoms-later). The reading stops when the home is left. */
 const SYMPTOMS_LATER_S = 2.5;
 let homeChecking = null,
-  symptomsLater = null;
+  symptomsLater = null,
+  homeRead = false; // the home has read the biodata once (its size and state are worth going on from)
 function homeCheck(later = true) {
   clearInterval(homeChecking);
   clearTimeout(symptomsLater);
@@ -437,9 +438,12 @@ function homeCheck(later = true) {
       SYMPTOMS_LATER_S * 1000,
     );
   }
-  Bio.start(performance.now(), true); // a launch reading (no session)
-  homeState = 1;
-  let first = true;
+  // a launch reading (no session): from the landing it starts afresh; back from a menu (Refuge, settings…) or
+  // a session it goes on from what the home showed, so the circle does not shrink and grow back (Gwen 18.12)
+  const fresh = later || !homeRead;
+  Bio.start(performance.now(), true, fresh ? null : { size: homeSize });
+  if (fresh) homeState = 1;
+  let first = fresh;
   homeChecking = setInterval(() => {
     if (current !== "screen-refuge") return endHomeCheck(); // left meanwhile
     Bio.step(0.2);
@@ -447,6 +451,7 @@ function homeCheck(later = true) {
     if (st === null) return;
     homeState = first ? st : homeState + (st - homeState) * 0.15; // first reading at once, then smoothed
     first = false;
+    homeRead = true;
     homeSize = Bio.win.size;
     easeHomeSize();
   }, 200);
