@@ -707,7 +707,7 @@ const REMINDER_EVERY = [
 let reminderDraft = null,
   remindersTutorial = false;
 const savedReminders = () => ({
-  every: "day",
+  every: "3week", // by default 3 times a week (Gwen 18.12)
   time: "20:00",
   ...store.get("reminders." + MINE.id, {}),
 });
@@ -715,7 +715,7 @@ function openReminders(tutorial = false) {
   remindersTutorial = tutorial === true;
   reminderDraft = savedReminders();
   if (!REMINDER_EVERY.some(([id]) => id === reminderDraft.every))
-    reminderDraft.every = "day"; // an older choice
+    reminderDraft.every = "3week"; // an older choice
   if (!/^\d\d:\d\d$/.test(reminderDraft.time)) reminderDraft.time = "20:00";
   $("reminder-time").value = reminderDraft.time;
   $("reminders-save").textContent = remindersTutorial ? "Done" : "Save";
