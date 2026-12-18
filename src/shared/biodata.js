@@ -13,7 +13,7 @@ const simHost = Capacitor.isNativePlatform()
   ? __LAN_HOST__
   : location.hostname || "localhost";
 let wsUrl = store.get("ws", `ws://${simHost}:8081`),
-  manual = 0, // manual source: the settings' Calm slider
+  manual = 1, // manual source: the settings' Calm slider (starts calm, lowered by hand)
   active = false; // a session is running: SimData reconnects if it drops
 
 /* ---------- Measured breathing (SimData respiration.phase) ---------- */

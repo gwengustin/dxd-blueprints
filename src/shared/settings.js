@@ -24,7 +24,7 @@ const HTML = `
   <label><input id="src-simdata" type="radio" name="src" value="simdata" /> SimData <span id="sim-state"></span></label>
   <label><input type="radio" name="src" value="manual" /> Manual slider</label>
   <input id="ws-url" aria-label="SimData address" />
-  <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="0" /></div>
+  <div class="row" id="calm-row">Calm <input id="stab-slider" type="range" min="0" max="1" step="0.01" value="1" /></div>
   <div class="row" id="sound-head"><b>Sound</b></div>
   <label><input type="checkbox" id="opt-mute" /> Sound</label>
   <div class="row">Guide sound <input id="guide-vol" type="range" min="0" max="1" step="0.05" /><span id="guide-vol-v"></span></div>

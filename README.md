@@ -51,7 +51,7 @@ Older `#create`, `#parallax` and `#game` links still work.
 ### Biodata (`src/shared/biodata.js`)
 
 - **Source** (settings): SimData, the embedded scenario (SimData's `panic_attack_recovery` playlist, 4 min by
-  default, 1–8 min) or a manual slider. No EEG.
+  default, 1–8 min) or a manual slider (starts at calm, lowered by hand). No EEG.
 - **Calm score** (0 = crisis, 1 = calm): HRV coherence 35 %, RMSSD 20 %, heart rate 15 %, breathing rate 10 %,
   tonic EDA drop 10 %, phasic EDA 10 %; everything but coherence smoothed over ~5 s.
 - **Validation**: data ignored while moving (`MOVE_G` 0.15 g), 10 s of stillness before it counts, first 3 breaths
