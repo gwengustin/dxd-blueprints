@@ -75,7 +75,8 @@ let show = function (screen) {
     screen === "screen-games" || // v4 in game parallax
     screen === "screen-choose"; // v1 (the settings also change the version)
   // the developer menu also on the landing, the tracks' choice (Gwen 18.12), without the quick sound controls
-  const dev = gear || screen === "screen-home";
+  // …and on every screen of v2, its tutorial included: the calibration length can be set before the calibration
+  const dev = gear || screen === "screen-home" || create || /^#(v2|create)\b/.test(location.hash);
   $("gear").hidden = !dev;
   // also in v2's menus while their music plays; never during v2's tutorial (Gwen 18.12)
   $("quick").hidden = (!gear && !T.menuMusicOn?.(screen)) || !!T.inTutorial?.();
@@ -416,39 +417,25 @@ export function drawCalArcs(m) {
   $("cal-cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
   $("cal-cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
 }
-/* The gaps (Gwen 18.12): only the breathing circle has them, where its ball goes from one breath to the next; the
- * other circles (home, picture screen) are whole. The session's arcs are also the staged home's (a picture refuge):
- * whole there, their gaps open as the breathing starts (setArcGap). */
-let arcGap = GAP; // the session arcs' half-gap now (rad)
-let gapAnim = 0;
+/* The gaps (Gwen 18.12): the breathing circle has them, where its ball goes from one breath to the next, and so
+ * does the refuge home's (its "Start breathing", the session's first frame); the other circles (picture screen,
+ * feedback) are whole. The session's arcs are also the staged home's (a picture refuge). */
 function drawSessionArcs() {
-  const m = 2 * Math.PI * inRatio(),
-    g = arcGap;
-  $("arc-in").setAttribute("d", arcPath(g, m - g));
-  $("arc-out").setAttribute("d", arcPath(m + g, 2 * Math.PI - g));
+  const m = 2 * Math.PI * inRatio();
+  $("arc-in").setAttribute("d", arcPath(GAP, m - GAP));
+  $("arc-out").setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   // the cues' paths: the guide's arcs just outside the edge (clockwise, the letters stand outwards)
   $("cue-in-path")?.setAttribute("d", arcPath(GAP, m - GAP, CUE_R));
   $("cue-out-path")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP, CUE_R));
 }
-// the session arcs' gaps: closed (0, the staged home) or open (GAP, breathing), eased over ms (0: at once)
-function setArcGap(to, ms = 0) {
-  cancelAnimationFrame(gapAnim);
-  const from = arcGap,
-    t0 = performance.now();
-  const frame = (now) => {
-    const k = ms ? Math.min(1, (now - t0) / ms) : 1;
-    arcGap = from + (to - from) * (0.5 - 0.5 * Math.cos(Math.PI * k));
-    drawSessionArcs();
-    if (k < 1) gapAnim = requestAnimationFrame(frame);
-  };
-  frame(t0);
-}
-const currentArcGap = () => arcGap;
 export function drawArcs() {
   const m = 2 * Math.PI * inRatio();
   drawSessionArcs();
+  // the home: the breathing circle's gaps (Gwen 18.12)
+  $("home-arc-in")?.setAttribute("d", arcPath(GAP, m - GAP));
+  $("home-arc-out")?.setAttribute("d", arcPath(m + GAP, 2 * Math.PI - GAP));
   // whole circles: two arcs that meet (the split stays, nothing shows it)
-  for (const id of ["home", "set", "pic"]) {
+  for (const id of ["set", "pic"]) {
     $(id + "-arc-in")?.setAttribute("d", arcPath(0, m));
     $(id + "-arc-out")?.setAttribute("d", arcPath(m, 2 * Math.PI));
   }
@@ -791,7 +778,6 @@ function startSession(from, crisis = false) {
     return;
   }
   if (!pic && startLoading) return; // its video is still buffering (10 s at most)
-  setArcGap(GAP, 1200); // the staged home's whole circle opens its gaps as the breathing starts
   if (pic) T.usePicture(pic);
   else {
     T.usePicture(null);
@@ -1009,4 +995,4 @@ function resetYt() {
   ytKey = null;
 }
 
-export { ARC, SAT0, applyLook, currentArcGap, setArcGap, homeEndLook, lookEdges, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };
+export { ARC, SAT0, applyLook, homeEndLook, lookEdges, CIRCLE_COVER_DELAY, FADE_OUT, GAP, HOLD_MS, PS, WIN_BLUR, WIN_MIN, arcPt, backTo, ballInGap, circleCenter, current, currentWorld, drawVignette, fitCircle, fitImage, fmtTime, frameRect, framing, inRatio, layoutWorld, loadYtApi, mode, onLeave, openLanding, parseTime, parseYouTube, preloadWorld, previews, px, refugeParticles, resetCover, resetYt, setMode, setRoute, setStartLoading, setWorldFilter, setWorldId, show, startLoading, startSession, step, updateCover, worldId, ytInfoFor, ytPlayer };

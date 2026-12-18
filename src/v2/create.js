@@ -16,8 +16,6 @@ import {
   arcPt,
   backTo,
   ballInGap,
-  currentArcGap,
-  setArcGap,
   circleCenter,
   circleVignette,
   current,
@@ -300,7 +298,7 @@ const homeEdges = (L) => (homeEndLook() ? lookEdges(L.size) : 0);
 const homeFx = fxPreview("home-fx", {
   // out of the home circle's arcs, as on the breathing screen
   origin: (cv) =>
-    circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs")),
+    circleOrigin(cv, () => $("refuge-circle").querySelector(".home-arcs"), undefined, () => GAP),
   state: () => {
     if (mode !== "create") return null;
     // manual slider: followed live on the home (the other sources: the opening check's reading)
@@ -505,7 +503,7 @@ function showHomeParticles() {
 const stageFx = fxPreview("particles", {
   fx: Particles,
   keep: true,
-  origin: (cv) => circleOrigin(cv, () => $("guide"), undefined, currentArcGap),
+  origin: (cv) => circleOrigin(cv, () => $("guide"), undefined, () => GAP),
   state: () => homeLook().part,
 });
 /* Create your refuge with a picture (Gwen 17.12): the home is drawn by the breathing screen itself, as its
@@ -515,8 +513,6 @@ function setStage(pic) {
   const scr = $("screen-breathe");
   scr.classList.toggle("stage", !!pic);
   $("refuge-circle").classList.toggle("staged", !!pic);
-  // the home's circle is whole: the session arcs close their gaps (eased when coming back from a session)
-  setArcGap(pic ? 0 : GAP, pic && $("screen-breathe").classList.contains("active") ? 800 : 0);
   if (!pic) return;
   usePicture(pic);
   layoutWorld();
