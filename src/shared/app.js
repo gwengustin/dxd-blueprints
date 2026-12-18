@@ -669,7 +669,7 @@ function step(now) {
   // feedback); the session's progress (stab) can only add to it. Elsewhere: progress and calm, from a tense start.
   if (origin === "create") {
     const st = Bio.state;
-    partLvl = Math.max(partLvl, stab, st == null ? 0 : Math.min(ramp, T.homeLevel(st)));
+    partLvl = Math.max(partLvl, stab, st == null ? 0 : T.homeLevel(st)); // the state, not held back (Gwen 18.12)
     Particles.update(dt, partLvl, partLvl, fill, true);
   } else Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
