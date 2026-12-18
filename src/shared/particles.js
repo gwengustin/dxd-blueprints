@@ -109,7 +109,7 @@ export function createParticles() {
     },
     // dt in s; calm 0 → 1 (current), stab 0 → 1 (progress, only rises), fill 0 → 1 (lungs, from the guide);
     // session: a breathing session, where a tense body shows many fast particles (the home stays quiet)
-    // boost: more and brighter particles, same animation (the preview on the picture screen, Gwen 17.12)
+    // boost: more and brighter particles, same animation (the small demo of How it works)
     update(dt, calm, stab, fill, session = false, boost = 1) {
       if (!g || !cv) return;
       g.clearRect(0, 0, cv.width, cv.height);

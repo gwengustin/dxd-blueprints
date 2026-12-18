@@ -2183,12 +2183,11 @@ function renderPicVoices() {
   }
 }
 // the same animation as on the home and the breathing screen (out of the circle's line, rain and snow sliding
-// around it), with the home's calm state, only more intense so that the choice shows clearly (Gwen 17.12)
+// around it), at a neutral intensity (Gwen 18.12): a middle state, whatever the person's, and no boost
 const picFx = fxPreview("pic-fx", {
   // the circle itself (its arcs are hidden while it is empty): radius = half its width
   origin: (cv) => circleOrigin(cv, () => $("pic-circle"), 0.5),
-  state: () => homeLevel(homeState),
-  boost: 3,
+  state: () => 0.5,
 });
 onLeave["screen-picture"] = () => {
   picPv?.destroy();
