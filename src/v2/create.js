@@ -1970,12 +1970,29 @@ function showYtResults(q) {
   box.innerHTML = "";
   box.hidden = !q;
   if (!q) return;
-  const hits = ytHits(q),
-    zelda = hits.length && hits[0] === ZELDA_RESULTS[0];
   const note = document.createElement("p");
   note.className = "sub";
-  note.textContent = hits.length ? "No game found. On YouTube Music:" : "No game found. Paste a YouTube link.";
   box.appendChild(note);
+  // only with a connected account, like the music screen's services (Gwen 18.12): else its connection row, a mock
+  // one that connects in place and then shows the results
+  if (!store.get("connected.ytmusic", false)) {
+    note.textContent = "No game found. Connect YouTube Music to search there.";
+    const src = SOUND_SOURCES.find((s) => s.id === "ytmusic");
+    const row = box.appendChild(
+      sourceRow(src, src.note, () => {
+        row.disabled = true;
+        row.querySelector("small").textContent = "Connecting…";
+        setTimeout(() => {
+          store.set("connected.ytmusic", true);
+          if ($("source-search").value.trim() === q) showYtResults(q);
+        }, 1400);
+      }),
+    );
+    return;
+  }
+  const hits = ytHits(q),
+    zelda = hits.length && hits[0] === ZELDA_RESULTS[0];
+  note.textContent = hits.length ? "No game found. On YouTube Music:" : "No game found. Paste a YouTube link.";
   for (const [title, sub, url] of hits) {
     const b = document.createElement("button");
     b.className = "row-btn track";
