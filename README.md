@@ -52,7 +52,7 @@ Older `#create`, `#parallax` and `#game` links still work.
 
 - **Source** (settings): SimData, the embedded scenario (SimData's `panic_attack_recovery` playlist, 4 min by
   default, 1–8 min) or a manual slider (starts in the middle). No EEG.
-- **Start of an exercise**: whatever the data says, the visuals (refuge, music, guide, look; not the particles, which follow the state) stay as at
+- **Start of an exercise**: whatever the data says, the visuals (refuge, music, guide, look; not the particles, which follow the state: fewer as calm comes, at most 0.05 back, `PART_TOL`) stay as at
   the start for the first 12 s (≈ 2 breaths of the guide), then rise at most steadily, full 60 s in (`Bio.ramp`).
 - **Calm score** (0 = crisis, 1 = calm): HRV coherence 35 %, RMSSD 20 %, heart rate 15 %, breathing rate 10 %,
   tonic EDA drop 10 %, phasic EDA 10 %; everything but coherence smoothed over ~5 s.

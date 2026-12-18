@@ -579,7 +579,9 @@ let lastLook = null; // Create your refuge: the session's current look (kept by 
 let picAtOnce = false; // a picture refuge (Create your refuge): shown from the first frame, as on the home
 const MUSIC_RISE = 5; // %/s: at least 20 s from silence to full music
 const MUSIC_DUCK = 0.6; // guide sound lowered by up to 60 % under the full music
-let partLvl = 0; // Create your refuge: the particles' level in a session (0 = tense → 1 = calm), only rises
+let partLvl = 0, // Create your refuge: the particles' level in a session (0 = tense → 1 = calm: fewer, slower)
+  partMax = 0; // its highest (calmest) level in the session: it never falls more than PART_TOL under it
+const PART_TOL = 0.05; // the particles may come back a little (Gwen 18.12: "un petit peu toléré"), no more
 let sessionT0 = 0,
   musicVol = 0,
   sessionInit = { size: 0, color: 0, sharp: 0 };
@@ -669,7 +671,10 @@ function step(now) {
   // feedback); the session's progress (stab) can only add to it. Elsewhere: progress and calm, from a tense start.
   if (origin === "create") {
     const st = Bio.state;
-    partLvl = Math.max(partLvl, stab, st == null ? 0 : T.homeLevel(st)); // the state, not held back (Gwen 18.12)
+    // the state, not held back (Gwen 18.12); fewer particles as calm comes, a few may come back (PART_TOL)
+    const lvl = Math.max(stab, st == null ? partLvl : T.homeLevel(st));
+    partMax = Math.max(partMax, lvl);
+    partLvl = Math.max(partMax - PART_TOL, lvl);
     Particles.update(dt, partLvl, partLvl, fill, true);
   } else Particles.update(dt, calm, stab, fill, true); // a session: many fast particles while tense
 
@@ -807,7 +812,7 @@ function startSession(from, crisis = false) {
   sessionT0 = lastFrame = now;
   // Create your refuge: the session starts exactly as the home looks (window and particles), then only rises
   const home = origin === "create" ? T.homeLook() : null;
-  partLvl = home ? home.part : 0; // the particles carry on from the home
+  partLvl = partMax = home ? home.part : 0; // the particles carry on from the home, exactly
   sessionInit = home || { size: 0, color: 0, sharp: 0 }; // the look the visuals start from (step)
   Bio.start(now, false, home && { size: home.size, color: home.color, sharp: home.sharp });
   resetPacer(now);
