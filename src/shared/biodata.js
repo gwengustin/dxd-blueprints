@@ -424,7 +424,8 @@ function watchScore(dt, d, rate) {
  * gain since the worst moment) that keep `calm` at 0 at the start of every session. null = no data yet.
  * The simulation is SimData's panic scenario: it counts as a crisis (unless "In crisis" is off). */
 function state() {
-  if (src === "manual") return manual;
+  // manual slider: its value as such, but in a breathing session the calm reached so far (see step)
+  if (src === "manual") return active && !checking ? calm : manual;
   if (usingSim() && !(checking && simCalmStart)) return 0;
   const vals = stabWin.map((s) => s.a).filter((a) => a !== null);
   return vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
@@ -435,14 +436,23 @@ export const smooth = (a, b, x) => {
 };
 
 /* ---------- Session ---------- */
+// manual slider: nothing changes during the first breaths, then calm rises towards the slider and reaches it about a
+// minute into the session, so that the exercise means something (Gwen 18.12); lowering the slider acts at once
+const MANUAL_DARK = 12, // s (≈ the guide's first 2 breaths)
+  MANUAL_FULL = 60; // s: from 0 to full calm
 function step(dt) {
   updateTarget(dt);
-  if (src === "manual") Object.assign(win, { size: manual, color: manual, sharp: manual });
-  // rises slowly, falls a little faster (no false "all is well")
-  const rate = target > calm ? 0.02 : 0.05;
-  calm +=
-    Math.max(-rate * dt * 10, Math.min(rate * dt * 10, target - calm)) * 0.5;
-  if (src === "manual") calm = target;
+  if (src === "manual") {
+    const t = (performance.now() - sessionStart) / 1000;
+    calm = t < MANUAL_DARK ? 0 : Math.min(manual, calm + dt / (MANUAL_FULL - MANUAL_DARK));
+    // the breathing window's channels only rise, from the look the session started from
+    for (const k of ["size", "color", "sharp"]) win[k] = Math.max(win[k], calm);
+  } else {
+    // rises slowly, falls a little faster (no false "all is well")
+    const rate = target > calm ? 0.02 : 0.05;
+    calm +=
+      Math.max(-rate * dt * 10, Math.min(rate * dt * 10, target - calm)) * 0.5;
+  }
   stab = Math.max(stab, calm);
 }
 // check: a launch check (crisis or not) rather than a breathing session
