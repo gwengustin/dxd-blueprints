@@ -350,7 +350,6 @@ function applyHomeState(st) {
   homeVignette(circle);
 }
 function openRefugeHome(m) {
-  stopMenuMusic();
   // the first time, with no refuge yet: the tutorial starts with its welcome (Gwen 17.12)
   if (
     m === "create" &&
@@ -389,6 +388,9 @@ function openRefugeHome(m) {
   circle.classList.toggle("start-look", m === "create" && !!(refuge || pic));
   requestAnimationFrame(() => homeVignette(circle));
   setStage(m === "create" && pic && !refuge ? pic : null);
+  // the refuge's music softly, as in the menus (Gwen 18.12); the session's own rises from silence with calm
+  if (pic) menuMusic();
+  else stopMenuMusic();
   if (m === "create" && pic && !refuge) regZoomOut();
   // no refuge yet: "Define virtual refuge" in the middle, as "Start breathing" (no "+", no label on the edge)
   circle.classList.toggle("define-look", m === "create" && !refuge && !pic);
@@ -535,6 +537,10 @@ onLeave["screen-refuge"] = () => {
   $("screen-refuge").classList.remove("entering");
   document.body.classList.remove("home-entering");
   unveilHome(true);
+  // the music goes on into the menus; anywhere else (a session, the landing…) it stops
+  queueMicrotask(() => {
+    if (!MENU_SCREENS.includes(current)) stopMenuMusic();
+  });
 };
 /* From the refuge home to the exercise, without a cut: the dimming around the circle darkens to black and its
  * clear centre closes, the rest of the interface fades out, only the arcs stay (they become the guide), then
@@ -556,6 +562,7 @@ function enterSession(crisis = false) {
   );
   scr.classList.add("entering");
   document.body.classList.add("home-entering");
+  stopMenuMusic((startLook() ? ENTER_LOOK_S : ENTER_S) * 1000); // fades out with the home
   entering = setTimeout(
     () => {
       entering = null;
@@ -1618,8 +1625,10 @@ const hasRefuge = () => !!(savedRefuge() || savedPicture());
 const MENU_VOL = 0.5, // × the music volume
   MENU_SCREENS = ["screen-explain", "screen-symptoms", "screen-reminders"];
 let menuAudio = null,
-  menuRaf = 0;
+  menuRaf = 0,
+  menuFade = null; // { t0, from, ms }: fading out (stopMenuMusic(ms))
 function menuMusic() {
+  menuFade = null;
   if (!menuAudio) {
     const s = savedPicture()?.sound,
       url = s?.service === "file" ? picFileUrl : s?.url;
@@ -1631,7 +1640,11 @@ function menuMusic() {
   }
   if (menuRaf) return;
   const tick = () => {
-    if (menuAudio) {
+    if (menuAudio && menuFade) {
+      const k = Math.min(1, (performance.now() - menuFade.t0) / menuFade.ms);
+      menuAudio.volume = menuFade.from * (1 - k);
+      if (k >= 1) return stopMenuMusic();
+    } else if (menuAudio) {
       const to = Settings.muted ? 0 : MENU_VOL * Settings.musicVolume;
       menuAudio.volume = Math.min(
         1,
@@ -1642,7 +1655,12 @@ function menuMusic() {
   };
   menuRaf = requestAnimationFrame(tick);
 }
-function stopMenuMusic() {
+function stopMenuMusic(ms = 0) {
+  if (ms && menuAudio) {
+    menuFade = { t0: performance.now(), from: menuAudio.volume, ms };
+    return;
+  }
+  menuFade = null;
   cancelAnimationFrame(menuRaf);
   menuRaf = 0;
   menuAudio?.pause();

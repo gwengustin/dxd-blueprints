@@ -1581,9 +1581,9 @@ body.ui-out
 #screen-refuge.veiled #refuge-circle {
   pointer-events: none;
 }
+/* (the sound buttons stay: the music goes on under the symptoms, Gwen 18.12) */
 body.home-veiled #reset-proto,
-body.home-veiled #gear,
-body.home-veiled #quick {
+body.home-veiled #gear {
   opacity: 0;
   pointer-events: none;
 }
