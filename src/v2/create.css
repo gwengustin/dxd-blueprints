@@ -1458,7 +1458,8 @@ body.track-v2 #gear {
     align-self: start;
   }
 
-  /* how it works: the title and the demo circle on the left, the step's text and Next on the right */
+  /* how it works: the title centred on top (Gwen 18.12), the demo circle on the left, the step's text on the right,
+     Next centred under them */
   #screen-explain.active {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1470,18 +1471,18 @@ body.track-v2 #gear {
       max(calc(32px + var(--sal)), calc(50% - 400px));
   }
   .explain-titles {
-    grid-area: 1 / 1;
+    grid-area: 1 / 1 / 2 / 3;
     justify-self: center;
   }
   #explain-demo {
-    grid-area: 2 / 1 / 4 / 2;
+    grid-area: 2 / 1;
     align-self: center;
     justify-self: center;
-    width: min(300px, 100cqh - 160px - var(--sat) - var(--sab));
+    width: min(300px, 100cqh - 200px - var(--sat) - var(--sab));
     margin: 0;
   }
   .explain-steps {
-    grid-area: 1 / 2 / 3 / 3;
+    grid-area: 2 / 2;
     align-self: center;
     justify-self: center;
   }
@@ -1492,7 +1493,7 @@ body.track-v2 #gear {
     margin-block: 0;
   }
   #explain-next {
-    grid-area: 3 / 2;
+    grid-area: 3 / 1 / 4 / 3;
     justify-self: center;
   }
 
