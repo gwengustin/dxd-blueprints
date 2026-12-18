@@ -130,13 +130,13 @@ npm run android:sync     # after a change, if Android Studio is already open
   2 × 2 at first, resizable from 1 × 1: it fits the smaller side, the label scales with it and is left out below
   90 dp. A tap opens the tutorial's welcome if it is not done yet, otherwise v2 straight into a breathing session,
   as the home's "Start breathing" (`breathe` event). Add it with a long press on the home screen → Widgets →
-  Virtual refuge.
+  Virtual refuge; its picture there is only the circle (`breathe_widget_preview.xml`, not the app icon's ball).
 - **Glyph lights** (Nothing phone, [Glyph SDK](https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit)
   in `android/app/libs/`): three effects following the breathing. They need Glyph debug mode (48 h, phone
   plugged in): `adb shell settings put global nt_glyph_interface_debug_enable 1`.
 - **Vibration** (guide companion): a short pulse when the inhale starts; at the start of the exhale, two short taps
-  in v1, a longer and lighter swell in v2 (about 0.5 s at half strength, `VibePlugin.java`; short taps on a phone
-  whose motor cannot set its strength).
+  in v1, a longer, steady and lighter vibration in v2 (0.5 s at about 40 % strength, one level so it is not jerky,
+  `VibePlugin.java`; one buzz shorter than the inhale's on a phone whose motor cannot set its strength).
 
 ### Files
 
