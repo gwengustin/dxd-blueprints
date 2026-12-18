@@ -699,7 +699,7 @@ function renderSymptoms() {
   }
 }
 backTo["screen-symptoms"] = () =>
-  symptomsTutorial ? openExplain() : openFace();
+  symptomsTutorial ? openExplain(true) : openFace(); // How it works' last step (Gwen 18.12)
 $("symptoms-save").addEventListener("click", () => {
   store.set("symptoms." + MINE.id, symptomDraft.slice());
   if (symptomsTutorial)
@@ -843,7 +843,8 @@ document.addEventListener("click", (e) => {
  * How it works, in 2 steps around one live demo circle with the refuge just chosen: 1 the feedback, a calming on a
  * loop, one sign after the other (its line lit): the circle grows, colours come back, the picture gets sharp,
  * fewer, slower particles; 2 breathing to calm down, the circle alone, the ball going round the arcs on a slow breath
- * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the refuge choice. */
+ * (10 s) with "Breathe in / out" and the breathing sound, chosen there. Back steps back, then to the calibration
+ * (the tutorial's step before, Gwen 18.12). */
 /* Step 1: one sign at a time (Gwen 17.12): Next goes to the next line, then to step 2 after the last; a tap on a
  * line shows it again. Only the shown sign plays, on a loop that starts over (EX_LOOP: it rises over 2.5 s, then
  * holds; Gwen 17.12: the jump back kept); the rest
@@ -1007,7 +1008,8 @@ function renderExplainVoices() {
     box.appendChild(b);
   }
 }
-function openExplain() {
+// last: on its last step (back from the symptoms), else from its start
+function openExplain(last = false) {
   $("explain-voice-vol").value = Settings.guideVolume;
   menuMusic();
   const img = explainPicture(),
@@ -1031,7 +1033,7 @@ function openExplain() {
     "d",
     $("cal-cue-out-path").getAttribute("d"),
   );
-  explainShow(0);
+  explainShow(last ? 1 : 0);
 }
 function leaveExplain() {
   exPv?.destroy();
@@ -1053,7 +1055,7 @@ backTo["screen-explain"] = () => {
   leaveExplain();
   if (tutorialDone())
     openRefugeHome("create"); // opened again from the settings
-  else openSource();
+  else openCalibration(); // the tutorial's step before (Gwen 18.12)
 };
 $("explain-next").addEventListener("click", () => {
   if (exStep === 0 && exSign < EX_SIGNS.length - 1)
