@@ -99,7 +99,8 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   });
   el.addEventListener("pointerdown", (e) => e.stopPropagation()); // the page underneath keeps its own gestures
 
-  // version: the prototype shown (index.html#v1 / #v2 / #v4; the game page belongs to v4)
+  // version: the prototype shown (index.html#v1 / #v2 / #v4; the game page belongs to v4); the public site has only v2
+  $("version").parentElement.hidden = __PUBLIC__;
   const top = location.hash.slice(1).split("/")[0];
   $("version").value = /game\.html$/.test(location.pathname)
     ? "v4"

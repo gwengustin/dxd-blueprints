@@ -22,8 +22,10 @@ import { openRefugeHome } from "./v2/create.js";
  * Shared with the game page: biodata.js (SimData / simulation → calm), settings.js (⚙ panel), store.js.
  */
 
-// "v1", "v2", "v4" or "v4/<id>" (older links too: "create", "parallax", "game"); anything else: the landing
+// "v1", "v2", "v4" or "v4/<id>" (older links too: "create", "parallax", "game"); anything else: the landing.
+// The public site (vite.config.js, mode "public") has only v2: it always opens there
 function route(r) {
+  if (__PUBLIC__) return openRefugeHome("create");
   const [top, id] = r.split("/");
   if (["v4", "parallax", "game"].includes(top)) return openGames(id);
   const open = {

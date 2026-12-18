@@ -146,3 +146,14 @@ npm run preview  # test the build locally
 ```
 
 On HTTPS, the SimData address must use `wss://`.
+
+### Public site (v2 only)
+
+`demo-v2` branch → GitHub Pages (`.github/workflows/public.yml`): only Create your refuge (v2), always opened
+directly. v1 (the game videos) and v4 (the Hollow Knight game, `game.html`) are left out of the build, and so are
+the local media (`public/v1/`, `public/v4/`, `public/shared/audio/`): the game refuges have no game music there.
+
+```
+npm run build:public            # dist/: the public site
+git push origin dev:demo-v2     # publish: the workflow builds and deploys it
+```
