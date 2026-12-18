@@ -1588,7 +1588,9 @@ function ownRefuges() {
 }
 // framing of a picture: the whole picture by default (a picture saved before framing existed has none)
 // a game's picture: its subject at the circle's centre (the HQ Hollow Knight pictures, 17.12: the knight off centre)
-const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...pic?.frame }); // game pictures: centred (Gwen 17.12)
+// game pictures centred (Gwen 17.12), but City of Tears on its bench, to the left (Gwen 18.12)
+const PIC_FOCUS = { hkc: { x: 0.33 } };
+const picFrame = (pic) => ({ x: 0.5, y: 0.5, z: 1, ...PIC_FOCUS[pic?.game], ...pic?.frame });
 // shape of a loaded picture (width / height)
 const arOf = (img) => img.naturalWidth / img.naturalHeight || 16 / 9;
 // a picture in a circle (refuge home, framing screen), placed as the breathing screen's circle will show it
