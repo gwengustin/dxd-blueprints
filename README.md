@@ -66,7 +66,8 @@ Older `#create`, `#parallax` and `#game` links still work.
 - **Refuge and music**: the refuge fades in with progress 0.1 → 0.5 (never in the first 3 s), the music rises
   over 20 s at least; the guide fades out as calm settles and comes back if calm drops.
 - **Music outside a session (v2)**: on the home, Face my symptoms and the menus, the refuge's music plays softly
-  (volume in the sound buttons); it fades out when a session starts, whose music rises from silence.
+  (volume in the sound buttons); it fades out when a session starts, whose music rises from silence. On
+  "I feel good" the session's music goes on into the home, gliding down to its level (no stop and restart).
 - **Home → session (v2)**: only the home's texts and buttons fade out; the sound buttons stay and the circle keeps
   the home's line (1 px, white at 60 %) as the breathing guide.
 - **Breathing window (v2)**: three channels that only rise, from the 4th breath on: circle size ← breathing rate,

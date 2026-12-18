@@ -1683,6 +1683,16 @@ function stopMenuMusic(ms = 0) {
   menuAudio?.pause();
   menuAudio = null;
 }
+// "I feel good" back to the home: the session's music goes on there, gliding down to the home's level, instead of
+// fading out and starting again (Gwen 18.12)
+T.carryMusicHome = () => {
+  if (!picAudio) return false;
+  stopMenuMusic();
+  menuAudio = picAudio;
+  picAudio = null;
+  menuMusic();
+  return true;
+};
 T.menuMusicOn = (screen) => !!menuAudio && MENU_SCREENS.includes(screen);
 /* Regularity (Gwen 17.12): the refuge shows more of itself as one keeps one's appointments. An appointment = one
  * reminder (reminders.mine: every day / 3× a week / once a week); it is kept by a session before the next one.

@@ -861,6 +861,8 @@ $("stop-btn").addEventListener("click", () => {
     black.style.opacity = 1;
   }
   if (toHome && lastLook) endLook = { ...lastLook };
+  // a picture refuge's home plays its music: the session's goes on into it rather than stopping (create.js)
+  if (toHome && T.savedPicture() && !T.playable(T.savedRefuge())) T.carryMusicHome?.();
   const veil0 = +$("dim").style.opacity || 0, // Create your refuge: the veil eases out with the rest
     from = ytPlayer && ytReady ? ytPlayer.getVolume() : 0,
     picFrom = T.picAudio ? T.picAudio.volume : 0,
