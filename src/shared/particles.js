@@ -5,7 +5,7 @@
 const PRESETS = {
   fireflies: { n: 36, color: "255,232,160", size: [1.4, 2.8], vx: [-7, 7], vy: [-7, 7], glow: true, wander: 9 },
   orbs: { n: 28, color: "190,225,255", size: [2, 4.5], vx: [-4, 4], vy: [-12, -4], glow: true, wander: 5 },
-  rain: { n: 84, color: "200,212,235", size: [0.8, 1.3], vx: [0, 0], vy: [520, 720], rain: true, panic: 4, flow: true }, // a downpour in a crisis, straight down (Gwen 17.12); 60 % of the former 140 drops, crisis included (Gwen 18.12)
+  rain: { n: 67, color: "200,212,235", size: [0.8, 1.3], vx: [0, 0], vy: [520, 720], rain: true, panic: 4, flow: true }, // a downpour in a crisis, straight down (Gwen 17.12); 48 % of the former 140 drops, crisis included, and fainter (Gwen 18.12)
   leaves: { n: 16, color: "214,140,70", size: [4, 7], vx: [18, 40], vy: [20, 38], leaf: true, wander: 14 },
   sparks: { n: 40, color: "255,160,70", size: [1, 2.2], vx: [-8, 8], vy: [-45, -20], glow: true, wander: 14 },
   snow: { n: 80, color: "240,244,250", size: [1, 2.6], vx: [-8, 8], vy: [14, 32], wander: 8, flow: true },
@@ -200,7 +200,7 @@ export function createParticles() {
           // faster = longer, brighter, thicker streaks (a downpour in a crisis, a drizzle once calm)
           const k = Math.max(0.5, speed),
             len = 0.022 * (0.6 + 0.6 * k);
-          g.strokeStyle = col + Math.min(0.75, 0.2 + 0.18 * k) * A + ")";
+          g.strokeStyle = col + Math.min(0.5, 0.13 + 0.12 * k) * A + ")"; // fainter drops (Gwen 18.12: 2/3 of before)
           g.lineWidth = p.s * (0.7 + 0.35 * k);
           g.beginPath();
           g.moveTo(p.x - p.dx * len, y - p.dy * len); // its tail behind it: the head never crosses the circle
