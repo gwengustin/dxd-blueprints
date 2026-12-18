@@ -4,6 +4,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -22,6 +23,18 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // the phone's back: the page's own Back first (v2: window.nativeBack, create.js); nothing to go back to
+        // there: the app goes to the background
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                getBridge().getWebView().evaluateJavascript(
+                    "(function(){try{return !!(window.nativeBack&&window.nativeBack())}catch(e){return false}})()",
+                    handled -> {
+                        if (!"true".equals(handled)) moveTaskToBack(true);
+                    });
+            }
+        });
         if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[] { LOCAL_NETWORK }, LOCAL_NETWORK_REQUEST);
         }

@@ -1110,6 +1110,18 @@ function openExercise(id) {
 }
 const inExercise = () => $("screen-refuge").classList.contains("exercise"),
   inFace = () => $("screen-refuge").classList.contains("face");
+/* The phone's own back (Android: MainActivity asks this first, Gwen 18.12): the screen's Back, as its arrow; on the
+ * refuge home, the menu closes, the symptoms' section and an exercise go back. Nothing to go back to (the home, the
+ * welcome, a session): false, and the app goes to the background as before. v2 only. */
+window.nativeBack = () => {
+  if (!document.body.classList.contains("track-v2")) return false;
+  if (current === "screen-refuge") {
+    if (!$("home-menu").hidden) return closeHomeMenu(), true;
+    if (!inExercise() && !inFace()) return false; // (its backTo would open the developers' landing)
+  } else if (!backTo[current]) return false;
+  backTo[current]();
+  return true;
+};
 // "face" (the symptoms) or "exercise" over the veiled home; atOnce: already veiled (coming from another screen)
 function showOverHome(which, atOnce = false) {
   const scr = $("screen-refuge"),
