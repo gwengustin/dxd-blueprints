@@ -1,0 +1,403 @@
+<!-- Create your refuge (v2): its screens, put into the page by src/v2/create.js -->
+<!-- Create your refuge: the refuge in the big circle, the moments in the small ones -->
+<section id="screen-refuge" class="screen">
+  <div id="refuge-circle" class="big-circle" role="button" tabindex="0">
+    <div class="pv"></div>
+    <div class="yt-cover"></div>
+    <!-- the refuge's particles, as on the breathing screen (under the vignette, as the refuge) -->
+    <canvas id="home-fx" aria-hidden="true"></canvas>
+    <!-- the breathing screen's shape (inhale / exhale arcs, no ball) instead of a full circle -->
+    <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="home-arc-in" class="arc" />
+      <path id="home-arc-out" class="arc" />
+    </svg>
+    <!-- label following the circle just inside its edge (r 115), starting with the exhale arc (~11 o'clock):
+         a clockwise half-circle path set by drawArcs() in main.js (clockwise, the letters stand outward
+         of the path: r 102 keeps them inside the edge) -->
+    <svg class="circle-label" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="circle-label-path" d="M 107.63 57.21 A 102 102 0 0 1 192.37 242.79" fill="none" />
+      <text><textPath href="#circle-label-path">Guided breathing</textPath></text>
+    </svg>
+    <!-- "Change refuge" just outside the edge, centred at 4 o'clock: a counter-clockwise half-circle
+         from 7 o'clock to 1 o'clock so it reads left to right; the letters stand inward of the path,
+         so r 129 puts them between the edge (r 115) and the path; a wider invisible stroke along
+         the words is what can be tapped -->
+    <svg class="circle-label change-label" viewBox="0 0 300 300">
+      <path id="change-label-path" d="M 85.5 261.72 A 129 129 0 0 0 214.5 38.28" fill="none" />
+      <g id="change-refuge" role="button" tabindex="0" aria-label="Change refuge">
+        <path class="hit" d="M 216.24 256 A 125 125 0 0 0 274.92 154.36" />
+        <text><textPath href="#change-label-path" startOffset="50%" text-anchor="middle">Change refuge</textPath></text>
+      </g>
+    </svg>
+    <span class="plus" aria-hidden="true"></span>
+    <span class="loader" aria-hidden="true"></span>
+    <!-- refuge set (Create your refuge): the invitation in the middle, as the breathing screen's cue -->
+    <span class="start-text" aria-hidden="true">Start<br />breathing</span>
+  </div>
+  <div id="moments"></div>
+  <!-- Create your refuge: the UI apart from the visual (Gwen 17.12): the refuge at the top with the other
+       settings, the symptoms at the bottom (main.js openFace) -->
+  <!-- top left (Gwen 18.12): the person's settings (refuge, reminders) and How it works (i); the ⚙ of the bottom
+       right corner is the developer menu -->
+  <div id="home-refuge" hidden>
+    <button id="home-settings" class="q-btn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></button>
+    <button id="home-info" class="q-btn" aria-label="How it works"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg></button>
+    <div id="home-menu" hidden>
+      <button id="menu-refuge" class="pill sm">Refuge</button>
+      <button id="menu-voice" class="pill sm">Breathing sound</button>
+      <button id="menu-reminders" class="pill sm">Reminders</button>
+      <button id="menu-calibrate" class="pill sm">Recalibrate</button>
+    </div>
+  </div>
+  <button id="home-face" class="pill sm" hidden aria-label="Face my symptoms">Face it</button>
+  <!-- the regularity zoom out on the home: alone on the refuge, the rest of the UI out (create.js regZoomOut) -->
+  <p id="reg-note" aria-live="polite">You come back regularly:<br />your refuge opens up</p>
+  <!-- Create your refuge: the vignette closing in around the circle into a dark background, the same under the
+       symptoms and their exercises (create.js: veilHome) -->
+  <div id="face-veil" aria-hidden="true"></div>
+  <!-- Create your refuge: the symptoms and their exercises (changed here too), over the refuge (openFace) -->
+  <div id="face" class="list-screen" hidden>
+    <!-- .ls-head / .ls-body: side by side in landscape, nothing in portrait (create.css) -->
+    <div class="ls-head">
+      <h1>Face my symptoms</h1>
+      <p class="sub">An exercise brings on the sensation, then you breathe back to your refuge.</p>
+    </div>
+    <div class="ls-body">
+      <div id="face-list" class="list"></div>
+      <button id="face-change" class="link">Change my symptoms</button>
+    </div>
+  </div>
+  <!-- Create your refuge: a symptom's exercise, read over the refuge (create.js: openExercise) -->
+  <div id="exercise" hidden>
+    <p id="ex-symptom"></p>
+    <h2 id="ex-title"></h2>
+    <!-- the exercise and what to do after it, one paragraph (Gwen 17.12: fewer text styles) -->
+    <p id="ex-text"></p>
+    <button id="ex-breathe" class="pill">Breathe</button>
+    <!-- the doctor's warning at the bottom of the page -->
+    <p id="ex-warning"></p>
+  </div>
+</section>
+
+<!-- Create your refuge: the symptoms to work on (the game page's list), as many as wanted; one small
+     flying circle each -->
+<section id="screen-symptoms" class="screen list-screen">
+  <!-- one instruction (Gwen 17.12) -->
+  <div class="ls-head">
+    <h1 class="question">What are your symptoms?</h1>
+    <p class="sub">To face panic attacks better, you can do small exercises.</p>
+    <p class="sub" id="symptoms-hint" hidden></p>
+  </div>
+  <div class="ls-body">
+    <div id="symptom-list" class="list"></div>
+    <p class="sub" id="symptoms-warning"></p>
+    <button id="symptoms-save" class="pill">Save</button>
+  </div>
+</section>
+
+<!-- the tutorial's Skip, top right after the calibration; also during any calibration, which it ends early
+     (create.js T.skipOn, shown by app.js) -->
+<button id="tuto-skip" class="link" hidden>Skip</button>
+
+<!-- Create your refuge, tutorial's last step, after the symptoms (Gwen 17.12): how often (one choice, as the
+     symptoms' rows) and at what time the refuge invites the person to breathe -->
+<section id="screen-reminders" class="screen list-screen">
+  <div class="ls-head">
+    <h1 class="question">Do you want a reminder to come and breathe or do your exercises?</h1>
+  </div>
+  <div class="ls-body">
+    <div id="reminder-list" class="list"></div>
+    <label class="field" id="reminder-time-field">At
+      <input id="reminder-time" type="time" value="20:00" />
+    </label>
+    <button id="reminders-save" class="pill">Done</button>
+  </div>
+</section>
+
+<!-- Create your refuge, tutorial's first screen (Gwen 17.12): what the app is, on black with particles (no refuge yet) -->
+<section id="screen-welcome" class="screen">
+  <canvas id="welcome-fx" aria-hidden="true"></canvas>
+  <!-- one big title only (Gwen 17.12), in the middle -->
+  <span aria-hidden="true"></span>
+  <h1>This app is your virtual refuge.<br />Come back whenever<br />you want.</h1>
+  <button id="welcome-next" class="pill">Define my refuge</button>
+</section>
+
+<!-- Create your refuge, tutorial: how it works, in 3 steps around one live demo circle (create.js explain):
+     1 the circle and its breath, 2 what the picture and the particles show, 3 the refuge -->
+<section id="screen-explain" class="screen" data-step="0">
+  <!-- the title on top, the visual, then the text (Gwen 17.12); one text style under the title -->
+  <div class="explain-titles">
+    <h1 class="explain-step">Your refuge adapts to how you feel</h1>
+    <h1 class="explain-step">When it gets hard, you can breathe in your refuge, guided by light and sound</h1>
+  </div>
+  <div id="explain-demo">
+    <div class="pv"></div>
+    <div class="dim"></div>
+    <canvas id="explain-fx" aria-hidden="true"></canvas>
+    <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="explain-arc-in" class="arc" />
+      <path id="explain-arc-out" class="arc" />
+      <!-- the feedback step's circle: whole, no gaps (Gwen 18.12); the arcs and their gaps are the breathing step's -->
+      <circle id="explain-ring" class="arc" cx="150" cy="150" r="115" />
+      <circle id="explain-ball" r="5" cx="150" cy="265" />
+      <path id="explain-cue-in-path" fill="none" />
+      <path id="explain-cue-out-path" fill="none" />
+      <g id="explain-cues">
+        <text class="cue-in"><textPath href="#explain-cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+        <text class="cue-out"><textPath href="#explain-cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+      </g>
+    </svg>
+  </div>
+  <div class="explain-steps">
+    <div class="explain-step">
+      <!-- under the circle: stressed on the left, calm on the right, the goal (Gwen 17.12; words of the shown sign);
+           the ball follows the demo, left to right -->
+      <div id="explain-scale" aria-hidden="true">
+        <span class="scale-stress"></span>
+        <div class="scale-track"><i></i></div>
+        <span class="scale-calm"></span>
+      </div>
+      <ul class="explain-signs">
+        <li><span>Slower breathing: the circle grows</span></li>
+        <li><span>Calmer heart: colours come back</span></li>
+        <li><span>Less tension: the picture gets sharp</span></li>
+        <li><span>All together: fewer, slower particles</span></li>
+      </ul>
+      <button id="explain-more" class="link">Advanced info</button>
+    </div>
+    <div class="explain-step">
+      <!-- the breathing sound, heard with the ball (Gwen 17.12: chosen here); saved as voice.mine -->
+      <p class="pick-title">Breathing sound</p>
+      <div id="explain-voices" class="chips"></div>
+      <div class="vol-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg><input id="explain-voice-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Breathing sound volume" /></div>
+    </div>
+  </div>
+  <button id="explain-next" class="pill">Next</button>
+  <!-- "Advanced info": what each sign measures, in a popup (Gwen 17.12, instead of a "?" per line) -->
+  <div id="explain-info" hidden>
+    <div class="info-card" role="dialog" aria-labelledby="explain-info-title">
+      <h1 id="explain-info-title">Advanced info</h1>
+      <dl>
+        <dt>Circle size</dt>
+        <dd>Breathing rate (breaths per minute). Small at about 20 a minute, largest at 6 (slow, calm breathing: resonant breathing). It never gets smaller during a session.</dd>
+        <dt>Colours</dt>
+        <dd>Heart rate variability (HRV): coherence (heart rhythm in phase with the breath, averaged over 10 s) and RMSSD (the change from one beat to the next, in ms).</dd>
+        <dt>Sharpness</dt>
+        <dd>Skin sweat (skin conductance, EDA), the tiny sweat that rises with stress: its slow level (tonic) going down from the session's peak sharpens the picture; a sudden rise (phasic peak) only pauses it, for about 10 s.</dd>
+        <dt>Particles</dt>
+        <dd>Your overall calm (all these signals together): fewer and slower particles mean you are calmer.</dd>
+      </dl>
+      <p>During a session the feedback only moves forward: nothing goes back down.</p>
+      <button id="explain-info-close" class="pill">Close</button>
+    </div>
+  </div>
+</section>
+
+<!-- Create your refuge: the link of a video -->
+<section id="screen-define" class="screen">
+  <h1 id="define-q" class="question"></h1>
+  <label class="field"
+    >Link
+    <input
+      id="define-url"
+      inputmode="url"
+      autocomplete="off"
+      placeholder="https://www.youtube.com/watch?v=…"
+  /></label>
+  <p id="define-err" class="sub"></p>
+  <button id="define-next" class="pill">Next</button>
+</section>
+
+<!-- Create your refuge: what the refuge is made of, a game, a picture + music or a video; the current one
+     is shown selected, its line saying what can be edited (main.js openSource) -->
+<section id="screen-source" class="screen">
+  <!-- one place: an existing refuge (a game's place, ready: its music and particles) or your own
+       (picture + music). Circles, as the rest of the app (main.js openSource) -->
+  <h1>What is your refuge?</h1>
+  <!-- filters the games only, sorted alphabetically (Gwen 18.12); one's own refuges always stay -->
+  <label class="search" id="source-search-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+    <input id="source-search" type="search" autocomplete="off" placeholder="Search a game" />
+  </label>
+  <div id="refuge-pick" class="refuge-pick"></div>
+  <!-- no game found: results on YouTube (mock-up, create.js showYtResults), or a pasted YouTube link -->
+  <div id="source-yt" class="list" hidden></div>
+</section>
+
+<!-- Create your refuge: a game's refuge before it is chosen (Gwen 18.12): in full, its music and particles -->
+<section id="screen-gameprev" class="screen">
+  <div class="pv"></div>
+  <canvas id="gp-fx" aria-hidden="true"></canvas>
+  <div id="gp-text">
+    <h1 id="gp-title"></h1>
+    <p class="sub" id="gp-game"></p>
+  </div>
+  <button id="gp-choose" class="pill">Choose this refuge</button>
+</section>
+
+<!-- Create your refuge: a preselected game place (its video, framing, sound and particles) -->
+<section id="screen-gamepick" class="screen list-screen">
+  <h1>Choose a game</h1>
+  <p class="sub">Its particles react to your breathing</p>
+  <div id="gamepick" class="gamepick"></div>
+</section>
+
+<!-- Create your refuge: a picture (from the phone), its framing and where its music comes from.
+     As for a video, the whole picture shows through around the circle, as it will be on the breathing screen -->
+<section id="screen-picture" class="screen">
+  <div id="pic-circle" class="big-circle empty" role="button" tabindex="0" aria-label="Choose a picture">
+    <div class="pv"></div>
+    <span class="ring" aria-hidden="true"></span>
+    <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="pic-arc-in" class="arc" />
+      <path id="pic-arc-out" class="arc" />
+      <!-- the guide's ball, only while the preview plays -->
+      <circle id="pic-ball" r="5" cx="150" cy="265" />
+    </svg>
+    <span class="plus" aria-hidden="true"></span>
+    <!-- once a picture is set: play / pause the preview (the ball, the breathing sound and the music) -->
+    <button id="pic-play" title="Play" aria-label="Play the preview">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="play" d="M8 5.5v13l10.5-6.5z" />
+        <path class="pause" d="M8 5.5v13M16 5.5v13" />
+      </svg>
+    </button>
+  </div>
+  <input id="pic-file" type="file" accept="image/*" hidden />
+  <!-- preview of the chosen particles over the whole screen, as on the breathing screen (not dimmed) -->
+  <canvas id="pic-fx" aria-hidden="true"></canvas>
+  <!-- top to bottom (Gwen 17.12): music, the picture (circle), particles, breathing sound -->
+  <!-- above the circle: the music and how to frame the picture -->
+  <div id="pic-pick" hidden>
+    <input id="pic-name" type="text" maxlength="30" placeholder="Your refuge" aria-label="Name of this refuge" />
+    <div id="pic-music-pick">
+      <button id="pic-sound" class="row-btn">
+        <span class="k">Music</span><span class="v">Choose</span><span class="chev">›</span>
+      </button>
+      <div class="vol-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg><input id="pic-music-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Music volume" /></div>
+    </div>
+    <p id="pic-hint" class="sub">Choose a picture</p>
+  </div>
+  <div id="pic-controls">
+    <!-- particles over the picture: the game's by default, can be changed (create.js renderPicParticles) -->
+    <div id="pic-particles-pick">
+      <p class="pick-title">Particles</p>
+      <div id="pic-particles" class="chips"></div>
+    </div>
+    <!-- breathing sound (the guide's): tap one to hear it with the preview; its volume under it -->
+    <div id="pic-voice-pick">
+      <p class="pick-title">Breathing sound</p>
+      <div id="pic-voices" class="chips"></div>
+      <div class="vol-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></svg><input id="pic-voice-vol" class="vol" type="range" min="0" max="1" step="0.05" aria-label="Breathing sound volume" /></div>
+    </div>
+  </div>
+  <!-- top right, on the back button's line -->
+  <button id="pic-save" class="pill sm" disabled>Save</button>
+</section>
+
+<!-- Create your refuge: music sources (streaming services are mock-ups for now) -->
+<section id="screen-sound" class="screen list-screen">
+  <div class="ls-head">
+    <h1 id="sound-title">Music</h1>
+    <p class="sub" id="sound-sub">It starts softly and rises as you calm down</p>
+  </div>
+  <div class="ls-body">
+    <div id="sound-list" class="list"></div>
+  </div>
+  <input id="sound-file" type="file" accept="audio/*" hidden />
+</section>
+
+<!-- Create your refuge: connecting a streaming account (mock-up: nothing is really connected) -->
+<section id="screen-connect" class="screen list-screen">
+  <span id="connect-badge" class="badge big"></span>
+  <h1 id="connect-title"></h1>
+  <p id="connect-text" class="sub"></p>
+  <button id="connect-btn" class="pill"></button>
+  <label class="search" id="connect-search-box" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+    <input id="connect-search" type="search" autocomplete="off" placeholder="Search a song, an artist, a game…" />
+  </label>
+  <label class="search" id="connect-url-box" hidden>
+    <input id="connect-url" type="url" autocomplete="off" placeholder="Or paste a YouTube link" />
+  </label>
+  <div id="connect-list" class="list" hidden></div>
+</section>
+
+<!-- Create your refuge: looped excerpt and horizontal framing of that video -->
+<section id="screen-settings" class="screen">
+  <!-- the whole video shows through around the circle, as it will be on the breathing screen -->
+  <div id="set-circle" class="big-circle">
+    <div class="pv"></div>
+    <div class="yt-cover"></div>
+    <span class="ring" aria-hidden="true"></span>
+    <svg class="home-arcs" viewBox="0 0 300 300" aria-hidden="true">
+      <path id="set-arc-in" class="arc" />
+      <path id="set-arc-out" class="arc" />
+    </svg>
+    <span class="loader" aria-hidden="true"></span>
+  </div>
+  <!-- under the circle (beside it in landscape): the circle stays where it is on every screen -->
+  <div id="set-controls">
+    <div class="set-row">
+      <div class="range2">
+        <i class="sel"></i>
+        <input
+          id="set-start"
+          type="range"
+          min="0"
+          max="1"
+          step="1"
+          value="0"
+          aria-label="Start"
+        />
+        <input
+          id="set-end"
+          type="range"
+          min="0"
+          max="1"
+          step="1"
+          value="1"
+          aria-label="End"
+        />
+      </div>
+      <div class="times">
+        <span id="set-start-v">0:00</span><span>looped</span
+        ><span id="set-end-v">end</span>
+      </div>
+    </div>
+    <p class="sub" id="set-hint">
+      Drag the video to move it, pinch to zoom
+    </p>
+    <button id="set-save" class="pill">Save</button>
+  </div>
+</section>
+
+<!-- Create your refuge: calibration, the refuge in full while the person breathes normally -->
+<section id="screen-calibrate" class="screen">
+  <div class="pv"></div>
+  <div class="yt-cover"></div>
+  <!-- the refuge's particles over the whole screen (Gwen 17.12) -->
+  <canvas id="cal-fx" aria-hidden="true"></canvas>
+  <!-- at the end: the home's dark vignette around the circle fades in (create.js endCalibration) -->
+  <div id="cal-vignette"></div>
+  <!-- the breathing circle, following the person's own breathing: kept but not shown (Gwen 17.12: no circle in the
+       calibration); its box still places the home's vignette at the end -->
+  <svg id="cal-guide" viewBox="0 0 300 300" aria-hidden="true">
+    <path id="cal-arc-in" class="arc" />
+    <path id="cal-arc-out" class="arc" />
+    <circle id="cal-ball" r="5" cx="150" cy="265" />
+    <!-- "Breathe in" / "Breathe out" along the arcs, as in a session, following the person's own breath -->
+    <path id="cal-cue-in-path" fill="none" />
+    <path id="cal-cue-out-path" fill="none" />
+    <g id="cal-cues">
+      <text class="cue-in"><textPath href="#cal-cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+      <text class="cue-out"><textPath href="#cal-cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+    </g>
+  </svg>
+  <div id="cal-text">
+    <h1>Breathe calmly and normally</h1>
+    <p class="sub">This gives your normal state, the one your refuge compares you with.</p>
+    <div id="cal-bar"><i></i></div>
+  </div>
+</section>

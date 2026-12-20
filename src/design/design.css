@@ -1,0 +1,482 @@
+/* The design system page (design-system.html): its layout only. The samples take the app's own styles
+   (src/shared/style.css, src/v2/create.css); the few ds-t-* text styles below repeat values the app sets by id. */
+
+/* a scrolling page (the app's body centres one phone) */
+body.ds {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  background: #050505;
+}
+.ds main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.ds header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ds header .sub {
+  text-align: left;
+}
+.ds-link {
+  color: #777;
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+.ds-link:hover {
+  color: #eee;
+}
+.ds section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ds section > .pick-title {
+  color: #eee;
+}
+.ds-note {
+  max-width: 560px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: #888;
+}
+.ds-cap {
+  font-size: var(--fs-small);
+  color: #777;
+  text-align: center;
+}
+
+/* text levels: number, sample, numbers */
+.ds-type {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #1a1a1a;
+}
+.ds-level {
+  display: grid;
+  grid-template-columns: 28px 1fr 220px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #1a1a1a;
+}
+.ds-n {
+  font-size: var(--fs-small);
+  color: #555;
+}
+.ds-sample {
+  min-width: 0;
+}
+.ds-sample .sub {
+  text-align: left;
+}
+.ds-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-small);
+  color: #777;
+}
+.ds-spec b {
+  font-weight: 400;
+  color: #ddd;
+}
+/* a row's text without its box */
+.ds-t-cue {
+  /* #cue */
+  font-size: var(--fs-text);
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: #fff;
+}
+.ds-t-button {
+  /* .primary, .pill: the body's size */
+  font-size: var(--fs-text);
+}
+.ds-t-start {
+  /* #refuge-circle .start-text: in the middle of the circle */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: var(--fs-text);
+  font-weight: 300;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+.ds-t-note {
+  /* #reg-note */
+  font-size: var(--fs-title);
+  font-weight: 300;
+  color: #fff;
+  text-shadow: 0 0 16px rgba(0, 0, 0, 0.8);
+}
+
+/* buttons: the app places some by id (absolute, in a corner): here they stay in their cell */
+.ds-stack {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ds-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1a1a1a;
+}
+.ds-tile canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ds-tile svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.ds-tile .arc {
+  stroke-width: 1.4;
+}
+.ds-calm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: var(--fs-small);
+  color: #777;
+}
+.ds-calm .vol {
+  max-width: 220px;
+}
+
+@media (max-width: 560px) {
+  .ds-level {
+    grid-template-columns: 24px 1fr;
+  }
+  .ds-spec {
+    grid-column: 2;
+  }
+}
+
+/* ---------- sections added with the full v2 inventory ---------- */
+.ds-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: var(--fs-small);
+}
+.ds-nav a {
+  color: #777;
+  text-decoration: none;
+}
+.ds-nav a:hover {
+  color: #eee;
+}
+.ds-colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px 12px;
+}
+.ds-colour {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: #777;
+}
+.ds-swatch {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #262626;
+}
+.ds-colour b {
+  font-weight: 400;
+  color: #ddd;
+}
+
+/* icons: each in a small cell with its name */
+.ds-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+.ds-ic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 6px 12px;
+  border: 1px solid #1a1a1a;
+  border-radius: 14px;
+  font-size: var(--fs-small);
+  color: #777;
+  text-align: center;
+}
+.ds-ic-box {
+  width: 28px;
+  height: 28px;
+  color: #eee;
+}
+.ds-ic-box svg {
+  /* the app's line icons (.q-btn svg, .badge svg…) */
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the top bar's buttons on one line */
+.ds #cal-bar {
+  width: 70%;
+}
+.ds #explain-scale {
+  margin: 0;
+}
+
+/* the breathing circle */
+.ds-breath {
+  width: 200px;
+  overflow: visible;
+}
+.ds-breath text {
+  /* #arc-cues text */
+  fill: #fff;
+  font-size: var(--fs-small);
+  font-weight: 300;
+  letter-spacing: 2px;
+  opacity: 0.3;
+  transition: opacity 0.8s ease;
+}
+.ds-breath[data-phase="in"] .cue-in,
+.ds-breath[data-phase="out"] .cue-out {
+  opacity: 1;
+}
+.ds-ball {
+  fill: #fff;
+}
+.ds-ring {
+  position: relative;
+  width: 160px;
+  aspect-ratio: 1;
+}
+.ds-arcs {
+  /* #refuge-circle .home-arcs */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.ds-arcs .arc {
+  /* #refuge-circle .home-arcs .arc: the button's line (2 px on a standard screen, as there) */
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+}
+.ds-glow {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+.ds-ring .plus {
+  display: block;
+}
+
+/* home and refuge look: an illustration (the app draws it on the breathing screen: applyLook, circleVignette in
+   src/shared/app.js); --calm 0 = the start of a session, 1 = calm */
+.ds-phone {
+  --calm: 0;
+  --d: calc(
+    (42 + 35 * var(--calm)) * 1cqw
+  ); /* the circle: 55 % of its full size at the start */
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #1a1a1a;
+  container-type: inline-size;
+}
+.ds-pic {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transform: scale(1.06); /* no blurred edge */
+  filter: saturate(calc(0.4 + 0.6 * var(--calm)))
+    blur(calc((1 - var(--calm)) * 4px))
+    brightness(calc(0.6 + 0.4 * var(--calm)));
+}
+.ds-pic.ds-clear {
+  filter: saturate(calc(0.4 + 0.6 * var(--calm)))
+    brightness(calc(0.6 + 0.4 * var(--calm)));
+  clip-path: circle(calc(var(--d) / 2) at 50% 50%);
+}
+.ds-vig {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--d) / 2),
+    rgba(0, 0, 0, calc(0.95 - 0.6 * var(--calm))) calc(var(--d) / 2 + 22cqw)
+  );
+  animation: home-breath 10s ease-in-out infinite;
+}
+.ds-phone .ds-arcs {
+  width: calc(var(--d) * 300 / 230);
+}
+.ds-zoom .ds-full {
+  filter: none;
+  animation: ds-zoom 8s ease-in-out infinite;
+}
+@keyframes ds-zoom {
+  0% {
+    transform: scale(1.48); /* REG_ZOOM, src/v2/create.js */
+  }
+  50%,
+  100% {
+    transform: scale(1.06);
+  }
+}
+.ds-zoom .ds-t-note {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* overlays: over the refuge, on a dark veil */
+@media (prefers-reduced-motion: reduce) {
+  .ds-vig,
+  .ds-zoom .ds-full {
+    animation: none;
+  }
+}
+
+/* ---------- components: one row of states each ---------- */
+.ds-part {
+  margin-bottom: -28px;
+  font-size: var(--fs-small);
+  letter-spacing: 2px;
+  color: var(--c-dim);
+}
+.ds-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ds-state {
+  margin: 0;
+  min-width: 120px;
+  min-height: 110px;
+  padding: 18px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid #1a1a1a;
+  border-radius: 14px;
+}
+.ds-state figcaption {
+  font-size: var(--fs-small);
+  color: var(--c-dim);
+}
+.ds-state.ds-wide {
+  flex: 1 1 260px;
+}
+.ds-state.ds-wide > * {
+  width: 100%;
+}
+.ds-state.ds-wide > figcaption {
+  text-align: center;
+}
+.ds-state.ds-big {
+  flex: 1 1 220px;
+}
+.ds-state.ds-rp {
+  width: 170px;
+}
+/* over the refuge: the component's glass shows */
+.ds-on-refuge .ds-state,
+.ds-popup {
+  border-color: transparent;
+  background-size: cover;
+  background-position: center;
+}
+.ds-on-refuge {
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  padding: 12px;
+}
+.ds-on-refuge .ds-state {
+  background: rgba(0, 0, 0, 0.25);
+}
+.ds-on-refuge figcaption {
+  color: var(--c-white);
+  text-shadow: 0 1px 4px #000;
+}
+/* the components the app places absolutely: here in their state */
+.ds .ds-state #pic-play {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+/* the popup: its veil fills the state */
+.ds-popup {
+  position: relative;
+  flex: 1 1 100%;
+  min-height: 360px;
+  padding: 0;
+}
+/* particles: the tile, its chips and the body's state beside it */
+.ds-parts {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 24px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .ds-parts {
+    grid-template-columns: 1fr;
+  }
+}
+.ds-state .ds-phone {
+  width: 180px;
+}
+@media (max-resolution: 1.5dppx) {
+  .ds-arcs .arc {
+    stroke-width: 2px;
+  }
+}

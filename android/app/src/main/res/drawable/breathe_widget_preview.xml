@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's picture in the widget list (before Android 12, or launchers without previewLayout; otherwise
+     the launcher's own icon would show, with its ball): only the circle, 1 unit of 100, white at 60 %, on its
+     dark glow, as BreatheWidget draws it with no refuge -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="110dp"
+    android:height="110dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M0,50 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="50"
+                android:centerY="50"
+                android:gradientRadius="50">
+                <item android:offset="0" android:color="#99000000" />
+                <item android:offset="0.68" android:color="#99000000" />
+                <item android:offset="1" android:color="#00000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M14,50 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="0.9" />
+</vector>

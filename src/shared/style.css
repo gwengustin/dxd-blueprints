@@ -1,0 +1,1853 @@
+/* System bars (Android app: the page is drawn edge to edge, under the status and navigation bars).
+ * env() in recent WebViews and browsers, --safe-area-inset-* when Capacitor injects them instead. */
+:root {
+  /* 3 text sizes only (Gwen 17.12: one simple writing level in the whole app), see design-system.html */
+  --fs-title: 23px;
+  --fs-text: 16px;
+  --fs-small: 13px;
+  /* 5 colours only (design-system.html): black, white, grey (secondary), dim (notes, hints), line (outlines);
+     and one warm glow for what is chosen (an r, g, b triplet, used as rgba(var(--c-glow), a)) */
+  --c-black: #000;
+  --c-white: #fff;
+  --c-grey: #aaa;
+  --c-dim: #777;
+  --c-line: #333;
+  --c-glow: 255, 232, 160;
+  --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --sab: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--safe-area-inset-bottom, 0px)
+  );
+  /* landscape: the camera cutout and the navigation bar move to the sides */
+  --sal: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --sar: max(
+    env(safe-area-inset-right, 0px),
+    var(--safe-area-inset-right, 0px)
+  );
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+  background: #000;
+  color: var(--c-white);
+  /* Elms Sans from Google Fonts (index.html); system font while it loads or offline */
+  font-family:
+    "Elms Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#phone {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  max-height: 880px;
+  background: #050505;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px #1a1a1a;
+}
+/* on a phone the page fills the screen: no 420 px cap either (a screen of ~440 px got black bands on both sides) */
+@media (max-width: 480px) {
+  #phone {
+    max-width: none;
+    border-radius: 0;
+    max-height: none;
+    box-shadow: none;
+  }
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(32px + var(--sat)) calc(24px + var(--sar))
+    calc(32px + var(--sab)) calc(24px + var(--sal));
+}
+.screen.active {
+  display: flex;
+}
+/* the breathing screen stays laid out (invisible) so that its video can buffer at full size */
+#screen-breathe:not(.active) {
+  display: flex;
+  visibility: hidden;
+  z-index: -1;
+}
+/* lines of even length on every text (Gwen 17.12) */
+h1,
+h2,
+p,
+li,
+label,
+small,
+button {
+  text-wrap: balance;
+}
+h1 {
+  font-weight: 300;
+  font-size: var(--fs-title);
+  letter-spacing: 0.5px;
+}
+.sub {
+  color: var(--c-grey);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+#start-btn {
+  position: sticky;
+  bottom: calc(16px + var(--sab));
+  z-index: 2;
+  flex: none;
+  background: #050505;
+  box-shadow: 0 6px 24px 14px #050505;
+} /* dark halo over the content scrolling underneath */
+/* while the refuge's video buffers: dimmed, with a slow ring before the label */
+#start-btn.loading {
+  cursor: default;
+  color: #777;
+  border-color: #444;
+}
+#start-btn.loading::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 10px;
+  vertical-align: -1px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#worlds,
+#games {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.world {
+  border: 1px solid #222;
+  border-radius: 14px;
+  cursor: pointer;
+  background: #0c0c0c;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.world.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #fff;
+}
+/* Game tiles: a frame of the video, cropped like the breathing screen (size and position set in main.js) */
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.tile img {
+  position: absolute;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.tile.selected img,
+.tile:hover img {
+  opacity: 1;
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+}
+.tile .name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  z-index: 1;
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  text-shadow: 0 1px 3px #000;
+}
+/* Custom video, full width under the tiles */
+.world.custom {
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+}
+.world.custom .name {
+  font-size: var(--fs-text);
+}
+.world .hint {
+  color: #666;
+  font-size: var(--fs-small);
+  margin-top: 2px;
+}
+.world input.url {
+  width: 100%;
+  margin-top: 10px;
+  background: #000;
+  color: #ccc;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: var(--fs-small);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  /* no blue flash, selection or focus ring on a tap (the keyboard ring stays) */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+.link {
+  color: var(--c-grey); /* the back arrow's grey (Gwen 18.12) */
+  font-size: var(--fs-text); /* text buttons: 16, no underline (Gwen 18.12) */
+}
+/* the session's end button ("I feel good"): a pill (.pill), over the refuge */
+#stop-btn {
+  z-index: 3;
+}
+/* "I feel good" (Create your refuge): the guide, cue and button fade out, the refuge stays (no black) */
+#screen-breathe.leaving #cue,
+#screen-breathe.leaving #stop-btn,
+#screen-breathe.leaving #arc-cues,
+#screen-breathe.leaving #ball {
+  opacity: 0 !important;
+  transition: opacity 1.2s ease;
+}
+
+/* Breathing screen */
+#screen-breathe {
+  padding: 0;
+  background: #000;
+  touch-action: none; /* a sideways drag looks around the refuge (main.js) */
+}
+#world-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.5s linear;
+}
+#particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#blur-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+} /* gradient set in main.js */
+#yt-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* enlarged, centred iframe: fills the portrait screen, hides the YouTube interface */
+#yt-wrap iframe {
+  position: absolute;
+  border: 0;
+} /* size and position computed in main.js */
+/* hides YouTube's play / pause icons: instant when the video stops, slow fade once it really plays */
+.yt-cover {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+.yt-cover.off {
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+/* brightness companion in a browser: a dark veil over the breathing screen (opacity set in main.js) */
+#dim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+/* refuge video from a local file: same box as the YouTube iframe */
+#yt-wrap video {
+  position: absolute;
+  object-fit: cover;
+}
+/* "Finish": the whole screen fades to black with the sound (transition set in main.js) */
+#fade-black {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+#guide {
+  position: absolute;
+  width: 88%;
+  max-width: 360px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  transition: opacity 1.5s linear;
+}
+/* Create your refuge: "Breathe in / out" along the arcs (main.js), not in the middle */
+#arc-cues {
+  display: none;
+}
+#screen-breathe.arc-cues #arc-cues {
+  display: inline;
+}
+#screen-breathe.arc-cues #cue {
+  display: none;
+}
+#arc-cues text,
+#cal-cues text {
+  fill: #fff;
+  font-size: calc(var(--fs-small) * var(--cue-k, 1));
+  font-weight: 300;
+  letter-spacing: 2px; /* the breathing words (design-system.html) */
+  opacity: 0.3;
+  transition: opacity 0.8s ease;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+}
+#arc-cues[data-phase="in"] .cue-in,
+#arc-cues[data-phase="out"] .cue-out,
+#cal-cues[data-phase="in"] .cue-in,
+#cal-cues[data-phase="out"] .cue-out {
+  opacity: 1;
+}
+.arc {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.7;
+  opacity: 0.55;
+}
+#ball {
+  fill: #fff;
+}
+/* "Breathe in / out", in the middle of the circle */
+#cue {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-size: var(--fs-text);
+  color: #fff;
+  line-height: 1.5;
+  transition: opacity 1.5s linear;
+}
+#cue .phase {
+  display: block;
+  position: relative;
+  height: 1.5em;
+}
+#cue .phase span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+#cue[data-phase="in"] .in,
+#cue[data-phase="out"] .out {
+  opacity: 1;
+}
+.stop {
+  position: absolute;
+  bottom: calc(36px + var(--sab));
+}
+#gear {
+  position: absolute;
+  top: calc(12px + var(--sat));
+  right: calc(14px + var(--sar));
+  color: #333;
+  font-size: var(--fs-text);
+  z-index: 5;
+}
+/* calibration: the refuge is in full, a dark ⚙ would be lost on it */
+#phone[data-screen="screen-calibrate"] #gear,
+#phone[data-screen="screen-calibrate"] #reset-proto {
+  color: #ccc;
+  text-shadow: 0 0 6px #000;
+}
+#mute-btn {
+  position: absolute;
+  top: calc(13px + var(--sat));
+  right: calc(46px + var(--sar));
+  width: 22px;
+  height: 22px;
+  z-index: 5;
+  color: #555;
+}
+#mute-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mute-btn .cross,
+#mute-btn.muted .waves {
+  display: none;
+}
+#mute-btn.muted .cross {
+  display: inline;
+}
+/* SimData state on the refuge choice (v1) */
+#sim-check.ok {
+  color: #4c4;
+}
+#sim-check.ko {
+  color: #e9a23b;
+}
+.world .editor {
+  display: none;
+  margin-top: 10px;
+}
+.world.selected .editor {
+  display: block;
+}
+.world .editor .url {
+  display: block;
+}
+.preview {
+  position: relative;
+  width: 84px;
+  aspect-ratio: 420 / 880;
+  flex: none;
+  background: #000;
+  border: 1px solid #222;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.preview .pv {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.preview iframe {
+  position: absolute;
+  border: 0;
+}
+.preview svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88%;
+  transform: translate(-50%, -50%);
+}
+.preview circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+.preview.empty .pv-empty {
+  display: block;
+}
+.sliders {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-small);
+  color: #888;
+}
+.sliders label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.seg {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: #888;
+}
+.seg label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.seg input {
+  width: 58px;
+  background: #000;
+  color: #ccc;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 5px;
+  font-size: var(--fs-small);
+}
+
+/* Back arrow (every screen but the landing and the breathing) */
+#back-btn {
+  position: absolute;
+  top: calc(12px + var(--sat));
+  left: calc(12px + var(--sal));
+  z-index: 6;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  color: var(--c-grey); /* as the text buttons (Gwen 18.12) */
+}
+#back-btn[hidden],
+#gear[hidden] {
+  display: none;
+}
+#gear svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#back-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Landing: the three tracks */
+#tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 12px;
+}
+#tracks button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 16px 20px;
+  transition: border-color 0.2s;
+}
+#tracks button:hover,
+#tracks button:focus-visible {
+  border-color: #fff;
+}
+#tracks b {
+  font-weight: 400;
+  font-size: var(--fs-text);
+}
+#tracks span {
+  color: #777;
+  font-size: var(--fs-small);
+}
+
+/* In game: games that do not lead anywhere yet */
+#games .tile {
+  text-align: left;
+}
+#games .tile.soon {
+  opacity: 0.35;
+  cursor: default;
+}
+#games .tile.soon img {
+  opacity: 0.6;
+}
+/* the big circle is the breathing circle: same size, at the centre of the screen, on every screen
+ * (the guide is min(88 %, 360 px) wide, its circle 230 / 300 of it; --g in landscape) */
+#phone {
+  container-type: size; /* cqw: the phone's width, also in top / bottom offsets */
+  --g: min(88cqw, 360px);
+}
+.big-circle .pv,
+.small-circle img {
+  position: absolute;
+}
+.big-circle .pv {
+  inset: 0;
+  pointer-events: none; /* taps go to the circle, not to the video */
+}
+.big-circle .pv iframe,
+.big-circle .pv video {
+  position: absolute;
+  border: 0;
+  object-fit: cover;
+}
+#refuge-circle {
+  cursor: pointer;
+  outline: none;
+}
+#refuge-circle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+}
+@keyframes glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+#refuge-circle.empty .plus {
+  display: block;
+}
+#refuge-circle.empty .yt-cover {
+  display: none;
+}
+/* the session's video is still buffering: the edge fades slowly in and out */
+#refuge-circle.loading {
+  animation: buffering 2.4s ease-in-out infinite;
+  cursor: progress;
+}
+@keyframes buffering {
+  50% {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+}
+.small-circle.add {
+  cursor: pointer;
+}
+.small-circle.add:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#set-circle .yt-cover {
+  inset: -200vmax; /* black over the whole screen while the video loads */
+}
+#set-circle .ring,
+#pic-circle .ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  pointer-events: none;
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.18),
+    0 0 0 200vmax rgba(5, 5, 5, 0.7);
+}
+/* loader: a thin ring turning slowly in the circle until the video shows (then it can be framed) */
+.loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-right-color: transparent;
+  animation: spin 1.4s linear infinite;
+  display: none;
+  pointer-events: none;
+}
+.yt-cover:not(.off) ~ .loader {
+  display: block;
+}
+#refuge-circle.empty .loader {
+  display: none;
+}
+/* the settings screen: one finger moves the video, two zoom it (main.js); the same for a picture */
+#screen-settings,
+#screen-picture.framing {
+  touch-action: none;
+  cursor: grab;
+}
+#screen-calibrate .pv {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the refuge in full, as How it works left it (Gwen 17.12: linked to the refuge just shown); it takes the
+   exercise's starting look only at the end (create.css #screen-calibrate.ending) */
+#screen-calibrate .pv .pic {
+  position: absolute;
+  max-width: none; /* placed with its framing (create.js fullPicture) */
+}
+#screen-calibrate .pv iframe {
+  position: absolute;
+  border: 0;
+}
+
+/* Landscape on a phone or tablet: the app fills the screen (the refuge's video is 16:9), the circle
+ * fits the height and Finish goes to the corner; game tiles on the left, YouTube link on the right. */
+@media (orientation: landscape) and (max-height: 600px),
+  (orientation: landscape) and (pointer: coarse) {
+  #phone {
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* refuge choice as one grid: the title on top, the games with Breathe and the SimData state
+   * under them on the left half, the YouTube link over the whole height of the right half */
+  #screen-choose.active {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 3fr);
+    grid-template-rows: auto repeat(3, minmax(60px, auto)) auto auto; /* title, 3 rows of games, Breathe, SimData */
+    align-content: safe center;
+    align-items: stretch;
+    gap: 8px;
+    padding: calc(14px + var(--sat))
+      max(calc(24px + var(--sar)), calc(50% - 450px)) calc(12px + var(--sab))
+      max(calc(24px + var(--sal)), calc(50% - 450px));
+  }
+  #screen-choose > * {
+    margin: 0;
+  }
+  #worlds {
+    display: contents; /* its tiles and the YouTube link are placed in the screen's grid */
+  }
+  h1 {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: var(--fs-title);
+    margin-bottom: 2px;
+  }
+  /* the tiles fill their row: taller when the YouTube link's editor is open beside them */
+  #worlds .tile {
+    aspect-ratio: auto;
+  }
+  .world.custom {
+    grid-column: 4;
+    grid-row: 2 / -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 16px;
+  }
+  .world.custom .preview {
+    width: 140px;
+    align-self: flex-start;
+  }
+  #start-btn {
+    grid-column: 1 / 4;
+    grid-row: 5;
+    justify-self: center;
+    position: static;
+    box-shadow: none;
+    margin-top: 4px;
+    padding: 10px 36px;
+  }
+  #sim-check {
+    grid-column: 1 / 4;
+    grid-row: 6;
+  }
+  #phone {
+    --g: min(100dvh - 40px - var(--sat) - var(--sab), 360px); /* circle size */
+  }
+  /* the settings go beside the circle */
+  #moments {
+    --rot: -90deg;
+  }
+  #set-controls,
+  #pic-controls {
+    left: calc(50% + var(--g) * 115 / 300 + 40px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #guide {
+    width: var(--g);
+  }
+  .stop {
+    right: calc(24px + var(--sar));
+    bottom: calc(16px + var(--sab));
+  }
+}
+.game-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.game-slide .bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game-arrow.next img {
+  transform: scaleX(-1);
+}
+
+.game-slide.fountain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 62%,
+    transparent 26%,
+    rgba(0, 0, 0, 0.82) 80%
+  );
+}
+.game-slide .game-name,
+.game-slide .game-save {
+  z-index: 1;
+}
+.game-slide.fountain::after {
+  z-index: 0;
+}
+
+/* refuge home: the video is not cut to the circle, it fills the screen under a very strong vignette
+   (clear inside the circle, almost black at the edges) */
+#refuge-circle {
+  overflow: visible;
+  background: transparent;
+}
+#refuge-circle .pv {
+  overflow: visible;
+}
+/* --dim: darkness around the circle; --hole: size of its clear centre (1 = the circle). Registered so that
+   they can be animated: towards the exercise both go to black (#screen-refuge.entering, main.js) */
+@property --dim {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.7;
+}
+@property --hole {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+#refuge-circle::after {
+  content: "";
+  position: absolute;
+  inset: -200vmax;
+  pointer-events: none;
+  z-index: 1;
+  /* while the video loads: the same dimming everywhere (the loader shows well on it) */
+  background: rgba(5, 5, 5, var(--dim));
+  transition:
+    --dim var(--enter, 1.6s) ease-in,
+    --hole var(--enter, 1.6s) ease-in-out;
+}
+/* once it plays: the centre clears (vignette inside the circle, dimmed outside as in the framing editor) */
+#refuge-circle:has(.yt-cover.off)::after {
+  background: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent calc(var(--g) * 115 / 300 * 0.45 * var(--hole)),
+    rgba(5, 5, 5, var(--dim)) calc(var(--g) * 115 / 300 * var(--hole)),
+    rgba(5, 5, 5, var(--dim)) 100%
+  );
+}
+/* the circle's size follows the biodata on the home (--home-scale, main.js applyHomeState): only its arcs and
+   the clear centre of the vignette change size; the refuge, the particles and the page stay as they are */
+#refuge-circle .home-arcs {
+  /* shrinks by its width (centred by left / top 50 % and its translate): a scale on an <svg> drifts */
+  width: calc(100% * 300 / 230 * var(--arc-scale, 1)) !important;
+}
+
+#refuge-circle .pv {
+  transition: opacity var(--enter, 1.6s) ease-in;
+}
+/* Create your refuge, refuge set: the home looks like the start of the exercise (Gwen 17.12): the circle at the
+   breathing screen's starting size (WIN_MIN), only its centre clear, the refuge dim (its grey and blur:
+   main.js applyHomeState); entering the exercise then only hides the buttons and labels */
+#refuge-circle.start-look {
+  --arc-scale: 0.55;
+}
+/* "Start breathing" in the middle of the circle, where the exercise's cue will be (Gwen 17.12), instead of
+   the label along the edge */
+#refuge-circle .start-text {
+  display: none;
+}
+#refuge-circle.define-look .plus,
+#refuge-circle.define-look .circle-label {
+  display: none !important;
+}
+#refuge-circle.define-look .start-text,
+#refuge-circle.start-look .start-text {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  text-align: center;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-size: var(--fs-text);
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+#refuge-circle.start-look .circle-label {
+  display: none !important;
+}
+#screen-refuge.entering #refuge-circle .start-text,
+#screen-refuge.returning #refuge-circle .start-text,
+#screen-refuge.veiled #refuge-circle .start-text {
+  opacity: 0;
+}
+/* the refuge is changed from the top (#home-refuge), not on the circle */
+#refuge-circle.start-look .change-label {
+  display: none !important;
+}
+/* the pill: the only button (Gwen 18.12), in two sizes, with or without a photo; a light cut outline and a dark
+   glass, readable on black and over any refuge. Next, Save, Breathe, I feel good, Face my symptoms…; small (.sm,
+   32 px high): the top bar's Refuge (with its photo, .ph) and Save */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  color: var(--c-white);
+  font-size: var(--fs-text);
+  white-space: nowrap;
+  /* light, never solid: var(--c-line) looked black on light refuges */
+  --line: rgba(255, 255, 255, 0.6);
+}
+.pill.sm {
+  height: 32px;
+  padding: 0 16px;
+}
+.pill:has(.ph) {
+  padding-left: 3px;
+}
+.pill .ph {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--c-line);
+}
+.pill .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#screen-refuge.entering #home-refuge,
+#screen-refuge.entering #home-face,
+#screen-refuge.returning #home-refuge,
+#screen-refuge.returning #home-face,
+#screen-refuge.veiled #home-refuge,
+#screen-refuge.veiled #home-face {
+  opacity: 0;
+  pointer-events: none;
+}
+#refuge-circle.start-look::after {
+  --dim: 0.92;
+  --hole: 0.55;
+}
+#refuge-circle.start-look .pv {
+  opacity: 0.6;
+  filter: saturate(0.4) blur(10px) brightness(0.55) !important; /* the breathing screen's first frame (SAT0, WIN_BLUR; brightness: its 60 % opacity) */
+}
+/* the clear centre as on the breathing screen's start: clear inside the small circle, a long soft falloff */
+/* on black, as the breathing screen (the page behind can be light: the dimmed refuge would show lighter) */
+#screen-refuge:has(#refuge-circle.start-look) {
+  background: #000;
+}
+/* exactly the breathing screen's first vignette: from the circle's edge, very smooth, to about the screen's sides
+   (create.js homeVignette sets --vig with app.js circleVignette) */
+#refuge-circle.start-look:has(.yt-cover.off)::after {
+  background: var(--vig);
+}
+#refuge-circle.start-look .circle-label:not(.change-label) {
+  width: calc(100% * 300 / 230 * 0.55);
+}
+#refuge-circle.start-look .circle-label:not(.change-label) text {
+  font-size: var(--fs-text);
+  letter-spacing: 2px;
+}
+#screen-refuge.entering #refuge-circle.start-look .pv {
+  opacity: 0.6;
+}
+#screen-refuge.entering #refuge-circle.start-look #home-fx {
+  opacity: 1;
+}
+/* click on the centre: the other elements disappear and the circle shrinks to the size the breathing screen
+   starts at (WIN_MIN in main.js) while the refuge fades to black; the breathing screen then starts from there */
+#screen-refuge.entering #refuge-circle::after {
+  --dim: 1;
+  --hole: 0.55;
+}
+#screen-refuge.entering #refuge-circle .pv,
+#screen-refuge.entering #home-fx {
+  opacity: 0;
+  transition: opacity var(--enter, 1.6s) ease-in;
+}
+#screen-refuge.entering #refuge-circle .home-arcs {
+  --arc-scale: 0.55;
+}
+#screen-refuge.entering #refuge-circle {
+  pointer-events: none;
+}
+#screen-refuge.entering #moments,
+#screen-refuge.entering #refuge-circle .circle-label {
+  opacity: 0;
+  pointer-events: none;
+}
+#refuge-circle .circle-label {
+  transition: opacity 0.8s ease;
+}
+/* no black cache over the video on the refuge home */
+#refuge-circle .yt-cover {
+  opacity: 0 !important;
+}
+#refuge-circle .loader {
+  z-index: 2;
+}
+/* no full circle on the refuge home: the breathing screen's arcs (no ball), on top of the vignette */
+#refuge-circle {
+  border-color: transparent;
+  box-shadow: none;
+}
+#refuge-circle .home-arcs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+/* the home's circle (Start breathing): the button's line (.pill: 1 px, white at 60 %), also on the staged home and
+   on v2's breathing screen, so that the line does not change when the exercise starts (Gwen 18.12) */
+#refuge-circle .home-arcs .arc,
+#screen-breathe.stage:not(.active) #guide .arc,
+body.v2 #screen-breathe #guide .arc {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+}
+/* a 1 px curve shares its light between two screen pixels on a standard screen (half as bright as the button's
+   straight line, measured): 2 px there; on a phone (2× or 3×) 1 px is already as bright */
+@media (max-resolution: 1.5dppx) {
+  #refuge-circle .home-arcs .arc,
+  #screen-breathe.stage:not(.active) #guide .arc,
+  body.v2 #screen-breathe #guide .arc {
+    stroke-width: 2px;
+  }
+}
+/* no refuge yet: the same arcs, with the soft glow the empty circle had */
+#refuge-circle.empty .home-arcs {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+/* "Guided breathing" from ~11 o'clock, inside the edge; "Change refuge" at 4 o'clock, outside it */
+#refuge-circle .circle-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 300 / 230);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)); /* readable over the video */
+}
+#refuge-circle .circle-label text {
+  fill: #fff;
+  opacity: 0.85;
+  font-size: var(--fs-small);
+  letter-spacing: 2px;
+}
+/* "Change refuge": only once there is a refuge of one's own to change */
+#refuge-circle .change-label {
+  display: none;
+}
+#refuge-circle.can-change .change-label {
+  display: block;
+}
+#refuge-circle.empty::after {
+  display: none;
+}
+#moments .small-circle .clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+/* framing editor: same look as the refuge home (vignette inside the circle, dimmed outside, breathing arcs) */
+#set-circle .ring,
+#pic-circle .ring {
+  border-color: transparent;
+  box-shadow: 0 0 0 200vmax rgba(5, 5, 5, 0.7);
+  background: radial-gradient(
+    circle closest-side,
+    transparent 45%,
+    rgba(5, 5, 5, 0.7) 100%
+  );
+}
+#set-circle .home-arcs .arc,
+#pic-circle .home-arcs .arc {
+  stroke-width: 1;
+  opacity: 0.85;
+}
+/* refuge home: the black cover while the video loads stays round (the circle no longer clips it) */
+#refuge-circle .yt-cover {
+  border-radius: 50%;
+}
+
+/* Reset of prototypes 2 and 3, top right */
+#reset-proto {
+  position: absolute;
+  top: calc(16px + var(--sat));
+  right: 16px;
+  z-index: 6;
+  background: none;
+  border: none;
+  color: var(--c-grey);
+  font: inherit;
+  font-size: var(--fs-small);
+}
+#reset-proto[hidden] {
+  display: none;
+}
+
+/* top: Reset and ⚙ side by side in the middle */
+#gear {
+  top: calc(12px + var(--sat));
+  left: calc(50% + 6px);
+  right: auto;
+  color: var(--c-grey);
+}
+#reset-proto {
+  top: calc(15px + var(--sat));
+  right: calc(50% + 6px);
+}
+/* one row at the top (Gwen 17.12): every item centred on the quick buttons' line (top 10 px, 32 px high) */
+#reset-proto,
+#gear {
+  top: calc(10px + var(--sat));
+  height: 32px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+#reset-proto[hidden],
+#gear[hidden] {
+  display: none;
+}
+/* quick controls, top right */
+#quick {
+  position: absolute;
+  top: calc(10px + var(--sat));
+  right: calc(10px + var(--sar));
+  display: flex;
+  gap: 4px;
+  z-index: 6;
+}
+#quick[hidden],
+#mute-btn {
+  display: none;
+}
+.q {
+  position: relative;
+}
+.q-btn {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: none;
+  border: none;
+  color: var(--c-grey); /* as the back arrow and the text buttons */
+}
+.q-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#q-vibe.on,
+.q.open .q-btn {
+  color: #fff;
+}
+#q-vibe[hidden] {
+  display: none;
+}
+.q input[type="range"] {
+  display: none;
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-lr;
+  direction: rtl; /* up = louder */
+  height: 120px;
+  width: 24px;
+  /* the same bar as the v2 volume bars (create.css .vol): a thin line and a white dot (Gwen 17.12) */
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  background: linear-gradient(var(--c-line, #555), var(--c-line, #555)) center /
+    1px 100% no-repeat;
+  cursor: pointer;
+}
+.q input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-white, #fff);
+  border: none;
+}
+.q input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-white, #fff);
+  border: none;
+}
+.q.open input[type="range"] {
+  display: block;
+}
+/* v2 on a computer (mouse, not touch): the settings panel sits on the screen's right and, while open, pushes the
+   phone to the left so they never overlap.
+   main.js moves the panel out of #phone in v2. */
+@media (min-width: 481px) and (hover: hover) and (pointer: fine) {
+  body.v2 > #debug {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    left: auto;
+    width: 440px; /* wide enough for the readout's lines: no horizontal scroll */
+    max-width: calc(100% - 48px);
+    max-height: calc(100% - 48px);
+    margin: 0;
+  }
+}
+/* …only when there is room for both (the phone's 420 px and the panel's 488 px): otherwise the panel goes over the
+   phone instead of squeezing it (Gwen 18.12) */
+@media (min-width: 940px) and (hover: hover) and (pointer: fine) {
+  body.v2:has(> #debug.show) #phone {
+    margin-right: 488px; /* the panel, 24 px on each side */
+  }
+}
+/* these are now outside the settings panel (sound: the top bar's buttons, Gwen 17.12) */
+#debug #sound-head,
+#debug label:has(#opt-mute),
+#debug .row:has(#guide-vol),
+#debug .row:has(#music-vol),
+#debug label:has(#opt-vibe) {
+  display: none;
+}
+
+/* a sound at 0: its icon is struck through */
+.q-btn .strike {
+  display: none;
+}
+.q.zero .q-btn .strike {
+  display: inline;
+}
+
+/* homes of v2 and v3: the vignette breathes at the guide's target pace, 4 s in (opens) / 6 s out (closes) = 6/min,
+   the same as the Hollow Knight refuge page (one duration everywhere) */
+@keyframes home-breath {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+#refuge-circle:has(.yt-cover.off)::after {
+  animation: home-breath 10s ease-in-out infinite;
+}
+.game-slide::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    circle at center,
+    transparent 30%,
+    rgba(0, 0, 0, 0.75) 70%
+  );
+  animation: home-breath 10s ease-in-out infinite;
+}
+.game-slide .game-name,
+.game-slide .game-save,
+.game-slide .pv-hero {
+  z-index: 2;
+}
+
+/* v2 home while the biodata are read: only the refuge and a loader, the rest of the interface comes after */
+#screen-refuge.checking #moments,
+body.home-checking #reset-proto,
+body.home-checking #gear,
+body.home-checking #quick,
+body.home-checking #back-btn,
+/* (entering the exercise: the sound buttons stay, the breathing screen has them too, Gwen 18.12) */
+body.home-entering #reset-proto,
+body.home-entering #gear,
+body.home-entering #back-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+#screen-refuge #moments,
+#reset-proto,
+#gear,
+#quick,
+#back-btn {
+  transition: opacity 1.2s ease;
+}
+#screen-refuge.checking #refuge-circle {
+  pointer-events: none;
+}
+/* a single loader, in the middle of the circle: the video's one, kept while the biodata are read */
+#screen-refuge.checking #refuge-circle .loader {
+  display: block;
+}
+/* a picture refuge has nothing to load: no loader, the rest of the interface simply comes after */
+#screen-refuge.checking #refuge-circle.pic .loader {
+  display: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Parallax, "Save as refuge": only the interface fades out, the scene stays (the game page opens on it) */
+body.ui-out
+  :is(
+    #back-btn,
+    #gear,
+    #reset-proto,
+    #quick,
+    #tap-sound,
+    .game-arrow,
+    .game-name,
+    .game-save
+  ) {
+  opacity: 0 !important;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* Create your refuge: a video or a picture + music (screen-source) */
+.choice {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.choice b {
+  font-weight: 400;
+  font-size: var(--fs-text);
+}
+.choice span {
+  color: #888;
+  font-size: var(--fs-small);
+}
+@media (hover: hover) {
+  .choice:hover,
+  .row-btn:hover {
+    border-color: #777;
+  }
+}
+/* the refuge choice: the current kind of refuge shown selected */
+.choice.selected {
+  border-color: #fff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+}
+.choice.selected span {
+  color: #bbb;
+}
+#pic-circle.empty .ring {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+  background: none;
+}
+#pic-circle.empty .plus {
+  display: block;
+}
+#pic-circle.empty .home-arcs {
+  display: none;
+}
+#screen-picture.framing #pic-circle {
+  cursor: inherit;
+}
+.row-btn .k {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-text);
+}
+.row-btn .k small {
+  color: var(--c-dim);
+  font-size: var(--fs-small);
+}
+.row-btn .v {
+  color: var(--c-grey);
+  font-size: var(--fs-small);
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge.big {
+  width: 64px;
+  height: 64px;
+  font-size: var(--fs-title);
+  font-weight: 300;
+}
+/* the refuge's circle and the breathing screen with a picture instead of a video */
+/* like the video on the refuge home: the picture fills the screen, clear only in the circle */
+/* placed by main.js with its framing (fitCircle, layoutWorld) */
+.big-circle .pv img.pic {
+  position: absolute;
+  max-width: none;
+}
+#pic-layer {
+  position: absolute;
+  max-width: none;
+  display: none;
+}
+#world-layer.pic #pic-layer {
+  display: block;
+}
+#world-layer.pic #yt-wrap,
+#world-layer.pic #yt-cover {
+  display: none;
+}
+/* mock music search (connected account) */
+.search {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+.search[hidden] {
+  display: none; /* e.g. no search before the account is connected */
+}
+.search svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--c-grey);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--c-white);
+  font: inherit;
+  font-size: var(--fs-text);
+}
+.row-btn.track {
+  padding: 10px 12px;
+}
+.row-btn .n {
+  width: 18px;
+  color: var(--c-dim);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+@keyframes firefly-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes firefly {
+  50% {
+    box-shadow:
+      0 0 26px rgba(var(--c-glow), 0.32),
+      inset 0 0 16px rgba(var(--c-glow), 0.12);
+  }
+}
+/* "My symptoms": its caption at the bottom; it drifts a little around its place, slowly */
+#moments .small-circle.add {
+  animation: drift 17s ease-in-out infinite;
+}
+@keyframes drift {
+  25% {
+    translate: 6px -4px;
+  }
+  50% {
+    translate: -2px 6px;
+  }
+  75% {
+    translate: -6px -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #moments .small-circle.add {
+    animation: none;
+  }
+}
+.row-btn.symptom:not(.off) .badge::before {
+  border-color: #fff;
+}
+.row-btn.symptom.off .k {
+  color: var(--c-grey);
+}
+.row-btn.symptom:not(.off) .badge::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgba(var(--c-glow), 0.55);
+}
+
+/* the symptoms and their exercises over the refuge (create.js veilHome): the rest of the home fades out and the
+   vignette closes in around the circle into a dark background, the same under both; it opens again on Back, and
+   into the session's start on "Breathe" (.entering) */
+#screen-refuge.veiled #moments,
+#screen-refuge.veiled #refuge-circle .circle-label,
+#screen-refuge.veiled #refuge-circle .home-arcs {
+  opacity: 0;
+  pointer-events: none;
+}
+#screen-refuge.veiled #refuge-circle {
+  pointer-events: none;
+}
+/* (the sound buttons stay: the music goes on under the symptoms, Gwen 18.12) */
+body.home-veiled #reset-proto,
+body.home-veiled #gear {
+  opacity: 0;
+  pointer-events: none;
+}
+/* --shut: 0 = the home (no veil), 1 = closed (the dark background); --r: the home's clear radius, --cx / --cy:
+   the circle's centre (create.js veilGeometry) */
+@property --shut {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+#face-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(0, 0, 0, 0) calc(var(--r, 0px) * (1 - var(--shut))),
+    rgba(0, 0, 0, calc(0.75 * var(--shut)))
+      calc(var(--r, 0px) * (1 - var(--shut)) * 2.5 + 1px)
+  );
+  /* dark quickly (ease-out), before the texts come in (create.js VEIL_TEXT_DELAY_S) */
+  transition: --shut 1s ease-out;
+}
+/* opened from another screen (create.js showOverHome): everything takes its veiled look at once */
+body.veil-at-once
+  :is(#screen-refuge, #screen-breathe, #gear, #quick, #reset-proto, #back-btn),
+body.veil-at-once :is(#screen-refuge, #screen-breathe) *:not(#face, #exercise),
+body.veil-at-once :is(#screen-refuge, #screen-breathe) *::after {
+  transition: none !important;
+}
+/* and no fade-in of the whole screen (a picture refuge, drawn by the breathing screen under it, would show
+   bright meanwhile): only the texts fade in */
+#screen-refuge.active.veiled-in {
+  animation: none;
+}
+#screen-refuge.veiled:not(.entering) #face-veil {
+  --shut: 1;
+}
+#screen-refuge.entering #face-veil {
+  transition-duration: var(--enter, 1.6s);
+}
+#screen-refuge #refuge-circle .home-arcs {
+  transition:
+    opacity 1.2s ease,
+    width var(--enter, 1.6s) ease-in-out;
+}
+#screen-refuge.exercise #exercise,
+#screen-refuge.face #face {
+  opacity: 1;
+}
+/* a picture refuge (the breathing screen as the home's stage): its circle goes too, under the symptoms and their
+   exercises, and comes back on "Breathe" */
+#screen-breathe.stage:not(.active) #guide {
+  transition: opacity 0.8s ease;
+}
+body:has(#screen-refuge.veiled:not(.entering))
+  #screen-breathe.stage:not(.active)
+  #guide {
+  opacity: 0 !important; /* over the inline opacity set by setStage */
+}
+#screen-refuge.entering #exercise {
+  opacity: 0;
+  transition-duration: 0.6s;
+}
+.rp .ph {
+  position: relative;
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  transition:
+    border-color 0.3s,
+    transform 0.3s;
+}
+/* "Create a refuge": a "+" */
+.rp.new .ph::before,
+.rp.new .ph::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 1px;
+  background: var(--c-grey);
+  transform: translate(-50%, -50%);
+}
+.rp.new .ph::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.rp.selected .ph {
+  border: 2px solid #fff;
+}
+.rp.selected {
+  color: #fff;
+}
+@media (hover: hover) {
+  .rp:hover .ph {
+    transform: scale(1.04);
+    border-color: var(--c-dim);
+  }
+}
+.gp.selected {
+  border-color: #fff;
+}
+.gp .name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-shadow: 0 1px 3px #000;
+}
+.gp .name small {
+  color: var(--c-grey);
+  font-size: var(--fs-small);
+}
+.chip {
+  flex: none;
+  white-space: nowrap;
+}
+.chip {
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  padding: 5px 9px; /* one size everywhere: the picture screen's chips fit on two lines */
+  font-size: var(--fs-small);
+  color: var(--c-grey);
+}
+.chip.on {
+  border-color: #fff;
+  color: #fff;
+}
+/* opening the refuge home: the symptoms' circles arrive a little after the rest (main.js homeCheck) */
+#screen-refuge #moments {
+  transition: opacity 1.2s ease;
+}
+/* back from a session: the home starts as the exercise left it, then grows back (main.js "I feel good") */
+#screen-refuge.returning #refuge-circle .home-arcs {
+  --arc-scale: 0.55;
+}
+#screen-refuge.returning #moments,
+#screen-refuge.returning #refuge-circle .circle-label,
+#screen-refuge.returning #home-fx {
+  opacity: 0;
+}
+#screen-refuge #refuge-circle .circle-label,
+#screen-refuge #home-fx {
+  transition: opacity 1.2s ease;
+}
+#screen-refuge.symptoms-later #moments {
+  opacity: 0;
+  pointer-events: none;
+}
+/* dev buttons (Reset, settings): barely visible, so that they don't count in the demo (Gwen 18.12); full on hover */
+#reset-proto,
+#gear {
+  opacity: 0.15;
+}
+/* .rest: just used, back to dim even under the mouse or a stuck touch :hover (create.js, v2) */
+#reset-proto:hover:not(.rest),
+#gear:hover:not(.rest) {
+  opacity: 1;
+}
+
+/* Design system (Gwen 17.12): pill buttons have two cuts in their outline, like the breathing circle's arcs:
+   one in the top edge near the left, one in the bottom edge near the right (diagonally opposite). The outline is
+   drawn by ::before (its colour: --line), masked where the cuts are. */
+.pill,
+.chip {
+  position: relative;
+  border-color: transparent !important;
+}
+#stop-btn,
+#home-face,
+#home-refuge {
+  position: absolute;
+}
+.chip {
+  --line: var(--c-line);
+}
+.chip.on {
+  --line: #fff;
+}
+.pill::before,
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100%
+      50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom /
+      100% 50% no-repeat;
+  mask:
+    linear-gradient(90deg, #000 18%, transparent 18% 30%, #000 30%) top / 100%
+      50% no-repeat,
+    linear-gradient(90deg, #000 70%, transparent 70% 82%, #000 82%) bottom /
+      100% 50% no-repeat;
+}
+
+/* Transitions between screens (Gwen 17.12): every screen fades in instead of a cut, except the breathing screen
+   and the refuge home coming back from a session, which follow on from what was shown (no black) */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.screen.active {
+  animation: screen-in 0.45s ease;
+}
+#screen-breathe.active,
+#screen-refuge.returning.active,
+#screen-refuge.calm-return.active {
+  animation: none;
+}
+
+/* The staged home (Create your refuge with a picture, main.js setStage): the breathing screen stays visible
+   under the home as its first frame; the home only adds its texts and buttons over it */
+#screen-breathe.stage:not(.active) {
+  visibility: visible;
+  z-index: 0;
+}
+#screen-refuge {
+  z-index: 1;
+}
+#screen-refuge:has(#refuge-circle.staged) {
+  background: transparent !important;
+}
+#refuge-circle.staged .pv,
+#refuge-circle.staged .yt-cover,
+#refuge-circle.staged .home-arcs,
+#refuge-circle.staged #home-fx {
+  display: none !important;
+}
+#refuge-circle.staged::after {
+  display: none !important;
+}
+/* the breathing screen's own texts and buttons: out while it is the home's stage, in when the session starts
+   (only then: coming back to the staged home from another screen, they are hidden at once, no flash) */
+#screen-breathe.stage.active #stop-btn,
+#screen-breathe.stage.active #arc-cues,
+#screen-breathe.stage.active #ball,
+#screen-breathe.stage.active #cue {
+  transition: opacity 0.8s ease;
+}
+#screen-breathe.stage:not(.active) #stop-btn,
+#screen-breathe.stage:not(.active) #arc-cues,
+#screen-breathe.stage:not(.active) #ball,
+#screen-breathe.stage:not(.active) #cue,
+#screen-breathe.stage:not(.active) #mute-btn {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: none !important;
+}

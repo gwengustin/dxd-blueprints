@@ -1,2 +1,24 @@
 node_modules
 dist
+
+# v1: refuge videos downloaded locally (not redistributed): see README
+public/v1/videos/
+
+# v4: the game page's sprites, places and UI, copied from the local hollow-knight-js folder (not redistributed)
+public/v4/assets/
+# unused files set aside after In game was removed, to delete by hand
+public/v4/_to_delete/
+
+# refuge music extracted from the videos (tools/extract-audio.sh) and sound-only recordings
+public/shared/audio/
+
+# before the 17.12 refactor (can be deleted)
+public/videos/
+public/bench/
+public/audio/
+
+# Netlify CLI (local link to a site)
+.netlify/
+
+# local secrets (the site password for testing, set in Netlify too): never committed
+.env

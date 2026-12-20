@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Virtual refuge – prototype</title>
+    <!-- the app icon: the breathing circle on black (public/icon.svg) -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <!-- Elms Sans (Google Fonts), the refuge pages' font (style.css) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Elms+Sans:wght@100..900&display=swap"
+    />
+  </head>
+  <body>
+    <div id="phone">
+      <!-- back arrow of every screen but the landing and the breathing (target set in main.js) -->
+      <button id="back-btn" aria-label="Back" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 12H5M11 6l-6 6 6 6" />
+        </svg>
+      </button>
+
+      <!-- Reset of prototypes 2 (Create your refuge) and 3 (In game), top right (main.js) -->
+      <button id="reset-proto" hidden>Reset</button>
+
+      <!-- 0. Landing: the three tracks -->
+      <section id="screen-home" class="screen active">
+        <h1>Virtual refuge</h1>
+        <nav id="tracks">
+          <button data-go="v2">
+            <b>Create your refuge (v2)</b><span>Your own place: a picture, its music and particles</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- each prototype's own screens are put here by its code (src/v1, src/v2, src/v4 screens.html) -->
+      <!-- 2. Breathing (shared) -->
+      <section id="screen-breathe" class="screen">
+        <div id="world-layer">
+          <div id="yt-wrap"><div id="yt"></div></div>
+          <div id="yt-cover" class="yt-cover"></div>
+          <img id="pic-layer" alt="" />
+          <!-- Create your refuge: the blur, only around the circle (its centre stays sharp, Gwen 17.12; app.js applyLook) -->
+          <div id="blur-veil"></div>
+          <div id="vignette"></div>
+        </div>
+        <!-- particles over the refuge (src/particles.js), not blurred with it -->
+        <canvas id="particles" aria-hidden="true"></canvas>
+        <svg id="guide" viewBox="0 0 300 300" aria-hidden="true">
+          <path id="arc-in" class="arc" />
+          <!-- inhale: short arc, up from the bottom on the left -->
+          <path id="arc-out" class="arc" />
+          <!-- exhale: long arc, back down on the right -->
+          <circle id="ball" r="5" cx="150" cy="265" />
+          <!-- Create your refuge: "Breathe in" / "Breathe out" along their arcs, just outside the edge; the one
+               not under way is dimmed (main.js drawArcs, step) -->
+          <path id="cue-in-path" fill="none" />
+          <path id="cue-out-path" fill="none" />
+          <g id="arc-cues">
+            <text class="cue-in"><textPath href="#cue-in-path" startOffset="50%" text-anchor="middle">Breathe in</textPath></text>
+            <text class="cue-out"><textPath href="#cue-out-path" startOffset="50%" text-anchor="middle">Breathe out</textPath></text>
+          </g>
+        </svg>
+        <!-- "Breathe" stays still; "in" / "out" cross-fade on the line below -->
+        <div id="cue" data-phase="in">
+          Breathe
+          <span class="phase"
+            ><span class="in">in</span><span class="out">out</span></span
+          >
+        </div>
+        <button id="stop-btn" class="pill stop">I feel good</button>
+        <button id="mute-btn" title="Sound on" aria-label="Mute">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z" />
+            <path
+              class="waves"
+              d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"
+            />
+            <path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+          </svg>
+        </button>
+        <div id="dim"></div>
+        <div id="fade-black"></div>
+      </section>
+      <!-- settings (⚙ or D key, src/settings.js): breathing and calibration screens -->
+      <button id="gear" title="Developer settings (D key)" aria-label="Developer settings"><!-- the developer menu (Gwen 18.12): a code icon --><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" /></svg></button>
+      <!-- quick controls, top right: vibration on / off, video sound and breathing sound (vertical sliders) -->
+      <div id="quick" hidden>
+        <div class="q" id="q-music">
+          <button class="q-btn" title="Video sound" aria-label="Video sound">
+            <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /><path class="strike" d="M4 4l16 16" /></svg>
+          </button>
+          <input type="range" min="0" max="1" step="0.05" aria-label="Video sound volume" />
+        </div>
+        <div class="q" id="q-guide">
+          <button class="q-btn" title="Breathing sound" aria-label="Breathing sound">
+            <svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7" /><path class="strike" d="M4 4l16 16" /></svg>
+          </button>
+          <input type="range" min="0" max="1" step="0.05" aria-label="Breathing sound volume" />
+        </div>
+        <!-- vibration: in the phone app only (Gwen 18.12) -->
+        <button class="q-btn" id="q-vibe" hidden title="Vibration" aria-label="Vibration">
+          <svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="1.5" /><path d="M5 8v8M3 10v4M19 8v8M21 10v4" /></svg>
+        </button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

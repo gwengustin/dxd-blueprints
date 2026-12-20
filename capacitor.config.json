@@ -1,0 +1,11 @@
+{
+  "appId": "app.virtualrefuge.prototype",
+  "appName": "Virtual refuge",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

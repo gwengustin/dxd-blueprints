@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Virtual refuge</string>
+    <string name="title_activity_main">Virtual refuge</string>
+    <string name="package_name">app.virtualrefuge.prototype</string>
+    <string name="custom_url_scheme">app.virtualrefuge.prototype</string>
+    <!-- home screen widget (BreatheWidget) -->
+    <string name="widget_name">Go to my refuge</string>
+    <string name="widget_label">Go to\nmy refuge</string>
+    <string name="widget_description">Opens a breathing session in your refuge</string>
+</resources>
