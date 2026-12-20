@@ -727,18 +727,21 @@ body.hero-hover {
   padding-bottom: 0;
   line-height: 1;
 }
+/* as in v2: the sound buttons centred at the top; the developer tools (Reset, then the code icon) grouped in a
+   corner, here the top right since the bottom corners hold the walking arrows */
 #gear {
-  left: calc(50% + 8px);
-  right: auto;
+  left: auto;
+  right: 10px;
   z-index: 30;
 }
 #reset-app {
-  right: calc(50% + 8px);
+  right: 44px;
 }
 #quick {
   position: fixed;
   top: calc(var(--sat) + 8px);
-  right: 10px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   gap: 4px;
   z-index: 30;
@@ -1031,4 +1034,90 @@ body.fall-out #fall-panel {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* the place of a symptom, as the game choice: its picture full screen, the texts in the middle, Choose at the bottom */
+#zones {
+  justify-content: center;
+  padding-top: var(--sat);
+}
+#zones > * {
+  position: relative;
+  z-index: 1;
+}
+#zones #zones-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+}
+#zones-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.8));
+}
+#zones h2,
+.zones-nav {
+  text-shadow: 0 0 14px #000;
+}
+#zones #zones-choose {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sab) + 8px);
+  transform: translateX(-50%);
+  margin: 0;
+}
+/* a place not drawn yet (a picture only): said in the middle of the screen, as the place texts */
+#wip {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  text-align: center;
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  letter-spacing: 0.04em;
+  color: #eee;
+  text-shadow: 0 0 12px #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+#wip b {
+  display: block;
+  font-weight: normal;
+  font-size: 0.7em;
+  color: #bbb;
+  margin-bottom: 8px;
+}
+#wip.on {
+  opacity: 1;
+}
+/* ‹ Change refuge ›: no ring around its arrows (the focus ring sat off the icon) */
+#say-pick .menu-arrow,
+#say-pick .menu-arrow:focus,
+#say-pick .menu-arrow:focus-visible {
+  outline: none;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+/* the place picker: through black between places, quicker than changing refuge; no ring around its arrows */
+#zones #zones-img {
+  transition: opacity 0.18s ease;
+}
+#zones #zones-img.out {
+  opacity: 0;
+}
+#zones .menu-arrow,
+#zones .menu-arrow:focus,
+#zones .menu-arrow:focus-visible {
+  outline: none;
+  border: none;
+  background: none;
+  box-shadow: none;
 }

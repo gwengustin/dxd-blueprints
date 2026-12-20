@@ -10,7 +10,9 @@
  * If a file is missing, the scene still runs: a generated cave, a plain original placeholder figure. */
 
 import { BreathVoice } from "../shared/ambience.js";
-import { SYMPTOMS } from "../shared/symptoms.js";
+import { SYMPTOMS as SHARED_SYMPTOMS } from "../shared/symptoms.js";
+// v4 only (the list is shared with v2): fear of dying, with its Hollow Knight places (Gwen 20.12); no physical exercise
+const SYMPTOMS = [...SHARED_SYMPTOMS, { id: "fear", name: "Fear of dying / losing control", short: "Fear" }];
 import { Bio, smooth } from "../shared/biodata.js";
 import { Companion } from "../shared/companion.js";
 import { Settings, mountSettings } from "../shared/settings.js";
@@ -316,6 +318,7 @@ const LEAVE_S = 1.4;
 let leaveFadeA = 0, // black over the scene while leaving (the character stays drawn on top)
   heroScreenX = 0.5; // where the character is on the screen (share of the width)
 // coming back from the cliff: walks in from the left edge while the black fades away
+let spotCentre = 0; // 0 → 1: how much the camera centres the knight at a spot (parallax), even past the place's edge
 let arriving = 0; // start time (ms) of the arrival, 0 = not arriving
 function toggleSit() {
   if (menuOpen) return closeMenu();
@@ -611,6 +614,14 @@ function frame(now) {
   // at the wall, after lifting the finger: a new press on the left leaves the room (parallax: no wall,
   // reaching the screen's left edge leaves)
   else if (!sitting && started && input < 0 && tutorialStep() === "done" && (PARALLAX || wallPassed || wallDone) && hero.x <= wallX() + 0.01) {
+    // parallax: the first symptom's place is not drawn yet (a picture only): it says so and stays
+    const z = PARALLAX && store.order?.[0] ? zoneOf(store.order[0]) : null;
+    if (z && !PLAYABLE_ZONES.includes(z.id)) {
+      input = 0;
+      $("left").classList.remove("held");
+      showWip(z);
+      return requestAnimationFrame(frame);
+    }
     leaving = now;
     if (!wallDone) localStorage.setItem(KEY + "wallDone", "1"); // the wall only stops the first time
     wallDone = true;
@@ -706,6 +717,8 @@ function frame(now) {
     const spotNear =
       !spot || spot.range ? 1 : 1 - smooth(0.1, 0.25, Math.abs(hero.x - spot.x)); // ("Configure": as its text)
     $("sit").style.opacity = sitting || calibStep ? "" : (spotNear * veilK).toFixed(3);
+    // parallax: near the main spot or the bench (or seated), the camera centres the knight under the centred prompt
+    spotCentre = PARALLAX && (sitting || (spot && !spot.range)) ? (sitting ? 1 : spotNear) : 0;
     // parallax: under the main spot's and the bench's texts, ‹ Change refuge › (usable once the text is there)
     // it fades with the text (inside it), and can be tapped once the text is mostly there
     const pick = PARALLAX && (best?.at === "main" || best?.at === "bench") && !leaving && !arriving;
@@ -761,7 +774,8 @@ function frame(now) {
     cam0 = bounded() ? sceneCam(world || { w: worldW }, hero.x, viewW) : hero.x - viewW / 2,
     // parallax: on the left, the camera stops with the settings' signpost in the middle (never past the right edge)
     camMax = bounded() ? sceneCam(world || { w: worldW }, Infinity, viewW) : Infinity,
-    cam = PARALLAX ? Math.max(cam0, Math.min(camLeft(), camMax)) : cam0;
+    camEdge = PARALLAX ? Math.max(cam0, Math.min(camLeft(), camMax)) : cam0,
+    cam = camEdge + (hero.x - viewW / 2 - camEdge) * spotCentre;
   const gy = place.ground * H,
     sx = (wx) => (wx - cam) * unit;
 
@@ -883,7 +897,9 @@ function frame(now) {
   // parallax, seated: "Get up" at the bottom of the screen (out of the guide's way), otherwise above the head
   const low = PARALLAX && sitting && !menuOpen;
   $("sit").classList.toggle("low", low);
-  $("sit").style.left = (low ? W / 2 : heroBox.x) + "px";
+  // parallax: always centred on the screen, under the place's title and "Change refuge" (Gwen 20.12: at the City of
+  // Tears bench the knight is off centre, the prompt above its head looked misaligned)
+  $("sit").style.left = (low || PARALLAX ? W / 2 : heroBox.x) + "px";
   $("sit").style.top = (low ? H : heroBox.top) + "px";
   // changing the refuge (parallax): only the place goes through black, the guide and its text stay
   refugeVeil.a = Math.max(0, Math.min(1, refugeVeil.a + (refugeVeil.to ? 1 : -1) * (dt / REFUGE_FADE_S)));
@@ -912,6 +928,16 @@ function drawVignette(cx, cy, strength, lungs) {
   ctx.fillRect(0, 0, W, H);
 }
 
+/* ---------- a place not drawn yet ---------- */
+let wipTimer = 0;
+function showWip(z) {
+  const el = $("wip");
+  el.querySelector("b").textContent = z.name;
+  el.classList.add("on");
+  clearTimeout(wipTimer);
+  wipTimer = setTimeout(() => el.classList.remove("on"), 1500); // about 2 s in all with its fades
+}
+
 /* ---------- bench menu (style of the game's options menu) ---------- */
 let menuOpen = false;
 const Z = (id, name, img) => ({ id, name, img: img && "v4/assets/zones/" + img + ".jpg" });
@@ -922,6 +948,27 @@ const REFUGES_PARALLAX = [
   Z("city-parallax", "City of Tears, with Quirrel", "refuge_quirrel"),
 ];
 const dizzyPlaces = () => DIZZY_PARALLAX;
+// Hollow Knight places by symptom (Gwen 20.12, the "Zones Hollow Knight par symptôme (v2)" artifact): each symptom
+// offers its places in Face it; only the Howling Cliffs are drawn in parallax, the others are a picture for now and
+// leaving towards them shows "Monde en cours de développement"
+const SYMPTOM_ZONES = {
+  heart: [Z("heart_mantis2", "Dames Mantes", "heart_mantis2"), Z("heart_grimm2", "Grimm", "heart_grimm2"), Z("heart_colosseum", "Colisée des Fous", "heart_colosseum")],
+  breath: [Z("breath_tunnels", "Nid-Profond, tunnels", "breath_tunnels"), Z("breath_waterways", "Voies d'eau royales", "breath_waterways"), Z("breath_unn2", "Lac d'Unn", "breath_unn2")],
+  dizzy: [...DIZZY_PARALLAX, Z("dizzy_crown2", "Couronne d'Hallownest", "dizzy_crown2"), Z("dizzy_abyss2", "Abîme", "dizzy_abyss2"), Z("dizzy_edge2", "Lisière du Royaume", "dizzy_edge2"), Z("dizzy_spire", "Flèche des Veilleurs", "dizzy_spire")],
+  muscles: [Z("tension_white3", "Palais Blanc", "tension_white3"), Z("breath_fungal", "Terres fongiques", "breath_fungal")],
+  hyper: [Z("tension_pop", "Chemin de la Douleur", "tension_pop"), Z("heart_nosk", "Nosk", "heart_nosk")],
+  heat: [Z("heat_crossroads", "Carrefour infecté", "heat_crossroads"), Z("heat_hive", "Ruche", "heat_hive"), Z("tension_crystal2", "Pic de Cristal", "tension_crystal2"), Z("dizzy_edge", "Lisière du Royaume", "dizzy_edge")],
+  throat: [Z("throat_basin", "Bassin Ancien", "throat_basin"), Z("throat_abyss", "Abîme", "throat_abyss")],
+  nausea: [Z("nausea_grubs1", "Larves du Père des Larves", "nausea_grubs1"), Z("breath_tunnels", "Nid-Profond", "breath_tunnels"), Z("tension_traitor", "Jardins de la Reine", "tension_traitor")],
+  fear: [Z("fear_shade", "Ombre", "fear_shade"), Z("fear_radiance", "Radiance", "fear_radiance")],
+  dereal: [Z("dereal_dream", "Royaume des rêves", "dereal_dream"), Z("dereal_godhome", "Godhome", "dereal_godhome")],
+};
+const PLAYABLE_ZONES = DIZZY_PARALLAX.map((z) => z.id); // drawn in parallax, with their exercise
+// the place of a symptom (chosen in Face it, else its first one)
+const zoneOf = (id, places = placesOf()) => {
+  const opts = SYMPTOM_ZONES[id] || [];
+  return opts.find((o) => o.id === places[id]) || opts[0];
+};
 // full screen carousel to see and choose the place of one symptom
 // zoneSy = { title, opts, can(o) -> playable?, choose(o) }
 let zoneSy = null,
@@ -943,10 +990,18 @@ function renderZone() {
   $("zones-choose").disabled = !ok;
   $("zones-choose").textContent = ok ? "Choose" : "Not playable yet";
 }
+// changing place goes through black, quicker than changing refuge: the picture fades out, changes, fades back in
+let zoneFade = 0;
 function stepZone(k) {
   const n = zoneSy.opts.length;
   zoneI = (zoneI + k + n) % n;
-  renderZone();
+  const img = $("zones-img");
+  img.classList.add("out");
+  clearTimeout(zoneFade);
+  zoneFade = setTimeout(() => {
+    if (zoneSy) renderZone();
+    img.classList.remove("out");
+  }, 180);
 }
 $("zones-prev").onclick = () => stepZone(-1);
 $("zones-next").onclick = () => stepZone(1);
@@ -1006,7 +1061,7 @@ function renderMenu() {
   // symptoms, all can be put in the order (parallax: only dizziness has a place to choose, the others none yet)
   for (const sy of SYMPTOMS) {
     const i = draftOrder.indexOf(sy.id),
-      opts = sy.id === "dizzy" ? DIZZY_PARALLAX : null;
+      opts = SYMPTOM_ZONES[sy.id] || null;
     const row = document.createElement("div");
     row.className = "menu-row symptom" + (i < 0 ? " off" : "");
     const name = document.createElement("button");

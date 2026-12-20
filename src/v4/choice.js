@@ -14,12 +14,26 @@ $("screen-breathe").insertAdjacentHTML("beforebegin", screens);
 const BENCH_PARALLAX = {
   hk: { page: "./game.html?parallax", scene: "hot-spring", sound: "shared/audio/hk-hs-bg.mp3" },
 };
+// Hollow Knight refuges (Gwen 20.12, from the "Zones Hollow Knight par symptôme (v2)" artifact; the places by symptom
+// are offered in Face it, src/v4/game.js): preview only, a picture and the place's name, no parallax and no game page yet. Pictures in public/v4/assets/zones/
+// (git-ignored like the other Hollow Knight assets).
+const HK_ZONES = [
+  ["Refuge", [["Banc de Quirrel", "refuge_quirrel"], ["Source chaude de Nid-Profond", "refuge_hotspring"],
+    ["Maison du Plaisir", "refuge_pleasure"], ["Banc vitré des Jardins de la Reine", "refuge_queens"],
+    ["Vertchemin", "refuge_greenpath"], ["Lac Bleu", "refuge_bluelake"]]],
+].flatMap(([symptom, places]) =>
+  places.map(([name, img]) => ({ id: `hkz-${symptom.slice(0, 4).toLowerCase()}-${img}`, name, symptom, zone: img })),
+);
 const gameTrack = "v4"; // the address of the game choice (#v4/<game>); it leads to the parallax game page
 // game choice order: Minecraft first, then the two Hollow Knight, then the rest as in WORLDS (Gwen, 15.12)
 const GAMES = (() => {
   const first = ["mc", "hk"],
     g = WORLDS.filter((w) => !w.custom && !w.pickOnly && w.id !== "hks");
-  return [...first.map((id) => g.find((w) => w.id === id)).filter(Boolean), ...g.filter((w) => !first.includes(w.id))];
+  return [
+    ...first.map((id) => g.find((w) => w.id === id)).filter(Boolean),
+    ...HK_ZONES,
+    ...g.filter((w) => !first.includes(w.id)),
+  ];
 })();
 
 /* In game parallax (v4): game choice, one game per screen (its photo and music), swipe or the side arrows to change game,
@@ -35,6 +49,14 @@ function openGames(id) {
     if (BENCH_PARALLAX[g.id]) return box.appendChild(parallaxSlide(g, BENCH_PARALLAX[g.id]));
     const sl = document.createElement("div");
     sl.className = "game-slide";
+    if (g.zone) {
+      // a Hollow Knight place by symptom: its picture and name only (preview), with Hollow Knight's spring sound
+      sl.innerHTML = `<img class="bg" alt="" src="v4/assets/zones/${g.zone}.jpg">
+        <audio class="snd" muted loop preload="none" src="${BENCH_PARALLAX.hk.sound}"></audio>
+        <h1 class="game-name">${g.name}<span class="game-zone">Hollow Knight · ${g.symptom}</span></h1>
+        <button class="game-save" disabled>Save as refuge</button>`;
+      return box.appendChild(sl);
+    }
     // the game's photo (public/games) and its music (public/audio, no video: lighter on a phone)
     sl.innerHTML = `<img class="bg" alt="" src="${gamePhoto(g)}">
       <audio class="snd" muted loop preload="none" src="shared/audio/${g.id}.mp3"></audio>

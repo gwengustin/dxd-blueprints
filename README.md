@@ -29,7 +29,11 @@ The app opens on a choice of three tracks (also in the settings, **Version**, fo
   Works in portrait and landscape: sideways, the circle fits the height, the lists go beside their title and the
   picture's settings beside the circle (`src/v2/create.css`, end of the file).
 - **In game parallax (v4)**: Hollow Knight's places drawn in layers (`game.html?parallax`): walk to the bench or
-  the hot spring and breathe there; the dizziness exercise takes place at the Howling Cliffs.
+  the hot spring and breathe there; the dizziness exercise takes place at the Howling Cliffs. After Hollow Knight, the
+  game choice previews 6 more Hollow Knight refuges; in Face it each symptom (plus "Fear of dying / losing control", v4
+  only) offers its Hollow Knight places (a picture only, `public/v4/assets/zones/`, git-ignored), seen full screen when choosing one. Only the Howling Cliffs are drawn yet:
+  leaving towards another place says "Monde en cours de développement".
+  On the game page the sound buttons are centred at the top as in v2, Reset and the code icon at the top right.
 
 ## Technical info
 
