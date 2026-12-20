@@ -16,3 +16,9 @@ public/shared/audio/
 public/videos/
 public/bench/
 public/audio/
+
+# Netlify CLI (local link to a site)
+.netlify/
+
+# local secrets (the site password for testing, set in Netlify too): never committed
+.env

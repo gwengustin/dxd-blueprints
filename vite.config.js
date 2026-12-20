@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: isPublic
           ? { main: "index.html" }
-          : { main: "index.html", game: "game.html", design: "design-system.html" },
+          : { main: "index.html", design: "design-system.html" },
       },
     },
   };

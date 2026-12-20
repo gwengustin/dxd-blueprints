@@ -1,5 +1,9 @@
 # Virtual refuge
 
+Since 20.12 this repository holds only Create your refuge (v2). v1 (YouTube video) is removed and v4 (In game
+parallax, Hollow Knight) moved to [dxd-blueprints-hk](https://github.com/gwengustin/dxd-blueprints-hk); every
+address opens v2. The sections below on v1 and v4 are history.
+
 ## Context
 
 Virtual refuge is a school prototype (Master, semester 3) to help someone through a panic attack. The person

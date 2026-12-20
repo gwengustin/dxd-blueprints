@@ -5,8 +5,6 @@ import { $ } from "./shared/dom.js";
 import { Settings } from "./shared/settings.js";
 import { MINE } from "./shared/worlds.js";
 // in this order: their screens go into the page in the order of index.html before the split
-import { openV1 } from "./v1/v1.js";
-import { openGames } from "./v4/choice.js";
 import { openRefugeHome } from "./v2/create.js";
 
 /* Virtual refuge – visual prototype: the landing and the router. Each prototype has its own folder:
@@ -24,16 +22,9 @@ import { openRefugeHome } from "./v2/create.js";
 
 // "v1", "v2", "v4" or "v4/<id>" (older links too: "create", "parallax", "game"); anything else: the landing.
 // The public site (vite.config.js, mode "public") has only v2: it always opens there
-function route(r) {
-  if (__PUBLIC__) return openRefugeHome("create");
-  const [top, id] = r.split("/");
-  if (["v4", "parallax", "game"].includes(top)) return openGames(id);
-  const open = {
-    v1: openV1,
-    v2: () => openRefugeHome("create"),
-    create: () => openRefugeHome("create"),
-  }[top];
-  (open || openLanding)();
+// v2 only since 20.12 (v1 removed, v4 moved to dxd-blueprints-hk): every address opens Create your refuge
+function route() {
+  return openRefugeHome("create");
 }
 document
   .querySelectorAll("#tracks button")

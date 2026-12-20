@@ -10,9 +10,7 @@ import "./settings.css";
 const HTML = `
   <!-- the prototype (the Android app has no address bar to change it, Gwen 17.12) -->
   <div class="row">Version <select id="version">
-    <option value="v1">YouTube video (v1)</option>
     <option value="v2">Create your refuge (v2)</option>
-    <option value="v4">In game parallax (v4)</option>
   </select></div>
   <!-- v2 demos (create.js, T.demo): the onboarding from scratch, or the refuge home on a day of regularity -->
   <div id="demo-tiles">
@@ -106,7 +104,7 @@ export function mountSettings({ parent, gear, veil, canOpen = () => true, calibr
   el.addEventListener("pointerdown", (e) => e.stopPropagation()); // the page underneath keeps its own gestures
 
   // version: the prototype shown (index.html#v1 / #v2 / #v4; the game page belongs to v4); the public site has only v2
-  $("version").parentElement.hidden = __PUBLIC__;
+  $("version").parentElement.hidden = true; // v2 only since 20.12
   const top = location.hash.slice(1).split("/")[0];
   $("version").value = /game\.html$/.test(location.pathname)
     ? "v4"

@@ -12,6 +12,7 @@
 
 - `main` holds only the project init for now; all work goes on `dev`.
 - Remote: https://github.com/gwengustin/dxd-blueprints
+- This repository is v2 only (since 20.12); v4 (Hollow Knight) lives in https://github.com/gwengustin/dxd-blueprints-hk.
 - Conventional commit messages (`feat:`, `fix:`, `refactor:`, `chore:`…), small focused commits, each one working.
 - Ask before pushing.
 
