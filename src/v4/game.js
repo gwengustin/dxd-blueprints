@@ -625,9 +625,9 @@ function frame(now) {
   }
   // move
   else if (!sitting && started && input) {
-    // with a world video, stop half a screen from its edges so it always fills the screen
-    // (a parallax scene open on the right: up to the ground's edge there)
-    const edge = vw0 ? 0.15 : 0.1,
+    // a little from the edges (a parallax scene open on the right: up to the ground's edge there); the world video's
+    // wider margin went with the In game track (17.12), its leftover `vw0` stopped the frame loop on the first step
+    const edge = 0.1,
       right = world?.def.openRight || edge;
     hero.x = Math.max(edge, Math.min(worldW - right, hero.x + input * SPEED * dt));
     // first visit: free to walk both ways, but no exit before the exercises are set
